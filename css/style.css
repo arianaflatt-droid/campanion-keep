@@ -5676,3 +5676,33 @@ body.ck .qweapons .qw.on{ box-shadow:inset 0 0 0 3px #FFF1A8, inset 0 0 0 6px #E
 .sstube2 .sstgoal{ position:absolute; right:-44px; top:50%; height:54px; transform:translateY(-55%); z-index:3; filter:drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
 .vaultcard.v-off .vaultpic{ filter:grayscale(.6) brightness(.8); }
 .card.vaultcard .vaultoffmsg{ text-align:center; margin:10px auto 6px !important; max-width:640px; background:rgba(30,12,60,.75); border:2px solid #E8B842; border-radius:16px; padding:10px 18px; font-size:17px !important; text-shadow:0 1px 2px #000; }
+/* 🦃 Nov 23: Turducken's Revenge hub in the castle style (only #rvroot; the Heist keeps its own look) */
+#rvroot .rvover.rvnice{ background:#2A1006; isolation:isolate; }
+#rvroot .rvbgpic{ position:fixed; inset:0; z-index:-1; background:linear-gradient(180deg,rgba(30,10,2,.55),rgba(30,10,2,.85)), url(../assets/revenge/bg-kitchen.webp) center / cover no-repeat; filter:saturate(1.1); }
+#rvroot .rvtop{ background:linear-gradient(180deg,#8A4416,#5A260A) !important; border-bottom:3px solid #E6A92C; box-shadow:0 4px 14px rgba(0,0,0,.5); padding:8px 18px; }
+#rvroot .rvtitle{ display:inline-flex; align-items:center; gap:10px; font-family:Lora, Georgia, serif; font-size:24px !important; color:#FFE38A; text-shadow:0 2px 0 #3A1406; }
+#rvroot .rvtitle img{ width:46px; height:46px; object-fit:contain; margin:-6px 0; }
+#rvroot .rvstock{ gap:8px; flex-wrap:wrap; } #rvroot .rvstock span{ display:inline-flex; align-items:center; gap:5px; padding:3px 12px 3px 4px; border-radius:99px; background:linear-gradient(#FFF7E0,#F2DDB0); border:2px solid #8A5A10; color:#3A2410; font-weight:800; }
+#rvroot .rvstock b{ color:#8E1A24 !important; } .rvpi{ width:28px; height:28px; object-fit:contain; }
+#rvroot .rvclose{ width:42px; height:42px; border-radius:50%; border:2px solid #8A5A10; background:linear-gradient(#FFE38A,#E6A92C); color:#3A2410; font-weight:900; font-size:18px; cursor:pointer; box-shadow:0 3px 0 #8A5A10; }
+#rvroot .rvhub{ padding:18px 16px 40px; }
+#rvroot .rvbubble{ background:#FFF7E0 !important; color:#5A1A08 !important; border:3px solid #C9932E; font-family:Lora, Georgia, serif; font-weight:700; box-shadow:0 6px 14px rgba(0,0,0,.4); }
+#rvroot .rvsteps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0 10px; }
+#rvroot .rvsteps > div, #rvroot .rvpws > span{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; padding:10px 8px; border-radius:16px; background:linear-gradient(#FFF7E0,#F2DDB0); border:2px solid #C9932E; color:#3A2410; box-shadow:0 4px 0 #8A5A10; }
+#rvroot .rvsteps b, #rvroot .rvpws b{ font-family:Lora, Georgia, serif; color:#5A1A08; font-size:15px; } #rvroot .rvsteps small, #rvroot .rvpws small{ color:#7A5A30; font-size:12.5px; }
+.rvsi{ width:38px; height:38px; } .rvtap{ display:grid; place-items:center; min-width:44px; height:38px; padding:0 8px; border-radius:12px; background:linear-gradient(#FFE38A,#E6A92C); border:2px solid #8A5A10; font:900 14px system-ui; color:#3A2410; }
+.rvtap.dodge{ background:linear-gradient(#FF8A7A,#D9332E); color:#fff; font-size:22px; }
+#rvroot .rvpws{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; } #rvroot .rvpws .rvpi{ width:42px; height:42px; }
+#rvroot .rvchap{ border:4px solid #E6A92C !important; border-radius:18px !important; box-shadow:inset 0 0 0 2px #FFF1A8, 0 6px 16px rgba(0,0,0,.5) !important; }
+#rvroot .rvchap .rvn{ background:linear-gradient(#FFF1A8,#E6A92C) !important; color:#3A2410 !important; border:2px solid #8A5A10; }
+#rvroot .rvchap > b{ font-family:Lora, Georgia, serif; font-size:19px; text-shadow:0 2px 3px #000; }
+#rvroot .rvrw{ display:flex; align-items:center; gap:6px; background:rgba(30,10,2,.65); border-radius:10px; padding:4px 8px; } #rvroot .rvrw img{ width:30px; height:30px; object-fit:contain; flex:none; }
+#rvroot .rvchap .btn{ border-radius:999px !important; font-weight:800; } #rvroot .rvchap .btn.gold{ background:linear-gradient(#FFE38A,#E6A92C) !important; color:#3A2410 !important; border:2px solid #8A5A10 !important; box-shadow:0 3px 0 #8A5A10 !important; }
+#rvroot .rvchap .btn:disabled{ background:rgba(30,10,2,.7) !important; color:#F3E2BE !important; border:2px solid rgba(255,227,138,.4) !important; opacity:1; }
+#rvroot .rvdone{ background:#2E9E5B; color:#fff; border-radius:99px; padding:2px 10px; font-weight:800; }
+#rvroot .rvtower, #rvroot .rvfeath, #rvroot .rvboard{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; background:linear-gradient(#FFF7E0,#F2DDB0) !important; border:3px solid #C9932E !important; color:#3A2410; box-shadow:0 4px 0 #8A5A10; }
+#rvroot .rvtower b, #rvroot .rvfeath b, #rvroot .rvboard > b{ color:#5A1A08; font-family:Lora, Georgia, serif; } #rvroot .rvtower small, #rvroot .rvfeath small{ color:#7A5A30; }
+#rvroot .rvtower.locked{ opacity:1; filter:grayscale(.35); } .rvbi{ width:44px; height:44px; object-fit:contain; }
+#rvroot .rvboard .me{ color:#8E1A24 !important; }
+@media (max-width:640px){ #rvroot .rvsteps, #rvroot .rvpws{ grid-template-columns:1fr 1fr; } #rvroot .rvtitle{ font-size:18px !important; } }
+#rvroot .rvchap .rvn{ left:auto !important; right:10px !important; top:10px !important; }

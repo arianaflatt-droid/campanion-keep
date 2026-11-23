@@ -90,32 +90,40 @@ export function revengeSync(c) {
 }
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-rv="open"]'); if (b && C && rvStarted(C.cls)) { view = "hub"; drawHub(); } });
 
+// 🎨 Nov 23: the hub in the castle style: pictures instead of emojis
+const BOLT = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 1L4 14h7l-2 9 11-14h-7z" fill="#FFD34D" stroke="#7A3A08" stroke-width="1.6" stroke-linejoin="round"/></svg>');
+const PW = { energy: BOLT, pie: "assets/gear/pumpkin-pie.webp", shield: "assets/xmas/gift-book.webp", cry: "assets/ui/ck/news.webp", rage: "assets/ui/ck/streak-flame.webp" };
+const pic = (k, c) => '<img class="' + (c || "rvpi") + '" src="' + PW[k] + '" alt="">';
+const RW_PIC = { 1: "assets/feast/ing-corn.webp", 2: "assets/egg-gobble.webp", 3: A + "outfit-piehat.webp", 4: "assets/egg-rare.webp", 5: "assets/creatures/l42-1.webp" };
 function stockRow(k) {
-  return '<div class="rvstock"><span title="Energy">⚡ <b>' + k.energy + "</b></span><span title=\"Pie Bombs (25 Math each)\">\u{1F967} <b>" + k.pie + "</b></span>" +
-    '<span title="Storybook Shields (25 Reading each)">\u{1F4D6} <b>' + k.shield + '</b></span><span title="Battle Cries (25 Language each)">\u{1F4E3} <b>' + k.cry + "</b></span>" +
-    '<span title="Rage Modes (each 120 XP day)">\u{1F525} <b>' + k.rage + "</b></span></div>";
+  const it = (key, n, t) => '<span title="' + t + '">' + pic(key) + "<b>" + n + "</b></span>";
+  return '<div class="rvstock">' + it("energy", k.energy, "Energy: 1 round each") + it("pie", k.pie, "Pie Bombs (25 Math each)") + it("shield", k.shield, "Storybook Shields (25 Reading each)") +
+    it("cry", k.cry, "Battle Cries (25 Language each)") + it("rage", k.rage, "Rage Modes (each 120 XP day)") + "</div>";
 }
 function drawHub() {
   if (!C || !C.st) return;
   const st = C.st, cls = C.cls, r = rvOf(st, cls), k = rvStock(st, cls), days = eventDays(cls), allBeat = beaten(r, 5);
   const taunt = allBeat ? TAUNTS[6] : TAUNTS[Math.min(5, Math.max(0, days.length - 1))];
-  let h = '<div class="rvover"><div class="rvtop"><b>\u{1F983} Turducken’s Revenge</b>' + stockRow(k) + '<button class="btn ghost small" data-rv="close">✕</button></div><div class="rvhub">';
+  let h = '<div class="rvover rvnice"><div class="rvbgpic"></div><div class="rvtop"><b class="rvtitle"><img src="' + A + 'tk-angry.webp" alt="">Turducken’s Revenge</b>' + stockRow(k) + '<button class="rvclose" data-rv="close" aria-label="Close">✕</button></div><div class="rvhub">';
   h += '<div class="rvtaunt"><img src="' + A + (allBeat ? "tk-mega.webp" : "tk-angry.webp") + '" alt=""><div class="rvbubble">“' + esc(taunt) + "”</div></div>";
-  h += '<p class="rvhow">Every <b>10 XP</b> = 1 ⚡ (one 20-second round). Tap the Turducken to hit him, fill the \u{1F525} combo for a <b>Super Peck</b>, and tap <b>DODGE</b> when you see <b>!</b> · ' +
-    "\u{1F967} each 25 Math · \u{1F4D6} each 25 Reading · \u{1F4E3} each 25 Language · \u{1F525} each 120 XP day</p>";
+  h += '<div class="rvsteps"><div>' + pic("energy", "rvsi") + '<b>Every 10 XP = 1 round</b><small>each round is 20 seconds</small></div>' +
+    '<div><span class="rvtap">TAP!</span><b>Tap him fast</b><small>fill the combo for a Super Peck</small></div>' +
+    '<div><span class="rvtap dodge">!</span><b>See “!”? Tap DODGE</b><small>or he hits back</small></div></div>' +
+    '<div class="rvpws"><span>' + pic("pie") + "<b>Pie Bomb</b><small>every 25 Math</small></span><span>" + pic("shield") + "<b>Storybook Shield</b><small>every 25 Reading</small></span><span>" +
+    pic("cry") + "<b>Battle Cry</b><small>every 25 Language</small></span><span>" + pic("rage") + "<b>Rage Mode</b><small>every 120 XP day</small></span></div>";
   h += '<div class="rvchaps">' + CHAPTERS.map(ch => { const left = hpLeft(r, ch), done = beaten(r, ch.n), pct = left / ch.hp * 100;
     return '<div class="rvchap' + (done ? " done" : "") + '" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url(' + ch.bg + ')"><span class="rvn">' + ch.n + "</span>" +
-      "<b>" + ch.icon + " " + esc(ch.name) + "</b>" + (done ? '<span class="rvdone">✅ Beaten!</span>' : '<span class="rvhp"><i style="width:' + pct.toFixed(1) + '%"></i></span><small>' + left.toLocaleString() + " HP left</small>") +
-      '<small class="rvrw">\u{1F381} ' + esc(ch.reward) + "</small>" +
-      (done ? "" : '<button class="btn small' + (k.energy ? " gold" : "") + '" data-rv="fight" data-n="' + ch.n + '"' + (k.energy ? "" : " disabled") + ">⚔️ Fight!</button>") + "</div>"; }).join("") + "</div>";
-  h += '<div class="rvtower' + (allBeat ? "" : " locked") + '"><b>\u{1F5FC} Turducken Tower</b> ' + (allBeat
+      "<b>" + esc(ch.name) + "</b>" + (done ? '<span class="rvdone">Beaten!</span>' : '<span class="rvhp"><i style="width:' + pct.toFixed(1) + '%"></i></span><small>' + left.toLocaleString() + " HP left</small>") +
+      '<small class="rvrw"><img src="' + RW_PIC[ch.n] + '" alt="">' + esc(ch.reward.replace(/^✨\s*/, "")) + "</small>" +
+      (done ? "" : '<button class="btn small' + (k.energy ? " gold" : "") + '" data-rv="fight" data-n="' + ch.n + '"' + (k.energy ? "" : " disabled") + ">" + (k.energy ? "Fight!" : "Earn XP to fight") + "</button>") + "</div>"; }).join("") + "</div>";
+  h += '<div class="rvtower' + (allBeat ? "" : " locked") + '"><img class="rvbi" src="' + A + 'tk-mega.webp" alt=""><b>Turducken Tower</b> ' + (allBeat
     ? "Wave <b>" + (Number(r.tw) || 1) + "</b> · best: wave " + (Number(r.best) || 0) + ' <button class="btn small gold" data-rv="fight" data-n="tower"' + (k.energy ? "" : " disabled") + ">🗼 Climb!</button>" +
       '<br><small>Wave 5: 50 corn · 10: an egg · 15: a Golden Feather · 20, 30, 40…: a Rare+ egg. The highest wave goes in the Hall of Fame!</small>'
-    : "<small>\u{1F512} Beat MEGA TURDUCKEN to unlock endless mode.</small>") + "</div>";
+    : "<small>Beat MEGA TURDUCKEN to unlock endless mode.</small>") + "</div>";
   h += '<div class="rvfeath"><img class="rvfeathic" src="' + A + 'golden-feather.webp" alt="" onerror="this.replaceWith(\'\u{1FAB6}\')"> Golden Feathers: <b>' + ((Number(r.fe) || 0) % 5) + " / 5</b> <small>(rare drops after a round — 5 = a Legendary egg)</small></div>";
   // the chase board: where everyone is (classmates' cards)
   const rows = (C.students || []).filter(s => s.companionId && !s.isTeacher).map(s => ({ s, n: rvBeatCount(s, cls), w: rvBest(s, cls) })).filter(x => x.n || x.w).sort((a, b) => b.n - a.n || b.w - a.w).slice(0, 12);
-  if (rows.length) h += '<div class="rvboard"><b>\u{1F3C3} The Chase</b>' + rows.map((x, i) => '<span class="' + (x.s.id === st.id ? "me" : "") + '">' + (i + 1) + ". " + esc(String(x.s.name || "").split(" ")[0]) + " — " + (x.n >= 5 ? "\u{1F3C6} MEGA beaten" + (x.w ? " · wave " + x.w : "") : "chapter " + (x.n + 1)) + "</span>").join("") + "</div>";
+  if (rows.length) h += '<div class="rvboard"><b>The Chase</b>' + rows.map((x, i) => '<span class="' + (x.s.id === st.id ? "me" : "") + '">' + (i + 1) + ". " + esc(String(x.s.name || "").split(" ")[0]) + " — " + (x.n >= 5 ? "MEGA beaten" + (x.w ? " · wave " + x.w : "") : "chapter " + (x.n + 1)) + "</span>").join("") + "</div>";
   rootEl().innerHTML = h + "</div></div>";
 }
 
