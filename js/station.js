@@ -14,10 +14,10 @@
    (already read for the page), so no new reads and no class-document writes. */
 import { esc } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
-import { planetNow, planetSave, planetCtx, freshSt } from "./safari.js?v=20261121e";
-import { breakRuns } from "./calendar.js?v=20261119w";
+import { planetNow, planetSave, planetCtx, freshSt } from "./safari.js?v=20261121g";
+import { breakRuns } from "./calendar.js?v=20261121g";
 import { duckImgOf } from "./shop-data.js?v=20261119b";
-import { ownedOf, nebHTML, NEB, PERSONALITIES } from "./pets.js?v=20261121e";
+import { ownedOf, nebHTML, NEB, PERSONALITIES } from "./pets.js?v=20261121g";
 import { openCrateFree } from "./spaceshop.js?v=20261119b";
 
 const S = "assets/planet/station/";

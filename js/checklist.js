@@ -5,23 +5,23 @@
    (remembered on this computer only). */
 import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261119b";
 import { heistTodo } from "./heist.js?v=20261119b";
-import { axoOn } from "./axolotl.js?v=20261121e";
+import { axoOn } from "./axolotl.js?v=20261121g";
 import { newsKeyOf, shownNews } from "./news.js?v=20261119b";
-import { freeReady } from "./pets.js?v=20261121e";
-import { tbLeft, tbLive } from "./teachbattle.js?v=20261121e";
+import { freeReady } from "./pets.js?v=20261121g";
+import { tbLeft, tbLive } from "./teachbattle.js?v=20261121g";
 import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261119b";
 import { azToday, azNow, todayXP, pullsLeft, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft, BOSS2_LIST, boss2EggLeft, candyLegLeft, snowLegLeft,
   gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261119b";
-import { mqReady } from "./morning.js?v=20261121e";
-import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261119w";
-import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261119w";
+import { mqReady } from "./morning.js?v=20261121g";
+import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261121g";
+import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261121g";
 import { passReady } from "./pass.js?v=20261119b";
 import { pettedToday } from "./bond.js?v=20261119w";
 import { mealsReady } from "./meals.js?v=20261119b";
 import { readyTests } from "./quest.js?v=20261119b";
 import { unthanked } from "./kindness.js?v=20261119b";
-import { kdTodo } from "./kingdom.js?v=20261121e";
-import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261121e";
+import { kdTodo } from "./kingdom.js?v=20261121g";
+import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261121g";
 
 const seenKey = (id, what) => "ck-seen-" + azToday() + "-" + id + "-" + what;
 // 📣 the class announcement (Nov 9): a new one gets a new key, so it shows up on the list again
@@ -85,7 +85,7 @@ export function steps(s, cls, students, battles) {
   if (doorsLive(cls)) { const n = presentsReady(s, cls), wk = false;   // Nov 3: no Weekly Door (its rewards are in the vault)
     add("doors", "doors", PIC(DOOR_ART[SEASON.key] || DOOR_ART.jingle), "Check your " + doorName(), n || wk ? (n ? plural(n, "present") + " to open" : "") + (n && wk ? " and " : "") + (wk ? "your Weekly Door is ready!" : "!") : "Finish a door’s task, then tap “I did it!”", !n && !wk); }
   // 7. Treasure Vault
-  { const st = vaultState(s, cls), v = vaultGoal(s, cls), unit = v.sub && v.sub !== "all" ? "XP in your goal subject" : "XP";
+  if (vaultState(s, cls) !== "off") { const st = vaultState(s, cls), v = vaultGoal(s, cls), unit = v.sub && v.sub !== "all" ? "XP in your goal subject" : "XP";
     add("vault", doorsLive(cls) ? "doors" : "pet", PIC("assets/vault/vault-closed.webp"), st !== "open" && v.reward && v.reward.name ? "Open your vault: " + v.reward.name : "Check your Treasure Vault",
       st === "open" ? "Opened this week ✅" : st === "ready" ? "Your vault is ready to open!" : v.n >= v.xp && v.tot >= v.min ? "Almost! Finish your " + subReq(s, cls).short.map(r => r.name + " (" + r.have + " / " + r.need + ")").join(", ") + " this week" : v.n >= v.xp ? "Goal reached! Now " + v.tot.toLocaleString() + " / " + v.min + " XP total this week to open it" : v.n.toLocaleString() + " / " + v.xp.toLocaleString() + " " + unit + " this week" + (v.reward && v.reward.name ? " for " + v.reward.name : ""),
       st === "open" || (st !== "ready" && seen(s.id, "vault"))); }

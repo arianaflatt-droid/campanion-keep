@@ -369,7 +369,10 @@ export function vaultGoal(st, cls, wk) {
 // Saved on the CLASS (cls.ringPass[week][studentId] = true), so students can't set it themselves. They still need the XP goal.
 export const ringPass = (st, cls, wk) => !!(st && cls && cls.ringPass && (cls.ringPass[wk || weekKey(cls)] || {})[st.id]);
 const ringsOk = (st, cls, wk) => ringPass(st, cls, wk) || subReq(st, cls, wk).ok;
-export const vaultMet = (st, cls, wk) => { if (vaultGift(st, cls, wk)) return true; const v = vaultGoal(st, cls, wk); return v.n >= v.xp && v.tot >= v.min && ringsOk(st, cls, wk); };
+// 🏖️ Nov 23 (Ms. Ariana): a FULL break week (Mon–Fri all marked off on the school calendar) has no Treasure Vault.
+// Ms. Ariana can still open one by hand (Vaults card → Open it).
+export const fullBreakWeek = (cls, wk) => { const off = (cls && cls.offDays) || {}, mon = wk || weekKey(cls); for (let i = 0; i < 5; i++) if (!off[addDays(mon, i)]) return false; return true; };
+export const vaultMet = (st, cls, wk) => { if (vaultGift(st, cls, wk)) return true; if (fullBreakWeek(cls, wk) && ((st && st.vault) || {})[wk || weekKey(cls)] !== "open") return false; const v = vaultGoal(st, cls, wk); return v.n >= v.xp && v.tot >= v.min && ringsOk(st, cls, wk); };
 // The 600-XP rule needs its own line when the goal itself doesn't already cover it (a subject goal, or a total under 600)
 // A week that's over: its saved "ready" stands (its goal may have changed since), but it still needs VAULT_MIN XP total
 export const vaultMinOk = (st, cls, wk) => vaultGift(st, cls, wk) || (rewardFor(st, cls, wk) || (wk === weekKey(cls) ? weekTotal(st, cls) : histWeekTotal(st, wk)) >= vaultMinOf(st, cls)) && ringsOk(st, cls, wk);
@@ -378,6 +381,7 @@ export function vaultState(st, cls) {
   const v = ((st && st.vault) || {})[weekKey(cls)];
   if (v === "open") return v;
   if (v === "taken") return "locked";   // 💎 Nov 19: Ms. Ariana took it back / stopped it
+  if (fullBreakWeek(cls) && !vaultGift(st, cls)) return "off";   // 🏖️ no vault on a full break week
   return vaultMet(st, cls) ? "ready" : "locked";   // a saved "ready" still has to meet today's rule (600 XP total)
 }
 export function vaultsOpened(st) { return Object.values((st && st.vault) || {}).filter(v => v === "open").length; }
