@@ -1,5 +1,5 @@
 /* ---------- 🦃 Turducken's Revenge: The Great Break Escape (Thanksgiving break mini event, Nov 2026) ----------
-   The Turducken escapes Companion Keep and each student chases him on their own through 5 chapters (all open on the
+   The Turducken escapes Companion Keep and each student chases him on their own through 5 chapters (each unlocks after the one before is beaten; was: all open on the
    start day), then an endless Turducken Tower. A fast tap-to-attack arcade fight, one 20-second round per ⚡ energy.
    ⚡ Energy: 1 for every 10 XP on each event day (any subject; days from cls.revenge.from to .to, whenever the XP is pasted).
    Power-ups from schoolwork on event days: 🥧 Pie Bomb (each 25 Math), 📖 Storybook Shield (each 25 Reading),
@@ -94,6 +94,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 const BOLT = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 1L4 14h7l-2 9 11-14h-7z" fill="#FFD34D" stroke="#7A3A08" stroke-width="1.6" stroke-linejoin="round"/></svg>');
 const PW = { energy: BOLT, pie: "assets/gear/pumpkin-pie.webp", shield: "assets/xmas/gift-book.webp", cry: "assets/ui/ck/news.webp", rage: "assets/ui/ck/streak-flame.webp" };
 const pic = (k, c) => '<img class="' + (c || "rvpi") + '" src="' + PW[k] + '" alt="">';
+const LOCK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="#FFD34D" stroke="#2A1206" stroke-width=".9"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="#FFD34D" stroke-width="1.9"/></svg>');
 const RW_PIC = { 1: "assets/feast/ing-corn.webp", 2: "assets/egg-gobble.webp", 3: A + "outfit-piehat.webp", 4: "assets/egg-rare.webp", 5: "assets/creatures/l42-1.webp" };
 function stockRow(k) {
   const it = (key, n, t) => '<span title="' + t + '">' + pic(key) + "<b>" + n + "</b></span>";
@@ -111,13 +112,14 @@ function drawHub() {
     '<div><span class="rvtap dodge">!</span><b>See “!”? Tap DODGE</b><small>or he hits back</small></div></div>' +
     '<div class="rvpws"><span>' + pic("pie") + "<b>Pie Bomb</b><small>every 25 Math</small></span><span>" + pic("shield") + "<b>Storybook Shield</b><small>every 25 Reading</small></span><span>" +
     pic("cry") + "<b>Battle Cry</b><small>every 25 Language</small></span><span>" + pic("rage") + "<b>Rage Mode</b><small>every 120 XP day</small></span></div>";
-  h += '<div class="rvchaps">' + CHAPTERS.map(ch => { const left = hpLeft(r, ch), done = beaten(r, ch.n), pct = left / ch.hp * 100;
-    return '<div class="rvchap' + (done ? " done" : "") + '" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url(' + ch.bg + ')"><span class="rvn">' + ch.n + "</span>" +
+  // 🔒 Nov 23 (Ms. Ariana): each chapter unlocks only after the one before it is beaten
+  h += '<div class="rvchaps">' + CHAPTERS.map(ch => { const left = hpLeft(r, ch), done = beaten(r, ch.n), pct = left / ch.hp * 100, lock = ch.n > 1 && !beaten(r, ch.n - 1);
+    return '<div class="rvchap' + (done ? " done" : "") + (lock ? " locked" : "") + '" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url(' + ch.bg + ')"><span class="rvn">' + ch.n + "</span>" +
       "<b>" + esc(ch.name) + "</b>" + (done ? '<span class="rvdone">Beaten!</span>' : '<span class="rvhp"><i style="width:' + pct.toFixed(1) + '%"></i></span><small>' + left.toLocaleString() + " HP left</small>") +
       '<small class="rvrw"><img src="' + RW_PIC[ch.n] + '" alt="">' + esc(ch.reward.replace(/^✨\s*/, "")) + "</small>" +
-      (done ? "" : '<button class="btn small' + (k.energy ? " gold" : "") + '" data-rv="fight" data-n="' + ch.n + '"' + (k.energy ? "" : " disabled") + ">" + (k.energy ? "Fight!" : "Earn XP to fight") + "</button>") + "</div>"; }).join("") + "</div>";
+      (done ? "" : lock ? '<span class="rvlocked"><img src="' + LOCK + '" alt="">Beat chapter ' + (ch.n - 1) + " to unlock</span>" : '<button class="btn small' + (k.energy ? " gold" : "") + '" data-rv="fight" data-n="' + ch.n + '"' + (k.energy ? "" : " disabled") + ">" + (k.energy ? "Fight!" : "Earn XP to fight") + "</button>") + "</div>"; }).join("") + "</div>";
   h += '<div class="rvtower' + (allBeat ? "" : " locked") + '"><img class="rvbi" src="' + A + 'tk-mega.webp" alt=""><b>Turducken Tower</b> ' + (allBeat
-    ? "Wave <b>" + (Number(r.tw) || 1) + "</b> · best: wave " + (Number(r.best) || 0) + ' <button class="btn small gold" data-rv="fight" data-n="tower"' + (k.energy ? "" : " disabled") + ">🗼 Climb!</button>" +
+    ? "Wave <b>" + (Number(r.tw) || 1) + "</b> · best: wave " + (Number(r.best) || 0) + ' <button class="btn small gold" data-rv="fight" data-n="tower"' + (k.energy ? "" : " disabled") + ">Climb!</button>" +
       '<br><small>Wave 5: 50 corn · 10: an egg · 15: a Golden Feather · 20, 30, 40…: a Rare+ egg. The highest wave goes in the Hall of Fame!</small>'
     : "<small>Beat MEGA TURDUCKEN to unlock endless mode.</small>") + "</div>";
   h += '<div class="rvfeath"><img class="rvfeathic" src="' + A + 'golden-feather.webp" alt="" onerror="this.replaceWith(\'\u{1FAB6}\')"> Golden Feathers: <b>' + ((Number(r.fe) || 0) % 5) + " / 5</b> <small>(rare drops after a round — 5 = a Legendary egg)</small></div>";
@@ -133,7 +135,7 @@ const now = () => performance.now();
 function chOf(n) { return n === "tower" ? TOWER : CHAPTERS.find(c => c.n === Number(n)); }
 function startFight(n) {
   const st = C.st, cls = C.cls, r = rvOf(st, cls), k = rvStock(st, cls), ch = chOf(n);
-  if (!ch || !k.energy || (n !== "tower" && beaten(r, ch.n)) || (n === "tower" && !beaten(r, 5))) return;
+  if (!ch || !k.energy || (n !== "tower" && (beaten(r, ch.n) || (ch.n > 1 && !beaten(r, ch.n - 1)))) || (n === "tower" && !beaten(r, 5))) return;
   const tower = n === "tower", tw = Number(r.tw) || 1;
   F = { n, ch, tower, t0: now() + 1400, end: 0, dmg: 0, combo: 0, cryUntil: 0, rage: false, shield: false, last: 0, nextAtk: 0, tele: 0, dodged: false,
     max: tower ? towerHP(tw) : ch.hp, done0: tower ? Number(r.th) || 0 : Number((r.hp || {})[ch.n]) || 0, wave: tw, waves: 0,
@@ -302,6 +304,7 @@ function drawResult(saving) {
   const k = C && C.st ? rvStock(C.st, C.cls) : { energy: 0 };
   if (!saving) h += '<div class="row" style="justify-content:center;gap:10px;margin-top:10px;">' +
     (!R.victory && k.energy ? '<button class="btn big gold" data-rv="fight" data-n="' + (R.tower ? "tower" : ch.n) + '">Again! · ' + k.energy + " energy left</button>" : "") +
+    (R.victory && !R.tower && ch.n < 5 ? '<p class="rvunlock">Chapter ' + (ch.n + 1) + " is unlocked!</p>" + (k.energy ? '<button class="btn big gold" data-rv="fight" data-n="' + (ch.n + 1) + '">Fight chapter ' + (ch.n + 1) + "!</button>" : "") : "") +
     '<button class="btn big" data-rv="hub">Back to the chase</button></div>';
   rootEl().innerHTML = h + "</div></div>";
 }
@@ -346,7 +349,7 @@ function sfx(k) {
 export function revengeAdmin(students, cls) {
   const on = rvOn(cls), w = win(cls), kids = students.filter(s => s.companionId && !s.isTeacher).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
   let h = '<div class="card"><div class="card-head"><h2>\u{1F983} Turducken’s Revenge</h2><span class="fact">' + (on ? (rvStarted(cls) ? "running" : "starts " + w.from) : "off") + "</span></div>" +
-    '<p class="lede" style="font-size:13.5px;">Thanksgiving break event: each student chases the Turducken through 5 chapters (all open on the first day) with a fast tap-to-attack fight, then an endless Turducken Tower. ' +
+    '<p class="lede" style="font-size:13.5px;">Thanksgiving break event: each student chases the Turducken through 5 chapters (each one unlocks when the one before it is beaten) with a fast tap-to-attack fight, then an endless Turducken Tower. ' +
     "Every 10 XP on the event days = 1 ⚡ round (XP counts whenever you paste it). 25 Math / Reading / Language and 120 XP days give power-ups. Beating MEGA TURDUCKEN gives a ✨ Sparkle Turducken egg, the Turkey Tamer badge and the Golden Turducken Trophy.</p>" +
     '<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap;margin:6px 0;"><div class="field"><label for="rvFrom">First day</label><input id="rvFrom" type="date" value="' + esc(w.from) + '"></div>' +
     '<div class="field"><label for="rvTo">Last day</label><input id="rvTo" type="date" value="' + esc(w.to) + '"></div>' +
