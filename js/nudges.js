@@ -1,14 +1,14 @@
 // Nudge messages: short, friendly "you're close!" notes at the top of a student's page.
 // Each rule returns a nudge or null; the most useful few are shown (lower pri = shown first).
-import { seasonOf, dayXP, simulate, GEAR, goalXP, arr5, esc, isHaunt, battleOn, nextAttack, companionOf, bossState } from "./game.js?v=20261130l";
-import { azToday, brewLegLeft, feastLegLeft, gingerLegLeft, snowLegLeft, candyLegLeft, ghostEggLeft, BOSS2_LIST, boss2EggLeft, vaultLegLeft, pickleLeft, birthdayLeft, EVENTS, eventOpen, eventUnlocked, hasEvent, eventStreak, creature, family, azNow, pullsLeft, legendaryLeft, bankXP, LEVEL_XP, PULL_XP, hasStarter, owned, MAX_LEVEL } from "./collect.js?v=20261130l";
-import { badgeState } from "./badges.js?v=20261130l";
-import { mqReady } from "./morning.js?v=20261130l";
-import { unthanked } from "./kindness.js?v=20261130l";
-import { pettedToday } from "./bond.js?v=20261130l";
-import { mealsReady } from "./meals.js?v=20261130l";
-import { passReady } from "./pass.js?v=20261130l";
-import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261130l";
+import { seasonOf, dayXP, simulate, GEAR, goalXP, arr5, esc, isHaunt, battleOn, nextAttack, companionOf, bossState } from "./game.js?v=20261130p";
+import { azToday, brewLegLeft, feastLegLeft, gingerLegLeft, snowLegLeft, candyLegLeft, ghostEggLeft, BOSS2_LIST, boss2EggLeft, vaultLegLeft, pickleLeft, birthdayLeft, EVENTS, eventOpen, eventUnlocked, hasEvent, eventStreak, creature, family, azNow, pullsLeft, legendaryLeft, bankXP, LEVEL_XP, PULL_XP, hasStarter, owned, MAX_LEVEL } from "./collect.js?v=20261130p";
+import { badgeState } from "./badges.js?v=20261130p";
+import { mqReady } from "./morning.js?v=20261130p";
+import { unthanked } from "./kindness.js?v=20261130p";
+import { pettedToday } from "./bond.js?v=20261130p";
+import { mealsReady } from "./meals.js?v=20261130p";
+import { passReady } from "./pass.js?v=20261130p";
+import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261130p";
 
 const MAX_SHOWN = 3;
 const WEEKDAY = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4 };
@@ -48,9 +48,9 @@ export function nudges(st, cls, battles, students) {
   } else if (sim.atRisk) {
     add(0, "⚠️", pet + " is at half health. Hit <b>" + goal + " XP</b> today to heal it!");
   } else if (!sim.alive && sim.capeReady) {
-    add(0, "\u{1F9B8}", "You earned a Hero Cape! " + pet + " is on the way back.");
+    add(0, "\u{1F9B8}", "You earned a Phoenix Feather! " + pet + " is on the way back.");
   } else if (!sim.alive) {
-    add(0, "\u{1F4AA}", "Hit <b>" + goal + " XP</b> to earn a Hero Cape and bring " + pet + " back!");
+    add(0, "\u{1F4AA}", "Hit <b>" + goal + " XP</b> to earn a Phoenix Feather and bring " + pet + " back!");
   }
 
   // ---- streak gear ----
@@ -107,7 +107,7 @@ export function nudges(st, cls, battles, students) {
 
 // 🏰 Nov 19: each reminder is a little parchment scroll: a picture (a mystery silhouette for badges and creatures not
 // earned yet), the words, a gold progress tube when there's a count, and the wooden Go sign
-const NUDGE_PIC = { "\u26A0\uFE0F": "assets/ui/ck/hp-heart.webp", "⚠️": "assets/ui/ck/hp-heart.webp", "\u{1F9B8}": "assets/emoji/gear-cape.webp", "\u{1F4AA}": "assets/emoji/gear-cape.webp",
+const NUDGE_PIC = { "\u26A0\uFE0F": "assets/ui/ck/hp-heart.webp", "⚠️": "assets/ui/ck/hp-heart.webp", "\u{1F9B8}": "assets/ui/phoenix-feather.webp", "\u{1F4AA}": "assets/ui/phoenix-feather.webp",
   "\u{1F48C}": "assets/ui/ck/shoutout.webp", "\u{1F95A}": "assets/egg-common.webp", "\u{1F389}": "assets/egg-common.webp" };
 export function nudgeCard(st, cls, battles, students) {
   const list = nudges(st, cls, battles, students).filter(n => !n.dup);   // Nov 19: shown on the Checklist, without what its steps already say

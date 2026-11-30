@@ -26,12 +26,12 @@
    While an event is on, every companion wears a random costume from it, and The Keep gets the event's colors.
    Saved on the student: mini = { id, used: { date: n }, cos, maze, stop, stamps, elf: { d, found, peek: [] }, got }
    plus outfits / outfitOn (game.js). */
-import { esc, HEAD_FNS, OUTFITS, candyLeft, companionOf } from "./game.js?v=20261130l";
-import { azToday, creature, FAMILIES } from "./collect.js?v=20261130l";
-import { CREATURES } from "./creatures.js?v=20261130l";
-import { xpOn } from "./surprise.js?v=20261130l";
-import { SEASON, boostExtra } from "./game.js?v=20261130l";
-import { readingOn, readingOnBoosted } from "./readmap.js?v=20261130l";
+import { esc, HEAD_FNS, OUTFITS, candyLeft, companionOf } from "./game.js?v=20261130p";
+import { azToday, creature, FAMILIES } from "./collect.js?v=20261130p";
+import { CREATURES } from "./creatures.js?v=20261130p";
+import { xpOn } from "./surprise.js?v=20261130p";
+import { SEASON, boostExtra } from "./game.js?v=20261130p";
+import { readingOn, readingOnBoosted } from "./readmap.js?v=20261130p";
 
 export const PER_TICKET = 10, OUTFIT_COST = 60;
 const typesOf = fam => { const f = FAMILIES.find(x => x.id === fam); const c = f && CREATURES.find(x => x.id === f.forms[0]); return (c && c.types) || []; };
@@ -795,6 +795,20 @@ export function miniBanner(students, cls) {
   const kids = students.filter(s => s.companionId && !s.isTeacher), d = azToday();
   const used = kids.reduce((n, s) => n + usedAll(s, cls), 0);
   return '<div class="minibanner mb-' + E.key + '"><b>' + E.icon + " " + E.name.toUpperCase() + "!</b> " + used + " " + tixWord(E, used) + " used so far · earn 1 " + tixWord(E, 1) + " every " + PER_TICKET + (E.reading ? " Reading" : "") + " XP" + (readX2(cls) ? " · \u{1F4DA} Reading XP counts DOUBLE!" : "") + "</div>";
+}
+
+/* 🔍 Nov 30: teacher preview only, shows exactly what the event counts for this student (to find why a student has 0) */
+export function miniWhy(st, cls) {
+  const E = miniOn(cls); if (!E || !st) return "";
+  const m = st.mini || {}, match = !!(cls.mini && m.id === cls.mini.id), used = mine(st, cls).used || {}, s0 = startDay(cls), today = azToday();
+  let rows = "";
+  for (let i = CARRY_DAYS - 1; i >= 0; i--) { const d = shiftDay(today, -i); const h = ((st.xpHist || {})[d]) || {};
+    const xp = xpFor(st, cls, E, d), earn = Math.floor(xp / PER_TICKET), u = Number(used[d]) || 0;
+    rows += "<tr" + (d < s0 ? ' style="opacity:.45"' : "") + "><td>" + d + (d < s0 ? " (before event)" : "") + "</td><td>" + (h.sub ? esc(JSON.stringify(h.sub)) : "no subjects saved") + "</td><td>" + xp + "</td><td>" + earn + "</td><td>" + u + "</td><td><b>" + (d < s0 ? "–" : Math.max(0, earn - u)) + "</b></td></tr>"; }
+  return '<details class="card" style="font-size:12px;"><summary><b>\u{1F50D} Teacher check: ' + esc(E.name) + '</b> (only you see this)</summary>' +
+    "<p>Event id: " + esc(String(cls.mini.id)) + " · started " + s0 + " · student's saved event: " + esc(String(m.id || "none")) + (match ? " (matches)" : " (old event, starts fresh)") +
+    " · counts " + (E.reading ? "Reading XP" : "all XP") + " · today here = " + today + "</p>" +
+    '<div class="scroll-x"><table class="checkin"><thead><tr><th>Day</th><th>Saved subjects</th><th>XP counted</th><th>Earned</th><th>Used</th><th>Left</th></tr></thead><tbody>' + rows + "</tbody></table></div></details>";
 }
 export function miniAdmin(students, cls) {
   const E = miniOn(cls), kids = students.filter(s => s.companionId && !s.isTeacher), d = azToday();

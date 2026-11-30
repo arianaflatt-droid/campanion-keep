@@ -1,10 +1,10 @@
-import { PARTY_SPOT } from "./party-spot.js?v=20261130l";
-import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261130l";
-import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261130l";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261130l";
-import { heldWeapon } from "./quest.js?v=20261130l";
-import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261130l";
-import { orbitImgOf } from "./shop-data.js?v=20261130l";
+import { PARTY_SPOT } from "./party-spot.js?v=20261130p";
+import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261130p";
+import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261130p";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261130p";
+import { heldWeapon } from "./quest.js?v=20261130p";
+import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261130p";
+import { orbitImgOf } from "./shop-data.js?v=20261130p";
 // Shared rules + drawing for the teacher console and the student page.
 // The code version. Bump it with every update (it matches the ?v= tags). The teacher console saves it on the class;
 // any page still running older code (a tab left open all day) reloads itself so everyone plays with the same rules.
@@ -287,7 +287,7 @@ export const ITEMS = [
   { id: "luckyhat", name: "Leprechaun Hat", glyph: "\u{1F3A9}", streak: 5, lucky: true, img: "assets/lucky/lucky-hat.webp" },
   // A snack-pack choice unlocked by defeating Lepre-quack.
   { id: "charmsnack", name: "Lucky Charms", glyph: "\u{1F963}", streak: 3, lucky: true, slot: "snack", img: "assets/lucky/lucky-charms.webp" },
-  { id: "cape",   name: "Hero Cape",   glyph: "\u{1F9B8}", revive: true }
+  { id: "cape",   name: "Phoenix Feather",   glyph: "\u{1F525}", img: "assets/ui/phoenix-feather.webp", revive: true }
 ];
 // ☕ Space Café snacks (Nov 7): a snack a student has KEPT (cooked at 3 stars 3 times) is a 3-day streak snack-spot choice
 CAFE_SNACKS.forEach(s => ITEMS.push({ id: "cf-" + s.k, name: s.name, glyph: "\u{1F369}", streak: 3, slot: "snack", cafe: s.k, img: s.img.replace(".webp", "-360.webp") }));
@@ -351,7 +351,7 @@ export function hitOn(st, d, cls) {
 
 /* ---------- survival engine ----------
    Hit 120 = full health. Miss = half health. Two misses in a row = disappears.
-   Excused / not-yet-counted days are skipped. A Hero Cape brings it back on the next 120 day.
+   Excused / not-yet-counted days are skipped. A Phoenix Feather brings it back on the next 120 day.
    Gear unlocks from the best run of 120 days this week and stays unlocked. */
 // The streak of goal days going into this week (from the XP history, before this Monday).
 // Excused days under the goal are skipped; days with no upload are skipped.
@@ -430,7 +430,7 @@ export function wornItem(st, sim) {
 
 export function tier(sim) {
   if (!sim.started) return { key: "waiting", label: "Week not started" };
-  if (!sim.alive) return { key: "lost", label: sim.capeReady ? "Disappeared · Hero Cape ready" : "Disappeared" };
+  if (!sim.alive) return { key: "lost", label: sim.capeReady ? "Disappeared · Phoenix Feather ready" : "Disappeared" };
   if (sim.atRisk) return { key: "critical", label: "Half health" };
   return { key: "thriving", label: "Full health" };
 }
@@ -787,7 +787,7 @@ export function tileHTML(st, sim, rank, day, popped, haunt) {
   const t = tier(sim);
   const worn = wornItem(st, sim);
   const side = sidekickToday(st, day);
-  const cape = (st.items || []).some(it => it.id === "cape") ? '<span title="Hero Cape">\u{1F9B8}</span>' : "";
+  const cape = (st.items || []).some(it => it.id === "cape") ? '<img class="phxic" src="assets/ui/phoenix-feather.webp" alt="" title="Phoenix Feather" onerror="this.replaceWith(\'\\u{1F525}\')">' : "";
   return '<div class="tile t-' + t.key + (side ? " early" : "") + (popped ? " pop" : "") + (sim.atRisk ? " risk" : "") + (haunt ? " haunted" : "") + '">' +
     '<span class="rank">' + rank + "</span>" + pinnedBadgeHTML(st) +
     (haunt ? basketHTML(candyLeft(st), "corner") : "") +
@@ -799,7 +799,7 @@ export function tileHTML(st, sim, rank, day, popped, haunt) {
     '<span class="tbar"><span style="width:' + Math.max(0, Math.min(100, sim.health / sim.max * 100)) + '%"></span></span>' +
     '<div class="tstat"><span>' + (sim.alive ? sim.health + " hp" : "disappeared") + "</span><span>" + sim.ovMet + " / " + sim.ovCounted + " days</span></div>" +
     (sim.atRisk ? '<div class="riskline">Half health · hit 120 tomorrow!</div>' : "") +
-    (sim.capeReady ? '<div class="saveline">Hero Cape unlocked!</div>' : "") +
+    (sim.capeReady ? '<div class="saveline">Phoenix Feather unlocked!</div>' : "") +
     '<div class="twear">' + cape + "</div></div>";
 }
 

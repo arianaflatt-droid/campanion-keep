@@ -6389,3 +6389,49 @@ img.wcmedal, .wcmedal.emo{ width:64px; height:64px; object-fit:contain; font-siz
 img.wcbcup, .wcbcup.emo{ width:54px; height:54px; object-fit:contain; } .wcbjp{ width:70px; height:auto; margin:-10px 0 -14px; }
 @media (max-width:640px){ .wcteams{ flex-direction:column; } .wcvsx{ align-self:center; } .wcjpimg{ width:100px; } }
 .wcteam.win{ padding-top:22px; } .wccrown{ top:-6px; font-size:26px; }
+
+/* ❄️ Nov 30: Winter Cup art (assets/wcup) — the title sits ON the ice sign, darker boxes so words read over the arena, bigger icons */
+.wcpage{ background:linear-gradient(180deg,rgba(6,18,52,.05) 0,rgba(6,18,52,.35) 30%,rgba(6,18,52,.62) 70%), url(../assets/wcup/wc-bg.webp) center top/cover, linear-gradient(180deg,#1C4E9A 0%,#123271 55%,#0B1D47 100%); }
+.wctitlebox{ position:relative; flex:0 1 560px; min-width:0; }
+.wctitlebox img.wctitle{ display:block; width:100%; height:auto; max-width:none; filter:drop-shadow(0 6px 12px rgba(0,0,0,.35)); }
+.wctitlebox img.wctitle + .wctitletxt{ display:flex; position:absolute; left:13%; right:13%; top:33%; bottom:24%; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.wctitlebox img.wctitle + .wctitletxt small{ color:#1E5BAA; font-size:clamp(9px,1.1vw,13px); }
+.wctitlebox img.wctitle + .wctitletxt h1{ font-size:clamp(22px,3.4vw,46px); background:none; -webkit-text-fill-color:#0B3A8A; color:#0B3A8A; text-shadow:0 2px 0 #fff, 0 0 10px rgba(255,255,255,.9); white-space:nowrap; }
+.wcbox, .wclive{ background:rgba(9,26,70,.86); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.wcseed{ background:rgba(9,26,70,.75); backdrop-filter:blur(4px); }
+.wctrophy{ width:92px; height:92px; }
+.wcjpimg{ width:170px; }
+img.wcic, .wcic.emo{ width:34px; height:34px; font-size:26px; line-height:34px; }
+img.wcmedal, .wcmedal.emo{ width:92px; height:auto; max-height:120px; }
+img.wcbcup{ width:64px; height:64px; object-fit:contain; } .wcbanner .wcbjp{ height:84px; width:auto; }
+@media (max-width:640px){ .wcjpimg{ width:110px; } .wctitlebox{ flex-basis:100%; } .wctop{ flex-wrap:wrap; } }
+.wcpodium div{ background:rgba(9,26,70,.82); border:2px solid rgba(191,233,255,.6); border-bottom:0; } .wcpodium .p1{ background:linear-gradient(180deg,rgba(255,215,90,.55),rgba(9,26,70,.85)); border-color:#FFD34D; }
+/* ❄️ Nov 30: each category row says what it tracks */
+.wccat{ justify-content:flex-start; gap:8px; padding:5px 10px; } .wccat .wccl{ font-style:normal; font-weight:700; color:#CDE9FF; font-size:.9em; flex:1; text-align:left; } .wccat > span{ font-weight:900; color:#fff; }
+.wccat.top .wccl{ color:#FFF3B8; }
+/* 👀 Nov 30: warm-up answer reveal */
+.mxreveal-ctl{ margin-top:8px; padding:8px 10px; border-radius:12px; background:rgba(255,211,77,.14); border:1px dashed #E0B640; }
+img.mxansthumb{ height:40px; width:auto; border-radius:8px; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+.mxscreen.mxreveal{ background-color:#10204A; background-size:contain; background-position:center; background-repeat:no-repeat; min-height:80vh; animation:mxrevealin .5s ease-out; }
+@keyframes mxrevealin{ from{ opacity:0; transform:scale(.96); } to{ opacity:1; transform:none; } }
+/* 🎵 Nov 30: song requests */
+.card.songreq input{ flex:1; min-width:160px; padding:8px 10px; border-radius:10px; border:2px solid #E0C48A; font:inherit; }
+.mxdet.songs summary{ font-weight:800; } .mxbadge{ background:#E0442E; color:#fff; border-radius:99px; padding:1px 8px; font-size:.8em; }
+.songlist{ display:flex; flex-direction:column; gap:6px; margin:6px 0 10px; padding-left:0; list-style:none; counter-reset:sq; }
+.songrow{ display:flex; align-items:center; gap:6px; background:rgba(0,0,0,.04); border-radius:10px; padding:6px 8px; } .songrow > span{ flex:1; } .songrow small{ color:#6B5A3A; }
+ol.songlist .songrow::before{ counter-increment:sq; content:counter(sq); font-weight:900; width:22px; text-align:center; color:#B07A10; }
+.songrow.new{ background:#FFF6D8; border:1px solid #EBCB72; }
+.mxpmtheme{ margin:6px 0 8px; padding:6px 10px; border-radius:10px; background:rgba(122,60,255,.08); border:1px dashed #9B7BE0; } .mxpmtheme small{ color:#6B5A8A; }
+.songtag{ display:inline-block; font-size:.78em; font-weight:800; border-radius:99px; padding:1px 8px; margin-left:4px; color:#fff; background:#8A6AD8; }
+.songtag.d1{ background:#B0306A; } .songtag.d2{ background:#2A7BD8; } .songtag.d3{ background:#E07A10; } .songtag.d4{ background:#6B8E23; } .songtag.d5{ background:#D4A017; }
+select.songcat{ flex:1 1 100%; padding:8px 10px; border-radius:10px; border:2px solid #E0C48A; font:inherit; } select.songcat.need{ border-color:#E0442E; box-shadow:0 0 0 3px rgba(224,68,46,.25); }
+.qprize.un{ border:3px solid #FFD34D; box-shadow:0 0 18px rgba(255,211,77,.5); } .qprize input{ display:block; width:100%; box-sizing:border-box; margin:4px 0; padding:8px 10px; border-radius:10px; border:2px solid #E0C48A; font:inherit; } .qpwin{ font-weight:700; }
+.qprizecol{ min-width:220px; } .qpc{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; font-size:12.5px; margin:2px 0; } .qpc.owe{ background:#FFF4CC; border-radius:8px; padding:2px 4px; }
+/* 🔥 Nov 30: Phoenix Feather (was the Hero Cape) + pop-up art (assets/ui/popup/*; until the pictures are uploaded the old look shows) */
+img.phxic{ width:20px; height:20px; object-fit:contain; vertical-align:middle; }
+img.phxrise{ display:block; width:190px; height:auto; margin:-40px auto 4px; filter:drop-shadow(0 0 18px rgba(255,140,40,.8)); animation:phxrise 2s ease-in-out infinite; }
+@keyframes phxrise{ 50%{ transform:translateY(-10px) scale(1.04); } }
+.bparty-box, .bdaybox, .prizebox{ isolation:isolate; }
+.bparty-box::before, .bdaybox::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:url(../assets/ui/popup/popup-card.webp) center/100% 100% no-repeat; }
+.bparty-rays{ background:url(../assets/ui/popup/popup-burst.webp) center/contain no-repeat, repeating-conic-gradient(rgba(233,169,28,.16) 0 10deg, transparent 10deg 20deg); }
+.capebox::before{ background-image:url(../assets/ui/popup/popup-card-phoenix.webp), url(../assets/ui/popup/popup-card.webp); }
