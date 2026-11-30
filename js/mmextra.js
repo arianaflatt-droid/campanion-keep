@@ -11,10 +11,10 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261130v";
-import { wcOn, wcPage } from "./wcup.js?v=20261130v";
-import { esc } from "./game.js?v=20261130v";
-import { azToday } from "./collect.js?v=20261130v";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261130w";
+import { wcOn, wcPage } from "./wcup.js?v=20261130w";
+import { esc } from "./game.js?v=20261130w";
+import { azToday } from "./collect.js?v=20261130w";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -173,6 +173,7 @@ export const songInbox = (cls, students) => (students || []).filter(x => !x.isTe
 export const SONG_CATS = ["", "Musical Monday: Broadway + musical songs", "Theme Song Tuesday: theme songs from games or shows", "Wacky Wednesday: weird, silly songs", "Throwback Thursday: older songs", "Feel Good Friday: anything else that feels good"];
 const catName = d => (SONG_CATS[d] || "").split(":")[0];
 const catSel = (id, v) => '<select class="mxin songcat" id="' + id + '"><option value="">Which day is it for?</option>' + [1, 2, 3, 4, 5].map(d => '<option value="' + d + '"' + (Number(v) === d ? " selected" : "") + ">" + esc(SONG_CATS[d]) + "</option>").join("") + "</select>";
+const fixLink = u => { u = String(u || "").trim().slice(0, 400); return !u ? "" : safeUrl(u) || "https://" + u.replace(/^\/+/, ""); };
 const firstName = x => String((x && (x.name || x.fullName)) || "").trim().split(/\s+/)[0];
 export function songReqHTML(st, cls) {
   if (!st || !cls) return "";
@@ -195,11 +196,12 @@ function songsHTML(cls, students) {
   h += "<b>Line-up</b> <small class=\"muted\">(each day loads its songs from the top down)</small>";
   const row = (q, i) => { const same = Q.map((z, k) => [z, k]).filter(([z]) => (Number(z.d) || 0) === (Number(q.d) || 0)).map(([, k]) => k), at = same.indexOf(i);
     return '<li class="songrow"><span><b>' + esc(q.song) + "</b>" + (q.artist ? " · " + esc(q.artist) : "") + (q.by ? " <small>by " + esc(q.by) + "</small>" : "") + "</span>" +
+      '<input class="mxin sqlink' + (q.link ? " has" : "") + '" id="sql-' + i + '" maxlength="400" placeholder="\u{1F517} link (optional)" value="' + esc(q.link || "") + '"><button class="btn small ghost" data-mx="sqlink:' + i + '" title="Save the link">\u{1F4BE}</button>' +
       '<button class="btn small ghost" data-mx="squp:' + i + '"' + (at > 0 ? "" : " disabled") + '>\u25B2</button><button class="btn small ghost" data-mx="sqdown:' + i + '"' + (at < same.length - 1 ? "" : " disabled") + '>\u25BC</button><button class="btn small ghost" data-mx="sqdel:' + i + '">\u2716</button></li>'; };
   h += [1, 2, 3, 4, 5, 0].map(d => { const L = Q.map((q, i) => [q, i]).filter(([q]) => (Number(q.d) || 0) === d); if (!L.length && !d) return "";
     return '<div class="songday"><b class="songtag d' + d + '">' + esc(d ? catName(d) : "Any day") + "</b> <small>" + L.length + " song" + (L.length === 1 ? "" : "s") + "</small>" + (L.length ? '<ol class="songlist">' + L.map(([q, i]) => row(q, i)).join("") + "</ol>" : '<p class="small muted" style="margin:2px 0 6px;">None yet.</p>') + "</div>"; }).join("") +
-    '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;"><input class="mxin" id="sqSong" maxlength="60" placeholder="Add your own: song"><input class="mxin" id="sqArtist" maxlength="60" placeholder="Artist"><input class="mxin" id="sqBy" maxlength="40" placeholder="Suggested by (optional)">' + catSel("sqCat", "") + '<span></span><button class="btn small" data-mx="sqmine">\u2795 Add</button></div>' +
-    '<div class="row" style="gap:6px;margin-top:8px;"><button class="btn small gold" data-mx="snext"' + (Q.length ? "" : " disabled") + '>\u23ED\uFE0F Use the next song now</button><span class="small muted">After 1 pm the next song for tomorrow\u2019s theme loads by itself (top of the line-up for that day). Just add its link.</span></div></details>';
+    '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;"><input class="mxin" id="sqSong" maxlength="60" placeholder="Add your own: song"><input class="mxin" id="sqArtist" maxlength="60" placeholder="Artist"><input class="mxin" id="sqBy" maxlength="40" placeholder="Suggested by (optional)"><input class="mxin" id="sqLink" maxlength="400" placeholder="Song link (optional, or add it later)">' + catSel("sqCat", "") + '<span></span><button class="btn small" data-mx="sqmine">\u2795 Add</button></div>' +
+    '<div class="row" style="gap:6px;margin-top:8px;"><button class="btn small gold" data-mx="snext"' + (Q.length ? "" : " disabled") + '>\u23ED\uFE0F Use the next song now</button><span class="small muted">After 1 pm the next school day\u2019s song loads by itself from the top of that day\u2019s list, with its link if you saved one. Set up the whole week ahead of time!</span></div></details>';
   return h;
 }
 let lastStudents = [];
@@ -209,13 +211,13 @@ function songAuto(cls) {
   const now = new Date(), hm = now.getHours() * 60 + now.getMinutes(), d = azToday(), M = music(cls), day = String(M.id || "").slice(0, 10);
   if (hm < 13 * 60 || (day && day > d) || autoKey === d) return;
   autoKey = d; const nd = nextDay(cls), wd = wdOfIso(nd); if (!Q.some(q => Number(q.d) === wd)) return;   // no request for that day: leave it for her
-  useNext(cls, nd, "\u{1F3B5} Tomorrow\u2019s song is loaded from the requests. Add its link!", true);
+  useNext(cls, nd, "\u{1F3B5} Tomorrow\u2019s song is loaded from the line-up.", true);
 }
 function useNext(cls, dayId, msg, auto) {
   const Q = songQ(cls); if (!Q.length) return; const wd = wdOfIso(dayId);
   let i = Q.findIndex(q => Number(q.d) === wd); if (i < 0 && !auto) i = Q.findIndex(q => !Number(q.d)); if (i < 0) return C.flash && C.flash("\u{1F3B5} No " + catName(wd) + " songs in the line-up yet. Type one in the Music card and Save.");
   const q = Q.splice(i, 1)[0], M = Object.assign({}, music(cls));
-  Object.assign(M, { song: q.song || "", artist: q.artist || "", by: q.by || "", link: "", id: dayId + "-" + nid(), q, mine: false });
+  Object.assign(M, { song: q.song || "", artist: q.artist || "", by: q.by || "", link: q.link || "", id: dayId + "-" + nid(), q, mine: false });
   return C.save({ "mmx.music": M, "mmx.songQ": Q }, msg);
 }
 function musicCard(cls, students, pics, live) {
@@ -323,7 +325,7 @@ if (typeof document !== "undefined") {
     if (a === "msave" || a === "mnew") { const was = music(C.cls), wasDay = String(was.id || "").slice(0, 10), pd = prepIso(C.cls); words();
       const changed = M.song !== (was.song || "") || M.artist !== (was.artist || ""), up = {};
       if (a === "mnew" || !M.id || wasDay < pd || changed && wasDay !== pd) M.id = pd + "-" + nid();
-      if (changed) { M.mine = true; if (was.q && was.q.song) { const Q = songQ(C.cls); const k = Q.findIndex(z => (Number(z.d) || 0) === (Number(was.q.d) || 0)); Q.splice(k < 0 ? Q.length : k, 0, was.q); up["mmx.songQ"] = Q; } delete M.q; }
+      if (changed) { M.mine = true; if (was.q && M.link === (was.link || "")) M.link = ""; if (was.q && was.q.song) { const Q = songQ(C.cls); const k = Q.findIndex(z => (Number(z.d) || 0) === (Number(was.q.d) || 0)); Q.splice(k < 0 ? Q.length : k, 0, was.q); up["mmx.songQ"] = Q; } delete M.q; }
       up["mmx.music"] = M; const dl = String(M.id).slice(0, 10);
       return C.save(up, "\u{1F3B5} Saved for " + (dl === azToday() ? "today" : WD[wdOfIso(dl)]) + (changed && was.q && was.q.song ? ". \u201C" + was.q.song + "\u201D went back to the top of its day." : ".")); }
     if (a === "wnotext") return C.save({ "mmx.warm.noText": !!b.checked }, b.checked ? "\u{1F64B} The question comes from your background picture." : "\u{1F64B} Your typed question is back.");
@@ -333,7 +335,8 @@ if (typeof document !== "undefined") {
       if (a === "sno") return C.save({ "mmx.songSeen": seen }, "\u2716 Request removed (the student won\u2019t see that).");
       return C.save({ "mmx.songSeen": seen, "mmx.songQ": songQ(C.cls).concat([{ song: String(x.songReq.song).slice(0, 60), artist: String(x.songReq.artist || "").slice(0, 60), by: firstName(x), sid: x.id, d: Number(x.songReq.d) || 0 }]) }, "\u2705 Added to the line-up."); }
     if (a === "squp" || a === "sqdown" || a === "sqdel") { const Q = songQ(C.cls), i = Number(x); if (a === "sqdel") Q.splice(i, 1); else { const d = Number((Q[i] || {}).d) || 0, same = Q.map((z, k) => [z, k]).filter(([z]) => (Number(z.d) || 0) === d).map(([, k]) => k), at = same.indexOf(i), j = same[a === "squp" ? at - 1 : at + 1]; if (j == null) return; [Q[i], Q[j]] = [Q[j], Q[i]]; } return C.save({ "mmx.songQ": Q }); }
-    if (a === "sqmine") { const song = val("#sqSong"); if (!song) return C.flash && C.flash("Type a song name first."); return C.save({ "mmx.songQ": songQ(C.cls).concat([{ song: song.slice(0, 60), artist: val("#sqArtist").slice(0, 60), by: val("#sqBy").slice(0, 40), d: Number(val("#sqCat")) || 0 }]) }, "\u2795 Added to the line-up."); }
+    if (a === "sqmine") { const song = val("#sqSong"); if (!song) return C.flash && C.flash("Type a song name first."); return C.save({ "mmx.songQ": songQ(C.cls).concat([{ song: song.slice(0, 60), artist: val("#sqArtist").slice(0, 60), by: val("#sqBy").slice(0, 40), d: Number(val("#sqCat")) || 0, link: fixLink(val("#sqLink")) }]) }, "\u2795 Added to the line-up."); }
+    if (a === "sqlink") { const Q = songQ(C.cls), i = Number(x); if (!Q[i]) return; Q[i] = Object.assign({}, Q[i], { link: fixLink(val("#sql-" + i)) }); return C.save({ "mmx.songQ": Q }, Q[i].link ? "\u{1F517} Link saved for \u201C" + Q[i].song + "\u201D." : "Link removed."); }
     if (a === "snext") return useNext(C.cls, prepIso(C.cls), "\u{1F3B5} Next song loaded. Add its link!");
     if (a === "ptsave") { const t = {}; document.querySelectorAll("[data-mxpt]").forEach(e => { t[e.dataset.mxpt] = String(e.value || "").trim().slice(0, 40); }); return C.save({ "mmx.pmThemes": t }, "\u{1F3AC} Afternoon themes saved."); }
     if (a === "wkdel") { if (C.removeWeek) await C.removeWeek("wk-" + x); return C.flash && C.flash("Picture removed."); }

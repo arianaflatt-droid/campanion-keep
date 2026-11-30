@@ -6482,3 +6482,4 @@ img.phxrise{ display:block; width:190px; height:auto; margin:-40px auto 4px; fil
 .mxwslot.has{ border-style:solid; border-color:#7A3CFF; } .mxwslot.has span{ background:rgba(255,255,255,.85); border-radius:6px; padding:0 4px; } .mxwslot span:empty{ display:none; }
 .mxwx{ position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:0; background:#E0442E; color:#fff; font-size:10px; cursor:pointer; padding:0; }
 .mxpmday summary{ font-size:14px; } .mxpmday.on > summary{ color:#7A3CC0; } .mxpmweek > b{ display:block; margin-bottom:4px; }
+.songrow input.sqlink{ flex:0 1 200px; min-width:120px; font-size:12px; padding:4px 8px; } .songrow input.sqlink.has{ border-color:#2A9D5C; background:#EFFFF4; }
