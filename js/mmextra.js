@@ -11,10 +11,10 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261130w";
-import { wcOn, wcPage } from "./wcup.js?v=20261130w";
-import { esc } from "./game.js?v=20261130w";
-import { azToday } from "./collect.js?v=20261130w";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261130z";
+import { wcOn, wcPage } from "./wcup.js?v=20261130z";
+import { esc } from "./game.js?v=20261130z";
+import { azToday } from "./collect.js?v=20261130z";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -41,8 +41,15 @@ export const slidesOf = cls => (mx(cls).slides || []).filter(s => s && s.id);
 const rawVids = (cls, k) => ((mx(cls).vid || {})[k] || []).filter(v => v && v.url);
 // 📅 Nov 30: afternoon videos can be set for each weekday (vid.pm1 … vid.pm5); a day with none uses the every-day list (vid.pm)
 export const videosOf = (cls, k) => { if (k === "pm") { const d = rawVids(cls, "pm" + wdNow()); return d.length ? d : rawVids(cls, "pm"); } return rawVids(cls, k); };
-export const WEEK_PIC_IDS = [1, 2, 3, 4, 5].flatMap(d => ["wk-q-" + d, "wk-a-" + d]);
-const warmBg = (cls, pics) => (pics && (pics["wk-q-" + warmWd(cls)] || pics["mx-warm"])) || "";
+export const WEEK_PIC_IDS = [1, 2, 3, 4, 5].flatMap(d => ["wk-q-" + d, "wk-c2-" + d, "wk-c3-" + d, "wk-a-" + d]);
+// 🔎 Nov 30: One-guess days show up to 3 clue pictures one at a time (cls.mmx.warm.pi = { d: day, i: 0–2 }), then Reveal shows the 4th (the answer)
+const clueIds = d => ["wk-q-" + d, "wk-c2-" + d, "wk-c3-" + d];
+const clueList = (cls, pics) => { const d = warmWd(cls); return clueIds(d).map(k => pics && pics[k]).filter(Boolean); };
+export const warmPicI = cls => { const p = (mx(cls).warm || {}).pi; return p && p.d === warmDay(cls) ? Number(p.i) || 0 : 0; };
+// ✏️ Nov 30: a sentence with a blank for fill-in-the-blank days, typed ahead for each weekday (cls.mmx.warm.s[1..5]); students see it on their screens
+export const warmSentence = (cls, d) => String((((mx(cls).warm || {}).s || {})[d || warmWd(cls)]) || "");
+const blankHTML = t => esc(t).replace(/_{2,}|\[blank\]/gi, '<span class="mxblank">______</span>');
+const warmBg = (cls, pics) => { if (warmKind(cls) === "guess") { const L = clueList(cls, pics); if (L.length) return L[Math.min(warmPicI(cls), L.length - 1)]; } return (pics && (pics["wk-q-" + warmWd(cls)] || pics["mx-warm"])) || ""; };
 const warmAns = (cls, pics) => (pics && (pics["wk-a-" + warmWd(cls)] || pics["mx-warmans"])) || "";
 const nm = s => String(s.name || s.fullName || "?");
 
@@ -125,7 +132,8 @@ export function mxScreen(step, cls, students, pics) {
     if (warmRevealed(cls)) return '<div class="mxscreen mxwarmscr mxreveal' + (abg ? " hasbg fit" : "") + '"' + (abg ? ' style="background-image:url(' + abg + ')"' : "") + '>' + (abg ? "" : '<div class="mxwtop"><span class="mxwtag">\u{1F440} THE ANSWER</span>' + (q ? "<h1>" + esc(q) + "</h1>" : "") + '<p>Add an answer picture in the Warm-up card.</p></div>') + "</div>";
     // 🙋 Nov 30: the instructions sit in a banner across the TOP; the background picture is the question
     const ins = K === "zoom" ? "\u{1F4AC} Answer in our Zoom chat!" : K === "blank" ? "\u270F\uFE0F Fill in the blank on your screen!" : K === "guess" ? "\u{1F914} One guess each, on your screen!" : "\u{1F600} Send an emoji or a few words from your screen!";
-    const top = '<div class="mxwins"><span class="mxwtag">\u{1F64B} WARM-UP \u00b7 ' + WD[warmWd(cls)] + "</span><b>" + ins + "</b>" + (K === "zoom" ? "" : '<span class="mxwn">' + A.length + "</span>") + "</div>";
+    const nClue = K === "guess" ? clueList(cls, pics).length : 0;
+    const top = '<div class="mxwins"><span class="mxwtag">\u{1F64B} WARM-UP \u00b7 ' + WD[warmWd(cls)] + "</span><b>" + ins + "</b>" + (nClue > 1 ? '<span class="mxwclue">Clue ' + (Math.min(warmPicI(cls), nClue - 1) + 1) + " of " + nClue + "</span>" : "") + (K === "zoom" ? "" : '<span class="mxwn">' + A.length + "</span>") + "</div>";
     const main = '<div class="mxwmain">' + (wbg ? "" : q ? '<div class="mxwtop"><h1>' + esc(q) + "</h1></div>" : '<div class="mxwtop"><p>Add your warm-up background picture on the console.</p></div>') + "</div>";
     if (K === "zoom") return '<div class="mxscreen mxwarmscr mxtopins' + (wbg ? " hasbg fit" : "") + '"' + (wbg ? ' style="background-image:url(' + wbg + ')"' : "") + ">" + top + main + "</div>";
     return '<div class="mxscreen mxwarmscr mxsidel mxtopins' + (wbg ? " hasbg fit" : "") + '"' + (wbg ? ' style="background-image:url(' + wbg + ')"' : "") + ">" + top + main +
@@ -240,11 +248,15 @@ function warmCard(cls, students, live, pics) {
     '<div class="mxmgrid"><div class="mxwprev' + (warmBg(cls, pics) ? " hasbg" : "") + '"' + (warmBg(cls, pics) ? ' style="background-image:url(' + warmBg(cls, pics) + ')"' : "") + '><span class="mxwtag">\u{1F64B} WARM-UP \u00b7 ' + WD[warmWd(cls)] + (warmDay(cls) !== azToday() ? " (next)" : "") + "</span>" + (warmBg(cls, pics) ? "" : "<b>Add " + WD[warmWd(cls)] + "\u2019s picture below</b>") + "</div>" +
     '<div class="mxform"><p class="small muted" style="margin:0;">Your picture is the question (students see it on the big screen).</p>' +
       '<div class="mxreveal-ctl"><b>\u{1F440} Answer reveal</b> <span class="small muted">Show the question first, then tap Reveal to put ' + WD[warmWd(cls)] + '\u2019s answer picture on the big screen.</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px;">' +
-      (warmRevealed(cls) ? '<button class="btn small ghost" data-mx="wunreveal">\u21A9\uFE0F Back to the question</button>' : '<button class="btn small gold" data-mx="wreveal"' + (warmAns(cls, pics) ? "" : " disabled") + '>\u{1F440} Reveal the answer</button>') + "</div></div></div></div>" +
+      (warmKind(cls) === "guess" && clueList(cls, pics).length > 1 && !warmRevealed(cls) ? (() => { const n = clueList(cls, pics).length, i = Math.min(warmPicI(cls), n - 1);
+        return '<button class="btn small ghost" data-mx="wclue:' + (i - 1) + '"' + (i ? "" : " disabled") + '>\u25C0 Back</button><span class="mxcluen">Clue ' + (i + 1) + " of " + n + '</span><button class="btn small" data-mx="wclue:' + (i + 1) + '"' + (i < n - 1 ? "" : " disabled") + ">Next clue \u25B6</button>"; })() : "") +
+      (warmRevealed(cls) ? '<button class="btn small ghost" data-mx="wunreveal">\u21A9\uFE0F Back to the question</button>' : '<button class="btn small gold" data-mx="wreveal"' + (warmAns(cls, pics) ? "" : " disabled") + ">\u{1F440} Reveal the answer" + (warmKind(cls) === "guess" ? " (picture 4)" : "") + "</button>") + "</div></div></div></div>" +
     // 📅 the whole week at once: a question picture + (optional) answer picture for each day
     '<div class="mxweek"><b>\u{1F4C5} This week\u2019s warm-ups</b> <small class="muted">add the whole week at once · each day keeps its pictures until you change them</small><div class="mxwgrid">' + [1, 2, 3, 4, 5].map(d => { const q = pics && pics["wk-q-" + d], an = pics && pics["wk-a-" + d], on = d === warmWd(cls);
       const slot = (k, img, lab) => '<label class="mxwslot' + (img ? " has" : "") + '"' + (img ? ' style="background-image:url(' + img + ')"' : "") + '><span>' + (img ? "" : "\u2795 ") + lab + '</span><input type="file" accept="image/*" data-mxwk="' + k + "-" + d + '" hidden></label>' + (img ? '<button class="mxwx" data-mx="wkdel:' + k + "-" + d + '" title="Remove">\u2716</button>' : "");
-      return '<div class="mxwday' + (on ? " on" : "") + '"><b>' + WD[d] + '</b><small>' + esc(WKINDS[warmKind(cls, d)] || "") + '</small><div class="mxwpair"><div class="mxwcell">' + slot("q", q, "Question") + '</div><div class="mxwcell">' + slot("a", an, "Answer") + "</div></div></div>"; }).join("") + "</div></div>";
+      return '<div class="mxwday' + (on ? " on" : "") + '"><b>' + WD[d] + '</b><small>' + esc(WKINDS[warmKind(cls, d)] || "") + '</small>' + (warmKind(cls, d) === "guess" ? '<div class="mxwpair four">' + [["q", "Picture 1"], ["c2", "Picture 2"], ["c3", "Picture 3"], ["a", "4 = Answer"]].map(([k, lab]) => '<div class="mxwcell">' + slot(k, pics && pics["wk-" + k + "-" + d], lab) + "</div>").join("") + "</div>"
+          : '<div class="mxwpair"><div class="mxwcell">' + slot("q", q, "Question") + '</div><div class="mxwcell">' + slot("a", an, "Answer") + "</div></div>") +
+        (warmKind(cls, d) === "blank" ? '<textarea class="mxin mxsentin" data-mxsent="' + d + '" maxlength="160" rows="2" placeholder="Sentence for students, use ___ for the blank">' + esc(warmSentence(cls, d)) + '</textarea><button class="btn small" data-mx="wsent:' + d + '">\u{1F4BE} Save sentence</button>' : "") + "</div>"; }).join("") + "</div></div>";
   h += A.length ? '<div class="mxans">' + A.map(a => '<button class="mxa' + (a.hid ? " hid" : "") + '" data-mx="whide:' + a.id + '" title="' + (a.hid ? "Hidden. Tap to show it" : "Tap to hide it from the screen") + '"><span>' + esc(a.e || "\u{1F4AC}") + "</span><b>" + esc(a.n) + "</b>" + (a.t ? "<i>" + esc(a.t) + "</i>" : "") + "</button>").join("") + "</div>" +
     '<p class="small muted" style="margin:4px 0 0;">Tap an answer to hide it from the student screen (tap again to show it).</p>' : '<p class="small muted">No answers yet. They pop in as students send them.</p>';
   h += '<details class="mxdet"' + (open1 === "warm" ? " open" : "") + ' data-mxdet="warm"><summary>✏️ Change each day’s kind of warm-up</summary>' + [1, 2, 3, 4, 5].map(d => '<label class="mxpl"><b>' + WD[d] + '</b><select class="mxin mxks" data-mxk="' + d + '">' + Object.keys(WKINDS).map(k => '<option value="' + k + '"' + (warmKind(cls, d) === k ? " selected" : "") + ">" + WKINDS[k] + "</option>").join("") + "</select></label>").join("") +
@@ -339,6 +351,8 @@ if (typeof document !== "undefined") {
     if (a === "sqlink") { const Q = songQ(C.cls), i = Number(x); if (!Q[i]) return; Q[i] = Object.assign({}, Q[i], { link: fixLink(val("#sql-" + i)) }); return C.save({ "mmx.songQ": Q }, Q[i].link ? "\u{1F517} Link saved for \u201C" + Q[i].song + "\u201D." : "Link removed."); }
     if (a === "snext") return useNext(C.cls, prepIso(C.cls), "\u{1F3B5} Next song loaded. Add its link!");
     if (a === "ptsave") { const t = {}; document.querySelectorAll("[data-mxpt]").forEach(e => { t[e.dataset.mxpt] = String(e.value || "").trim().slice(0, 40); }); return C.save({ "mmx.pmThemes": t }, "\u{1F3AC} Afternoon themes saved."); }
+    if (a === "wclue") return C.save({ "mmx.warm.pi": { d: warmDay(C.cls), i: Math.max(0, Number(x) || 0) } });
+    if (a === "wsent") { const e = document.querySelector('[data-mxsent="' + x + '"]'); return C.save({ ["mmx.warm.s." + x]: String((e && e.value) || "").trim().slice(0, 160) }, "\u270F\uFE0F " + WD[Number(x)] + "\u2019s sentence saved."); }
     if (a === "wkdel") { if (C.removeWeek) await C.removeWeek("wk-" + x); return C.flash && C.flash("Picture removed."); }
     if (a === "wreveal") return C.save({ "mmx.warm.rv": warmDay(C.cls) }, "\u{1F440} The answer is on the big screen.");
     if (a === "wunreveal") return C.save({ "mmx.warm.rv": "" }, "\u21A9\uFE0F Back to the question.");
@@ -410,7 +424,7 @@ export function mxStudentSync(o) {
     if (K === "zoom") h = '<div class="mxsbox mxswarm">' + whead() + '<div class="mxzoom">\u{1F4AC}</div><h2 style="margin:4px 0;">Answer in our Zoom chat!</h2><p class="mxthanks">Type your answer in the Zoom chat today.</p><button class="btn" data-mxs="close">OK!</button></div>';
     else if (mine && (!draft.edit || K === "guess")) h = '<div class="mxsbox mxswarm">' + whead() + '<div class="mxsent">' + (mine.e ? "<span>" + esc(mine.e) + "</span>" : "") + (mine.t ? "<i>" + esc(mine.t) + "</i>" : "") + '</div><p class="mxthanks">✅ ' + (K === "guess" ? "Your guess is in! (Just 1 guess.)" : "Sent! Look for it on the big screen.") + "</p>" +
       '<div class="row" style="gap:8px;justify-content:center;">' + (K === "guess" ? "" : '<button class="btn ghost" data-mxs="wedit">✏️ Change it</button>') + '<button class="btn" data-mxs="close">Done</button></div></div>';
-    else h = '<div class="mxsbox mxswarm">' + whead() + (K === "emoji" ? '<div class="mxemo">' + EMO.map(e => '<button class="' + (draft.e === e ? "on" : "") + '" data-mxe="' + e + '">' + e + "</button>").join("") + "</div>" : '<p class="mxthanks">' + (K === "blank" ? "\u270F\uFE0F Look at the big screen and fill in the blank!" : "\u{1F914} You get ONE guess. Make it count!") + "</p>") +
+    else h = '<div class="mxsbox mxswarm">' + whead() + (K === "emoji" ? '<div class="mxemo">' + EMO.map(e => '<button class="' + (draft.e === e ? "on" : "") + '" data-mxe="' + e + '">' + e + "</button>").join("") + "</div>" : '<p class="mxthanks">' + (K === "blank" ? (warmSentence(S0.cls) ? "\u270F\uFE0F Fill in the blank:</p><p class=\"mxsent\">" + blankHTML(warmSentence(S0.cls)) : "\u270F\uFE0F Look at the big screen and fill in the blank!") : "\u{1F914} You get ONE guess. Make it count!") + "</p>") +
       '<input id="mxwt" maxlength="60" placeholder="' + (K === "emoji" ? "Pick an emoji, or type a few words" : K === "blank" ? "Type the missing word(s)" : "Type your guess") + '" value="' + esc(draft.t) + '" autocomplete="off"><div class="row" style="gap:8px;justify-content:center;margin-top:10px;"><button class="btn gold" data-mxs="wsend"' + (draft.e || draft.t ? "" : " disabled") + ">\u{1F4E8} " + (K === "guess" ? "Lock in my guess!" : "Send it!") + '</button><button class="btn ghost" data-mxs="close">Later</button></div></div>';
   } else if (step.k === "slide") {
     const s = slidesOf(cls).find(x => x.id === step.sid);

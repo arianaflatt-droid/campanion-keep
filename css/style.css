@@ -6483,3 +6483,7 @@ img.phxrise{ display:block; width:190px; height:auto; margin:-40px auto 4px; fil
 .mxwx{ position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; border:0; background:#E0442E; color:#fff; font-size:10px; cursor:pointer; padding:0; }
 .mxpmday summary{ font-size:14px; } .mxpmday.on > summary{ color:#7A3CC0; } .mxpmweek > b{ display:block; margin-bottom:4px; }
 .songrow input.sqlink{ flex:0 1 200px; min-width:120px; font-size:12px; padding:4px 8px; } .songrow input.sqlink.has{ border-color:#2A9D5C; background:#EFFFF4; }
+textarea.mxsentin{ width:100%; box-sizing:border-box; font:inherit; font-size:12px; resize:vertical; margin-top:4px; }
+.mxsent{ font:800 1.25em/1.35 Lora,serif; text-align:center; margin:6px 0 10px; color:#3B1677; } .mxblank{ display:inline-block; min-width:4em; border-bottom:3px solid #7A3CFF; color:transparent; }
+.mxsbox p.mxsent{ display:block !important; background:#fff; border-radius:16px; padding:10px 14px; } .mxsent .mxblank{ min-width:5em; vertical-align:baseline; }
+.mxwpair.four{ display:grid; grid-template-columns:1fr 1fr; gap:4px; } .mxwclue{ background:#E0442E; color:#fff; border-radius:999px; padding:.05em .6em; font-weight:900; font-size:.7em; } .mxcluen{ font-weight:800; align-self:center; }
