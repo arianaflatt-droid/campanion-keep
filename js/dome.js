@@ -11,11 +11,11 @@
      the Hall of Fame + the Announcements. Dome battles vs her count toward the teacher badges.
    Saved on the student (one save when a battle ends): dome = { b, s:{n:1|2}, t:{wk:used}, w, ws, best, em:{}, ab, aw:[wks], as, asb, av, aWins }
    and the rewards in the same write (planet.dust, doorEggs, eggBoost, legendaryPulls, outfits, roomOwned, coll + collTouch). */
-import { esc, weekKey } from "./game.js?v=20261130r";
-import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261130r";
-import { CREATURES } from "./creatures.js?v=20261130r";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261130r";
-import { domeVaultLeft } from "./teachbattle.js?v=20261130r";
+import { esc, weekKey } from "./game.js?v=20261130t";
+import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261130t";
+import { CREATURES } from "./creatures.js?v=20261130t";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261130t";
+import { domeVaultLeft } from "./teachbattle.js?v=20261130t";
 
 const D = "assets/planet/dome/", BG = "assets/badges/";
 export const TICKET_XP = 30;

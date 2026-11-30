@@ -7,8 +7,8 @@
    Data: the console reads the shared Google Sheet (gviz CSV, public link) and saves only the daily numbers on the class doc:
    cls.wcup = { at, d: { "2026-12-01": { Kennedy: [roster, fullAMPM, at120, schoolXP, weekendXP] } } }  (one write when they change).
    Everything else (scores, seeds, bracket, champion) is worked out on each screen from those numbers. */
-import { esc } from "./game.js?v=20261130r";
-import { azToday } from "./collect.js?v=20261130r";
+import { esc } from "./game.js?v=20261130t";
+import { azToday } from "./collect.js?v=20261130t";
 
 export const WC_SHEET = "1Nm8huiKnOxO85wgn6qhlim0jEWX6k_n3FqSMMVVEkaE";
 export const WC_CLASSES = ["Kennedy", "Kameryn", "Ariana", "Kristen", "Hasina", "Katy", "Erica", "Paola"];
@@ -143,16 +143,16 @@ const alive = (st, c) => { let L = 0; Object.values(st.br).forEach(m => { if (m.
 // 🎙️ Commander JP calls the Cup (it's his competition)
 function jpSays(st, d, today, last) {
   const vs = m => (m.list || [m.a, m.b]).filter(c => c && c !== WC_ME).join(" and ");
-  if (st.champ === WC_ME) return ["WE ARE THE WINTER CUP CHAMPIONS!", "Ms. Ariana’s class takes the whole thing! I’m SO proud of you!"];
+  if (st.champ === WC_ME) return ["ARIANA’S CLASS WINS THE WINTER CUP!", "Ms. Ariana’s class takes the whole thing! I’m SO proud of you!"];
   if (st.champ) return [esc(st.champ) + "’s class wins the Winter Cup!", "What a championship! Thank you for every 120 and every on-time morning."];
   if (d < "2026-12-01") return ["Welcome to MY Winter Class Cup!", "Every class in Unbound plays. Show up, hit 120 XP and earn XP together!"];
   const L = st.seeds ? alive(st, WC_ME) : 0, lw = winnerOf(last), out = [];
-  if (st.seeds && L >= 2) return ["Our championship run is over… for now.", "Hold your heads high! Keep hitting 120 and grabbing daily shout-outs."];
-  if (last && last.ready) out.push(lw === WC_ME ? "WHAT A WIN! We took " + (+last.pts[WC_ME].toFixed(1)) + " of " + (last.list || [1, 1]).length * 2 + " points!" : "Tough one yesterday. Every day starts fresh!");
-  if (today && (today.list || [today.a, today.b]).every(Boolean)) out.push("Today: us vs " + esc(vs(today)) + ". " + (st.seeds && L === 1 ? "One more loss and we’re out. Let’s GO!" : "Show up for AM + PM and hit 120 XP!"));
-  else if (st.seeds && d <= "2026-12-16") out.push("No match for us today, but every 120 still counts!");
+  if (st.seeds && L >= 2) return ["Ariana’s championship run is over… for now.", "Hold your heads high! Keep hitting 120 and grabbing daily shout-outs."];
+  if (last && last.ready) out.push(lw === WC_ME ? "WHAT A WIN! Ariana took " + (+last.pts[WC_ME].toFixed(1)) + " of " + (last.list || [1, 1]).length * 2 + " points!" : "Tough one yesterday. Every day starts fresh!");
+  if (today && (today.list || [today.a, today.b]).every(Boolean)) out.push("Today: Ariana vs " + esc(vs(today)) + ". " + (st.seeds && L === 1 ? "One more loss and Ariana is out. Let’s GO!" : "Show up for AM + PM and hit 120 XP!"));
+  else if (st.seeds && d <= "2026-12-16") out.push("No match for Ariana today, but every 120 still counts!");
   if (!out.length) out.push("Seeding days: every class plays every day!");
-  if (out.length < 2) out.push(st.seeds ? "We’re the #" + (st.seeds.indexOf(WC_ME) + 1) + " seed. One loss is NOT the end!" : "Most points after 5 days gets the best seed!");
+  if (out.length < 2) out.push(st.seeds ? "Ariana is the #" + (st.seeds.indexOf(WC_ME) + 1) + " seed. One loss is NOT the end!" : "Most points after 5 days gets the best seed!");
   return out;
 }
 // a match, simply: each class is a column with big points; each category shows who won it
@@ -164,7 +164,8 @@ function bigMatch(m, title, screen) {
   return '<div class="wcbox' + (m.ready ? " done" : "") + '">' + head + '<div class="wcteams n' + list.length + '">' + list.map((c, i) => {
       const x = m.ready ? m.S.find(y => y.c === c) : null;
       return (i ? '<div class="wcvsx">VS</div>' : "") + '<div class="wcteam' + (c === WC_ME ? " me" : "") + (m.ready && c === w ? " win" : "") + '">' + (m.ready && c === w ? '<span class="wccrown">\u{1F451}</span>' : "") +
-        "<b>" + esc(c) + "</b>" + (m.ready ? '<div class="wcpts">' + (+m.pts[c].toFixed(1)) + "<small>pts</small></div>" + CATS.map(([k, , f]) => '<div class="wccat' + (m.cat[c][k] >= 2 ? " top" : "") + '">' + pic(CATIC[k][0], "", CATIC[k][1], "wcic") + '<em class="wccl">' + CATIC[k][2] + "</em><span>" + f(x.s) + "</span></div>").join("") : "") + "</div>"; }).join("") + "</div>" +
+        "<b>" + esc(c) + "</b>" + (m.ready ? '<div class="wcpts"><span>' + (+m.pts[c].toFixed(1)) + "</span><small>points</small></div>" + CATS.map(([k, , f]) => { const mxv = Math.max(1, ...list.map(cc => { const y = m.S.find(z => z.c === cc); return y ? Number(y.s[k]) || 0 : 0; })), pc = k === "xp" ? (Number(x.s.xp) || 0) / mxv * 100 : Math.min(100, Number(x.s[k]) || 0);
+          return '<div class="wccat' + (m.cat[c][k] >= 2 ? " top" : "") + '"><i class="wcfill" style="width:' + pc.toFixed(1) + '%"></i>' + pic(CATIC[k][0], "", CATIC[k][1], "wcic") + '<em class="wccl">' + CATIC[k][2] + "</em><span>" + f(x.s) + "</span></div>"; }).join("") : "") + "</div>"; }).join("") + "</div>" +
     (m.ready ? "" : '<p class="wchint">❄️ The score comes in tomorrow morning.</p>') + "</div>";
 }
 function pathHTML(st) {   // our road through the bracket, in plain words
@@ -181,14 +182,14 @@ export function wcPage(cls, students, opt) {
   const say = jpSays(st, d, today, last), cheer = (last && winnerOf(last) === WC_ME) || st.champ === WC_ME;
   let h = '<div class="wcpage' + (opt.screen ? " screen" : "") + '">' + snow(opt.screen ? 46 : 30) +
     '<div class="wctop">' + '<div class="wctitlebox">' + pic("wc-title", "", "", "wctitle") + '<div class="wctitletxt"><small>UNBOUND · DEC 1–16</small><h1>Winter Class Cup</h1></div></div>' +
-    '<div class="wcseed">' + pic("wc-trophy", "", "\u{1F3C6}", "wctrophy") + "<span><small>" + (st.seeds ? "OUR SEED" : seed ? "WE’RE IN" : "OUR CLASS") + "</small><b>" + (seed ? "#" + seed : "Ariana") + "</b></span></div></div>" +
+    '<div class="wcseed">' + pic("wc-trophy", "", "\u{1F3C6}", "wctrophy") + "<span><small>" + (st.seeds ? "ARIANA’S SEED" : seed ? "ARIANA’S RANK" : "OUR CLASS") + "</small><b>" + (seed ? "#" + seed : "Ariana") + "</b></span></div></div>" +
     '<div class="wcjp">' + pic(cheer ? "jp-announcer-cheer" : "jp-announcer", "Commander JP", "assets/planet/dome/" + (cheer ? "jp-cheer" : "jp-battle") + ".webp", "wcjpimg") +
     '<div class="wcbubble"><small>\u{1F399}️ COMMANDER JP</small>' + say.map((t, i) => "<p" + (i ? "" : ' class="lead"') + ">" + t + "</p>").join("") + "</div></div>";
   if (st.champ) h += '<div class="wcpodium"><div class="p2">' + pic("wc-medal-2", "", "\u{1F948}", "wcmedal") + "<b>" + esc(st.second || "") + '</b></div><div class="p1">' + pic("wc-medal-1", "", "\u{1F947}", "wcmedal") + "<b>" + esc(st.champ) + '</b></div><div class="p3">' + pic("wc-medal-3", "", "\u{1F949}", "wcmedal") + "<b>" + esc(st.third || "") + "</b></div></div>";
   if (today && !st.champ) h += bigMatch(today, "\u{1F3D2} TODAY’S MATCH", opt.screen) +
-    (di >= 0 ? '<div class="wclive"><b>' + pic("ic-120", "", "⭐", "wcic") + " Today so far: " + hit + " of " + kids.length + " of us at " + goal + ' XP</b><span><i style="width:' + (kids.length ? hit / kids.length * 100 : 0).toFixed(1) + '%"></i></span></div>' : "");
-  if (last) h += bigMatch(last, winnerOf(last) === WC_ME ? "\u{1F389} WE WON OUR LAST MATCH!" : "LAST MATCH", opt.screen);
-  if (st.seeds) h += '<div class="wcbox"><div class="wch2">\u{1F5FA}️ OUR ROAD TO THE CUP<small>first loss = comeback bracket · second loss = out</small></div>' + pathHTML(st) +
+    (di >= 0 ? '<div class="wclive"><b>' + pic("ic-120", "", "⭐", "wcic") + " Today so far: " + hit + " of " + kids.length + " in Ariana’s class at " + goal + ' XP</b><span><i style="width:' + (kids.length ? hit / kids.length * 100 : 0).toFixed(1) + '%"></i></span></div>' : "");
+  if (last) h += bigMatch(last, winnerOf(last) === WC_ME ? "\u{1F389} ARIANA WON THE LAST MATCH!" : "LAST MATCH", opt.screen);
+  if (st.seeds) h += '<div class="wcbox"><div class="wch2">\u{1F5FA}️ ARIANA’S ROAD TO THE CUP<small>first loss = comeback bracket · second loss = out</small></div>' + pathHTML(st) +
     (opt.screen ? '<div class="wcbrwrap">' + bracketHTML(st) + "</div>" : '<details class="wcmore"><summary>See the whole bracket</summary>' + bracketHTML(st) + "</details>") + "</div>";
   else h += '<div class="wcbox"><div class="wch2">\u{1F4CA} STANDINGS<small>most points after 5 days = best seed</small></div><div class="wcrank">' + st.table.map((t, i) =>
     '<div class="wcrk' + (t.c === WC_ME ? " me" : "") + '"><span class="n">' + (t.n ? i + 1 : "–") + "</span><b>" + esc(t.c) + "</b><span class=\"p\">" + (+t.pts.toFixed(1)) + " pts</span></div>").join("") + "</div></div>";
@@ -200,7 +201,7 @@ export function wcPage(cls, students, opt) {
 export function wcBanner(cls) {
   if (!wcOn() || !cls) return ""; const st = wcState(cls.wcup), d = azToday(), m = matchOn(st, d, WC_ME);
   const vs = m ? (m.list || [m.a, m.b]).filter(c => c && c !== WC_ME).join(" & ") : "";
-  return '<button class="card wcbanner" data-wc="open">' + snow(10) + pic("wc-trophy", "", "\u{1F3C6}", "wcbcup") + '<img class="wcbjp" src="assets/wcup/jp-announcer.webp" alt="" onerror="this.onerror=null;this.src=\'assets/planet/dome/jp-cheer.webp\'"><span><b>Winter Class Cup</b><small>' + (st.champ ? esc(st.champ) + " won the cup!" : m ? "Today: us vs " + esc(vs || "…") + " · every 120 XP counts!" : headline(st, d)) + '</small></span><span class="wcbgo">See it ➔</span></button>';
+  return '<button class="card wcbanner" data-wc="open">' + snow(10) + pic("wc-trophy", "", "\u{1F3C6}", "wcbcup") + '<img class="wcbjp" src="assets/wcup/jp-announcer.webp" alt="" onerror="this.onerror=null;this.src=\'assets/planet/dome/jp-cheer.webp\'"><span><b>Winter Class Cup</b><small>' + (st.champ ? esc(st.champ) + " won the cup!" : m ? "Today: Ariana vs " + esc(vs || "…") + " · every 120 XP counts!" : headline(st, d)) + '</small></span><span class="wcbgo">See it ➔</span></button>';
 }
 let root = null, ctxS = null;
 export function wcSync(c) { ctxS = c; if (root && c) root.innerHTML = wcPage(c.cls, c.students); }

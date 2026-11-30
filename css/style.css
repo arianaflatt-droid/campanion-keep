@@ -6451,3 +6451,25 @@ img.phxrise{ display:block; width:190px; height:auto; margin:-40px auto 4px; fil
 .bparty-box{ overflow:visible !important; }
 .bdayover .bdaybox::after{ content:""; position:absolute; left:50%; top:45%; width:900px; height:900px; margin:-450px 0 0 -450px; z-index:-2; pointer-events:none; background:url(../assets/ui/popup/popup-burst.webp) center/contain no-repeat; animation:bpSpin 40s linear infinite; opacity:.9; }
 .bparty-box h2, .bdaybox h2{ color:#7A3CC0; }
+/* 🖼️ Nov 30: projector pop-ups (badges, attacks, Phoenix Feather, prizes) on the gold card with the star burst */
+.party.fancy{ background:transparent; color:#4A2A00; box-shadow:none; padding:34px 46px; gap:18px; max-width:min(860px, calc(100vw - 32px)); min-width:min(560px, calc(100vw - 32px)); isolation:isolate; }
+.party.fancy::before{ content:""; position:absolute; inset:0; z-index:-1; border:46px solid transparent; border-image:url(../assets/ui/popup/popup-card.webp) 170 fill / 46px stretch; filter:drop-shadow(0 14px 30px rgba(0,0,0,.45)); }
+.party.fancy .pburst{ position:absolute; left:50%; top:50%; width:520px; height:520px; margin:-260px 0 0 -260px; z-index:-2; background:url(../assets/ui/popup/popup-burst.webp) center/contain no-repeat; animation:bpSpin 30s linear infinite; opacity:.85; }
+.party.fancy img.pe{ width:78px; height:78px; object-fit:contain; flex:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.party.fancy span.pe{ font-size:54px; }
+.party.fancy .ptx{ flex:1; text-align:center; } .party.fancy .pt{ color:#5A2D91; font-size:clamp(20px,2.6vw,30px); } .party.fancy .ps{ color:#8A5A10; opacity:1; font-weight:700; font-size:13px; }
+/* ❄️ Nov 30: nicer match numbers: a filled bar for each category (gold = won it), points in a gold medallion */
+.wccat{ position:relative; overflow:hidden; isolation:isolate; padding:8px 12px !important; border-radius:12px; background:rgba(255,255,255,.08) !important; border:2px solid rgba(255,255,255,.12); margin-top:6px; }
+.wccat .wcfill{ position:absolute; left:0; top:0; bottom:0; z-index:-1; border-radius:10px; background:url(../assets/ui/ck/fill-blue.webp) left center/auto 100% repeat-x, linear-gradient(90deg,#3E8EE0,#7CC4FF); opacity:.42; transition:width .8s ease; }
+.wccat.top{ border-color:#FFD34D; background:rgba(255,211,77,.12) !important; color:#fff; } .wccat.top .wcfill{ background:url(../assets/ui/ck/fill-gold.webp) left center/auto 100% repeat-x, linear-gradient(90deg,#E0A21C,#FFE38A); opacity:.62; }
+.wccat.top::after{ content:"\2713"; position:relative; z-index:1; color:#FFE38A; text-shadow:0 1px 2px rgba(0,0,0,.5); font-weight:900; }
+.wccat > span{ text-shadow:0 1px 3px rgba(0,0,0,.6); font-size:1.08em; } .wccat .wccl{ text-shadow:0 1px 3px rgba(0,0,0,.6); color:#fff !important; }
+.wcpts{ display:flex; flex-direction:column; align-items:center; justify-content:center; width:96px; height:96px; margin:6px auto 8px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFF6C8,#FFD34D 45%,#C98A10); box-shadow:0 4px 0 #8A5A00, 0 0 18px rgba(255,211,77,.55); border:3px solid #FFF3B8; }
+.wcpts > span{ font:900 40px/1 "Bricolage Grotesque",sans-serif; color:#5A3A00; } .wcpts small{ font:800 11px/1 Karla,sans-serif !important; color:#7A5000 !important; letter-spacing:.08em; text-transform:uppercase; margin:0 !important; }
+.wcteam:not(.win) .wcpts{ background:radial-gradient(circle at 35% 30%,#FFFFFF,#CFE6FF 50%,#7CA8D8); box-shadow:0 4px 0 #3E6B9A; border-color:#EAF6FF; } .wcteam:not(.win) .wcpts > span{ color:#123271; } .wcteam:not(.win) .wcpts small{ color:#2E5A8A !important; }
+.wcpage.screen .wcpts{ width:120px; height:120px; } .wcpage.screen .wcpts > span{ font-size:52px; }
+.wclive span{ background:rgba(255,255,255,.12); height:20px !important; } .wclive i{ background:url(../assets/ui/ck/fill-lime.webp) left center/auto 100% repeat-x, linear-gradient(90deg,#8BE04A,#D6FF8A) !important; }
+.wcpage.screen .wctitlebox{ flex-basis:480px; } .wcpage.screen .wcjpimg{ width:130px; } .wcpage.screen .wcjp{ margin:0 0 10px; } .wcpage.screen .wcbubble{ margin-bottom:12px; padding:10px 18px; }
+.wcpage.screen .wcbox{ margin-bottom:10px; padding:10px 14px; } .wcpage.screen .wcpts{ width:96px; height:96px; margin:4px auto 6px; } .wcpage.screen .wcpts > span{ font-size:42px; }
+.songday{ margin:6px 0; } .songday > .songtag{ margin-left:0; font-size:.85em; }

@@ -7,15 +7,15 @@
    The step lives on the class doc (cls.mm = { on, k, i, id }), one small write per step.
    📰 "Pop it open on every screen": cls.newsShow = { id, open } puts the announcements over every student's page until
    she closes it (students can tap "Got it" to close it on their own screen). */
-import { esc, battleOn } from "./game.js?v=20261130r";
-import { soloOn } from "./solobrew.js?v=20261130r";
-import { azToday } from "./collect.js?v=20261130r";
-import { newsPage, shownNews } from "./news.js?v=20261130r";
-import { secretBanner } from "./secret.js?v=20261130r";
-import { p120On, p60On } from "./party.js?v=20261130r";
-import { extraSteps } from "./mmextra.js?v=20261130r";
-import { domeNews } from "./dome.js?v=20261130r";
-import { fsNews } from "./fashion.js?v=20261130r";
+import { esc, battleOn } from "./game.js?v=20261130t";
+import { soloOn } from "./solobrew.js?v=20261130t";
+import { azToday } from "./collect.js?v=20261130t";
+import { newsPage, shownNews } from "./news.js?v=20261130t";
+import { secretBanner } from "./secret.js?v=20261130t";
+import { p120On, p60On } from "./party.js?v=20261130t";
+import { extraSteps } from "./mmextra.js?v=20261130t";
+import { domeNews } from "./dome.js?v=20261130t";
+import { fsNews } from "./fashion.js?v=20261130t";
 
 export const MM_STEPS = {
   am: [
