@@ -14,8 +14,8 @@
 import { esc, weekKey } from "./game.js?v=20261119b";
 import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261119b";
 import { CREATURES } from "./creatures.js?v=20261119b";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261130h";
-import { domeVaultLeft } from "./teachbattle.js?v=20261130h";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261130i";
+import { domeVaultLeft } from "./teachbattle.js?v=20261130i";
 
 const D = "assets/planet/dome/", BG = "assets/badges/";
 export const TICKET_XP = 30;

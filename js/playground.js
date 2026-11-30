@@ -11,7 +11,7 @@
 import { esc } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
 import { freshSt } from "./safari.js?v=20261119b";
-import { NEB, PP, ownedOf, petsOf, nebHTML, nebImg, nebHappy } from "./pets.js?v=20261130h";
+import { NEB, PP, ownedOf, petsOf, nebHTML, nebImg, nebHappy } from "./pets.js?v=20261130i";
 
 export const RECESS_MIN = 10, SAVE_GAP = 3000, SAVE_MAX = 50;
 const EMOTES = [["wave", "\u{1F44B}"], ["love", "\u{1F496}"], ["star", "⭐"], ["lol", "\u{1F604}"], ["music", "\u{1F3B5}"]];

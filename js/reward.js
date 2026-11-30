@@ -6,8 +6,8 @@
    (remembered on this computer: localStorage). Page-only: no saves, no extra reads. */
 import { esc, battleOn, nextAttack, bossState, seasonOf } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
-import { steps } from "./checklist.js?v=20261130h";
-import { artConfetti } from "./confetti.js?v=20261130h";
+import { steps } from "./checklist.js?v=20261130i";
+import { artConfetti } from "./confetti.js?v=20261130i";
 
 // the Checklist steps that are rewards (not chores), and the words for each
 const KINDS = {

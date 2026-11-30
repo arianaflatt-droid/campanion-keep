@@ -6300,3 +6300,6 @@ img.dmmyst{ width:46px; height:46px; object-fit:contain; background:none; border
 .fsvcard{ font-size:clamp(14px,1.3vw,20px); padding:4px; } .fsvcard .fscv{ max-height:24vh; width:auto; max-width:100%; margin:0 auto; } .fsvhint{ margin:2px 0 6px; font:700 15px Karla,sans-serif; color:#5B2A86; }
 .fsvscreen .fsvgrid{ width:100%; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); } .fsvscreen .fsvhead{ width:100%; }
 .fscv{ aspect-ratio:543/843; height:auto; } .fsduck{ min-height:200px; }
+.fsnews.fstheme{ background:linear-gradient(135deg,#FFE1F0,#E9DAFF) !important; border:3px solid #F2B6D6 !important; }
+.fsnews.fstheme img{ width:90px; height:auto; } .fsnews.fstheme small{ display:block; font-weight:800; letter-spacing:.06em; color:#B0347E; }
+.fsnews.fstheme b{ display:block; font:800 26px/1.1 Lora,Georgia,serif; color:#6A2A8A; } .fsnews.fstheme p{ margin:2px 0 0; } .fsthint{ font-size:13px; color:#6A4A7A; }

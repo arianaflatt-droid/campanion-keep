@@ -302,8 +302,11 @@ if (typeof document !== "undefined") {
 
 /* ---------- 👑 Announcements + the console (approve the winner in the Morning setup) ---------- */
 export function fsNews(cls) {
-  const W = cls && cls.fsWin; if (!W || W.wk !== addDays(wkOf(), -7)) return "";
-  fsPaint(); return '<div class="card fsnews">' + lookCv(W.look) + '<div><b>\u{1F451} This week’s Duck Announcer: ' + esc(W.n) + "</b><p>Winner of the <b>" + esc(W.t || "") + "</b> fashion contest!</p></div></div>";
+  const W = cls && cls.fsWin, T = themeOf(cls); let h = "";
+  // 👗 Nov 30 (Ms. Ariana): this week's fashion theme is on Announcements too
+  if (T) h += '<div class="card fsnews fstheme"><img src="' + A + 'designer-duck-cheer.webp" alt=""><div><small>\u{1F457} THIS WEEK\u2019S FASHION THEME</small><b>' + esc(T.t) + "</b>" + (T.tip ? "<p>" + esc(T.tip) + "</p>" : "") + '<p class="fsthint">Design your look in the Fashion Studio on Planet JP. We vote every morning, Tuesday to Friday!</p></div></div>';
+  if (W && W.wk === addDays(wkOf(), -7)) { fsPaint(); h += '<div class="card fsnews">' + lookCv(W.look) + '<div><b>\u{1F451} This week\u2019s Duck Announcer: ' + esc(W.n) + "</b><p>Winner of the <b>" + esc(W.t || "") + "</b> fashion contest!</p></div></div>"; }
+  return h;
 }
 let TC = null;
 export function fsConsole(c) { TC = c; }
