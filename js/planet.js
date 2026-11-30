@@ -9,19 +9,19 @@
    Pictures live in assets/planet/ — until one is uploaded (ART below) the stand-in drawing is used. */
 import { esc, weekKey } from "./game.js?v=20261119b";
 import { azToday, azNow } from "./collect.js?v=20261119b";
-import { axoDay, schoolDayFor } from "./axolotl.js?v=20261121y";
-import { addDays, todayPlan, weekTotal, histWeekTotal } from "./doors.js?v=20261121y";
+import { axoDay, schoolDayFor } from "./axolotl.js?v=20261121z";
+import { addDays, todayPlan, weekTotal, histWeekTotal } from "./doors.js?v=20261121z";
 import { GAMES, gameOfDay, gameByKey, play, preload } from "./spacegames.js?v=20261119b";
-import { setHitCheck, afterOn, PJ_AFTER, PJ_AFTER_END, pjCloseAt, pjAfterAt, pjClock } from "./safari.js?v=20261121y";
-import { ZONES, safariSync, freshSt, albumHTML, filmLeft, pageCount, pageSize, aliensFound, zoneAliens, FREE_FILM, ROLL_COST, shopHTML, netsOf, NETS, netImg, pjWindow, classOpenAll, PJ_LATE, pjBreakDay, pjBreakXP } from "./safari.js?v=20261121y";
+import { setHitCheck, afterOn, PJ_AFTER, PJ_AFTER_END, pjCloseAt, pjAfterAt, pjClock } from "./safari.js?v=20261121z";
+import { ZONES, safariSync, freshSt, albumHTML, filmLeft, pageCount, pageSize, aliensFound, zoneAliens, FREE_FILM, ROLL_COST, shopHTML, netsOf, NETS, netImg, pjWindow, classOpenAll, PJ_LATE, pjBreakDay, pjBreakXP } from "./safari.js?v=20261121z";
 import { cafeHTML } from "./cafe.js?v=20261119b";
 import { shopPageHTML } from "./spaceshop.js?v=20261119b";
 import { hangarHTML } from "./hangar.js?v=20261119b";
-import { stationHTML, stationAdminLine, doubleWaiting } from "./station.js?v=20261121y";
+import { stationHTML, stationAdminLine, doubleWaiting } from "./station.js?v=20261121z";
 import { zooHTML } from "./zoo.js?v=20261119b";
-import { adoptHTML, PP as NEB_PP } from "./pets.js?v=20261121y";
-import { parkHTML } from "./petpark.js?v=20261121y";
-import { missionsHTML, placeBang } from "./missions.js?v=20261121y";
+import { adoptHTML, PP as NEB_PP } from "./pets.js?v=20261121z";
+import { parkHTML } from "./petpark.js?v=20261121z";
+import { missionsHTML, placeBang } from "./missions.js?v=20261121z";
 import { duckImgOf, flameFxOf, trailOf } from "./shop-data.js?v=20261119b";
 
 export const PJ_OPEN = 11 * 60, PJ_CLOSE = 12 * 60 + 55;   // minutes after midnight, Arizona time
@@ -411,10 +411,10 @@ function hubHTML(st, n) {
   return h + "</div></div>";
 }
 import { arianaHTML, arianaToday } from "./ariana.js?v=20261119b";
-import { boardHTML } from "./board.js?v=20261121y";
-import { moonHTML } from "./moon.js?v=20261121y";
-import { salonHTML } from "./salon.js?v=20261121y";
-import { domeHTML } from "./dome.js?v=20261121y";
+import { boardHTML } from "./board.js?v=20261121z";
+import { moonHTML } from "./moon.js?v=20261121z";
+import { salonHTML } from "./salon.js?v=20261121z";
+import { domeHTML } from "./dome.js?v=20261121z";
 // 👽 Nov 12: every Planet JP page gets the hidden Alien Ms. Ariana check at the end
 // ◀ ▶ between the zones (locked zones show how many launches they need)
 function zoneArrows(z, n) {

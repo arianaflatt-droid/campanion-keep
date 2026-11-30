@@ -8,13 +8,13 @@
    📰 "Pop it open on every screen": cls.newsShow = { id, open } puts the announcements over every student's page until
    she closes it (students can tap "Got it" to close it on their own screen). */
 import { esc, battleOn } from "./game.js?v=20261119b";
-import { soloOn } from "./solobrew.js?v=20261121y";
+import { soloOn } from "./solobrew.js?v=20261121z";
 import { azToday } from "./collect.js?v=20261119b";
 import { newsPage, shownNews } from "./news.js?v=20261119b";
-import { secretBanner } from "./secret.js?v=20261121y";
+import { secretBanner } from "./secret.js?v=20261121z";
 import { p120On, p60On } from "./party.js?v=20261119w";
-import { extraSteps } from "./mmextra.js?v=20261121y";
-import { domeNews } from "./dome.js?v=20261121y";
+import { extraSteps } from "./mmextra.js?v=20261121z";
+import { domeNews } from "./dome.js?v=20261121z";
 
 export const MM_STEPS = {
   am: [

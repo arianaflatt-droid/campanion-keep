@@ -6,9 +6,9 @@
    planet.ms = { d: today, c: { missionKey: 1 } }, plus the Stardust (through safari.js planetSave). */
 import { esc } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261121y";
-import { cafeDone, safariDone, zooHas, zooDone } from "./missions.js?v=20261121y";
-import { careDone, hasNebble } from "./petpark.js?v=20261121y";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261121z";
+import { cafeDone, safariDone, zooHas, zooDone } from "./missions.js?v=20261121z";
+import { careDone, hasNebble } from "./petpark.js?v=20261121z";
 
 const B = "assets/planet/board/";
 const plOf = st => (st && st.planet) || {};
