@@ -61,9 +61,10 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261119b";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261119b";
 
 /* ================= state ================= */
-const CONSOLE_V = "nov21z";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "nov30b";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
+let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
 const SCREEN = (() => { try { return new URLSearchParams(location.search).has("screen"); } catch (e) { return false; } })();
 let mode = "boot";           // boot | noconfig | signin | denied | setup | guide | class | battle
 let day = todayIndex();
@@ -324,13 +325,13 @@ else onAuthStateChanged(auth, u => {
 });
 function startConsole() {
   if (SCREEN) return startScreen();
-  unsub.push(watchClass(c => { cls = c; clsLoaded = true; setSeason(c); setTimeout(secretAuto, 0); if (studentsLoaded) { autoSnap(c, students); excuseSoon(); } if (c && !c.weekStart) updateDoc(classRef, { weekStart: dateOfDay(0) }).catch(() => {}); if (c && checkVersion(c, true, v => updateDoc(classRef, { appVersion: v }).catch(() => {}))) return; autoGobble(); lockBadges();
+  unsub.push(watchClass(c => { cls = c; clsLoaded = true; setSeason(c); setTimeout(secretAuto, 0); if (studentsLoaded) { autoSnap(c, students); excuseSoon(); } if (c && !c.weekStart) updateDoc(classRef, { weekStart: dateOfDay(0) }).catch(() => {}); setTimeout(() => autoNewWeek().catch(e => console.error(e)), 1200); if (c && checkVersion(c, true, v => updateDoc(classRef, { appVersion: v }).catch(() => {}))) return; autoGobble(); lockBadges();
     if (c && c.haunt && !c.hauntSince) updateDoc(classRef, { hauntSince: azToday() }).catch(() => {});   // Hexaduck streaks start today if the mode was already on
     if (c && !c.collectorStart) updateDoc(classRef, { collectorStart: (() => { const t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); })() }).catch(() => {}); if (!c) mode = "setup"; else if (mode === "boot" || mode === "setup") mode = "guide"; registerClass(c); detectEvents(); liveRender(); },
     e => flash("Couldn’t load the class — " + e.code)));
   unsub.push(watchBattles(l => { battles = l; G.battles = l; addIds(l, battleRef); closeStale(l); tbSettle(l); lockBadges(); if (ctab === "collector") liveRender(); }, () => {}));
   unsub.push(watchTrades(l => { trades = l; tbSetTrades(l); addIds(l, tradeRef); if (cls) settleTrades(tctx()); if (ctab === "collector") liveRender(); }, () => {}));
-  unsub.push(watchStudents(list => { students = applyDisplayNames(list).sort(byAlpha); studentsLoaded = true; keepLaunchWatch(students, mode === "class" || mode === "battle"); kdDiveWatch(students, cls, mode === "class" || mode === "battle"); try { soloScreenSync(students, cls); } catch (e) {} setTimeout(secretAuto, 0); setTimeout(prizeAuto, 0); setTimeout(autoFinalize, 2500); setTimeout(wsOweFix, 0); autoSnap(cls, students); excuseSoon(); cardSoon(); autoGobble(); detectEvents(); lockBadges(); liveRender(); },
+  unsub.push(watchStudents(list => { students = applyDisplayNames(list).sort(byAlpha); studentsLoaded = true; setTimeout(() => autoNewWeek().catch(e => console.error(e)), 1200); keepLaunchWatch(students, mode === "class" || mode === "battle"); kdDiveWatch(students, cls, mode === "class" || mode === "battle"); try { soloScreenSync(students, cls); } catch (e) {} setTimeout(secretAuto, 0); setTimeout(prizeAuto, 0); setTimeout(autoFinalize, 2500); setTimeout(wsOweFix, 0); autoSnap(cls, students); excuseSoon(); cardSoon(); autoGobble(); detectEvents(); lockBadges(); liveRender(); },
     e => flash("Couldn’t load students — " + e.code)));
   unsub.push(watchCards(l => { G.cards = l; cardSoon(); }, () => {}));
   unsub.push(watchSeats(l => { G.seats = l; if (ctab === "students") liveRender(); }, () => {}));
@@ -713,7 +714,7 @@ function render(force) {
   else if (mode === "denied") h += '<div class="card"><h2>This console is for the teacher</h2><p class="lede" style="margin-top:8px;">' + esc(user && user.email) + ' isn’t a teacher of any class yet. Ask your school’s Companion Keep admin to add you.</p><div class="row" style="margin-top:14px;"><button class="btn ghost" data-act="signOut">Use a different account</button></div></div>';
   else if (mode === "setup") h += viewSetup();
   else if (SCREEN && mode === "class" && mmState(cls) && mmState(cls).step.k === "news") h += mmScreenChip(cls) + mmNewsScreen(cls, students, npics);
-  else if (SCREEN && mode === "class" && mmState(cls) && mxScreen(mmState(cls).step, cls, students, npics)) h += mmScreenChip(cls) + mxScreen(mmState(cls).step, cls, students, npics);   // ☀️ Nov 30: music, warm-up, slides, videos
+  else if (SCREEN && mode === "class" && mmState(cls) && mxScreen(mmState(cls).step, cls, students, npics)) { if (screenPatch(h + mmScreenChip(cls), mmState(cls), mxScreen(mmState(cls).step, cls, students, npics))) return; h += mmScreenChip(cls) + mxScreen(mmState(cls).step, cls, students, npics); }   // ☀️ Nov 30: music, warm-up, slides, videos
   else if (mode === "class") h += (SCREEN ? mmScreenChip(cls) : "") + secretBanner(cls, true) + miniBanner(students, cls) + partyBanner(students, cls) + shoutTicker(students, cls) + keepHTML(cls, students, popIds, badgeShout());
   else if (mode === "battle") h += (SCREEN ? mmScreenChip(cls) : "") + shoutTicker(students, cls) + battleHTML(cls, students, battleFx) + ghost2Card() + (isFrost(cls) ? "" : healControls());
   else {
@@ -743,6 +744,7 @@ function render(force) {
   // Battle on screen: draw only the battle (the console under it has hundreds of creature pictures; redrawing them every replay step made battles lag)
   if (mode === "guide" && ctab === "collector" && cls && battleShowing()) { if (battleScroll == null) battleScroll = scrollY; app.innerHTML = collectorOverlays(tctx()); return; }
   h = teacherize(h);
+  if (SCREEN) { if (h === lastScreenHTML && app.innerHTML) return; lastScreenHTML = h; app.dataset.scr = ""; }   // 📺 Nov 30: the student screen only redraws when something on it changed (it was flashing + closing videos)
   app.innerHTML = h + (mode === "guide" ? '<p class="muted small" style="text-align:center;margin:18px 0 6px;opacity:.6;">Version ' + APP_V + " \u00b7 console " + CONSOLE_V + "</p>" : "") + (mode === "guide" && ctab === "collector" && cls ? collectorOverlays(tctx()) : "");
   if (mode === "guide") try { foldAll(app); } catch (e) {}
   if (mode === "guide") try { mmFocus(); } catch (e) {} else document.body.classList.remove("mmsolo");
@@ -3428,16 +3430,7 @@ document.addEventListener("click", async ev => {
   if (act === "newWeek") {
     if (!busy.confirmNewWeek) { busy.confirmNewWeek = true; render(); return; }
     busy.confirmNewWeek = false; busy.upReport = null;
-    const batch = writeBatch(db);
-    // the Monday the new week starts (today if it's Monday; otherwise the coming Monday), so streaks carry over
-    const t = new Date(azToday() + "T12:00:00Z"), wd = t.getUTCDay(); t.setUTCDate(t.getUTCDate() + (wd === 1 ? 0 : (8 - wd) % 7));
-    batch.update(classRef, { recorded: five(false), finalized: five(false), finalAmt: five(0), finalDied: five(""), weekStart: t.toISOString().slice(0, 10) });
-    const haunt = isHaunt(cls);
-    const wk = t.toISOString().slice(0, 10);
-    students.forEach(s => batch.update(studentRef(s.id), { streakCarry: simulate(s, cls).hitRun, streakWeek: wk,   // keep the streak going into next week
-      status: five(""), xp: five(null), lunchXp: five(null), early: five(false), items: [], equipped: null,
-      attacks: five(false), candyBank: (Number(s.candyBank) || 0) + (eventMode(cls) ? weekCandy(s) : 0) }));
-    try { await batch.commit(); flash("New week started."); } catch (e) { flash("Couldn’t reset — " + e.code); }
+    await startNewWeek(false);
     return;
   }
   if (act === "cancelAssign") { busy.assign = null; render(); return; }
@@ -3460,6 +3453,32 @@ render();
 
 partyTicker(() => cls, () => render());
 
+/* 📺 Nov 30 (Ms. Ariana): the student screen was flashing and closing videos every time anything saved, because the whole page
+   was redrawn. For the music / warm-up / slide / video steps only the parts that changed are updated now: a video (or slide) is
+   never touched while its step is on, and warm-up answers just pop in one at a time (the old ones stay put). */
+function screenPatch(top, S, body) {
+  const app = document.getElementById("app"), key = S.id + ":" + S.i, cur = document.getElementById("scrBody");
+  const set = () => { app.innerHTML = '<div id="scrTop">' + top + '</div><div id="scrBody">' + body + "</div>"; app.dataset.scr = key; app.dataset.body = body; lastScreenHTML = ""; return true; };
+  if (app.dataset.scr !== key || !cur) return set();
+  const tp = document.getElementById("scrTop"); if (tp && tp.innerHTML !== top) tp.innerHTML = top;
+  if (app.dataset.body === body) return true;
+  const t = document.createElement("template"); t.innerHTML = body;
+  const nw = t.content.firstElementChild, old = cur.firstElementChild;
+  if (S.step.k === "warm" && nw && old && nw.className === old.className && nw.getAttribute("style") === old.getAttribute("style")) {
+    const ob = old.querySelector(".mxbubbles"), nb = nw.querySelector(".mxbubbles");
+    [...old.children].forEach((c, i) => { if (c !== ob && nw.children[i] && c.outerHTML !== nw.children[i].outerHTML) c.replaceWith(nw.children[i].cloneNode(true)); });
+    if (ob && nb) {
+      // a bubble = one student's answer; matched by what it says (its color/delay can shift, that's fine)
+      const kOf = c => c.textContent, want = [...nb.children], have = {}; [...ob.children].forEach(c => { have[kOf(c)] = c; });
+      const keep = new Set(want.map(kOf));
+      Object.keys(have).forEach(k => { if (!keep.has(k)) have[k].remove(); });
+      want.forEach(c => { if (!have[kOf(c)]) { const n = c.cloneNode(true); n.style.animationDelay = "0s"; ob.appendChild(n); } });
+    }
+    app.dataset.body = body; return true;
+  }
+  if ((S.step.k === "video" || S.step.k === "slide") && old && nw && old.querySelector("iframe,video,img") && (old.querySelector("iframe,video,img") || {}).outerHTML === (nw.querySelector("iframe,video,img") || {}).outerHTML) { app.dataset.body = body; return true; }
+  cur.innerHTML = body; app.dataset.body = body; return true;
+}
 /* ✅ finalize one day (the button, and Nov 30: automatically the morning after, see autoFinalize) */
 async function finalizeDay(d, auto) {
   const f = finalizePreview(cls, students, d);
@@ -3487,6 +3506,28 @@ async function finalizeDay(d, auto) {
    every earlier school day of this week that isn't finalized yet gets finalized by itself. It skips a day with no XP at all
    (the feed didn't send it), a day off on the calendar, and days you already finalized. cls.autoFinOff = true turns it off. */
 let autoFinBusy = false;
+/* 📅 Start a new week: the Settings button, and (Nov 30, Ms. Ariana) automatically when the console opens in a new week */
+async function startNewWeek(auto) {
+    const batch = writeBatch(db);
+    // the Monday the new week starts (today if it's Monday; otherwise the coming Monday), so streaks carry over
+    const t = new Date(azToday() + "T12:00:00Z"), wd = t.getUTCDay(); t.setUTCDate(t.getUTCDate() + (wd === 1 ? 0 : (8 - wd) % 7));
+    batch.update(classRef, { recorded: five(false), finalized: five(false), finalAmt: five(0), finalDied: five(""), weekStart: t.toISOString().slice(0, 10) });
+    const haunt = isHaunt(cls);
+    const wk = t.toISOString().slice(0, 10);
+    students.forEach(s => batch.update(studentRef(s.id), { streakCarry: simulate(s, cls).hitRun, streakWeek: wk,   // keep the streak going into next week
+      status: five(""), xp: five(null), lunchXp: five(null), early: five(false), items: [], equipped: null,
+      attacks: five(false), candyBank: (Number(s.candyBank) || 0) + (eventMode(cls) ? weekCandy(s) : 0) }));
+    try { await batch.commit(); flash(auto ? "\u{1F4C5} A new week started by itself (it\u2019s a new Monday)." : "New week started."); } catch (e) { flash("Couldn’t reset — " + e.code); }
+}
+let autoWeekBusy = false;
+async function autoNewWeek() {
+  if (autoWeekBusy || !cls || !clsLoaded || !studentsLoaded || SCREEN || cls.autoWeekOff) return;
+  const wk = dateOfDay(0);   // this week's Monday (weekends still belong to the week just finished)
+  if (!cls.weekStart || !(cls.weekStart < wk)) return;
+  autoWeekBusy = true;
+  try { await startNewWeek(true); } catch (e) { console.error(e); }
+  setTimeout(() => { autoWeekBusy = false; }, 5000);
+}
 async function autoFinalize() {
   if (autoFinBusy || !cls || !clsLoaded || !studentsLoaded || cls.autoFinOff || SCREEN || (mode !== "guide" && mode !== "class")) return;
   const t = azNow(); if (t.h * 60 + t.m < 6 * 60 + 30) return;
