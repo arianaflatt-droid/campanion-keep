@@ -8,13 +8,14 @@
    📰 "Pop it open on every screen": cls.newsShow = { id, open } puts the announcements over every student's page until
    she closes it (students can tap "Got it" to close it on their own screen). */
 import { esc, battleOn } from "./game.js?v=20261119b";
-import { soloOn } from "./solobrew.js?v=20261121z";
+import { soloOn } from "./solobrew.js?v=20261130h";
 import { azToday } from "./collect.js?v=20261119b";
 import { newsPage, shownNews } from "./news.js?v=20261119b";
-import { secretBanner } from "./secret.js?v=20261121z";
+import { secretBanner } from "./secret.js?v=20261130h";
 import { p120On, p60On } from "./party.js?v=20261119w";
-import { extraSteps } from "./mmextra.js?v=20261121z";
-import { domeNews } from "./dome.js?v=20261121z";
+import { extraSteps } from "./mmextra.js?v=20261130h";
+import { domeNews } from "./dome.js?v=20261130h";
+import { fsNews } from "./fashion.js?v=20261130h";
 
 export const MM_STEPS = {
   am: [
@@ -99,7 +100,7 @@ export function mmScreenChip(cls) {
   return '<div class="mmchip">\u{1F4FA} ' + (S ? esc(MM_NAME[S.k]) + " · " + S.step.ic + " " + esc(S.step.t) : "Student screen") + "</div>";
 }
 export function mmNewsScreen(cls, students, pics) {
-  return '<div class="mmnews"><h1>\u{1F4F0} Announcements</h1>' + newsPage(null, cls, students, pics, true, secretBanner(cls) + domeNews(cls, students)) + "</div>";   // 🕵️ Secret Students winners at the top
+  return '<div class="mmnews"><h1>\u{1F4F0} Announcements</h1>' + newsPage(null, cls, students, pics, true, secretBanner(cls) + fsNews(cls) + domeNews(cls, students)) + "</div>";   // 🕵️ Secret Students winners at the top
 }
 
 /* ---------- 📰 announcements popped open on every screen ---------- */

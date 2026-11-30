@@ -9,11 +9,11 @@
    which every screen already watches: no new reads. Names shown are display names only (first name + last initial). */
 import { esc, simulate, weekKey } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
-import { addDays, mondayOf } from "./doors.js?v=20261121z";
-import { dailyPool } from "./wheel.js?v=20261121z";
-import { phase } from "./planet.js?v=20261121z";
-import { kdOn, kdUnlocked } from "./kingdom.js?v=20261121z";
-import { artConfetti } from "./confetti.js?v=20261121z";
+import { addDays, mondayOf } from "./doors.js?v=20261130h";
+import { dailyPool } from "./wheel.js?v=20261130h";
+import { phase } from "./planet.js?v=20261130h";
+import { kdOn, kdUnlocked } from "./kingdom.js?v=20261130h";
+import { artConfetti } from "./confetti.js?v=20261130h";
 
 const DUCK = "assets/planet/cafe/chef-duck-cheer.webp", DUCK2 = "assets/planet/moon/mb-duck-cheer.webp", K = "assets/keep/";
 // Nov 29b: each group's picture (the payload only carries the emoji, so map it)

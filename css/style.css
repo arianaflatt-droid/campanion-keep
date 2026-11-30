@@ -6248,3 +6248,55 @@ img.dmmyst{ width:46px; height:46px; object-fit:contain; background:none; border
 
 .dmpass small{ color:#fff; text-shadow:0 1px 2px #000; } .dmbadges b{ text-shadow:0 1px 2px #000; }
 .dmhead .dmtix{ background:linear-gradient(180deg,#4B1E95,#2A0D5E) !important; border:3px solid #E9B949; border-radius:18px; box-shadow:0 0 0 2px #5A2A00, 0 0 14px rgba(255,210,80,.35); padding:8px 14px !important; color:#fff; }
+/* 👗 Duck Fashion Studio (Nov 30) */
+.card.fscard{ background:linear-gradient(rgba(255,240,250,.82),rgba(255,240,250,.82)), url(../assets/fashion/studio-bg.webp) center/cover !important; border:3px solid #E9B949 !important; }
+.fshead{ display:flex; align-items:center; gap:12px; } .fshead > img:first-child{ width:110px; } .fshead h2{ margin:0; font-family:Lora,Georgia,serif; color:#8A2C6B; } .fsdesigner{ width:90px; margin-left:auto; }
+.fstabs{ display:flex; gap:6px; margin:10px 0; } .fstab{ border:2px solid #E3B6D4; background:#fff; border-radius:999px; padding:6px 14px; font-weight:800; cursor:pointer; } .fstab.on{ background:#FF6FB5; color:#fff; border-color:#D94A93; }
+.fsmsg{ background:#FFF4C2; border:2px solid #E9B949; border-radius:12px; padding:6px 10px; font-weight:700; margin-bottom:8px; }
+.fsgrid{ display:grid; grid-template-columns:minmax(260px,380px) 1fr; gap:14px; } @media (max-width:760px){ .fsgrid{ grid-template-columns:1fr; } }
+.fsstage{ display:flex; flex-direction:column; gap:8px; } .fsduck{ position:relative; background:radial-gradient(circle at 50% 40%,#fff,#FBE3F1); border:3px solid #F2B6D6; border-radius:22px; touch-action:none; }
+.fscv{ display:block; width:100%; height:auto; } .fscv.sm{ width:72px; } .fstrim{ position:absolute; cursor:grab; user-select:none; -webkit-user-drag:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.fstrim.on{ outline:2px dashed #D94A93; outline-offset:2px; border-radius:6px; }
+.fsrow{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:4px 0; }
+.fspanel{ background:rgba(255,255,255,.75); border-radius:18px; padding:10px; } .fspanel h4{ margin:10px 0 4px; color:#8A2C6B; }
+.fscats{ display:flex; flex-wrap:wrap; gap:5px; } .fscat{ border:2px solid #E3B6D4; background:#fff; border-radius:12px; padding:4px 8px; font-size:20px; cursor:pointer; display:flex; flex-direction:column; align-items:center; }
+.fscat small{ font-size:11px; font-weight:800; } .fscat.on{ background:#FFE1F0; border-color:#D94A93; }
+.fspieces{ display:grid; grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); gap:6px; margin-top:8px; max-height:240px; overflow:auto; }
+.fspc{ border:2px solid #EBD3E3; background:#fff; border-radius:12px; padding:4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; } .fspc.on{ border-color:#D94A93; box-shadow:0 0 0 3px #FFD1E8; }
+.fspc small{ font-size:10.5px; font-weight:700; line-height:1.1; text-align:center; } .fsth{ width:60px; height:60px; background:#F6E9F2 center/contain no-repeat; border-radius:8px; } .fsnone{ width:60px; height:60px; display:grid; place-items:center; color:#C9A; font-size:26px; }
+.fssec,.fspat{ border:2px solid #E3B6D4; background:#fff; border-radius:999px; padding:4px 10px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+.fssec.on,.fspat.on{ background:#FFE1F0; border-color:#D94A93; } .fssec i{ width:14px; height:14px; border-radius:50%; border:1px solid #0003; }
+.fssw{ display:grid; grid-template-columns:repeat(auto-fill,minmax(28px,1fr)); gap:5px; margin:6px 0; } .fssw button{ height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #0002; cursor:pointer; }
+.fssw button.on{ box-shadow:0 0 0 3px #D94A93; } .fssw.small button{ height:22px; }
+.fstrims{ display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:5px; } .fstrims button{ background:#fff; border:2px solid #EBD3E3; border-radius:10px; padding:3px; cursor:pointer; } .fstrims img{ width:100%; }
+.fspair{ display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:620px; } .fsvote{ background:#fff; border:3px solid #F2B6D6; border-radius:20px; padding:8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:16px; }
+.fsvote:hover{ border-color:#D94A93; transform:translateY(-2px); } .fsq{ font-size:18px; } .fsdone{ text-align:center; } .fsdone img{ width:160px; }
+.fswin{ display:flex; gap:14px; align-items:center; } .fswin .fscv{ width:180px; } .fsnews{ display:flex; gap:12px; align-items:center; } .fsnews .fscv{ width:110px; }
+.fsres{ display:flex; flex-wrap:wrap; gap:10px; } .fsresrow{ display:flex; gap:8px; align-items:center; background:#fff8; border-radius:12px; padding:6px; } .fsresrow span{ display:flex; flex-direction:column; gap:3px; }
+.fstrim{ -webkit-mask-size:100% 100%; mask-size:100% 100%; aspect-ratio:1; } .fstrim img{ width:100%; height:100%; display:block; mix-blend-mode:multiply; pointer-events:none; }
+.fstrim.on{ outline:none; box-shadow:0 0 0 2px #D94A93; }
+/* 🙋 Nov 30: warm-up answers in a column at the side (the background stays clear) */
+.mxwarmscr.mxsidel{ flex-direction:row !important; align-items:stretch; padding:0 !important; overflow:hidden; }
+.mxwarmscr.mxsidel .mxwmain{ flex:1; display:flex; align-items:center; justify-content:center; padding:3vh 2vw; min-width:0; }
+.mxwarmscr.mxsidel.hasbg.fit{ background-position:left center; background-size:auto 100%; background-size:contain; }
+.mxwarmscr.mxsidel.hasbg .mxwmain{ background:none; }
+.mxwside{ width:min(30vw,460px); flex:none; background:rgba(20,8,50,.82); color:#fff; padding:2.4vh 1.2vw; display:flex; flex-direction:column; gap:1vh; overflow:auto; box-shadow:-8px 0 30px rgba(0,0,0,.3); }
+.mxwside h2,.mxwside h3{ margin:0; font:800 clamp(20px,2vw,34px)/1.15 "Bricolage Grotesque",sans-serif; } .mxwside h3{ font-size:clamp(16px,1.5vw,26px); }
+.mxwside p{ margin:0; font:700 clamp(14px,1.3vw,22px) Karla,sans-serif; }
+.mxwside .mxbubbles{ flex-direction:column; flex-wrap:nowrap; align-items:stretch; margin-top:.6vh; gap:8px; }
+.mxwside .mxbub{ padding:8px 12px; color:#2A1A4A; }
+.mxwside.zoom{ align-items:center; justify-content:center; text-align:center; } .mxzoom{ font-size:clamp(60px,8vw,120px); line-height:1; }
+.mxswarm .mxzoom{ font-size:64px; text-align:center; }
+/* 👗 Fashion vote in Morning mode (Nov 30) */
+.fsvscreen{ flex-direction:column; justify-content:flex-start; padding:3vh 3vw; background:radial-gradient(circle at 50% 0%,#FFB3D6,#B06BFF 55%,#3B1677); overflow:auto; color:#fff; }
+.fsvhead{ text-align:center; } .fsvhead h1{ margin:.3em 0 .1em; font:800 clamp(26px,3.6vw,54px)/1.1 "Bricolage Grotesque",sans-serif; text-shadow:0 4px 0 rgba(0,0,0,.25); } .fsvhead p{ margin:0; font:700 clamp(15px,1.6vw,24px) Karla,sans-serif; }
+.fsvgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(11vw,1fr)); gap:1.2vw; margin-top:2.4vh; }
+.fsvcard{ position:relative; background:rgba(255,255,255,.92); border-radius:22px; padding:8px; text-align:center; color:#5B2A86; font:800 20px Karla,sans-serif; box-shadow:0 8px 20px rgba(0,0,0,.25); }
+.fsvcard.champ{ box-shadow:0 0 0 5px #FFD34D, 0 0 30px rgba(255,211,77,.8); } .fsvcrown{ position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:40px; }
+.fsvnone{ font:700 24px Karla,sans-serif; text-align:center; margin-top:10vh; }
+#fsvroot .mxsbox{ max-height:92vh; overflow:auto; } .fsvbox.wide{ width:min(960px,96vw); } .fsvpick{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin:10px 0; }
+.fsvpick .fsvote{ padding:5px; } .fsvone{ width:200px; margin:8px auto; }
+#fsvroot{ position:fixed; inset:0; z-index:9700; display:flex; align-items:center; justify-content:center; padding:14px; }
+.fsvcard{ font-size:clamp(14px,1.3vw,20px); padding:4px; } .fsvcard .fscv{ max-height:24vh; width:auto; max-width:100%; margin:0 auto; } .fsvhint{ margin:2px 0 6px; font:700 15px Karla,sans-serif; color:#5B2A86; }
+.fsvscreen .fsvgrid{ width:100%; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); } .fsvscreen .fsvhead{ width:100%; }
+.fscv{ aspect-ratio:543/843; height:auto; } .fsduck{ min-height:200px; }

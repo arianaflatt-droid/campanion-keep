@@ -1,67 +1,68 @@
-import { newlyEarned, badgeById, fullWeekCount, bestFullWeekRun } from "./badges.js?v=20261121z";
-import { questTracker, questTeacherClick, questTeacherChange } from "./quest-ui.js?v=20261121z";
-import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261121z";
+import { newlyEarned, badgeById, fullWeekCount, bestFullWeekRun } from "./badges.js?v=20261130h";
+import { questTracker, questTeacherClick, questTeacherChange } from "./quest-ui.js?v=20261130h";
+import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261130h";
 import { cpEarnedCalc } from "./room.js?v=20261119b";
 import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261119b";
-import { rewardFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261121z";
-import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261121z";
-import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261121z";
+import { rewardFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261130h";
+import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261130h";
+import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261130h";
 import {
   newsHTML, boostOn, boostHTML, countdownHTML, applyDisplayNames, displayNames, firstLast, companionOf, DAYS, SHORT, ROSTER, ITEMS, GEAR, BANNER, byId, esc, arr5, five, recordedDays, goalXP,
   boss2Of, boss2Prize, simulate, wornItem, tier, boardDay, sidekickToday, keepHTML, itemArt, isHaunt, battleOn, candyOf, CANDY_FULL, weekCandy, weekCandyBefore, battleHTML, bossState, ghostUnlocked, STORE, candyLeft, storeArt, dmgOf, baseDamage,
   bucketState, bucketHTML, finalizePreview, dateOfDay, BUCKET_PER_MISS, WHEEL, PRIZES,
   checkVersion, APP_V, hitOn, carryRun, weekCut, gearInSeason, eventMode, isGobble, setSeason, SEASON, seasonOf, SEASONS, GOBBLE_FROM, GOBBLE_TO, turkeyUnlocked, isJingle, isFrost, isHeart, heartUnlocked, isLucky, luckyUnlocked, saveProblems, yetiUnlocked, wallMarks, WALL_BLOCK, BOSS_START_HP, JINGLE_FROM, JINGLE_TO, grinchUnlocked, SIDEKICKS
 } from "./game.js?v=20261119b";
-import { MQ_CUTOFF } from "./morning.js?v=20261121z";
+import { MQ_CUTOFF } from "./morning.js?v=20261130h";
 import { kindAdmin } from "./kindness.js?v=20261119b";
 import { partyAdmin, partyAction, partyBanner, partyTicker, toggleMusic, partyClick, partySync, p120On, p60On } from "./party.js?v=20261119w";
-import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261121z";
+import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261130h";
 import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./surprise.js?v=20261119w";
 import { passAdmin } from "./pass.js?v=20261119b";
 import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261119b";
 import { watchSecret, secretRef, talkRef, watchTalk } from "./db.js?v=20261119b";
 import { talkCard, talkSync } from "./talk.js?v=20261119b";
-import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261121z";
-import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261121z";
-import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261121z";
-import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261121z";
+import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261130h";
+import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261130h";
+import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261130h";
+import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261130h";
+import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261130h";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261119b";
-import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261121z";
+import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261130h";
 import { watchLive, feederKeyRef, watchRewardPics, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261119b";
 import { allNews, newsAdminHTML } from "./news.js?v=20261119b";
-import { nebbleAdmin } from "./pets.js?v=20261121z";
-import { mapAdmin } from "./readmap.js?v=20261121z";
-import { wheelTab, wheelClick } from "./subwheel.js?v=20261121z";
-import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261121z";
-import { noteDrop, takeBackPlan, dropCard, vaultTakePlan } from "./clawback.js?v=20261121z";
-import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261121z";
+import { nebbleAdmin } from "./pets.js?v=20261130h";
+import { mapAdmin } from "./readmap.js?v=20261130h";
+import { wheelTab, wheelClick } from "./subwheel.js?v=20261130h";
+import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261130h";
+import { noteDrop, takeBackPlan, dropCard, vaultTakePlan } from "./clawback.js?v=20261130h";
+import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261130h";
 import { showdownSync, openShowdown, sdState, sdLine } from "./showdown.js?v=20261119b";
 import { lvlSync, lvlCard } from "./lvlup.js?v=20261119b";
 import { spinPrizeRef, newSpinPrizeRef, watchSpinPrizes, snapsAt } from "./db.js?v=20261119b";
-import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261121z";
-import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261121z";
+import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261130h";
+import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261130h";
 import { feederLink } from "./feeder.js?v=20261111e";
 import { firebaseConfig, CLASS_ID } from "./firebase-config.js?v=20261119b";
 import { watchTrades, watchBattles,
   configured, auth, classRef, studentRef, newStudentRef, isTeacherEmail, watchClass, watchStudents,
   teacherSignIn, onAuthStateChanged, signOut, setDoc, updateDoc, deleteDoc, writeBatch, db, changeBattle, battleRef, tradeRef, watchSeats, watchCards, deleteField
 } from "./db.js?v=20261119b";
-import { G, guardCard, guardClick, guardInput, autoSnap, personalLink, syncCards } from "./guard.js?v=20261121z";
+import { G, guardCard, guardClick, guardInput, autoSnap, personalLink, syncCards } from "./guard.js?v=20261130h";
 import { lockCard, lockClick } from "./lock.js?v=20261119b";
-import { revengeAdmin, revengeAction } from "./revenge.js?v=20261121z";
+import { revengeAdmin, revengeAction } from "./revenge.js?v=20261130h";
 import { heistAdmin, heistAction } from "./heist.js?v=20261119b";
-import { calendarCard, calendarEdit, autoExcuse } from "./calendar.js?v=20261121z";
-import { axoAdmin } from "./axolotl.js?v=20261121z";
-import { kdAdmin } from "./kingdom.js?v=20261121z";
-import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261121z";
-import { planetAdmin, keepLaunchWatch, pjMinsNow, rocketSync } from "./planet.js?v=20261121z";
-import { soloScreenSync, soloScreenOpenNow, soloScreenOpen, soloScreenClose } from "./soloscreen.js?v=20261121z";
+import { calendarCard, calendarEdit, autoExcuse } from "./calendar.js?v=20261130h";
+import { axoAdmin } from "./axolotl.js?v=20261130h";
+import { kdAdmin } from "./kingdom.js?v=20261130h";
+import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261130h";
+import { planetAdmin, keepLaunchWatch, pjMinsNow, rocketSync } from "./planet.js?v=20261130h";
+import { soloScreenSync, soloScreenOpenNow, soloScreenOpen, soloScreenClose } from "./soloscreen.js?v=20261130h";
 import { recessAdmin, recessAction } from "./playground.js?v=20261119b";
 import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261119b";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261119b";
 
 /* ================= state ================= */
-const CONSOLE_V = "nov30b";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "nov30h";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -674,6 +675,7 @@ function render(force) {
   try { const S0 = mmState(cls); newsPopSync({ cls, students, pics: npics, teacher: true, skip: mode === "guide" || (SCREEN && S0 && S0.step.k === "news"),
     close: () => updateDoc(classRef, { "newsShow.open": false }).catch(e => flash("Couldn\u2019t close it \u2014 " + (e.code || e.message))) }); } catch (e) {}
   try { wheelSync({ cls, teacher: true, students, close: () => updateDoc(classRef, { "wspin.open": false }).catch(e => flash("Couldn\u2019t close it \u2014 " + (e.code || e.message))) }); } catch (e) {}
+  fsConsole({ cls: () => cls, students: () => students, save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } } });   // 👗 Nov 30
   domeConsole({ cls, render: () => render(), save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } } });
   mxConsole({ cls, flash, save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } },
     upload: async (file, id, max) => { const img = await shrinkImage(file, max || 1600); await setDoc(newsPicFor(id), { img, at: new Date().toISOString() }); npics = Object.assign({}, npics, { [id]: img }); render(); },
@@ -728,7 +730,7 @@ function render(force) {
     { const np2 = needPicList(students, cls); if (np2.length) h += '<div class="banner prizealert"><span>\u{1F4F8} <b>' + np2.length + " new vault prize" + (np2.length === 1 ? "" : "s") + "</b> picked by students: add a picture for " + np2.map(x => esc(x.name) + " (" + esc(x.reward.name || "prize") + ")").join(", ") + '</span><span class="row" style="gap:8px;"><button class="btn small" data-goto="rewards:.rgtr.needpic">Add pictures</button><button class="npx" data-act="npOk" title="The pictures already there are fine: hide this">\u00d7</button></span></div>'; }
     if (np && np > prizeHidden) h += '<div class="banner prizealert"><span>\u{1F381} <b>' + np + " prize" + (np === 1 ? "" : "s") + "</b> to order or give" + prizeNames() + '</span><span class="row" style="gap:8px;"><button class="btn small" data-goto="events:#prizeCard">View prizes</button><button class="btn ghost small" data-act="hidePrizes">Hide</button></span></div>';
     h += '<div class="tabs ctabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" class="tab' + (ctab === k ? " on" : "") + '" data-ctab="' + k + '" aria-selected="' + (ctab === k) + '">' + l + "</button>").join("") + "</div>";
-    if (ctab === "daily") h += domeTeamReminder(cls) + mxReminder(cls) + mmStartCard(cls) + mxSetup(cls, students, npics, mmState(cls)) + domeTeamCard(cls, students) + dropCard(students, cls) + talkHTML() + shoutCard(students, cls, talkDoc.shout || []) + viewDaily() + secretAdmin(students, cls, secretDoc) + lvlCard(cls, students, busy) + vaultWeekCard() + portalCard() + spinCard() + showdownCard() + planetAdmin(students, cls) + newsAdminHTML(cls, students, npics, newsEditing) + countdownAdmin() + boostAdmin() + miniAdmin(students, cls) + partyAdmin(students, cls) + recessAdmin(students, cls) + surpriseAdmin(students, cls) + viewWeekDoor() + viewRewards() + nebbleAdmin(students, cls);   // Nov 13: Nebbles at the bottom, Secret Students under the students
+    if (ctab === "daily") h += domeTeamReminder(cls) + mxReminder(cls) + mmStartCard(cls) + mxSetup(cls, students, npics, mmState(cls)).replace(/<\/details>$/, fsSetupHTML(cls, students) + "</details>") + domeTeamCard(cls, students) + dropCard(students, cls) + talkHTML() + shoutCard(students, cls, talkDoc.shout || []) + viewDaily() + secretAdmin(students, cls, secretDoc) + lvlCard(cls, students, busy) + vaultWeekCard() + portalCard() + spinCard() + showdownCard() + planetAdmin(students, cls) + newsAdminHTML(cls, students, npics, newsEditing) + countdownAdmin() + boostAdmin() + miniAdmin(students, cls) + partyAdmin(students, cls) + recessAdmin(students, cls) + surpriseAdmin(students, cls) + viewWeekDoor() + viewRewards() + nebbleAdmin(students, cls);   // Nov 13: Nebbles at the bottom, Secret Students under the students
     else if (ctab === "students") h += viewAssign() + minCard("viewas", viewAsCard(), true) + minCard("standings", viewStandings(), true) + minCard("roster", rosterAdmin(students, busy)) + minCard("lock", lockCard(students, cls)) + minCard("pass", passAdmin(students, cls)) +
       minCard("losses", viewLosses()) + minCard("subswap", subSwapCard()) + minCard("wkgoal", wkGoalCard()) + minCard("axo", axoAdmin(students, cls, busy, esc)) + minCard("kd", kdAdmin(students, cls));   // Nov 6: personal-link cards removed (Google sign-in), clubs got their own tab
     else if (ctab === "clubs") h += clubsAdmin(students, cls, busy);
@@ -2793,10 +2795,10 @@ document.addEventListener("click", async ev => {
       if (n && n.pic) { try { await deleteDoc(newsPicFor(n.pic)); } catch (e) {} } newsEditing = null; return newsListSave(l => { const i = l.findIndex(x => x.id === id); if (i < 0) return false; l.splice(i, 1); }, "Announcement deleted."); }
     if (act === "newsPin") return newsListSave(l => { const n = l.find(x => x.id === id); if (!n) return false; const on = !n.pin; l.forEach(x => { delete x.pin; }); if (on) { n.pin = true; n.on = true; } }, "\u2B50 Saved.");
     if (act === "newsPicDel") { const n = allNews(cls).find(x => x.id === id); if (n && n.pic) { try { await deleteDoc(newsPicFor(n.pic)); } catch (e) {} } return newsListSave(l => { const m = l.find(x => x.id === id); if (!m) return false; m.pic = ""; }, "Picture removed."); }
-    const title = v("nTitle") || "", text = v("nText") || "", on = !!v("nOn"), end = v("nEnd") || "";
+    const title = v("nTitle") || "", text = v("nText") || "", on = !!v("nOn"), end = v("nEnd") || "", start = v("nStart") || "";
     if (!title && !text) return flash("Write a title or a message first.");
     newsEditing = null;
-    return newsListSave(l => { const n = l.find(x => x.id === id); if (!n) return false; const changed = n.title !== title || n.text !== text; Object.assign(n, { title, text, on, end }); if (changed) n.at = new Date().toISOString(); }, "Saved \u2014 " + (on ? "students can see it." : "it\u2019s hidden."));
+    return newsListSave(l => { const n = l.find(x => x.id === id); if (!n) return false; const changed = n.title !== title || n.text !== text; Object.assign(n, { title, text, on, end, start }); if (changed) n.at = new Date().toISOString(); }, "Saved \u2014 " + (on && start && start > azToday() ? "it shows up on " + start + " (and stays until you hide it)." : on ? "students can see it." : "it\u2019s hidden."));
   }
   if (act === "teacherUltra") {   // 🌈 Nov 9: every Ultra Legendary in Ms. Ariana's own collection, at level 100 (the class doc only)
     const c = (cls.teacher || {}).coll || {}, coll = Object.assign({}, c), U = ULTRA_FAMS.concat(CLUB_ULTRA_FAMS); let n = 0;
@@ -3465,15 +3467,15 @@ function screenPatch(top, S, body) {
   const t = document.createElement("template"); t.innerHTML = body;
   const nw = t.content.firstElementChild, old = cur.firstElementChild;
   if (S.step.k === "warm" && nw && old && nw.className === old.className && nw.getAttribute("style") === old.getAttribute("style")) {
-    const ob = old.querySelector(".mxbubbles"), nb = nw.querySelector(".mxbubbles");
-    [...old.children].forEach((c, i) => { if (c !== ob && nw.children[i] && c.outerHTML !== nw.children[i].outerHTML) c.replaceWith(nw.children[i].cloneNode(true)); });
-    if (ob && nb) {
-      // a bubble = one student's answer; matched by what it says (its color/delay can shift, that's fine)
-      const kOf = c => c.textContent, want = [...nb.children], have = {}; [...ob.children].forEach(c => { have[kOf(c)] = c; });
-      const keep = new Set(want.map(kOf));
-      Object.keys(have).forEach(k => { if (!keep.has(k)) have[k].remove(); });
-      want.forEach(c => { if (!have[kOf(c)]) { const n = c.cloneNode(true); n.style.animationDelay = "0s"; ob.appendChild(n); } });
-    }
+    const patch = (o, n) => {   // walk down to the answers; everything else is swapped only if it changed
+      if (o.classList && o.classList.contains("mxbubbles")) {   // a bubble = one student's answer; matched by what it says
+        const kOf = c => c.textContent, want = [...n.children], have = {}; [...o.children].forEach(c => { have[kOf(c)] = c; });
+        const keep = new Set(want.map(kOf)); Object.keys(have).forEach(k => { if (!keep.has(k)) have[k].remove(); });
+        want.forEach(c => { if (!have[kOf(c)]) { const x = c.cloneNode(true); x.style.animationDelay = "0s"; o.appendChild(x); } }); return; }
+      if (o.children.length !== n.children.length || o.tagName !== n.tagName) { o.replaceWith(n.cloneNode(true)); return; }
+      [...o.children].forEach((c, i) => { const m = n.children[i]; if (c.outerHTML === m.outerHTML) return; if (c.querySelector(".mxbubbles") || c.classList.contains("mxbubbles")) patch(c, m); else c.replaceWith(m.cloneNode(true)); });
+    };
+    patch(old, nw);
     app.dataset.body = body; return true;
   }
   if ((S.step.k === "video" || S.step.k === "slide") && old && nw && old.querySelector("iframe,video,img") && (old.querySelector("iframe,video,img") || {}).outerHTML === (nw.querySelector("iframe,video,img") || {}).outerHTML) { app.dataset.body = body; return true; }

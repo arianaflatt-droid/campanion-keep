@@ -19,7 +19,9 @@ export function allNews(cls) {
   if (!l) { const n = cls && cls.news; l = n && (n.title || n.text || n.pic) ? [{ id: "legacy", title: n.title || "", text: n.text || "", on: !!n.on, end: "", at: n.at || "", pic: n.pic ? "pic" : "" }] : []; }
   return l.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
 }
-const live = (n, d) => n && n.on && (n.title || n.text || n.pic) && (!n.end || n.end >= d);
+// 🌅 Nov 30 (Ms. Ariana): an optional FIRST day too, so she can post after school and it shows up (and stays) from tomorrow morning
+const live = (n, d) => n && n.on && (n.title || n.text || n.pic) && (!n.end || n.end >= d) && (!n.start || n.start <= d);
+export function nextSchoolDay(cls) { let t = new Date(azToday() + "T12:00:00"); for (let i = 0; i < 14; i++) { t.setDate(t.getDate() + 1); const iso = t.toISOString().slice(0, 10), w = t.getDay(); if (w && w < 6 && !((cls && cls.offDays) || {})[iso]) return iso; } return ""; }
 export const shownNews = cls => { const d = azToday(); return allNews(cls).filter(n => live(n, d)).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0)); };
 // ⭐ the starred one stays at the top of every page of the Keep (Nov 9)
 export const pinnedNews = cls => shownNews(cls).find(n => n.pin) || null;
@@ -72,14 +74,16 @@ export function newsAdminHTML(cls, students, pics, editing) {
     '<div class="row" style="margin:8px 0;"><button class="btn" data-act="newsAdd">➕ New announcement</button></div>';
   l.forEach(n => { const likes = likesFor(students, n.id), tot = Object.values(likes).reduce((a, b) => a + b, 0), img = n.pic && pics ? pics[n.pic] : "", ed = editing === n.id;
     h += '<div class="newsrow' + (live(n, d) ? " on" : "") + '"><div class="newsrowhead"><b>' + esc(n.title || "(no title)") + "</b>" +
-      '<span class="small muted">' + (live(n, d) ? "✅ showing" : n.on && n.end && n.end < d ? "⏰ ended " + esc(n.end) : "hidden") + (n.at ? " · " + esc(when(n.at)) : "") +
+      '<span class="small muted">' + (live(n, d) ? "✅ showing" : n.on && n.start && n.start > d ? "\u{1F305} starts " + esc(n.start) : n.on && n.end && n.end < d ? "⏰ ended " + esc(n.end) : "hidden") + (n.at ? " · " + esc(when(n.at)) : "") +
       " · " + (tot ? NEWS_EMOTES.filter(([k]) => likes[k]).map(([k, e]) => e + " " + likes[k]).join("  ") : "no reactions yet") + "</span>" +
       '<button class="btn ghost small' + (n.pin ? " pinon" : "") + '" data-act="newsPin" data-nid="' + esc(n.id) + '" title="Starred = stays at the top of every student page">' + (n.pin ? "⭐ On top" : "☆ Star it") + "</button>" +
       '<button class="btn ghost small" data-nedit="' + esc(n.id) + '">' + (ed ? "Close" : "✏️ Edit") + "</button></div>";
     if (ed) h += '<div class="newsedit"><label class="modebox" style="margin:6px 0;"><input type="checkbox" id="nOn"' + (n.on ? " checked" : "") + "><span><b>Show it to students</b></span></label>" +
       '<div class="field"><label for="nTitle">Title</label><input id="nTitle" maxlength="80" value="' + esc(n.title || "") + '" placeholder="\u{1F986} Weekly Duck Race"></div>' +
       '<div class="field"><label for="nText">Message</label><textarea id="nText" rows="3" maxlength="600" placeholder="Ms. Ariana’s class is in the lead! Keep earning XP!">' + esc(n.text || "") + "</textarea></div>" +
-      '<div class="field"><label for="nEnd">Last day to show it (optional)</label><input id="nEnd" type="date" value="' + esc(n.end || "") + '"></div>' +
+      '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;"><div class="field"><label for="nStart">First day to show it (optional)</label><input id="nStart" type="date" value="' + esc(n.start || "") + '"></div>' +
+      '<button class="btn ghost small" type="button" onclick="document.getElementById(\'nStart\').value=\'' + nextSchoolDay(cls) + '\';document.getElementById(\'nOn\').checked=true;">\u{1F305} Show it tomorrow morning</button>' +
+      '<div class="field"><label for="nEnd">Last day to show it (optional)</label><input id="nEnd" type="date" value="' + esc(n.end || "") + '"></div></div>' +
       '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;">' + (img ? '<img src="' + esc(img) + '" alt="" style="height:56px;border-radius:8px;">' : "") +
       '<label class="btn ghost small">\u{1F4F7} ' + (img ? "Change picture" : "Add a picture") + '<input type="file" id="nPicFile" data-nid="' + esc(n.id) + '" accept="image/*" style="display:none;"></label>' +
       (img ? '<button class="btn ghost small" data-act="newsPicDel" data-nid="' + esc(n.id) + '">Remove picture</button>' : "") +

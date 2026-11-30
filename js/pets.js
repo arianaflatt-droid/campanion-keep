@@ -17,8 +17,8 @@
    through safari.js planetSave, so the other Planet JP saves aren't overwritten. */
 import { esc, OUTFITS } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261121z";
-import { lookHTML } from "./nebmakeup.js?v=20261121z";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261130h";
+import { lookHTML } from "./nebmakeup.js?v=20261130h";
 import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261119b";
 
 export const PA = "assets/pets/", PP = PA + "place/";
