@@ -7,7 +7,7 @@ import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInAnonymously
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
-import { firebaseConfig, CLASS_ID, TEACHER_EMAILS, ADMIN_EMAILS, switchClass } from "./firebase-config.js?v=20261130u";
+import { firebaseConfig, CLASS_ID, TEACHER_EMAILS, ADMIN_EMAILS, switchClass } from "./firebase-config.js?v=20261130v";
 export { CLASS_ID, switchClass };
 
 // Teacher preview (student.html?s=ID&preview=1): the page shows a student's view, but nothing is ever written.
@@ -47,6 +47,9 @@ export const feederKeyRef = db ? doc(db, "classes", CLASS_ID, "private", "feeder
 export const secretRef = db ? doc(db, "classes", CLASS_ID, "private", "secret") : null;
 // 📝 Nov 16: Ms. Ariana's own checklist (teachers only: the rules keep /private/ teacher-only)
 export const talkRef = db ? doc(db, "classes", CLASS_ID, "private", "talk") : null;
+// 📅 Nov 30: the week's warm-up pictures live in /private/ (teacher-only), so students never download them
+export const weekPicFor = id => doc(db, "classes", CLASS_ID, "private", "pic-" + id);
+export function watchWeekPics(ids, cb) { const m = {}; const offs = ids.map(id => onSnapshot(weekPicFor(id), snap => { const x = snap.exists() ? snap.data() : null; if (x && x.img) m[id] = x.img; else delete m[id]; cb(Object.assign({}, m)); }, () => {})); return () => offs.forEach(f => f()); }
 export function watchTalk(cb) { return onSnapshot(talkRef, snap => cb(snap.exists() ? snap.data() : null), () => cb(null)); }
 export function watchSecret(cb) { return onSnapshot(secretRef, snap => cb(snap.exists() ? snap.data() : null), () => cb(null)); }
 export function watchLive(cb, onErr) { return onSnapshot(liveRef, snap => cb(snap.exists() ? snap.data() : null), onErr); }
