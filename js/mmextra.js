@@ -11,9 +11,10 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261130i";
-import { esc } from "./game.js?v=20261119b";
-import { azToday } from "./collect.js?v=20261119b";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261130l";
+import { wcOn, wcPage } from "./wcup.js?v=20261130l";
+import { esc } from "./game.js?v=20261130l";
+import { azToday } from "./collect.js?v=20261130l";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -42,6 +43,7 @@ export function extraSteps(cls, k, base) {
   if (k === "pm") return V.concat(base);
   const out = [{ k: "music", ic: "\u{1F3B5}", t: "Music", tab: "daily", card: "mxMusicCard", tip: "Tap \u25B6 Play the song. Students rate it out of 5 stars on their screens." },
     { k: "warm", ic: "\u{1F64B}", t: "Warm-up", tab: "daily", card: "mxWarmCard", tip: "Students answer on their screens. Answers pop onto the student screen as they come in." }];
+  { const d = azToday(); if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") out.push({ k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The Winter Class Cup on the big screen: our last match, today's match and the standings or bracket." }); }   // 🏆 Nov 30
   if (fsVoteDay(cls)) out.push({ k: "fsvote", ic: "\u{1F457}", t: "Fashion vote", tab: "daily", card: "fsSetupCard", tip: "Every look this week is on the student screen. Students pick their favorite, then keep the champ or switch." });   // 👗 Nov 30
   slidesOf(cls).forEach((s, i) => out.push({ k: "slide", si: i, sid: s.id, ic: "\u{1F5BC}\uFE0F", t: s.label || "Slide " + (i + 1), tab: "daily", card: "mxSlideCard", tip: s.link ? "Students get a \u201CGo to this link\u201D button." : "Full screen on the student screen." }));
   base.forEach(st => { out.push(st); if (st.k === "news") V.forEach(v => out.push(v)); });
@@ -108,6 +110,7 @@ export function mxScreen(step, cls, students, pics) {
       '<div class="mxbubbles">' + A.map((a, i) => '<div class="mxbub c' + (i % 6) + '" style="animation-delay:' + Math.min(i, 8) * 0.05 + 's">' + (K === "emoji" || a.e ? '<span class="mxbe">' + esc(a.e || "\u{1F4AC}") + "</span>" : "") + "<span class='mxbt'>" + (a.t ? "<i>" + esc(a.t) + "</i>" : "") + "<b>" + esc(a.n) + "</b></span></div>").join("") + "</div></div></div>";
   }
   if (step.k === "fsvote") return fsVoteScreen(cls, students);
+  if (step.k === "wcup") return '<div class="mxscreen wcscreen">' + wcPage(cls, students, { screen: true }) + "</div>";
   if (step.k === "slide") {
     const s = slidesOf(cls).find(x => x.id === step.sid), img = s && pics && pics["mx-" + s.id];
     return '<div class="mxscreen mxslide">' + (img ? '<img src="' + img + '" alt="">' : '<p class="mxnoimg">This slide has no picture yet.</p>') +

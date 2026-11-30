@@ -6300,6 +6300,92 @@ img.dmmyst{ width:46px; height:46px; object-fit:contain; background:none; border
 .fsvcard{ font-size:clamp(14px,1.3vw,20px); padding:4px; } .fsvcard .fscv{ max-height:24vh; width:auto; max-width:100%; margin:0 auto; } .fsvhint{ margin:2px 0 6px; font:700 15px Karla,sans-serif; color:#5B2A86; }
 .fsvscreen .fsvgrid{ width:100%; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); } .fsvscreen .fsvhead{ width:100%; }
 .fscv{ aspect-ratio:543/843; height:auto; } .fsduck{ min-height:200px; }
-.fsnews.fstheme{ background:linear-gradient(135deg,#FFE1F0,#E9DAFF) !important; border:3px solid #F2B6D6 !important; }
+.fsnews.fstheme{ display:flex; align-items:center; }
 .fsnews.fstheme img{ width:90px; height:auto; } .fsnews.fstheme small{ display:block; font-weight:800; letter-spacing:.06em; color:#B0347E; }
-.fsnews.fstheme b{ display:block; font:800 26px/1.1 Lora,Georgia,serif; color:#6A2A8A; } .fsnews.fstheme p{ margin:2px 0 0; } .fsthint{ font-size:13px; color:#6A4A7A; }
+body.ck .fsnews.fstheme b{ display:block; font:800 24px/1.1 Lora,Georgia,serif; color:#8E1A24 !important; } body.ck .fsnews.fstheme small{ color:#B0347E !important; } body.ck .fsnews.fstheme p{ color:#3A2410 !important; } body.ck .fsnews.fstheme .fsthint{ font-size:13.5px; color:#5A3A20 !important; } .fsnews.fstheme p{ margin:2px 0 0; } .fsthint{ font-size:13px; color:#6A4A7A; }
+
+/* Nov 30: the empty-board note was squeezed into the little 40px circle rule */
+body.ck .newsboard p.nbnone{ width:auto; height:auto; border:0; border-radius:0; margin:0; } body.ck .newsboard p.nbnone::after{ content:none; }
+/* 🏆❄️ Winter Class Cup (Nov 30) */
+#wcroot{ position:fixed; inset:0; z-index:9600; overflow:auto; background:rgba(8,20,48,.6); padding:14px; }
+.wcpage{ position:relative; overflow:hidden; max-width:1100px; margin:0 auto; border-radius:26px; padding:20px 22px 24px; color:#EAF6FF;
+  background:radial-gradient(circle at 20% 0%,rgba(160,220,255,.55),transparent 45%), radial-gradient(circle at 90% 10%,rgba(190,160,255,.45),transparent 40%), linear-gradient(180deg,#1C4E9A 0%,#123271 55%,#0B1D47 100%);
+  border:4px solid #CFEFFF; box-shadow:0 0 0 4px #2E6BC2, 0 0 40px rgba(160,220,255,.55), 0 20px 50px rgba(0,0,0,.5); font-family:Karla,Inter,sans-serif; }
+.wcpage.screen{ max-width:none; min-height:100vh; border-radius:0; border:0; box-shadow:none; padding:3vh 3vw; font-size:clamp(15px,1.25vw,22px); }
+.wcsnow{ position:absolute; inset:0; pointer-events:none; z-index:0; } .wcsnow i{ position:absolute; top:-30px; color:#fff; opacity:.8; font-style:normal; animation:wcfall linear infinite; text-shadow:0 0 6px #BFE6FF; }
+@keyframes wcfall{ to{ transform:translateY(110vh) rotate(360deg); } }
+.wcpage > *{ position:relative; z-index:1; }
+.wchero{ display:flex; align-items:center; gap:16px; margin-bottom:14px; } .wccup{ font-size:70px; filter:drop-shadow(0 0 18px rgba(255,220,120,.9)); animation:wcglow 2.4s ease-in-out infinite; }
+@keyframes wcglow{ 50%{ transform:scale(1.06) rotate(-3deg); filter:drop-shadow(0 0 28px rgba(255,230,150,1)); } }
+.wchero small{ letter-spacing:.18em; font-weight:800; color:#A8DCFF; } .wchero h1{ margin:0; font:900 clamp(30px,4.4vw,62px)/1 "Bricolage Grotesque",Lora,serif;
+  background:linear-gradient(180deg,#FFFFFF,#BFE9FF 55%,#7CC4FF); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 #0B2A66) drop-shadow(0 0 14px rgba(170,225,255,.7)); }
+.wchero p{ margin:4px 0 0; font-weight:700; font-size:1.05em; }
+.wcseed{ margin-left:auto; text-align:center; background:rgba(255,255,255,.12); border:2px solid #BFE9FF; border-radius:18px; padding:8px 18px; } .wcseed small{ display:block; font-weight:800; letter-spacing:.12em; font-size:11px; color:#BFE9FF; } .wcseed b{ font-size:40px; color:#FFE38A; }
+.wcgrid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:820px){ .wcgrid{ grid-template-columns:1fr; } }
+.wcmatch{ background:rgba(255,255,255,.1); border:2px solid rgba(191,233,255,.7); border-radius:20px; padding:12px 14px; margin-bottom:12px; backdrop-filter:blur(2px); }
+.wcmatch.done{ background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06)); }
+.wcmhead{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; } .wcmhead b{ font:800 1.15em Lora,serif; color:#FFF; } .wcmhead small{ color:#A8DCFF; font-weight:700; }
+.wcvs{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:8px 0; } .wcvs i{ font-weight:900; color:#FFE38A; }
+.wcname{ background:#EAF6FF; color:#123271; border-radius:99px; padding:6px 16px; font-weight:900; font-size:1.1em; box-shadow:0 3px 0 #7CC4FF; } .wcname.me{ background:linear-gradient(#FFF3B8,#FFD34D); box-shadow:0 3px 0 #C98A10, 0 0 14px rgba(255,220,100,.8); }
+.wcmatch p{ margin:4px 0; text-align:center; color:#D6EEFF; }
+.wcrows{ display:flex; flex-direction:column; gap:8px; } .wcrow{ background:rgba(8,24,60,.55); border-radius:14px; padding:8px 10px; border:2px solid transparent; }
+.wcrow.me{ border-color:#FFD34D; } .wcrow.win{ background:linear-gradient(90deg,rgba(255,215,90,.32),rgba(8,24,60,.55)); }
+.wcrname{ display:flex; justify-content:space-between; font-weight:900; font-size:1.1em; margin-bottom:4px; } .wcrname b{ color:#FFE38A; }
+.wcbar{ margin:3px 0; } .wcbar small{ display:block; font-weight:700; color:#CDE9FF; font-size:.82em; }
+.wcbar span, .wclive span{ display:block; height:10px; border-radius:99px; background:rgba(255,255,255,.15); overflow:hidden; } .wcbar i, .wclive i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#9EE6FF,#FFFFFF); box-shadow:0 0 8px #BFE9FF; }
+.wcrow.me .wcbar i{ background:linear-gradient(90deg,#FFD34D,#FFF3B8); }
+.wclive{ background:rgba(255,255,255,.1); border:2px dashed #BFE9FF; border-radius:16px; padding:10px 12px; } .wclive span{ margin:6px 0 4px; height:14px; } .wclive small{ color:#A8DCFF; }
+.wch3{ margin:0 0 8px; font:800 1.2em Lora,serif; }
+.wctable{ width:100%; border-collapse:separate; border-spacing:0 4px; font-weight:700; } .wctable th{ text-align:left; font-size:.8em; color:#A8DCFF; padding:2px 8px; }
+.wctable td{ background:rgba(255,255,255,.1); padding:6px 8px; } .wctable td:first-child{ border-radius:10px 0 0 10px; } .wctable td:last-child{ border-radius:0 10px 10px 0; }
+.wctable tr.me td{ background:rgba(255,211,77,.3); } .wctable td b{ color:#FFE38A; }
+.wcbr{ display:flex; flex-direction:column; gap:10px; } .wcbrow h3{ margin:0 0 6px; font-size:1em; } .wcbrow h3 small{ color:#A8DCFF; font-weight:600; }
+.wcbcols{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; } .wcbcol h4{ margin:0 0 4px; font-size:.75em; color:#A8DCFF; text-transform:uppercase; letter-spacing:.06em; }
+.wcb{ background:rgba(255,255,255,.12); border:1px solid rgba(191,233,255,.5); border-radius:10px; padding:4px 6px; margin-bottom:6px; font-size:.85em; } .wcb small{ display:block; color:#A8DCFF; font-size:.78em; }
+.wcb span{ display:block; font-weight:800; } .wcb span.w{ color:#FFE38A; } .wcb span.w::after{ content:" ✓"; } .wcb span.l{ opacity:.5; text-decoration:line-through; } .wcb span.me{ text-shadow:0 0 8px #FFD34D; } .wcb.skip{ opacity:.45; }
+.wcb sup{ color:#A8DCFF; margin-left:2px; }
+.wcnote{ color:#D6EEFF; }
+.wcpodium{ display:flex; justify-content:center; align-items:flex-end; gap:12px; margin:6px 0 16px; } .wcpodium div{ text-align:center; font-size:40px; background:rgba(255,255,255,.14); border-radius:16px 16px 0 0; padding:8px 18px; }
+.wcpodium b{ display:block; font-size:18px; } .wcpodium .p1{ padding-top:26px; background:rgba(255,215,90,.35); font-size:56px; } .wcpodium .p3{ padding-top:2px; }
+.wcrules{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; } .wcrules span{ background:rgba(255,255,255,.12); border-radius:99px; padding:6px 14px; }
+.wcclose{ display:block; margin:14px auto 0; }
+.wcscreen{ display:block !important; overflow:auto; padding:0 !important; }
+button.card.wcbanner{ position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer; color:#EAF6FF; border:3px solid #CFEFFF !important;
+  background:linear-gradient(120deg,#1C4E9A,#123271 60%,#2A2E8A) !important; box-shadow:0 0 0 3px #2E6BC2, 0 0 22px rgba(160,220,255,.5) !important; border-radius:20px !important; padding:12px 18px !important; margin-bottom:12px; }
+.wcbanner > *{ position:relative; z-index:1; } .wcbcup{ font-size:42px; filter:drop-shadow(0 0 10px rgba(255,220,120,.9)); } .wcbanner b{ display:block; font:900 22px Lora,serif; color:#fff; } .wcbanner small{ color:#BFE9FF; font-weight:700; font-size:14px; }
+.wcbgo{ margin-left:auto; background:linear-gradient(#FFF3B8,#FFD34D); color:#5A3A00; font-weight:900; border-radius:99px; padding:8px 16px; white-space:nowrap; }
+/* 🏆 Winter Cup v2 (Nov 30): JP announces, bigger and simpler */
+.wcpage{ background:url(../assets/wcup/wc-bg.webp) center top/cover, radial-gradient(circle at 20% 0%,rgba(160,220,255,.55),transparent 45%), linear-gradient(180deg,#1C4E9A 0%,#123271 55%,#0B1D47 100%); }
+.wcpage .emo{ display:inline-block; }
+.wctop{ display:flex; align-items:center; gap:14px; margin-bottom:6px; } img.wctitle{ height:120px; max-width:70%; object-fit:contain; } img.wctitle + .wctitletxt{ display:none; }
+.wctitletxt small{ letter-spacing:.18em; font-weight:800; color:#A8DCFF; } .wctitletxt h1{ margin:0; font:900 clamp(30px,4.6vw,62px)/1 "Bricolage Grotesque",Lora,serif; background:linear-gradient(180deg,#FFFFFF,#BFE9FF 55%,#7CC4FF); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 #0B2A66) drop-shadow(0 0 14px rgba(170,225,255,.7)); }
+.wcseed{ display:flex; align-items:center; gap:8px; } .wcseed span{ display:flex; flex-direction:column; align-items:center; }
+.wctrophy{ width:72px; height:72px; object-fit:contain; font-size:56px; line-height:72px; filter:drop-shadow(0 0 16px rgba(255,220,120,.9)); animation:wcglow 2.4s ease-in-out infinite; }
+.wcjp{ display:flex; align-items:flex-end; gap:12px; margin:4px 0 14px; } .wcjpimg{ width:150px; height:auto; flex:none; filter:drop-shadow(0 6px 10px rgba(0,0,0,.4)); animation:wcbob 2.2s ease-in-out infinite; }
+@keyframes wcbob{ 50%{ transform:translateY(-6px); } }
+.wcbubble{ position:relative; flex:1; background:#fff; color:#12305F; border-radius:24px; padding:12px 18px; border:4px solid #BFE9FF; box-shadow:0 6px 0 #7CC4FF, 0 0 24px rgba(170,225,255,.6); margin-bottom:24px; }
+.wcbubble::before{ content:""; position:absolute; left:-22px; bottom:22px; border:12px solid transparent; border-right:16px solid #BFE9FF; }
+.wcbubble small{ font-weight:900; letter-spacing:.12em; color:#2E6BC2; } .wcbubble p{ margin:4px 0 0; font-size:1.05em; font-weight:700; } .wcbubble p.lead{ font:900 1.45em/1.15 "Bricolage Grotesque",Lora,serif; color:#0B2A66; }
+.wcbox{ background:rgba(8,24,60,.55); border:3px solid rgba(191,233,255,.75); border-radius:22px; padding:12px 14px 14px; margin-bottom:14px; backdrop-filter:blur(2px); }
+.wch2{ font:900 1.2em "Bricolage Grotesque",Lora,serif; letter-spacing:.04em; display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:10px; } .wch2 small{ font:700 .7em Karla,sans-serif; color:#A8DCFF; letter-spacing:0; }
+.wcteams{ display:flex; align-items:stretch; gap:8px; } .wcteam{ flex:1; position:relative; background:rgba(255,255,255,.12); border:3px solid rgba(255,255,255,.25); border-radius:18px; padding:10px 8px; text-align:center; }
+.wcteam > b{ display:block; font:900 1.5em "Bricolage Grotesque",Lora,serif; color:#fff; } .wcteam.me{ border-color:#FFD34D; background:rgba(255,211,77,.18); box-shadow:0 0 16px rgba(255,211,77,.5); }
+.wcteam.win{ background:linear-gradient(180deg,rgba(255,215,90,.45),rgba(255,255,255,.1)); } .wccrown{ position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:30px; }
+.wcvsx{ align-self:center; font:900 1.3em "Bricolage Grotesque",sans-serif; color:#FFE38A; text-shadow:0 2px 0 #0B2A66; }
+.wcpts{ font:900 2.4em/1 "Bricolage Grotesque",sans-serif; color:#FFE38A; margin:4px 0 6px; } .wcpts small{ font-size:.4em; margin-left:3px; color:#FFF3B8; }
+.wccat{ display:flex; align-items:center; justify-content:center; gap:6px; font-weight:800; padding:4px 6px; border-radius:10px; margin-top:4px; background:rgba(0,0,0,.18); }
+.wccat.top{ background:rgba(255,227,138,.3); color:#FFF6C8; } .wccat.top::after{ content:"\2713"; color:#FFE38A; font-weight:900; }
+img.wcic, .wcic.emo{ width:26px; height:26px; object-fit:contain; font-size:20px; line-height:26px; vertical-align:middle; }
+.wchint{ text-align:center; margin:10px 0 0; font-weight:700; color:#D6EEFF; } .wcbig{ text-align:center; font-weight:800; }
+.wclive{ background:rgba(255,255,255,.12); border:3px dashed #BFE9FF; border-radius:18px; padding:10px 14px; margin:-4px 0 14px; } .wclive b{ font-size:1.1em; } .wclive span{ margin-top:8px; height:16px; }
+.wcrank{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; } .wcrk{ display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.12); border-radius:14px; padding:8px 12px; }
+.wcrk .n{ font:900 1.6em/1 "Bricolage Grotesque",sans-serif; color:#BFE9FF; width:30px; text-align:center; } .wcrk b{ flex:1; font-size:1.15em; } .wcrk .p{ font-weight:900; color:#FFE38A; }
+.wcrk.me{ background:rgba(255,211,77,.3); outline:3px solid #FFD34D; }
+.wcpath{ display:flex; flex-wrap:wrap; gap:8px; } .wcstep{ flex:1; min-width:150px; background:rgba(255,255,255,.12); border-radius:14px; padding:8px 12px; display:flex; flex-direction:column; gap:2px; }
+.wcstep small{ color:#A8DCFF; font-weight:700; } .wcstep b{ font-size:1.2em; } .wcstep.won{ background:rgba(120,220,140,.25); } .wcstep.lost{ background:rgba(255,120,120,.2); } .wcstep.next{ outline:3px solid #FFD34D; }
+.wcmore{ margin-top:10px; } .wcmore summary{ cursor:pointer; font-weight:800; color:#BFE9FF; } .wcbrwrap{ margin-top:10px; }
+.wcrules span{ display:inline-flex; align-items:center; gap:6px; font-size:1.05em; }
+img.wcmedal, .wcmedal.emo{ width:64px; height:64px; object-fit:contain; font-size:48px; display:block; margin:0 auto; }
+img.wcbcup, .wcbcup.emo{ width:54px; height:54px; object-fit:contain; } .wcbjp{ width:70px; height:auto; margin:-10px 0 -14px; }
+@media (max-width:640px){ .wcteams{ flex-direction:column; } .wcvsx{ align-self:center; } .wcjpimg{ width:100px; } }
+.wcteam.win{ padding-top:22px; } .wccrown{ top:-6px; font-size:26px; }
