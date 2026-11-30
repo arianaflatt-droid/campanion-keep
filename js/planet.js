@@ -9,19 +9,19 @@
    Pictures live in assets/planet/ — until one is uploaded (ART below) the stand-in drawing is used. */
 import { esc, weekKey } from "./game.js?v=20261119b";
 import { azToday, azNow } from "./collect.js?v=20261119b";
-import { axoDay, schoolDayFor } from "./axolotl.js?v=20261121k";
-import { addDays, todayPlan, weekTotal, histWeekTotal } from "./doors.js?v=20261121k";
+import { axoDay, schoolDayFor } from "./axolotl.js?v=20261121y";
+import { addDays, todayPlan, weekTotal, histWeekTotal } from "./doors.js?v=20261121y";
 import { GAMES, gameOfDay, gameByKey, play, preload } from "./spacegames.js?v=20261119b";
-import { setHitCheck, afterOn, PJ_AFTER, PJ_AFTER_END, pjCloseAt, pjAfterAt, pjClock } from "./safari.js?v=20261121k";
-import { ZONES, safariSync, freshSt, albumHTML, filmLeft, pageCount, pageSize, aliensFound, zoneAliens, FREE_FILM, ROLL_COST, shopHTML, netsOf, NETS, netImg, pjWindow, classOpenAll, PJ_LATE, pjBreakDay, pjBreakXP } from "./safari.js?v=20261121k";
+import { setHitCheck, afterOn, PJ_AFTER, PJ_AFTER_END, pjCloseAt, pjAfterAt, pjClock } from "./safari.js?v=20261121y";
+import { ZONES, safariSync, freshSt, albumHTML, filmLeft, pageCount, pageSize, aliensFound, zoneAliens, FREE_FILM, ROLL_COST, shopHTML, netsOf, NETS, netImg, pjWindow, classOpenAll, PJ_LATE, pjBreakDay, pjBreakXP } from "./safari.js?v=20261121y";
 import { cafeHTML } from "./cafe.js?v=20261119b";
 import { shopPageHTML } from "./spaceshop.js?v=20261119b";
 import { hangarHTML } from "./hangar.js?v=20261119b";
-import { stationHTML, stationAdminLine, doubleWaiting } from "./station.js?v=20261121k";
+import { stationHTML, stationAdminLine, doubleWaiting } from "./station.js?v=20261121y";
 import { zooHTML } from "./zoo.js?v=20261119b";
-import { adoptHTML, PP as NEB_PP } from "./pets.js?v=20261121k";
-import { parkHTML } from "./petpark.js?v=20261121k";
-import { missionsHTML, placeBang } from "./missions.js?v=20261121k";
+import { adoptHTML, PP as NEB_PP } from "./pets.js?v=20261121y";
+import { parkHTML } from "./petpark.js?v=20261121y";
+import { missionsHTML, placeBang } from "./missions.js?v=20261121y";
 import { duckImgOf, flameFxOf, trailOf } from "./shop-data.js?v=20261119b";
 
 export const PJ_OPEN = 11 * 60, PJ_CLOSE = 12 * 60 + 55;   // minutes after midnight, Arizona time
@@ -317,9 +317,9 @@ export function planetAdmin(students, cls) {
   const on = planetOn(cls), kids = students.filter(s => s.companionId && !s.isTeacher), today = azToday();
   const went = kids.filter(s => s.planet && s.planet.last === today), ready = kids.filter(s => !(s.planet && s.planet.last === today) && fuel(s, cls).full);
   return '<div class="card" id="pjCard"><div class="card-head"><h2>\u{1F680} Planet JP</h2><span class="fact">' + (on ? (schoolDayFor(cls, today) ? went.length + " launched today" : "no school today") : "off") + "</span></div>" +
-    '<p class="lede" style="font-size:13.5px;">A launch bar across the top of every student’s Keep. It fills with <b>120 XP + 25 Math, Reading and Language</b>. Full tanks can launch the S.S. Duck from <b>11:00 to 12:55</b> (Arizona time); not full by 12:55 = “Mission scrubbed”. School days only (your calendar breaks are skipped). To try it yourself, open a student’s page in preview and press “Preview the launch”.</p>' +
+    '<p class="lede" style="font-size:13.5px;">A launch bar across the top of every student’s Keep. It fills with <b>120 XP + 25 Math, Reading and Language</b>. Full tanks can launch the S.S. Duck: <b>Mondays + Wednesdays from 1:30 to 10:00 pm</b>; <b>Tuesdays, Thursdays + Fridays from 12:00 to 12:55</b>, then again from 2:00 to 10:00 pm (Arizona time). School days only (your calendar breaks are skipped). To try it yourself, open a student’s page in preview and press “Preview the launch”.</p>' +
     '<div class="row" style="margin:10px 0;gap:8px;"><button class="btn' + (on ? " ghost" : "") + '" data-act="pjToggle">' + (on ? "Turn Planet JP off" : "\u{1F680} Turn Planet JP on") + "</button></div>" +
-    (on ? winRow(cls) + stationAdminLine(kids, cls) + '<p class="small" style="margin:4px 0 0;">\u{1F47D} <b>Alien Ms. Ariana</b> is hiding on <b>' + arianaToday().name + "</b> today (" + kids.filter(s => s.planet && s.planet.af === today).length + " found her, +10 ⭐ each).</p>" + (afterOn(cls) ? '<p class="small" style="margin:4px 0 0;">\u{1F307} <b>Afternoon launch:</b> on school days, anyone with all 4 tanks full (120 XP + the core-subject rings) can launch (or go back) from 2:00 to 10:00 pm. <b>Mondays (from Nov 30):</b> the lunch launch is 11:00–12:00, closed until 1:15, then open 1:15–10:00 pm.</p>' : "") : "") +
+    (on ? winRow(cls) + stationAdminLine(kids, cls) + '<p class="small" style="margin:4px 0 0;">\u{1F47D} <b>Alien Ms. Ariana</b> is hiding on <b>' + arianaToday().name + "</b> today (" + kids.filter(s => s.planet && s.planet.af === today).length + " found her, +10 ⭐ each).</p>" + (afterOn(cls) ? '<p class="small" style="margin:4px 0 0;">\u{1F307} <b>Afternoon launch:</b> on school days, anyone with all 4 tanks full (120 XP + the core-subject rings) can launch (or go back) from 2:00 to 10:00 pm on Tuesdays, Thursdays + Fridays. <b>Mondays + Wednesdays:</b> no lunch launch; it opens at 1:30 and stays open until 10:00 pm.</p>' : "") : "") +
     (on && schoolDayFor(cls, today) ? manualRows(kids, cls, went) : "") +
     (on && (went.length || ready.length) ? '<p class="small" style="margin:4px 0;">' + (went.length ? "\u{1FA90} <b>Landed:</b> " + went.map(s => esc(s.name)).join(", ") : "") + (ready.length ? (went.length ? "<br>" : "") + "⛽ <b>Tanks full, not launched yet:</b> " + ready.map(s => esc(s.name)).join(", ") : "") + "</p>" : "") + "</div>";
 }
@@ -393,6 +393,8 @@ const HUB_PLACES = [
   { k: "swap", name: "\u{1F527} Swap Shop", x: 87, y: 68, w: 20, html: () => '<img src="' + A + 'shop/swap-shop.webp" alt="">' },
   { k: "zoo", name: "\u{1F992} Space Zoo", x: 13.5, y: 40.5, w: 15, html: () => '<img src="' + A + 'zoo/zoo-gate.webp" alt="">' },
   { k: "adopt", name: "\u{1F43E} Adoption Center", x: 41, y: 40, w: 10, html: () => '<img src="' + NEB_PP + 'adopt-building.webp" alt="">' },   // 🐾 Nebbles (Nov 9)
+  { k: "dome", name: "\u2694\uFE0F Battle Dome", x: 57.5, y: 26.5, w: 9.5, html: () => '<img src="assets/planet/dome/dome-building.webp" alt="">' },   // ⚔️ Battle Dome (Nov 30)
+  { k: "salon", name: "\u{1F487} Nebble Salon", x: 73, y: 50, w: 7.5, html: () => '<img src="assets/pets/salon/salon-building.webp" alt="">' },   // 💇 Nebble Salon (Nov 25)
   { k: "park", name: "\u{1F333} Pet Park", x: 65.5, y: 37, w: 9, html: () => '<img src="' + NEB_PP + 'park-building.webp" alt="">' },   // 🌳 Nebbles Pet Park (Nov 9)
   { k: "hangar", name: "\u{1F527} Duck Hangar", x: 81, y: 38, w: 13.5, html: () => '<img src="' + A + 'hangar/hangar-building.webp" alt="">' },
   { k: "station", name: "\u{1F6F0}\uFE0F Space Station", x: 27.5, y: 33, w: 9, html: () => '<img src="' + A + 'station/station-dock.webp" alt="">' },   // 🛰️ Class Space Station (Nov 11)
@@ -409,8 +411,10 @@ function hubHTML(st, n) {
   return h + "</div></div>";
 }
 import { arianaHTML, arianaToday } from "./ariana.js?v=20261119b";
-import { boardHTML } from "./board.js?v=20261121k";
-import { moonHTML } from "./moon.js?v=20261121k";
+import { boardHTML } from "./board.js?v=20261121y";
+import { moonHTML } from "./moon.js?v=20261121y";
+import { salonHTML } from "./salon.js?v=20261121y";
+import { domeHTML } from "./dome.js?v=20261121y";
 // 👽 Nov 12: every Planet JP page gets the hidden Alien Ms. Ariana check at the end
 // ◀ ▶ between the zones (locked zones show how many launches they need)
 function zoneArrows(z, n) {
@@ -440,6 +444,8 @@ function planetTab0(st, cls, students, petOf, preview) {
   if (zoneOpen === "board") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + boardHTML(st, pjOpen(st, cls) || !!preview);
   if (zoneOpen === "moon") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + moonHTML(st, cls, students, petOf, pjOpen(st, cls) || !!preview);
   if (zoneOpen === "park") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + parkHTML(st, cls, pjOpen(st, cls) || !!preview, students);
+  if (zoneOpen === "dome") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + domeHTML(st, cls, students, [], pjOpen(st, cls) || !!preview);   // ⚔️ Battle Dome (Nov 30)
+  if (zoneOpen === "salon") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + salonHTML(st, cls, pjOpen(st, cls) || !!preview);   // 💇 Nebble Salon (Nov 25)
   if (zoneOpen === "adopt") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + adoptHTML(st, cls, pjOpen(st, cls) || !!preview);
   if (zoneOpen === "zoo") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + zooHTML(st, cls, pjOpen(st, cls) || !!preview);
   if (zoneOpen === "safari") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + shopHTML(st);

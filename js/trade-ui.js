@@ -61,7 +61,7 @@ export function teacherTradesLeft(st, trades, battles) {
   return Math.max(0, earned - used);
 }
 // can these two players trade? (a student and the teacher only with a vault trade left)
-const canPair = (ctx, me, o) => !isT(me) && !isT(o) ? true : teacherTradesLeft(isT(me) ? o : me, ctx.trades, ctx.battles) > 0;
+const canPair = (ctx, me, o) => !isT(me) && !isT(o);   // ⚔️ Nov 30: no trades with the teacher anymore (vaults give a Battle Dome challenge instead)
 const mineOf = (ctx, s) => (ctx.trades || []).filter(t => t.a && t.b && (t.a.id === s.id || t.b.id === s.id));
 
 export function tradeCard(ctx) {
@@ -104,7 +104,7 @@ export function tradeCard(ctx) {
   // make an offer (only to other ready players who can trade right now)
   const ttLeft = isT(s) ? 0 : teacherTradesLeft(s, ctx.trades, ctx.battles);
   h += isT(s) ? '<p class="muted small" style="margin:0 0 8px;">\u{1F34E} Every Treasure Vault a student opens earns one trade OR one battle with you (their pick). Only those students show up in your list.</p>'
-    : '<p class="small" style="margin:0 0 8px;">\u{1F34E} ' + (ttLeft ? "You opened your Treasure Vault, so you can send <b>" + (ttLeft === 1 ? "one trade offer" : ttLeft + " trade offers") + "</b> to the teacher (or use it for a battle with her instead)!" : "Open your <b>Treasure Vault</b> to earn a trade or a battle with the teacher.") + "</p>";
+    : '<p class="small" style="margin:0 0 8px;">\u{1F34E} ' + (false ? "You opened your Treasure Vault, so you can send <b>" + (ttLeft === 1 ? "one trade offer" : ttLeft + " trade offers") + "</b> to the teacher (or use it for a battle with her instead)!" : "Open your <b>Treasure Vault</b> to earn a free challenge against the teacher in the <b>Battle Dome</b> on Planet JP!") + "</p>";
   const others = ctx.students.filter(x => x.id !== s.id && hasStarter(x) && x.tradeReady && tradeOpenFor(x, cls) && canPair(ctx, s, x));
   if (!others.length) return h + '<p class="lede">Nobody else is ready to trade yet. Hang tight!</p></div>';
   const who = others.find(x => x.id === pick.who) || null;

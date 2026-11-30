@@ -18,7 +18,7 @@ const spkImg = e => e.img ? String(e.img).replace("assets/creatures/", "assets/c
 
 const A = "assets/planet/";
 export const PJ_CLOSE_M = 12 * 60 + 55;
-/* 🚀 Launch window (Nov 9): normally 11:00–12:55 (Arizona). Ms. Ariana can open it early or keep it open later for the whole class
+/* 🚀 Launch window (Nov 9): the lunch launch (times below, Nov 25: Mon/Wed 1:30–10 pm, other days 12:00–12:55) (Arizona). Ms. Ariana can open it early or keep it open later for the whole class
    (cls.pjWin = { d: today, from, to } in minutes; all: 1 = everyone can launch, even without full tanks), and a student she launches
    by hand (pjGo = today) can launch any time today and explore until 3:30 pm. */
 export const PJ_LATE = 15 * 60 + 30;
@@ -33,13 +33,16 @@ export const pjBreakDay = (cls, iso) => { if (!cls || cls.pjBreakOff || !((cls.o
 /* 🌇 Afternoon launch (Nov 12, Ms. Ariana): on a school day, anyone with all 4 tanks full that day (120 XP + rings) can launch (or go back)
    after 2 pm, until 10 pm (Arizona). planet.js tells this file whose tanks are full (setHitCheck). cls.pjAfterOff = true turns it off. */
 export const PJ_AFTER = 14 * 60, PJ_AFTER_END = 22 * 60;
-/* 🗓️ Mondays from Nov 30, 2026 (Ms. Ariana): the lunch launch is 11:00–12:00, then Planet JP is closed until 1:15, then the
-   afternoon launch (same 4 full tanks) is open 1:15–10 pm. Other days stay 11:00–12:55 and 2–10 pm. */
-export const PJ_MON_FROM = "2026-11-30", PJ_MON_CLOSE = 12 * 60, PJ_MON_AFTER = 13 * 60 + 15;
-const isMon = iso => { const [y, m, d] = String(iso).split("-").map(Number); return new Date(y, m - 1, d).getDay() === 1; };
-export const monSplit = iso => String(iso) >= PJ_MON_FROM && isMon(iso);
-export const pjCloseAt = iso => (monSplit(iso || azToday()) ? PJ_MON_CLOSE : PJ_CLOSE_M);
-export const pjAfterAt = iso => (monSplit(iso || azToday()) ? PJ_MON_AFTER : PJ_AFTER);
+/* 🗓️ Launch times (Nov 25, Ms. Ariana, replaces the Nov 30 Monday split):
+   Mondays + Wednesdays: no lunch launch. Planet JP blasts off at 1:30 pm and stays open until 10 pm (same 4 full tanks).
+   Tuesdays, Thursdays, Fridays: the lunch launch opens at 12:00 (not 11:00) and closes at 12:55, then the afternoon launch 2–10 pm as usual.
+   Break days (cls.offDays) are still open all day. monSplit = "a Monday/Wednesday" (name kept so nothing else has to change). */
+export const PJ_MW_OPEN = 13 * 60 + 30, PJ_LUNCH_OPEN = 12 * 60;
+const wdOf = iso => { const [y, m, d] = String(iso).split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
+export const monSplit = iso => { const w = wdOf(iso); return w === 1 || w === 3; };
+export const pjOpenAt = iso => (monSplit(iso || azToday()) ? PJ_MW_OPEN : PJ_LUNCH_OPEN);
+export const pjCloseAt = iso => (monSplit(iso || azToday()) ? PJ_AFTER_END : PJ_CLOSE_M);
+export const pjAfterAt = iso => (monSplit(iso || azToday()) ? PJ_MW_OPEN : PJ_AFTER);
 export const pjClock = n => { const h = Math.floor(n / 60), m = n % 60; return (h > 12 ? h - 12 : h) + ":" + String(m).padStart(2, "0"); };
 let hitCheck = null; export const setHitCheck = f => { hitCheck = f; };
 export const afterOn = cls => !(cls && cls.pjAfterOff);
@@ -52,7 +55,7 @@ export function pjWindow(st, cls) {
   return W;
 }
 function pjWindow0(st, cls) {
-  const today = azToday(); let o = 11 * 60, c = pjCloseAt(today); const w = cls && cls.pjWin;
+  const today = azToday(); let o = pjOpenAt(today), c = pjCloseAt(today); const w = cls && cls.pjWin;
   if (pjBreakDay(cls, today)) { o = 0; c = PJ_BREAK_END; }
   if (w && w.d === today) { o = Math.min(o, Number(w.from) || 0); c = Math.max(c, Number(w.to) || c); }
   if (st && st.pjGo === today) { o = 0; c = Math.max(c, PJ_LATE); }

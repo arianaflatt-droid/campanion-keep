@@ -1,65 +1,67 @@
-import { newlyEarned, badgeById, fullWeekCount, bestFullWeekRun } from "./badges.js?v=20261121k";
-import { questTracker, questTeacherClick, questTeacherChange } from "./quest-ui.js?v=20261121k";
-import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261121k";
+import { newlyEarned, badgeById, fullWeekCount, bestFullWeekRun } from "./badges.js?v=20261121y";
+import { questTracker, questTeacherClick, questTeacherChange } from "./quest-ui.js?v=20261121y";
+import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261121y";
 import { cpEarnedCalc } from "./room.js?v=20261119b";
 import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261119b";
-import { rewardFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261121k";
-import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261121k";
-import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261121k";
+import { rewardFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261121y";
+import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261121y";
+import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261121y";
 import {
   newsHTML, boostOn, boostHTML, countdownHTML, applyDisplayNames, displayNames, firstLast, companionOf, DAYS, SHORT, ROSTER, ITEMS, GEAR, BANNER, byId, esc, arr5, five, recordedDays, goalXP,
   boss2Of, boss2Prize, simulate, wornItem, tier, boardDay, sidekickToday, keepHTML, itemArt, isHaunt, battleOn, candyOf, CANDY_FULL, weekCandy, weekCandyBefore, battleHTML, bossState, ghostUnlocked, STORE, candyLeft, storeArt, dmgOf, baseDamage,
   bucketState, bucketHTML, finalizePreview, dateOfDay, BUCKET_PER_MISS, WHEEL, PRIZES,
   checkVersion, APP_V, hitOn, carryRun, weekCut, gearInSeason, eventMode, isGobble, setSeason, SEASON, seasonOf, SEASONS, GOBBLE_FROM, GOBBLE_TO, turkeyUnlocked, isJingle, isFrost, isHeart, heartUnlocked, isLucky, luckyUnlocked, saveProblems, yetiUnlocked, wallMarks, WALL_BLOCK, BOSS_START_HP, JINGLE_FROM, JINGLE_TO, grinchUnlocked, SIDEKICKS
 } from "./game.js?v=20261119b";
-import { MQ_CUTOFF } from "./morning.js?v=20261121k";
+import { MQ_CUTOFF } from "./morning.js?v=20261121y";
 import { kindAdmin } from "./kindness.js?v=20261119b";
 import { partyAdmin, partyAction, partyBanner, partyTicker, toggleMusic, partyClick, partySync, p120On, p60On } from "./party.js?v=20261119w";
-import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261121k";
+import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261121y";
 import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./surprise.js?v=20261119w";
 import { passAdmin } from "./pass.js?v=20261119b";
 import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261119b";
 import { watchSecret, secretRef, talkRef, watchTalk } from "./db.js?v=20261119b";
 import { talkCard, talkSync } from "./talk.js?v=20261119b";
-import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261121k";
-import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261121k";
+import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261121y";
+import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261121y";
+import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261121y";
+import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261121y";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261119b";
-import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261121k";
+import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261121y";
 import { watchLive, feederKeyRef, watchRewardPics, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261119b";
 import { allNews, newsAdminHTML } from "./news.js?v=20261119b";
-import { nebbleAdmin } from "./pets.js?v=20261121k";
-import { mapAdmin } from "./readmap.js?v=20261121k";
-import { wheelTab, wheelClick } from "./subwheel.js?v=20261121k";
-import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261121k";
-import { noteDrop, takeBackPlan, dropCard, vaultTakePlan } from "./clawback.js?v=20261121k";
-import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261121k";
+import { nebbleAdmin } from "./pets.js?v=20261121y";
+import { mapAdmin } from "./readmap.js?v=20261121y";
+import { wheelTab, wheelClick } from "./subwheel.js?v=20261121y";
+import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261121y";
+import { noteDrop, takeBackPlan, dropCard, vaultTakePlan } from "./clawback.js?v=20261121y";
+import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261121y";
 import { showdownSync, openShowdown, sdState, sdLine } from "./showdown.js?v=20261119b";
 import { lvlSync, lvlCard } from "./lvlup.js?v=20261119b";
 import { spinPrizeRef, newSpinPrizeRef, watchSpinPrizes, snapsAt } from "./db.js?v=20261119b";
-import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261121k";
-import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261121k";
+import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261121y";
+import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261121y";
 import { feederLink } from "./feeder.js?v=20261111e";
 import { firebaseConfig, CLASS_ID } from "./firebase-config.js?v=20261119b";
 import { watchTrades, watchBattles,
   configured, auth, classRef, studentRef, newStudentRef, isTeacherEmail, watchClass, watchStudents,
   teacherSignIn, onAuthStateChanged, signOut, setDoc, updateDoc, deleteDoc, writeBatch, db, changeBattle, battleRef, tradeRef, watchSeats, watchCards, deleteField
 } from "./db.js?v=20261119b";
-import { G, guardCard, guardClick, guardInput, autoSnap, personalLink, syncCards } from "./guard.js?v=20261121k";
+import { G, guardCard, guardClick, guardInput, autoSnap, personalLink, syncCards } from "./guard.js?v=20261121y";
 import { lockCard, lockClick } from "./lock.js?v=20261119b";
-import { revengeAdmin, revengeAction } from "./revenge.js?v=20261121k";
+import { revengeAdmin, revengeAction } from "./revenge.js?v=20261121y";
 import { heistAdmin, heistAction } from "./heist.js?v=20261119b";
-import { calendarCard, calendarEdit, autoExcuse } from "./calendar.js?v=20261121k";
-import { axoAdmin } from "./axolotl.js?v=20261121k";
-import { kdAdmin } from "./kingdom.js?v=20261121k";
-import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261121k";
-import { planetAdmin, keepLaunchWatch, pjMinsNow, rocketSync } from "./planet.js?v=20261121k";
-import { soloScreenSync, soloScreenOpenNow, soloScreenOpen, soloScreenClose } from "./soloscreen.js?v=20261121k";
+import { calendarCard, calendarEdit, autoExcuse } from "./calendar.js?v=20261121y";
+import { axoAdmin } from "./axolotl.js?v=20261121y";
+import { kdAdmin } from "./kingdom.js?v=20261121y";
+import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261121y";
+import { planetAdmin, keepLaunchWatch, pjMinsNow, rocketSync } from "./planet.js?v=20261121y";
+import { soloScreenSync, soloScreenOpenNow, soloScreenOpen, soloScreenClose } from "./soloscreen.js?v=20261121y";
 import { recessAdmin, recessAction } from "./playground.js?v=20261119b";
 import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261119b";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261119b";
 
 /* ================= state ================= */
-const CONSOLE_V = "nov21k";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "nov21y";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 const SCREEN = (() => { try { return new URLSearchParams(location.search).has("screen"); } catch (e) { return false; } })();
@@ -328,7 +330,7 @@ function startConsole() {
     e => flash("Couldn’t load the class — " + e.code)));
   unsub.push(watchBattles(l => { battles = l; G.battles = l; addIds(l, battleRef); closeStale(l); tbSettle(l); lockBadges(); if (ctab === "collector") liveRender(); }, () => {}));
   unsub.push(watchTrades(l => { trades = l; tbSetTrades(l); addIds(l, tradeRef); if (cls) settleTrades(tctx()); if (ctab === "collector") liveRender(); }, () => {}));
-  unsub.push(watchStudents(list => { students = applyDisplayNames(list).sort(byAlpha); studentsLoaded = true; keepLaunchWatch(students, mode === "class" || mode === "battle"); kdDiveWatch(students, cls, mode === "class" || mode === "battle"); try { soloScreenSync(students, cls); } catch (e) {} setTimeout(secretAuto, 0); setTimeout(prizeAuto, 0); setTimeout(wsOweFix, 0); autoSnap(cls, students); excuseSoon(); cardSoon(); autoGobble(); detectEvents(); lockBadges(); liveRender(); },
+  unsub.push(watchStudents(list => { students = applyDisplayNames(list).sort(byAlpha); studentsLoaded = true; keepLaunchWatch(students, mode === "class" || mode === "battle"); kdDiveWatch(students, cls, mode === "class" || mode === "battle"); try { soloScreenSync(students, cls); } catch (e) {} setTimeout(secretAuto, 0); setTimeout(prizeAuto, 0); setTimeout(autoFinalize, 2500); setTimeout(wsOweFix, 0); autoSnap(cls, students); excuseSoon(); cardSoon(); autoGobble(); detectEvents(); lockBadges(); liveRender(); },
     e => flash("Couldn’t load students — " + e.code)));
   unsub.push(watchCards(l => { G.cards = l; cardSoon(); }, () => {}));
   unsub.push(watchSeats(l => { G.seats = l; if (ctab === "students") liveRender(); }, () => {}));
@@ -671,7 +673,14 @@ function render(force) {
   try { const S0 = mmState(cls); newsPopSync({ cls, students, pics: npics, teacher: true, skip: mode === "guide" || (SCREEN && S0 && S0.step.k === "news"),
     close: () => updateDoc(classRef, { "newsShow.open": false }).catch(e => flash("Couldn\u2019t close it \u2014 " + (e.code || e.message))) }); } catch (e) {}
   try { wheelSync({ cls, teacher: true, students, close: () => updateDoc(classRef, { "wspin.open": false }).catch(e => flash("Couldn\u2019t close it \u2014 " + (e.code || e.message))) }); } catch (e) {}
-  try { showdownSync({ cls, teacher: true, save: sdSave, setShow: sdShow }); } catch (e) {}
+  domeConsole({ cls, render: () => render(), save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } } });
+  mxConsole({ cls, flash, save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } },
+    upload: async (file, id, max) => { const img = await shrinkImage(file, max || 1600); await setDoc(newsPicFor(id), { img, at: new Date().toISOString() }); npics = Object.assign({}, npics, { [id]: img }); render(); },
+    remove: id => deleteDoc(newsPicFor(id)).catch(() => {}) });
+  // 🦆 Nov 29: the student screen (projector tab) opens the Duck Showdown on the guided modes' Duck Showdown step, or whenever "Show to students" is on
+  try { if (SCREEN) { const S1 = mmState(cls), on = (S1 && S1.step.k === "sd") || !!(cls && cls.duckSD && cls.duckSD.show);
+      showdownSync({ cls: on ? Object.assign({}, cls, { duckSD: Object.assign({}, (cls && cls.duckSD) || {}, { show: true }) }) : Object.assign({}, cls, { duckSD: Object.assign({}, (cls && cls.duckSD) || {}, { show: false }) }) }); }
+    else showdownSync({ cls, teacher: true, save: sdSave, setShow: sdShow }); } catch (e) {}
   try { shoutSync({ cls, teacher: true, students, manual: talkDoc.shout || [], flash, rerender: () => render(),
     saveManual: async L => { talkDoc = Object.assign({}, talkDoc, { shout: L }); render(); try { await setDoc(talkRef, talkDoc); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } },
     show: async S => { try { await updateDoc(classRef, { shout: S }); cls.shout = S; flash("\u{1F4E3} Shoutouts are on every screen.", true); } catch (e) { flash("Couldn\u2019t show it \u2014 " + (e.code || e.message)); } render(); },
@@ -704,20 +713,21 @@ function render(force) {
   else if (mode === "denied") h += '<div class="card"><h2>This console is for the teacher</h2><p class="lede" style="margin-top:8px;">' + esc(user && user.email) + ' isn’t a teacher of any class yet. Ask your school’s Companion Keep admin to add you.</p><div class="row" style="margin-top:14px;"><button class="btn ghost" data-act="signOut">Use a different account</button></div></div>';
   else if (mode === "setup") h += viewSetup();
   else if (SCREEN && mode === "class" && mmState(cls) && mmState(cls).step.k === "news") h += mmScreenChip(cls) + mmNewsScreen(cls, students, npics);
+  else if (SCREEN && mode === "class" && mmState(cls) && mxScreen(mmState(cls).step, cls, students, npics)) h += mmScreenChip(cls) + mxScreen(mmState(cls).step, cls, students, npics);   // ☀️ Nov 30: music, warm-up, slides, videos
   else if (mode === "class") h += (SCREEN ? mmScreenChip(cls) : "") + secretBanner(cls, true) + miniBanner(students, cls) + partyBanner(students, cls) + shoutTicker(students, cls) + keepHTML(cls, students, popIds, badgeShout());
   else if (mode === "battle") h += (SCREEN ? mmScreenChip(cls) : "") + shoutTicker(students, cls) + battleHTML(cls, students, battleFx) + ghost2Card() + (isFrost(cls) ? "" : healControls());
   else {
     const np = prizesOpen(), nd = waitingDoors(students, cls).length;
     const tabs = [["daily", "\u{1F4C5} Daily"], ["students", "\u{1F43E} Students"], ["clubs", "\u{1F3A8} Clubs"], ["collector", "\u{1F95A} Collector"], ["events", "\u2728 Events" + (eventMode(cls) ? " " + SEASON.icon : "") + (np + nd ? ' <span class="tbadge" aria-label="' + (np + nd) + ' to check">' + (np + nd) + "</span>" : "")], ["rewards", "\u{1F48E} Vault Rewards"], ["quest", "\u{1F5FA}\uFE0F Quest"], ["settings", "\u2699\uFE0F Settings"]];
-    { const S = mmState(cls), key = S ? S.id + ":" + S.i : ""; if (key !== mmKey) { mmKey = key; mmScroll = !!S; if (S) { ctab = S.step.tab; if (S.step.k === "shout") setShoutMode(S.k); } } }
+    { const S = mmState(cls), key = S ? S.id + ":" + S.i : ""; if (key !== mmKey) { mmKey = key; mmScroll = !!S; mmAll = false; if (S) { ctab = S.step.tab; if (S.step.k === "shout") setShoutMode(S.k); } } }
     if (!tabs.some(x => x[0] === ctab)) ctab = "daily";
-    h += mmBar(cls, students);
+    h += mmBar(cls, students, mmAll);
     if (nd && nd > doorHidden) h += '<div class="banner prizealert"><span>\u{1F6AA} <b>' + nd + " door" + (nd === 1 ? "" : "s") + "</b> to check" + doorNames() + '</span><span class="row" style="gap:8px;"><button class="btn small" data-act="goDoors">Check doors</button><button class="btn ghost small" data-act="hideDoors">Hide</button></span></div>';
     { const pn = portalList().filter(r => !r.sent).length; if (pn) h += '<div class="banner prizealert"><span>\u{1F4E4} <b>' + pn + " student" + (pn === 1 ? "" : "s") + "</b> on their own plan to send to the portal" + '</span><span class="row" style="gap:8px;"><button class="btn small" data-goto="daily:#portalCard">See the list</button></span></div>'; }
     { const np2 = needPicList(students, cls); if (np2.length) h += '<div class="banner prizealert"><span>\u{1F4F8} <b>' + np2.length + " new vault prize" + (np2.length === 1 ? "" : "s") + "</b> picked by students: add a picture for " + np2.map(x => esc(x.name) + " (" + esc(x.reward.name || "prize") + ")").join(", ") + '</span><span class="row" style="gap:8px;"><button class="btn small" data-goto="rewards:.rgtr.needpic">Add pictures</button><button class="npx" data-act="npOk" title="The pictures already there are fine: hide this">\u00d7</button></span></div>'; }
     if (np && np > prizeHidden) h += '<div class="banner prizealert"><span>\u{1F381} <b>' + np + " prize" + (np === 1 ? "" : "s") + "</b> to order or give" + prizeNames() + '</span><span class="row" style="gap:8px;"><button class="btn small" data-goto="events:#prizeCard">View prizes</button><button class="btn ghost small" data-act="hidePrizes">Hide</button></span></div>';
     h += '<div class="tabs ctabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" class="tab' + (ctab === k ? " on" : "") + '" data-ctab="' + k + '" aria-selected="' + (ctab === k) + '">' + l + "</button>").join("") + "</div>";
-    if (ctab === "daily") h += mmStartCard(cls) + dropCard(students, cls) + talkHTML() + shoutCard(students, cls, talkDoc.shout || []) + viewDaily() + secretAdmin(students, cls, secretDoc) + lvlCard(cls, students, busy) + vaultWeekCard() + portalCard() + spinCard() + showdownCard() + planetAdmin(students, cls) + newsAdminHTML(cls, students, npics, newsEditing) + countdownAdmin() + boostAdmin() + miniAdmin(students, cls) + partyAdmin(students, cls) + recessAdmin(students, cls) + surpriseAdmin(students, cls) + viewWeekDoor() + viewRewards() + nebbleAdmin(students, cls);   // Nov 13: Nebbles at the bottom, Secret Students under the students
+    if (ctab === "daily") h += domeTeamReminder(cls) + mxReminder(cls) + mmStartCard(cls) + mxSetup(cls, students, npics, mmState(cls)) + domeTeamCard(cls, students) + dropCard(students, cls) + talkHTML() + shoutCard(students, cls, talkDoc.shout || []) + viewDaily() + secretAdmin(students, cls, secretDoc) + lvlCard(cls, students, busy) + vaultWeekCard() + portalCard() + spinCard() + showdownCard() + planetAdmin(students, cls) + newsAdminHTML(cls, students, npics, newsEditing) + countdownAdmin() + boostAdmin() + miniAdmin(students, cls) + partyAdmin(students, cls) + recessAdmin(students, cls) + surpriseAdmin(students, cls) + viewWeekDoor() + viewRewards() + nebbleAdmin(students, cls);   // Nov 13: Nebbles at the bottom, Secret Students under the students
     else if (ctab === "students") h += viewAssign() + minCard("viewas", viewAsCard(), true) + minCard("standings", viewStandings(), true) + minCard("roster", rosterAdmin(students, busy)) + minCard("lock", lockCard(students, cls)) + minCard("pass", passAdmin(students, cls)) +
       minCard("losses", viewLosses()) + minCard("subswap", subSwapCard()) + minCard("wkgoal", wkGoalCard()) + minCard("axo", axoAdmin(students, cls, busy, esc)) + minCard("kd", kdAdmin(students, cls));   // Nov 6: personal-link cards removed (Google sign-in), clubs got their own tab
     else if (ctab === "clubs") h += clubsAdmin(students, cls, busy);
@@ -735,7 +745,7 @@ function render(force) {
   h = teacherize(h);
   app.innerHTML = h + (mode === "guide" ? '<p class="muted small" style="text-align:center;margin:18px 0 6px;opacity:.6;">Version ' + APP_V + " \u00b7 console " + CONSOLE_V + "</p>" : "") + (mode === "guide" && ctab === "collector" && cls ? collectorOverlays(tctx()) : "");
   if (mode === "guide") try { foldAll(app); } catch (e) {}
-  if (mode === "guide") try { mmFocus(); } catch (e) {}
+  if (mode === "guide") try { mmFocus(); } catch (e) {} else document.body.classList.remove("mmsolo");
   if (battleScroll != null) { scrollTo(0, battleScroll); battleScroll = null; }
   if (cls) partySync(partyCtx());
   miniSync(cls);
@@ -882,7 +892,8 @@ function viewDaily() {
     '<button class="btn ghost" data-act="clearDay">Clear ' + SHORT[day] + "</button>" +
     (arr5(cls.finalized, false)[day]
       ? '<button class="btn ghost" data-act="unfinalize">\u{1F512} ' + SHORT[day] + " finalized \u00b7 undo</button>"
-      : '<button class="btn" data-act="finalize" style="background:var(--good);">\u2705 Finalize ' + DAYS[day] + "</button>") + "</div>" + lunchLateBox() + pasteBox() + finalizeBox() +
+      : '<button class="btn" data-act="finalize" style="background:var(--good);">\u2705 Finalize ' + DAYS[day] + "</button>") +
+    '<button class="btn ghost small" data-act="autoFinToggle" title="Each school morning, once yesterday\u2019s XP has come in from the live feed, earlier days this week finalize by themselves.">\u{1F916} Auto-finalize: ' + (cls.autoFinOff ? "Off" : "On") + "</button></div>" + lunchLateBox() + pasteBox() + finalizeBox() +
     liveCard() +
     '<p class="lede" style="font-size:13px;margin-bottom:12px;">CSV or XLSX with <b>name</b> and <b>completed</b> columns. The <b>lunch</b> file marks who already hit ' + goal +
     ' (their sidekick joins them today). The <b>end-of-day</b> file decides health and turns the day on.</p>';
@@ -2206,6 +2217,7 @@ async function autoLive() {
     }
     n += await applyTestXp(P);
     if (n) liveSaved = { at: new Date(), n };
+    setTimeout(autoFinalize, 1500);
   } catch (e) { busy.liveErr = e.code || e.message; }
   finally { liveBusy = false; }
 }
@@ -2473,7 +2485,7 @@ document.addEventListener("click", async ev => {
     try { localStorage.setItem("ck-min-" + k, nowMin ? "1" : "0"); } catch (e) {} render(); return; } }
   { const oc = ev.target.closest && ev.target.closest("[data-openclass]"); if (oc) { switchClass(oc.dataset.openclass); return; } }
   { const wc = ev.target.closest && ev.target.closest("[data-wkgclear]"); if (wc) { const id = wc.dataset.wkgclear; await patch(id, { wkGoal: deleteField() }); const x = sOf(id); if (x) delete x.wkGoal; flash("Saved \u2014 " + esc((x || {}).name || "") + " is back on the class goal.", true); render(); return; } }
-  { const pg = ev.target.closest && ev.target.closest("[data-pjgo]"); if (pg) { const id = pg.dataset.pjgo, on = pg.dataset.on === "1"; await patch(id, { pjGo: on ? azToday() : deleteField() }); const x = sOf(id); if (x) { if (on) x.pjGo = azToday(); else delete x.pjGo; } flash(on ? "Saved \u2014 " + esc((x || {}).name || "") + " can launch to Planet JP today (from 11:00)." : "Saved \u2014 manual launch taken back.", true); render(); return; } }
+  { const pg = ev.target.closest && ev.target.closest("[data-pjgo]"); if (pg) { const id = pg.dataset.pjgo, on = pg.dataset.on === "1"; await patch(id, { pjGo: on ? azToday() : deleteField() }); const x = sOf(id); if (x) { if (on) x.pjGo = azToday(); else delete x.pjGo; } flash(on ? "Saved \u2014 " + esc((x || {}).name || "") + " can launch to Planet JP today." : "Saved \u2014 manual launch taken back.", true); render(); return; } }
   { const uh = ev.target.closest && ev.target.closest("[data-unhide]"); if (uh) { const k = uh.dataset.unhide;
     try { await updateDoc(classRef, { ["nameLinks." + k]: deleteField() }); const m = Object.assign({}, cls.nameLinks || {}); delete m[k]; cls.nameLinks = m; flash("Saved \u2014 " + k + " shows again.", true); setTimeout(autoLive, 300); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } render(); return; } }
   { const ra = ev.target.closest && ev.target.closest("[data-rmadmin]"); if (ra) { const em = ra.dataset.rmadmin;
@@ -3293,29 +3305,12 @@ document.addEventListener("click", async ev => {
   }
   if (act === "rewardsAll") { busy.rewardsAll = !busy.rewardsAll; render(); return; }
   if (act === "finalize") { busy.finalize = day; render(); return; }
+  if (act === "autoFinToggle") { try { await updateDoc(classRef, { autoFinOff: !cls.autoFinOff }); flash(cls.autoFinOff ? "\u{1F916} Auto-finalize is on." : "Auto-finalize is off. Finalize days with the button.", true); } catch (e) { flash("Couldn\u2019t save \u2014 " + e.code); } return; }
   if (act === "finalizeCancel") { busy.finalize = null; busy.finalizeAnyway = null; render(); return; }
   if (act === "finalizeAnyway") { busy.finalizeAnyway = day; render(); return; }
   if (act === "finalizeOk") {
-    const d = day, f = finalizePreview(cls, students, d);
-    busy.finalize = null; busy.finalizeAnyway = null;
-    if (arr5(cls.finalized, false)[d]) return flash(DAYS[d] + " is already finalized.");   // never add the bucket candy twice
-    const rec = recordedDays(cls); rec[d] = true;
-    const fin = arr5(cls.finalized, false); fin[d] = true;
-    const amt = arr5(cls.finalAmt, 0); amt[d] = f.candy;
-    const died = arr5(cls.finalDied, null).map(x => Array.isArray(x) ? x : String(x || "").split(",").filter(Boolean)); died[d] = f.died.map(x => x.id);
-    const batch = writeBatch(db);
-    const date = dateOfDay(d);
-    const rewards = (cls.rewardLog || []).filter(r => !(r.date === date && r.day === d));
-    rewards.unshift({ date, day: d, week: cls.weekLabel || "", students: f.full.map(x => ({ id: x.id, name: x.name })), rewarded: [] });
-    // the teacher's collector: 1 egg per student at 120, banked XP per student who missed
-    const tr = teacherReward(students, d), tprev = (cls.teacherLog || {})[date], tt = cls.teacher || {};
-    const tEggs = Math.max(0, (Number(tt.eggsEarned) || 0) - (tprev ? tprev.eggs : 0) + tr.eggs), tXp = Math.max(0, (Number(tt.xpEarned) || 0) - (tprev ? tprev.xp : 0) + tr.xp);
-    batch.update(classRef, { recorded: rec, finalized: fin, finalAmt: amt, finalDied: died.map(x => x.join(",")),
-      bucketEarned: (Number(cls.bucketEarned) || 0) + f.candy, rewardLog: rewards.slice(0, 60),
-      ...(isFrost(cls) ? wallMarks(cls, students, (Number(cls.bucketEarned) || 0) + f.candy) : {}),   // the new snow blocks go on top of what's standing
-      "teacher.eggsEarned": tEggs, "teacher.xpEarned": tXp, ["teacherLog." + date]: { eggs: tr.eggs, xp: tr.xp } });
-    f.died.forEach(x => batch.update(studentRef(x.id), { deaths: (x.deaths || []).concat([{ date, day: d, week: cls.weekLabel || "" }]) }));
-    try { await batch.commit(); flash("Saved \u2014 " + DAYS[d] + " is finalized." + (f.candy ? (isFrost(cls) ? " The Snowlotl built +" + f.candy + " HP of snow wall!" : " +" + f.candy + " " + (isHeart(cls) ? "candy hearts" : isLucky(cls) ? "gold coins" : SEASON.cur) + " for Ms. Ariana!") : "") + " You earned " + tr.eggs + " egg" + (tr.eggs === 1 ? "" : "s") + " and " + tr.xp + " XP for your creatures."); } catch (e) { flash("Couldn\u2019t finalize \u2014 " + e.code); }
+    const d = day; busy.finalize = null; busy.finalizeAnyway = null;
+    await finalizeDay(d, false);
     return;
   }
   if (act === "unfinalize") {
@@ -3465,12 +3460,59 @@ render();
 
 partyTicker(() => cls, () => render());
 
+/* ✅ finalize one day (the button, and Nov 30: automatically the morning after, see autoFinalize) */
+async function finalizeDay(d, auto) {
+  const f = finalizePreview(cls, students, d);
+    if (arr5(cls.finalized, false)[d]) return auto ? null : flash(DAYS[d] + " is already finalized.");   // never add the bucket candy twice
+    const rec = recordedDays(cls); rec[d] = true;
+    const fin = arr5(cls.finalized, false); fin[d] = true;
+    const amt = arr5(cls.finalAmt, 0); amt[d] = f.candy;
+    const died = arr5(cls.finalDied, null).map(x => Array.isArray(x) ? x : String(x || "").split(",").filter(Boolean)); died[d] = f.died.map(x => x.id);
+    const batch = writeBatch(db);
+    const date = dateOfDay(d);
+    const rewards = (cls.rewardLog || []).filter(r => !(r.date === date && r.day === d));
+    rewards.unshift({ date, day: d, week: cls.weekLabel || "", students: f.full.map(x => ({ id: x.id, name: x.name })), rewarded: [] });
+    // the teacher's collector: 1 egg per student at 120, banked XP per student who missed
+    const tr = teacherReward(students, d), tprev = (cls.teacherLog || {})[date], tt = cls.teacher || {};
+    const tEggs = Math.max(0, (Number(tt.eggsEarned) || 0) - (tprev ? tprev.eggs : 0) + tr.eggs), tXp = Math.max(0, (Number(tt.xpEarned) || 0) - (tprev ? tprev.xp : 0) + tr.xp);
+    batch.update(classRef, { recorded: rec, finalized: fin, finalAmt: amt, finalDied: died.map(x => x.join(",")),
+      bucketEarned: (Number(cls.bucketEarned) || 0) + f.candy, rewardLog: rewards.slice(0, 60),
+      ...(isFrost(cls) ? wallMarks(cls, students, (Number(cls.bucketEarned) || 0) + f.candy) : {}),   // the new snow blocks go on top of what's standing
+      "teacher.eggsEarned": tEggs, "teacher.xpEarned": tXp, ["teacherLog." + date]: { eggs: tr.eggs, xp: tr.xp } });
+    f.died.forEach(x => batch.update(studentRef(x.id), { deaths: (x.deaths || []).concat([{ date, day: d, week: cls.weekLabel || "" }]) }));
+    try { await batch.commit(); cls.finalized = fin; flash((auto ? "\u{1F916} Finalized " : "Saved \u2014 ") + DAYS[d] + (auto ? " for you (its XP came in from the live feed)." : " is finalized.") + (f.candy ? (isFrost(cls) ? " The Snowlotl built +" + f.candy + " HP of snow wall!" : " +" + f.candy + " " + (isHeart(cls) ? "candy hearts" : isLucky(cls) ? "gold coins" : SEASON.cur) + " for Ms. Ariana!") : "") + " You earned " + tr.eggs + " egg" + (tr.eggs === 1 ? "" : "s") + " and " + tr.xp + " XP for your creatures."); } catch (e) { flash("Couldn\u2019t finalize \u2014 " + e.code); }
+}
+
+/* 🤖 Nov 30 (Ms. Ariana): once yesterday's end-of-day XP has come in from the live feed the next morning (from 6:30 am),
+   every earlier school day of this week that isn't finalized yet gets finalized by itself. It skips a day with no XP at all
+   (the feed didn't send it), a day off on the calendar, and days you already finalized. cls.autoFinOff = true turns it off. */
+let autoFinBusy = false;
+async function autoFinalize() {
+  if (autoFinBusy || !cls || !clsLoaded || !studentsLoaded || cls.autoFinOff || SCREEN || (mode !== "guide" && mode !== "class")) return;
+  const t = azNow(); if (t.h * 60 + t.m < 6 * 60 + 30) return;
+  const today = azToday(), fin = arr5(cls.finalized, false), team = students.filter(x => x.companionId && !x.isTeacher);
+  // wait for a fresh pull from the live feed this morning (Arizona time), when the feed is on
+  if (!cls.liveOff && live && live.at) { const la = new Date(new Date(live.at).getTime() - 7 * 3600e3).toISOString().slice(0, 10); if (la < today) return; }
+  if (!team.length) return;
+  autoFinBusy = true;
+  try {
+    for (let d = 0; d <= 4; d++) {
+      const date = dateOfDay(d); if (!(date < today) || fin[d] || ((cls.offDays || {})[date])) continue;
+      const have = team.filter(x => arr5(x.xp, null)[d] != null).length;
+      if (have < Math.max(1, Math.ceil(team.length * 0.5))) continue;   // the day's XP isn't really in yet
+      if (busy.finalize === d) continue;
+      await finalizeDay(d, true); fin[d] = true;
+    }
+  } catch (e) { console.error(e); }
+  autoFinBusy = false;
+}
 /* ---------- ☀️ / 🌇 the guided modes (Nov 16): the console side ---------- */
-let mmKey = "", mmScroll = false, scrWin = null;
+let mmKey = "", mmScroll = false, scrWin = null, mmAll = false;   // Nov 29: each step opens just its card, big (mmAll = show the whole tab)
 function mmFocus() {
-  const S = mmState(cls); if (!S) return;
+  const S = mmState(cls); if (!S) { document.body.classList.remove("mmsolo"); return; }
   const c = S.step.card && document.getElementById(S.step.card);
   if (c) { c.classList.add("mmfocus"); if (c.classList.contains("folded")) applyFold(c, false); }
+  document.body.classList.toggle("mmsolo", !!c && !mmAll);
   if (mmScroll) { mmScroll = false; setTimeout(() => { const bar = document.querySelector(".mmbar"), off = bar ? bar.offsetHeight + 12 : 12;
     if (c) scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + scrollY - off), behavior: "smooth" }); else scrollTo({ top: 0, behavior: "smooth" }); }, 60); }
 }
@@ -3486,6 +3528,7 @@ async function mmAction(act, el) {
   const S = mmState(cls);
   if (act === "mmScreen") { openScreen(); return; }
   if (act === "mmDiveTest") { kdDiveTest("Test Student", cls, students.find(s => s.companionId)); return; }
+  if (act === "mmAll") { mmAll = !mmAll; render(); return; }
   if (act === "mmStart") { const k = el.dataset.k === "pm" ? "pm" : "am"; openScreen(); await mmSet({ mm: { on: true, k, i: 0, id: "mm" + Date.now().toString(36) } }, MM_NAME[k] + " is on. The student screen follows along."); return; }
   if (!S) return;
   // leaving the Announcements step closes them on every screen too

@@ -90,7 +90,7 @@ export const itemId = (kind, theme) => kind + "_" + theme;
 export function parseItem(id) { const i = String(id).lastIndexOf("_"); return { kind: String(id).slice(0, i), theme: String(id).slice(i + 1) }; }
 export const itemArt = id => "assets/room/" + id + ".webp";
 const title = t => t.split("-").filter(w => !["plain", "pattern", "wood", "carpet"].includes(w)).map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
-export const itemName = id => { if (PASS_DECOR_NAMES[id]) return PASS_DECOR_NAMES[id]; const p = parseItem(id); if (p.kind === "activity") return ACTIVITIES[p.theme] || "Rug Activity"; if (p.kind === "trophy") return p.theme === "revenge" ? "Golden Turducken Trophy" : p.theme === "heist" ? "Golden Grinch Trophy" : (SEASON_THEMES[p.theme] || "") + " Trophy";
+export const itemName = id => { if (PASS_DECOR_NAMES[id]) return PASS_DECOR_NAMES[id]; const p = parseItem(id); if (p.kind === "activity") return ACTIVITIES[p.theme] || "Rug Activity"; if (p.kind === "trophy") return p.theme === "dome" ? "Battle Dome Champion Trophy" : p.theme === "revenge" ? "Golden Turducken Trophy" : p.theme === "heist" ? "Golden Grinch Trophy" : (SEASON_THEMES[p.theme] || "") + " Trophy";
   const th = p.theme === "base" ? "Cozy" : THEME_NAMES[p.theme] || title(p.theme), extra = p.theme.startsWith("carpet") ? " Carpet" : p.theme.startsWith("wood") ? " Wood Floor" : "";
   return extra ? th + extra : th + " " + (KIND_NAMES[p.kind] || p.kind); };
 export const owned = st => STARTERS.concat(((st && st.roomOwned) || []).filter(id => !STARTERS.includes(id)));

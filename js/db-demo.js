@@ -3,7 +3,7 @@
    it saves lives only in this browser (localStorage "ck-demo-db"). Nothing touches Firebase or the class.
    The console's 🎮 Student demo button saves a copy of the class settings ("ck-demo-class") and opens demo.html;
    this file then makes a demo student who has hit every goal, plus a few pretend classmates. */
-import { BADGES } from "./badges.js?v=20261121k";
+import { BADGES } from "./badges.js?v=20261121y";
 import { ROSTER } from "./game.js?v=20261119b";
 const K = "ck-demo-db";
 let MEM = null;   // works even if the browser blocks storage
@@ -125,7 +125,7 @@ export function seed() {
   const s = { "class": cls };
   s["students/demo"] = kid("Demo Student", 0, { companionId: "fox",
     coll: { "C-01": { lvl: 25, at: "x" }, "C-06": { lvl: 9, at: "x" }, "U-12": { lvl: 7, at: "x" }, "R-20": { lvl: 5, at: "x" }, "S-30": { lvl: 3, at: "x" } },
-    planet: { n: 16, last: addD(today, -1), streak: 4, best: 4, dust: 3000, nets: { b: 3, s: 2, c: 1 }, sv: 1 },
+    planet: { n: 16, last: today, streak: 4, best: 4, dust: 3000, nets: { b: 3, s: 2, c: 1 }, sv: 1, pets: { o: { sky: { n: "Bluey", p: "giggly", h: "" }, unicorn: { n: "Sparkle", p: "dreamy", h: "" }, tiger: { n: "Stripes", p: "bouncy", h: "" }, pie: { n: "Pumpkin", p: "sleepy", h: "" }, midnight: { n: "Shadow", p: "shy", h: "" }, astro: { n: "Astro", p: "curious", h: "" } }, buddy: "sky" } },
     candyBonus: 300, cpBonus: 1500, doorEggs: 3, bond: { n: 12 } });
   const SN = ["moonmilk", "galaxydonut", "rocketpop", "starfries", "nebulasmoothie", "cometcookies", "sweetpotato-fries"];
   ["Ava", "Ben", "Mia", "Leo", "Zoe", "Max", "Ivy"].forEach((n, i) => { s["students/k" + i] = kid(n, i + 1, { planet: { n: 3 + i, last: today, dust: 60 + i * 20, cf: { d: today, k: SN[i], s: 3 } } }); });

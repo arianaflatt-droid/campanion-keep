@@ -2,7 +2,7 @@
 // Unused battles carry over. The student asks (tbAsk = when they asked); Ms. Ariana starts it from her console,
 // which makes a normal battle invite with tb = the week it uses. A finished battle is written to tbUsed by the
 // console (students can't change tbUsed). A battle that's declined or ended by Ms. Ariana/timeout gives the battle back.
-import { weekKey, weekDoorState, subReq } from "./doors.js?v=20261121k";
+import { weekKey, weekDoorState, subReq } from "./doors.js?v=20261121y";
 import { TEACHER_ID } from "./collect.js?v=20261119b";
 import { esc } from "./game.js?v=20261119b";
 
@@ -32,6 +32,8 @@ export function vaultBattlesUsed(st, battles) {
   (battles || []).filter(vsT).forEach(b => { if (String(b.tb).charAt(0) === "v" && (b.a.id === st.id || b.b.id === st.id) && (LIVE.includes(b.status) || tbUsedBy(st, b))) u.add(b.tb); });
   return u;
 }
+// ⚔️ Nov 30: vault rewards now = a free Ms. Ariana challenge in the Planet JP Battle Dome (dome.js subtracts the ones used there)
+export const domeVaultLeft = (st, battles) => vaultCreditsLeft(st, TB_TRADES, battles);
 export const vaultCreditsLeft = (st, trades, battles) => Math.max(0, vaultWeeks(st).length - vaultTradesUsed(st, trades) - vaultBattlesUsed(st, battles).size);
 // Weeks not used yet: not in tbUsed, not already in a live battle, not in a finished one the console hasn't saved yet
 export function tbLeft(st, cls, battles) {
@@ -47,10 +49,8 @@ export function tbCard(st, cls, battles, tName) {
   const left = tbLeft(st, cls, battles), live = tbLive(st, battles), T = esc(tName || "Ms. Ariana");
   let body;
   if (live) body = live.status === "invite" ? "<b>" + T + " started your battle!</b> Scroll down to the Battle Arena and tap <b>Accept</b>." : "Your battle with " + T + " is going on now. Go get ’em!";
-  else if (!left.length) body = "Reach <b>600 XP this week</b> or open your <b>Treasure Vault</b> to earn a battle with " + T + "!";
-  else if (st.tbAsk) body = '✅ You asked! ' + T + ' will start your battle when she’s ready. <button class="btn ghost small" data-act="tbCancel">Never mind</button>';
-  else body = "You earned " + (left.length === 1 ? "a battle" : left.length + " battles") + " with " + T + '! <button class="btn small" data-act="tbAsk">\u{1F34E} Ask for a battle!</button>';
-  return '<div class="card tbcard"><div class="card-head"><h2>\u{1F34E} Battle ' + T + '</h2><span class="fact">' + (left.length ? left.length + " earned" : "weekly goal") + '</span></div><p class="lede" style="margin:0;">' + body + "</p></div>";
+  else body = "Battles with " + T + " now happen in the <b>\u2694\uFE0F Battle Dome on Planet JP</b>! Open your <b>Treasure Vault</b> for a free challenge, or beat Commander JP to face her any time.";   // Nov 30: no more asking her
+  return '<div class="card tbcard"><div class="card-head"><h2>\u{1F34E} Battle ' + T + '</h2><span class="fact">' + (live ? "now" : "Battle Dome") + '</span></div><p class="lede" style="margin:0;">' + body + "</p></div>";
 }
 
 // Teacher console: who's asking, oldest ask first

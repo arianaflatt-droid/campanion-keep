@@ -17,7 +17,8 @@
    through safari.js planetSave, so the other Planet JP saves aren't overwritten. */
 import { esc, OUTFITS } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261121k";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261121y";
+import { lookHTML } from "./nebmakeup.js?v=20261121y";
 import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261119b";
 
 export const PA = "assets/pets/", PP = PA + "place/";
@@ -89,6 +90,7 @@ const outfit = id => OUTFITS.find(o => o.id === id) || null;
 export function nebHTML(k, opt) {
   opt = opt || {}; const o = opt.hat ? outfit(opt.hat) : null;
   return '<span class="neb' + (opt.cls ? " " + opt.cls : "") + '"><img class="nbimg" src="' + (opt.happy ? nebHappy(k) : nebImg(k)) + '" alt="' + esc((NEB[k] || {}).name || "") + '" draggable="false">' +
+    (opt.look ? lookHTML(k, opt.look, opt.happy ? nebHappy(k) : nebImg(k)) : "") +
     (o ? '<img class="nbhat' + (o.neck ? " neck" : "") + '" src="' + o.img + '" alt="">' : "") + "</span>";
 }
 const wearable = st => OUTFITS.filter(o => ((st && st.outfits) || {})[o.id]);
@@ -177,7 +179,7 @@ function papersHTML(st, k) {
 }
 function petPanel(st, k, open) {
   const n = NEB[k], own = ownedOf(st)[k], t = TIER[n.t], p = PERS[own.p] || PERSONALITIES[0], isBuddy = petsOf(st).buddy === k, hats = wearable(st);
-  let h = '<div class="nbpanel card"><div class="nbpanelpic">' + nebHTML(k, { hat: own.h, cls: "nbbig nbbob" }) + '</div><div class="nbpanelinfo">' +
+  let h = '<div class="nbpanel card"><div class="nbpanelpic">' + nebHTML(k, { hat: own.h, look: own.m, cls: "nbbig nbbob" }) + '</div><div class="nbpanelinfo">' +
     '<h3>' + esc(own.n) + ' <span class="nbtier" style="background:' + t.color + '">' + esc(n.name) + " · " + t.name + "</span></h3>" +
     "<p>" + p.e + " Personality: <b>" + p.name + "</b> · adopted " + esc(own.at || "") + (isBuddy ? " · ⭐ <b>your buddy</b>" : "") + "</p>";
   if (!open) return h + '<p class="small muted">Come back while Planet JP is open to rename it, change its hat or pick your buddy.</p></div></div>';
@@ -198,7 +200,7 @@ function collectionHTML(st) {
   TIERS.forEach(t => {
     h += '<div class="nbrow"><div class="nbrowname" style="color:' + t.color + '">' + t.name + " <small>" + (t.note || t.cost.toLocaleString() + " ⭐") + "</small></div><div class=\"nbslots\">";
     NEBBLES.filter(n => n.t === t.k).forEach(n => { const o = own[n.k];
-      h += o ? '<button class="nbslot have' + (open1 === n.k ? " on" : "") + '" data-nb="open:' + n.k + '" title="' + esc(o.n) + '">' + nebHTML(n.k, { hat: o.h }) + "<small>" + esc(o.n) + "</small>" + (buddy === n.k ? '<i class="nbstar">⭐</i>' : "") + "</button>"
+      h += o ? '<button class="nbslot have' + (open1 === n.k ? " on" : "") + '" data-nb="open:' + n.k + '" title="' + esc(o.n) + '">' + nebHTML(n.k, { hat: o.h, look: o.m }) + "<small>" + esc(o.n) + "</small>" + (buddy === n.k ? '<i class="nbstar">⭐</i>' : "") + "</button>"
         : '<span class="nbslot" title="' + (n.t === "e" ? esc(n.name) + " (seasonal)" : n.t === "x" ? "Finish the class Space Station to get Astro!" : "???") + '">' + nebHTML(n.k) + "<small>" + (n.t === "e" || n.t === "x" ? esc(n.name) : "???") + "</small></span>"; });
     h += "</div></div>"; });
   return h + "</div>";
@@ -206,7 +208,7 @@ function collectionHTML(st) {
 export function adoptHTML(st, cls, open) {
   st = freshSt(st);
   // 🛏️ Nov 10: the Bed Shop is a tab in the Adoption Center
-  if (shopTab() !== "adopt") { const own = ownedOf(st), b = petsOf(st).buddy, bh = b && own[b] && NEB[b] ? nebHTML(b, { hat: own[b].h, cls: "nbbob" }) : ""; return shopTabs() + (shopTab() === "beds" ? bedShopHTML(st, bh) : careShopHTML(st, bh)); } const d = azToday(), cubs = cubbies(st, d), dust = Number(plOf(st).dust) || 0, n = ownedCount(st);
+  if (shopTab() !== "adopt") { const own = ownedOf(st), b = petsOf(st).buddy, bh = b && own[b] && NEB[b] ? nebHTML(b, { hat: own[b].h, look: own[b].m, cls: "nbbob" }) : ""; return shopTabs() + (shopTab() === "beds" ? bedShopHTML(st, bh) : careShopHTML(st, bh)); } const d = azToday(), cubs = cubbies(st, d), dust = Number(plOf(st).dust) || 0, n = ownedCount(st);
   if (papers && !ownedOf(st)[papers]) papers = null;
   if (open1 && !ownedOf(st)[open1]) open1 = null;
   const duck = papers ? "ad-cheer" : sel ? "ad-hold" : "ad-wave";
@@ -249,16 +251,16 @@ export function sidekickOf(st, cls) {
 export function nebbleCard(st, cls, out) {
   st = freshSt(st); const own = ownedOf(st), keys = Object.keys(own).filter(k => NEB[k]); if (!keys.length) return "";
   const k = sidekickOf(st, cls), o = own[k] || {}, lh = lunchHeroToday(st, cls), off = popOff();
-  let h = '<div class="card nbbuddy"><div class="nbbuddypic">' + (k ? nebHTML(k, { hat: o.h, cls: "nbbob" }) : "") + '</div><div class="nbbuddyinfo">' +
+  let h = '<div class="card nbbuddy"><div class="nbbuddypic">' + (k ? nebHTML(k, { hat: o.h, look: o.m, cls: "nbbob" }) : "") + '</div><div class="nbbuddyinfo">' +
     "<h2>\u{1F43E} " + (k ? esc(o.n) + (lh && sidePick(st) === k ? " · today’s sidekick" : " · your Nebble buddy") : "Your Nebbles") + "</h2>" +
     '<p class="small" style="margin:2px 0 6px;">' + (off ? "Pop-ups are <b>off</b>." : out ? "\u{1F680} You can go to Planet JP today, so <b>" + esc(o.n || "your buddy") + "</b> is popping up around your Keep. Tap it when you see it!" :
       "It pops up around your Keep on days you launch to Planet JP (or have full tanks).") + "</p>";
   if (lh && keys.length > 1) h += '<p class="small" style="margin:0 0 4px;"><b>☀️ You’re a Lunch Hero!</b> Pick today’s sidekick:</p><div class="nbsidepick">' +
-    keys.map(x => '<button class="nbslot have' + (x === k ? " on" : "") + '" data-nb="side:' + x + '" title="' + esc(own[x].n) + '">' + nebHTML(x, { hat: own[x].h }) + "<small>" + esc(own[x].n) + "</small></button>").join("") + "</div>";
+    keys.map(x => '<button class="nbslot have' + (x === k ? " on" : "") + '" data-nb="side:' + x + '" title="' + esc(own[x].n) + '">' + nebHTML(x, { hat: own[x].h, look: own[x].m }) + "<small>" + esc(own[x].n) + "</small></button>").join("") + "</div>";
   // 🎩 Nov 20: switch the buddy and change its hat right here (no need to open the Adoption Center)
   const buddy = petsOf(st).buddy, hats = wearable(st);
   if (keys.length > 1) h += '<p class="nbqh">Switch your buddy</p><div class="nbsidepick nbquick">' +
-    keys.map(x => '<button class="nbslot have' + (x === buddy ? " on" : "") + '" data-nb="buddy:' + x + '" title="' + esc(own[x].n) + '">' + nebHTML(x, { hat: own[x].h }) + "<small>" + esc(own[x].n) + "</small></button>").join("") + "</div>";
+    keys.map(x => '<button class="nbslot have' + (x === buddy ? " on" : "") + '" data-nb="buddy:' + x + '" title="' + esc(own[x].n) + '">' + nebHTML(x, { hat: own[x].h, look: own[x].m }) + "<small>" + esc(own[x].n) + "</small></button>").join("") + "</div>";
   if (k) h += '<p class="nbqh">' + esc(o.n || "Your Nebble") + '’s hat</p><div class="nbhats nbquick">' +
     '<button class="nbhatbtn' + (o.h ? "" : " on") + '" data-nb="hat:' + k + ':"><span class="nbnone"></span><small>None</small></button>' +
     hats.map(x => '<button class="nbhatbtn' + (o.h === x.id ? " on" : "") + '" data-nb="hat:' + k + ":" + x.id + '" title="' + esc(x.name) + '"><img src="' + x.img + '" alt=""><small>' + esc(x.name) + "</small></button>").join("") + "</div>" +
@@ -283,7 +285,7 @@ function popUp() {
   const k = sidekickOf(st, side.cls); if (!k) return;
   const o = ownedOf(st)[k], p = PERS[o.p] || PERSONALITIES[0], spot = SPOTS[Math.floor(Math.random() * SPOTS.length)];
   const pos = spot === "l" || spot === "r" ? "top:" + Math.round(25 + Math.random() * 45) + "%" : spot === "b" ? "left:" + Math.round(20 + Math.random() * 55) + "%" : "";
-  rootEl().innerHTML = '<button class="nbpop at-' + spot + " pp-" + p.k + '" style="' + pos + '" data-k="' + k + '" aria-label="' + esc(o.n) + '">' + nebHTML(k, { hat: o.h }) + "</button>";
+  rootEl().innerHTML = '<button class="nbpop at-' + spot + " pp-" + p.k + '" style="' + pos + '" data-k="' + k + '" aria-label="' + esc(o.n) + '">' + nebHTML(k, { hat: o.h, look: o.m }) + "</button>";
   showing = k; clearTimeout(hideT); hideT = setTimeout(() => { const b = root && root.querySelector(".nbpop"); if (b && !b.classList.contains("tap")) { b.classList.add("bye"); hideT = setTimeout(hideNow, 600); } }, 5500);
 }
 function tapped(b) {

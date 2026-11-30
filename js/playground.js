@@ -11,7 +11,7 @@
 import { esc } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
 import { freshSt } from "./safari.js?v=20261119b";
-import { NEB, PP, ownedOf, petsOf, nebHTML, nebImg, nebHappy } from "./pets.js?v=20261119b";
+import { NEB, PP, ownedOf, petsOf, nebHTML, nebImg, nebHappy } from "./pets.js?v=20261121y";
 
 export const RECESS_MIN = 10, SAVE_GAP = 3000, SAVE_MAX = 50;
 const EMOTES = [["wave", "\u{1F44B}"], ["love", "\u{1F496}"], ["star", "⭐"], ["lol", "\u{1F604}"], ["music", "\u{1F3B5}"]];
@@ -26,7 +26,7 @@ let daily = false, me = { x: 46, y: 64 }, myEmo = null;
 export const playOpen = () => daily;
 function petHTML(id, k, o, name, x, y, mine) {
   return '<button class="pgpet' + (mine ? " me" : " other") + '" id="pg-' + esc(id) + '" data-pgid="' + esc(id) + '" data-k="' + k + '" style="left:' + x + "%;top:" + y + '%">' +
-    nebHTML(k, { hat: o.h }) + '<span class="pgname">' + esc(name) + '</span><span class="pgemo"></span></button>';
+    nebHTML(k, { hat: o.h, look: o.m }) + '<span class="pgname">' + esc(name) + '</span><span class="pgemo"></span></button>';
 }
 function sceneHTML(id, st, others, extra) {
   const b = buddyOf(st);

@@ -669,7 +669,7 @@ function neckStyle(c) { const n = neckPos(c); return pos(n.x, n.y) + "font-size:
    the hair clip at the side of the head (by the ear), the tiara low on the front of the head, the necklace and scarf around the
    neck (sized to the neck), the bubble wand held in front. SALON_FIT nudges one companion: [right, down, size ×, turn°]
    (by "r:" + basic companion id, or the creature picture id). */
-export const SALON_KIND = { "sea-starfish-clip": "clip", "sea-shell-tiara": "tiara", "sea-pearl-necklace": "necklace", "sea-seaweed-scarf": "scarf", "sea-bubble-wand": "wand", "sea-jelly-hat": "jhat", "sea-pearl-sunhat": "shat", "sea-lost-crown": "tiara", "fest-earmuffs": "muffs", "orn-earmuffs": "muffs" };   // 🎧 Nov 18: earmuffs sit around the head (band on top, muffs at the ears)   // the Lost Crown (Sunken City) sits where the tiara does
+export const SALON_KIND = { "dome-helmet": "muffs", "sea-starfish-clip": "clip", "sea-shell-tiara": "tiara", "sea-pearl-necklace": "necklace", "sea-seaweed-scarf": "scarf", "sea-bubble-wand": "wand", "sea-jelly-hat": "jhat", "sea-pearl-sunhat": "shat", "sea-lost-crown": "tiara", "fest-earmuffs": "muffs", "orn-earmuffs": "muffs" };   // 🎧 Nov 18: earmuffs sit around the head (band on top, muffs at the ears)   // the Lost Crown (Sunken City) sits where the tiara does
 export const SALON_FIT = {
   shat: {},
   jhat: { "r:octopus": [0, 0.08, 0.9, 0], "r:otter": [0.02, 0.04, 0.9, 0], "r:sloth": [0, 0.03, 0.9, 0] },
@@ -686,7 +686,8 @@ function salonStyle(c, kind) {
     n = { hx: sx, hy: sy + sw * 0.12, hs: sw * 1.05, ex: sx + sw * 0.08, ey: sy + sw * 0.62, x: N ? N[0] : sx - sw * 0.05, y: N ? N[1] + 0.04 : sy + sw * 1.18, size: Math.max(0.36, Math.min(0.66, sw * 1.15)), rot: 0 }; }
   const toEyes = Math.max(0.08, n.ey - n.hy), face = n.ex >= n.hx ? 1 : -1;   // which way the face points
   let x, y, sz, tf, rot = 0;
-  if (kind === "muffs") { x = n.hx + (n.ex - n.hx) * 0.1; y = n.hy; sz = n.hs * 0.95; tf = "translate(-50%,-68%)"; rot = n.rot * 0.5; }   // like ear warmers on the ears at the top of the head, so the face stays clear
+  if (kind === "bubble") { x = n.hx + (n.ex - n.hx) * 0.3; y = n.ey + toEyes * 1.1; sz = n.hs * 1.95; tf = "translate(-50%,-76%)"; rot = 0; }   // 🧑‍🚀 Nov 29: the see-through Astronaut Helmet goes OVER the whole head
+  else if (kind === "muffs") { x = n.hx + (n.ex - n.hx) * 0.1; y = n.hy; sz = n.hs * 0.95; tf = "translate(-50%,-68%)"; rot = n.rot * 0.5; }   // like ear warmers on the ears at the top of the head, so the face stays clear
   else if (kind === "shat") { x = n.hx + (n.ex - n.hx) * 0.2; y = n.hy + toEyes * (sp ? 0.3 : 0.1); sz = n.hs * (sp ? 1.2 : 1.3); tf = "translate(-50%,-90%)"; rot = n.rot * 0.5; }
   else if (kind === "jhat") { x = n.hx + (n.ex - n.hx) * 0.2; y = n.hy + toEyes * (sp ? 0.2 : -0.05); sz = n.hs * (sp ? 1.0 : 1.05); tf = "translate(-50%,-80%)"; rot = n.rot * 0.5; }
   else if (kind === "tiara") { x = n.hx + (n.ex - n.hx) * 0.2; y = n.hy + toEyes * 0.28; sz = n.hs * (sp ? 0.8 : 0.95); tf = "translate(-50%,-78%)"; rot = n.rot * 0.6; }
@@ -697,7 +698,8 @@ function salonStyle(c, kind) {
   // 👀 Nov 17: hand-placed from looking at each creature picture: [neck x, neck y, neck width, head-top x, head-top y, head width] (share of the picture)
   const Q = c && c.creature && CREATURE_SPOTS[c.formId], LY = c && c.creature && CREATURE_LAYOUT[c.formId];
   if (Q && LY) { const [l0, t0, w0] = LY, X = f => l0 + 0.125 + f * w0, Y = f => t0 + f * w0, E2 = CREATURE_EYES[c.formId], fc = E2 ? E2[4] : (Q[3] >= 0.5 ? 1 : -1);
-    if (kind === "necklace") { x = X(Q[0]); y = Y(Q[1]); sz = Math.min(Q[2], 0.3) * w0 * 0.95; tf = "translate(-50%,-22%)"; rot = 0; }
+    if (kind === "bubble") { const hw = Math.min(Q[5], 0.45); x = X(Q[3]); y = Y(Q[4] + hw * 1.05); sz = hw * w0 * 1.95; tf = "translate(-50%,-76%)"; rot = 0; }
+    else if (kind === "necklace") { x = X(Q[0]); y = Y(Q[1]); sz = Math.min(Q[2], 0.3) * w0 * 0.95; tf = "translate(-50%,-22%)"; rot = 0; }
     else if (kind === "scarf") { x = X(Q[0]); y = Y(Q[1]); sz = Math.min(Q[2], 0.3) * w0 * 1.05; tf = "translate(-50%,-20%)"; rot = 0; }
     else if (kind === "shat") { const hw = Math.min(Q[5], 0.34); x = X(Q[3]); y = Y(Q[4] + hw * 0.22); sz = hw * w0 * 1.5; tf = "translate(-50%,-92%)"; rot = 0; }
     else if (kind === "jhat") { const hw = Math.min(Q[5], 0.34); x = X(Q[3]); y = Y(Q[4] + hw * 0.12); sz = hw * w0 * 1.2; tf = "translate(-50%,-80%)"; rot = 0; }
@@ -709,7 +711,8 @@ function salonStyle(c, kind) {
     return pos(x, y) + "font-size:" + Math.max(0.12, sz).toFixed(3) + "em;transform:" + tf + " rotate(" + rot.toFixed(1) + "deg);transform-origin:50% 50%;"; }
   const E = c && c.creature && CREATURE_EYES[c.formId];   // creature pictures: placed from their eyes (found from each picture)
   if (E) { const [ex, ey, dd, eh, fc] = E;
-    if (kind === "necklace") { x = ex; y = ey + eh * 1.9; sz = dd * 1.4; tf = "translate(-50%,-12%)"; rot = 0; }
+    if (kind === "bubble") { x = ex; y = ey + eh * 2.6; sz = dd * 3.2; tf = "translate(-50%,-76%)"; rot = 0; }
+    else if (kind === "necklace") { x = ex; y = ey + eh * 1.9; sz = dd * 1.4; tf = "translate(-50%,-12%)"; rot = 0; }
     else if (kind === "scarf") { x = ex; y = ey + eh * 1.8; sz = dd * 1.45; tf = "translate(-50%,-8%)"; rot = 0; }
     else if (kind === "shat") { x = ex; y = ey - eh * 1.2; sz = dd * 2.5; tf = "translate(-50%,-75%)"; rot = 0; }
     else if (kind === "jhat") { x = ex; y = ey - eh * 1.4; sz = dd * 2.0; tf = "translate(-50%,-80%)"; rot = 0; }
@@ -734,6 +737,7 @@ export const OUTFITS = [].concat(
   OF("kite", "kite", [["propeller", "Propeller Beanie"], ["aviator", "Aviator Cap"], ["pinwheel", "Pinwheel Headband"], ["daisy", "Daisy Crown"], ["sunhat", "Breezy Sun Hat"], ["cloud", "Rainbow Cloud Hat"], ["scarf", "Spring Stripe Scarf"], ["whistle", "Kite Captain Whistle"]]),
   OF("sea", "kingdom", [["crown", "Coral Pearl Crown"], ["necklace", "Shell Pearl Necklace"], ["cape", "Sea-Blue Fin Cape"], ["goggles", "Diving Goggles"], ["knight-helmet", "Knight Shell Helmet"],
     ["shell-tiara", "Shell Tiara"], ["starfish-clip", "Starfish Hair Clip"], ["pearl-necklace", "Big Pink Pearl Necklace"], ["seaweed-scarf", "Seaweed Scarf"], ["bubble-wand", "Bubble Wand"], ["jelly-hat", "Jellyfish Hat"], ["pearl-sunhat", "Pearl Sun Hat"], ["lost-crown", "The Lost Crown"]]),   // + Mermaid Salon + Baron prize (Nov 16)   // + the Knight rank prize (Nov 16)   // 🌊 Axolotl Kingdom Pearl Shop (Nov 11)
+  OF("dome", "planet/dome", [["antennae", "Alien Antennae"], ["chefhat", "Chef Hat"], ["safari", "Safari Hat"], ["goggles", "Mechanic Goggles"], ["hardhat", "Engineer Hard Hat"], ["bow", "Sparkle Bow"], ["helmet", "Astronaut Star Headband"], ["headset", "Commander Headset"]]),   // ⚔️ Planet JP Battle Dome trainer rewards (Nov 29)
   OF("lib", "lib", [["candles", "Candle Crown"], ["nightcap", "Starry Nightcap"], ["wizard", "Wizard Reading Cap"], ["bookhat", "Book Hat"], ["bun", "Ghost Librarian Bun"], ["scholar", "Moonlight Scholar Cap"], ["owl", "Owl Ear Headband"], ["bookworm", "Bookworm Antennae"]]));
 export const outfitOf = id => OUTFITS.find(o => o.id === id) || null;
 export const headImg = (c, img) => { const o = outfitByImg(img);
@@ -1167,7 +1171,8 @@ export const SEASONS = {
     treat: "\u{1F7E2} Green = treats", trick: "\u{1F534} red = tricks",
     colors: { treat: ["#3FB35F", "#1E7A3A"], trick: ["#E0443E", "#A61E24"] },
     shop: "Jingle Shop", bucket: "The Grinch\u2019s Sack", hatItem: "antlers", hatFlag: "antlersHat", hatGear: "antlers", hatName: "Reindeer Antlers", hatIcon: "\u{1F98C}",
-    brewItem: "cocoa", brewName: "Hot Cocoa", brewNames: "Hot Cocoas", brewIcon: "\u2615", store: JINGLE_STORE, slices: PRESENT_WHEEL, prizes: JINGLE_PRIZES },
+    brewItem: "cocoa", brewName: "Hot Cocoa", brewNames: "Hot Cocoas", brewIcon: "\u2615", store: JINGLE_STORE, slices: PRESENT_WHEEL, prizes: JINGLE_PRIZES,
+    win1: ["\u{1F3F7}\uFE0F a <b>\u201cWe Beat the Grinch-a-Duck\u201d sticker</b> for everyone", "\u{1F986} a <b>holiday outfit</b> for our class Duck"] },
   frost: { key: "frost", name: "Frostbite Festival", icon: "\u2744\uFE0F", cur: "snowflakes", Cur: "Snowflakes", coin: "\u2744\uFE0F", basket: "snow globe",
     boss: "Abominable Snowlotl", bossImg: "assets/frost/snowlotl.webp", bossIcon: "\u26C4", defeatFlag: "yetiDefeated",
     wheel: "Blizzard Wheel", wheelIcon: "\u{1F3A1}", frame: "assets/frost/blizzard-wheel-frame.webp", face: { cx: 0.5, cy: 0.485, r: 0.394 },

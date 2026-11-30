@@ -12,12 +12,12 @@
    The 🐾 My Room pet corner (Phase 3) also lives here: the buddy sits on its bed in My Room (display only). */
 import { esc } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
-import { schoolDayFor } from "./axolotl.js?v=20261121k";
-import { addDays } from "./doors.js?v=20261121k";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261121k";
+import { schoolDayFor } from "./axolotl.js?v=20261121y";
+import { addDays } from "./doors.js?v=20261121y";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261121y";
 import { playOpen, playgroundHTML } from "./playground.js?v=20261119b";
 import { bedOf, bedWithPet, careUse } from "./nebshop.js?v=20261119b";
-import { NEB, PP, PERS, PERSONALITIES, ownedOf, petsOf, nebHTML, nebImg, nebHappy } from "./pets.js?v=20261121k";
+import { NEB, PP, PERS, PERSONALITIES, ownedOf, petsOf, nebHTML, nebImg, nebHappy } from "./pets.js?v=20261121y";
 
 export const CARE_EACH = 5, CARE_ALL = 3,   // Nov 10 (Ms. Ariana): +5 each, was +3
                    CARE_STREAK = 5, CARE_STREAK_BONUS = 25;
@@ -139,7 +139,7 @@ export function parkHTML(st, cls, open, students) {
   // the scene
   h += '<div class="pkscene' + (act ? " act-" + act : "") + '" id="pkscene" style="background-image:url(' + PP + 'park-bg.webp)">';
   if (act === "bath") h += '<img class="pktub back" src="' + PP + 'tub.webp" alt="">';
-  h += '<button class="pkpet" id="pkpet" data-k="' + k + '" data-pk="pet" aria-label="Pet ' + esc(o.n) + '">' + nebHTML(k, { hat: act === "bath" ? "" : o.h, cls: act ? "" : "nbbob" }) + "</button>";
+  h += '<button class="pkpet" id="pkpet" data-k="' + k + '" data-pk="pet" aria-label="Pet ' + esc(o.n) + '">' + nebHTML(k, { hat: act === "bath" ? "" : o.h, look: o.m, cls: act ? "" : "nbbob" }) + "</button>";
   const tt = careUse(st, "tub");
   if (act === "bath") h += '<img class="pktub front" src="' + PP + 'tub.webp" alt="">' + (tt.img ? '<img class="pktubtoy" src="' + tt.img + '" alt="">' : "") + '<img class="pksponge" id="pksponge" src="' + PP + 'sponge.webp" alt="">';
   if (act === "brush") h += '<img class="pkbrush" id="pkbrush" src="' + careUse(st, "brush").img + '" alt="">';
@@ -160,7 +160,7 @@ export function parkHTML(st, cls, open, students) {
   if (!act) h += '<button class="pgopenbtn" data-pg="open"><img src="' + PP + 'playground-bg.webp" alt=""><span>\u{1F6DD} <b>Pet Playground</b><small>Play with your classmates\u2019 Nebbles!</small></span></button>';
   h += '<p class="small" style="margin:8px 0 0;">' + (left ? "Do all four for <b>+" + CARE_ALL + " ⭐</b> more (up to " + (CARE_EACH * ALL_N + CARE_ALL) + " a day)." : "\u{1F31F} All four done today!") +
     " · \u{1F3C6} Pet Pro streak: <b>" + (() => { const c = petsOf(st).care || {}; return c.last === azToday() && !Number(c.st) && c.cards ? CARE_STREAK : Math.min(CARE_STREAK, Number(c.st) || 0); })() + " / " + CARE_STREAK + "</b> days (" + CARE_STREAK + " days in a row = +" + CARE_STREAK_BONUS + " ⭐)</p>";
-  if (keys.length > 1 && !act) h += '<p class="small" style="margin:10px 0 4px;"><b>Who’s playing?</b></p><div class="nbsidepick">' + keys.map(x => '<button class="nbslot have' + (x === k ? " on" : "") + '" data-pk="pick:' + x + '" title="' + esc(own[x].n) + '">' + nebHTML(x, { hat: own[x].h }) + "<small>" + esc(own[x].n) + "</small></button>").join("") + "</div>";
+  if (keys.length > 1 && !act) h += '<p class="small" style="margin:10px 0 4px;"><b>Who’s playing?</b></p><div class="nbsidepick">' + keys.map(x => '<button class="nbslot have' + (x === k ? " on" : "") + '" data-pk="pick:' + x + '" title="' + esc(own[x].n) + '">' + nebHTML(x, { hat: own[x].h, look: own[x].m }) + "<small>" + esc(own[x].n) + "</small></button>").join("") + "</div>";
   return h + "</div>";
 }
 
@@ -168,5 +168,5 @@ export function parkHTML(st, cls, open, students) {
 export function nebbleCorner(st) {
   st = freshSt(st); const own = ownedOf(st), b = petsOf(st).buddy; if (!b || !own[b] || !NEB[b]) return "";
   // 🛏️ Nov 10: on the bed picked in the Bed Shop (the Classic bed until then)
-  return '<div class="rneb" title="' + esc(own[b].n) + '">' + bedWithPet(bedOf(st).k, nebHTML(b, { hat: own[b].h, cls: "nbbob" })) + "</div>";
+  return '<div class="rneb" title="' + esc(own[b].n) + '">' + bedWithPet(bedOf(st).k, nebHTML(b, { hat: own[b].h, look: own[b].m, cls: "nbbob" })) + "</div>";
 }

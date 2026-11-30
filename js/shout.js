@@ -9,12 +9,17 @@
    which every screen already watches: no new reads. Names shown are display names only (first name + last initial). */
 import { esc, simulate, weekKey } from "./game.js?v=20261119b";
 import { azToday } from "./collect.js?v=20261119b";
-import { addDays, mondayOf } from "./doors.js?v=20261121k";
-import { dailyPool } from "./wheel.js?v=20261121k";
-import { phase } from "./planet.js?v=20261121k";
-import { kdOn, kdUnlocked } from "./kingdom.js?v=20261121k";
+import { addDays, mondayOf } from "./doors.js?v=20261121y";
+import { dailyPool } from "./wheel.js?v=20261121y";
+import { phase } from "./planet.js?v=20261121y";
+import { kdOn, kdUnlocked } from "./kingdom.js?v=20261121y";
+import { artConfetti } from "./confetti.js?v=20261121y";
 
-const DUCK = "assets/lvlup/duck.webp";
+const DUCK = "assets/planet/cafe/chef-duck-cheer.webp", DUCK2 = "assets/planet/moon/mb-duck-cheer.webp", K = "assets/keep/";
+// Nov 29b: each group's picture (the payload only carries the emoji, so map it)
+const GPIC = { "\u{1F305}": "assets/morning/mq-chest.webp", "\u{1F4AF}": "assets/ui/ck/day-hit.webp", "\u{1F680}": "assets/planet/ss-duck.webp", "\u{1F30A}": "assets/kingdom/queen-cheer.webp",
+  "\u{1F48E}": "assets/vault/vault-open.webp", "\u{1F525}": "assets/ui/ck/streak-flame.webp", "\u{1F3C6}": "assets/ui/ck/lv-star.webp", "\u2B50": "assets/ui/ck/shoutout.webp" };
+const gpic = ic => GPIC[ic] ? '<img src="' + GPIC[ic] + '" alt="">' : ic;
 let ctx = {}, root = null, shownId = "", mode = null, off = {}, mDraft = { n: "", w: "" };
 const dn = s => String(s.name || s.fullName || "?");
 const isSchool = (cls, d) => { const wd = new Date(d + "T12:00:00").getDay(); return wd !== 0 && wd !== 6 && !((cls && cls.offDays) || {})[d]; };
@@ -83,13 +88,20 @@ function confetti(box) {
 function build(S) {
   if (!root) { root = document.createElement("div"); root.id = "shroot"; document.body.appendChild(root); }
   const me = ctx.me, isMe = x => me && (x.id === me.id);
-  const rows = []; (S.groups || []).forEach((g, gi) => { rows.push('<div class="sh-head c' + (gi % 6) + '"><span>' + g.ic + "</span>" + esc(g.t) + "</div>");
-    g.names.forEach(x => rows.push('<div class="sh-row c' + (gi % 6) + (isMe(x) ? " me" : "") + '"><b>' + esc(String(x.n).toUpperCase()) + "</b>" + (x.w && !/^\d+\s*XP$/i.test(String(x.w)) ? "<i>" + esc(x.w) + "</i>" : "") + (isMe(x) ? "<small>\u{1F31F} That’s YOU!</small>" : "") + "</div>")); });
-  const secs = Math.max(14, rows.length * 3.2);   // slow enough to read every name out loud
-  root.innerHTML = '<div class="lvconf"></div><div class="sh-top"><img src="' + DUCK + '" alt=""><h1>\u{1F4E3} SHOUTOUTS! \u{1F389}</h1></div>' +
+  // Nov 29 (Ms. Ariana): faster + nicer. Each group is a bright banner and its names are tiles in a 3-across grid,
+  // so the whole list rolls by in about a third of the time (still slow enough to read each name out loud).
+  const rows = []; let lines = 0;
+  (S.groups || []).forEach((g, gi) => {
+    rows.push('<div class="sh-head c' + (gi % 6) + '"><span class="sh-hic">' + gpic(g.ic) + "</span>" + esc(g.t) + '<span class="sh-hn">' + g.names.length + "</span></div>");
+    rows.push('<div class="sh-grid">' + g.names.map((x, i) => '<div class="sh-tile c' + (gi % 6) + (isMe(x) ? " me" : "") + '" style="--d:' + (i % 3) * 0.15 + 's"><span class="sh-star">★</span><b>' + esc(String(x.n)) + "</b>" +
+      (x.w && !/^\d+\s*XP$/i.test(String(x.w)) ? "<i>" + esc(x.w) + "</i>" : "") + (isMe(x) ? "<small>\u{1F31F} That’s YOU!</small>" : "") + "</div>").join("") + "</div>");
+    lines += 1.4 + Math.ceil(g.names.length / 3);
+  });
+  const secs = Math.max(10, lines * 1.9);
+  root.innerHTML = '<div class="shconf">' + artConfetti(46, true) + '</div><div class="sh-sun" style="background-image:url(' + K + 'bar-shout-bg.webp)"></div>' +
+    '<div class="sh-top"><img class="sh-duck" src="' + DUCK + '" alt=""><div class="sh-titlewrap"><img class="sh-crest" src="' + K + 'bar-shout-crest.webp" alt=""><h1>SHOUTOUTS!</h1></div><img class="sh-duck r" src="' + DUCK2 + '" alt=""></div>' +
     '<div class="sh-win"><div class="sh-roll" style="animation-duration:' + secs.toFixed(0) + 's">' + rows.join("") + '<div class="sh-end">\u{1F44F} Great job, everyone! \u{1F44F}</div></div></div>' +
     (ctx.teacher ? '<button class="btn sh-close" data-sh="close">✖ Close it on everyone’s screen</button>' : "");
-  confetti(root.querySelector(".lvconf"));
   document.body.classList.add("shon");
 }
 export function setShoutMode(m) { mode = m; off = {}; }   // ☀️/🌇 the guided modes pick morning or afternoon

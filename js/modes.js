@@ -8,11 +8,13 @@
    📰 "Pop it open on every screen": cls.newsShow = { id, open } puts the announcements over every student's page until
    she closes it (students can tap "Got it" to close it on their own screen). */
 import { esc, battleOn } from "./game.js?v=20261119b";
-import { soloOn } from "./solobrew.js?v=20261121k";
+import { soloOn } from "./solobrew.js?v=20261121y";
 import { azToday } from "./collect.js?v=20261119b";
 import { newsPage, shownNews } from "./news.js?v=20261119b";
-import { secretBanner } from "./secret.js?v=20261121k";
+import { secretBanner } from "./secret.js?v=20261121y";
 import { p120On, p60On } from "./party.js?v=20261119w";
+import { extraSteps } from "./mmextra.js?v=20261121y";
+import { domeNews } from "./dome.js?v=20261121y";
 
 export const MM_STEPS = {
   am: [
@@ -37,7 +39,8 @@ export const MM_NAME = { am: "☀️ Morning mode", pm: "\u{1F307} Afternoon mod
 
 export function mmState(cls) {
   const m = cls && cls.mm; if (!m || !m.on || !MM_STEPS[m.k]) return null;
-  const steps = MM_STEPS[m.k], i = Math.max(0, Math.min(steps.length - 1, Number(m.i) || 0));
+  // Nov 30: Music, Warm-up, her slides and videos around the normal steps
+  const steps = extraSteps(cls, m.k, MM_STEPS[m.k]), i = Math.max(0, Math.min(steps.length - 1, Number(m.i) || 0));
   return { k: m.k, i, id: m.id || "", steps, step: steps[i], last: i === steps.length - 1 };
 }
 // what the battle step shows today: an event screen (pie table / feast / cauldron …), the Battle Area, or nothing
@@ -58,7 +61,7 @@ export function mmStartCard(cls) {
 }
 
 /* ---------- console: the Back / Next bar ---------- */
-export function mmBar(cls, students) {
+export function mmBar(cls, students, all) {
   const S = mmState(cls); if (!S) return "";
   const st = S.step, bits = [];
   if (st.k === "news") {
@@ -84,7 +87,7 @@ export function mmBar(cls, students) {
   }
   return '<div class="mmbar" role="region" aria-label="' + esc(MM_NAME[S.k]) + '"><div class="mmtop"><b>' + MM_NAME[S.k] + "</b>" +
     '<div class="mmsteps">' + S.steps.map((x, i) => '<button class="mmpill' + (i === S.i ? " on" : i < S.i ? " done" : "") + '" data-act="mmGo" data-i="' + i + '" title="' + esc(x.t) + '">' + x.ic + "<span>" + esc(x.t) + "</span></button>").join("") + "</div>" +
-    '<button class="btn ghost small" data-act="mmScreen" title="Open the student screen in a new tab">\u{1F4FA}</button><button class="btn ghost small" data-act="mmEnd">✖ End</button></div>' +
+    (st.card ? '<button class="btn ghost small" data-act="mmAll">' + (all ? "\u{1F50D} Just this step" : "\u{1F4C4} Show the whole tab") + "</button>" : "") + '<button class="btn ghost small" data-act="mmScreen" title="Open the student screen in a new tab">\u{1F4FA}</button><button class="btn ghost small" data-act="mmEnd">✖ End</button></div>' +
     '<div class="mmrow"><button class="btn ghost mmnav" data-act="mmBack"' + (S.i ? "" : " disabled") + ">◀ Back</button>" +
     '<div class="mmnow"><small>Step ' + (S.i + 1) + " of " + S.steps.length + "</small><b>" + st.ic + " " + esc(st.t) + "</b>" + (tip ? "<span>" + esc(tip) + "</span>" : "") + (bits.length ? '<div class="row mmbits">' + bits.join("") + "</div>" : "") + "</div>" +
     '<button class="btn gold mmnav" data-act="mmNext">' + (S.last ? "✅ Finish" : "Next ▶") + "</button></div></div>";
@@ -96,7 +99,7 @@ export function mmScreenChip(cls) {
   return '<div class="mmchip">\u{1F4FA} ' + (S ? esc(MM_NAME[S.k]) + " · " + S.step.ic + " " + esc(S.step.t) : "Student screen") + "</div>";
 }
 export function mmNewsScreen(cls, students, pics) {
-  return '<div class="mmnews"><h1>\u{1F4F0} Announcements</h1>' + newsPage(null, cls, students, pics, true, secretBanner(cls)) + "</div>";   // 🕵️ Secret Students winners at the top
+  return '<div class="mmnews"><h1>\u{1F4F0} Announcements</h1>' + newsPage(null, cls, students, pics, true, secretBanner(cls) + domeNews(cls, students)) + "</div>";   // 🕵️ Secret Students winners at the top
 }
 
 /* ---------- 📰 announcements popped open on every screen ---------- */
@@ -110,7 +113,7 @@ export function newsPopSync(o) {
   if (!nRoot) { nRoot = document.createElement("div"); nRoot.id = "nwroot"; document.body.appendChild(nRoot); }
   const html = '<div class="nwbox"><div class="nwhead"><h1>\u{1F4E3} Announcements</h1>' +
     (o.teacher ? '<button class="btn danger" data-nwpop="close">✖ Close it on every screen</button>' : '<button class="btn gold" data-nwpop="ok">✔ Got it</button>') + "</div>" +
-    '<div class="nwlist">' + newsPage(o.st || null, o.cls, o.students, o.pics, !!o.teacher || !o.st, secretBanner(o.cls)) + "</div></div>";
+    '<div class="nwlist">' + newsPage(o.st || null, o.cls, o.students, o.pics, !!o.teacher || !o.st, secretBanner(o.cls) + domeNews(o.cls, o.students)) + "</div></div>";
   if (html !== nHtml) { const l = nRoot.querySelector(".nwlist"), top = l ? l.scrollTop : 0; nRoot.innerHTML = html; nHtml = html; const l2 = nRoot.querySelector(".nwlist"); if (l2) l2.scrollTop = top; }
   if (nShown !== N.id) { nShown = N.id; if (o.seen) try { o.seen(); } catch (e) {} }
 }

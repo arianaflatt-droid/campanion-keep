@@ -1,9 +1,9 @@
 import { owned as roomOwned, fitOf as roomFit, FIT_SLOTS, setItems as roomSet } from "./room.js?v=20261119b";
-import { presentsOpened } from "./doors.js?v=20261121k";
+import { presentsOpened } from "./doors.js?v=20261121y";
 import { PASS_THEMES, passDone } from "./pass.js?v=20261119b";
 import { shopBuys, swapBuys, outfitsOwned, cabinOwned, paintsOwned } from "./shop-data.js?v=20261119b";
 import { REGULARS as CF_REG, SPECIALS as CF_SP, keptCount as cfKept, perfectTotal as cfPerfect, monthPairs as cfPairs } from "./cafe-data.js?v=20261119b";
-import { ZONES as PJ_ZONES, pageCount as pjPage, pageSize as pjSize, aliensFound as pjAl, allAliensFound as pjAllAl, ALIEN_LIST as PJ_ALIENS } from "./safari.js?v=20261121k";
+import { ZONES as PJ_ZONES, pageCount as pjPage, pageSize as pjSize, aliensFound as pjAl, allAliensFound as pjAllAl, ALIEN_LIST as PJ_ALIENS } from "./safari.js?v=20261121y";
 // Badges: worked out from each student's saved data, so nothing extra is stored and no rules change.
 // To add a badge: add an entry with a check(st) that returns how far along the student is,
 // and a goal. Put its picture in assets/badges/ (a transparent WEBP or PNG). Without a picture, the emoji shows.
@@ -101,9 +101,9 @@ const vsTeacher = (st, bt) => finished(st, bt).filter(b => (b.a && b.a.id === "t
 const myTeam = (st, b) => (b.team && b.team[sideOf(st, b)]) || [];
 const theirTeam = (st, b) => (b.team && b.team[sideOf(st, b) === "A" ? "B" : "A"]) || [];
 const isLeg = f => String(f && f.fam).startsWith("L-");
-export const teacherBattles = (st, bt) => vsTeacher(st, bt).length;
-export const teacherWins = (st, bt) => vsTeacher(st, bt).filter(b => won(st, b)).length;
-export const teacherStreak = (st, bt) => { let best = 0, run = 0; vsTeacher(st, bt).forEach(b => { run = won(st, b) ? run + 1 : 0; best = Math.max(best, run); }); return best; };
+export const teacherBattles = (st, bt) => vsTeacher(st, bt).length + (Number(((st && st.dome) || {}).ab) || 0);   // ⚔️ + Battle Dome battles vs her
+export const teacherWins = (st, bt) => vsTeacher(st, bt).filter(b => won(st, b)).length + (Number(((st && st.dome) || {}).aWins) || 0);
+export const teacherStreak = (st, bt) => { let best = 0, run = 0; vsTeacher(st, bt).forEach(b => { run = won(st, b) ? run + 1 : 0; best = Math.max(best, run); }); return Math.max(best, Number(((st && st.dome) || {}).asb) || 0); };
 export const teacherCommonWins = (st, bt) => vsTeacher(st, bt).filter(b => won(st, b) && myTeam(st, b).length && myTeam(st, b).every(f => String(f.fam).startsWith("C-"))).length;
 export const teacherLegendWins = (st, bt) => vsTeacher(st, bt).filter(b => won(st, b) && theirTeam(st, b).some(isLeg) && !myTeam(st, b).some(isLeg)).length;
 export const teacherPerfect = (st, bt) => vsTeacher(st, bt).filter(b => won(st, b) && !(b.log || []).some(e => e.k === "faint" && e.s === sideOf(st, b))).length;
@@ -135,6 +135,7 @@ export const BADGE_GROUPS = [
   { key: "care", title: "\u{1F43E} Companion Care" },
   { key: "haunt", title: "\u{1F383} Haunt-O-Ween" },
   { key: "teacher", title: "\u{1F34E} Battle Ms. Ariana" },
+  { key: "dome", title: "\u2694\uFE0F Battle Dome" },
   { key: "gobble", title: "\u{1F983} Gobble-Palooza" },
   { key: "jingle", title: "\u{1F384} Jingle Jam" },
   { key: "frost", title: "\u2744\uFE0F Frostbite Festival" },
@@ -224,6 +225,16 @@ export const BADGES = [
   { id: "big-spender", group: "haunt", name: "Big Spender", desc: "Spend 500 candy at the shop", goal: 500, img: "assets/badges/big-spender.webp", emoji: "\u{1F6CD}\uFE0F", check: candySpentBest },
   { id: "witchy",      group: "haunt", name: "Witchy",      desc: "Buy the Witch\u2019s Hat", goal: 1, img: "assets/badges/witchy.webp", emoji: "\u{1F9D9}", check: st => (st.witchHat ? 1 : 0) },
   { id: "lucky-spin",  group: "haunt", name: "Lucky Spin",  desc: "Land a Prize! on the wheel", goal: 1, img: "assets/badges/lucky-spin.webp", emoji: "\u{1F381}", check: prizeSpins },
+  { id: "dome-1", group: "dome", name: "Alien Duck Badge", desc: "Beat Alien Duck in the Battle Dome", goal: 1, img: "assets/badges/dome-1.webp", emoji: "\u{1F3C5}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 1 ? 1 : 0 },
+  { id: "dome-2", group: "dome", name: "Chef Duck Badge", desc: "Beat Chef Duck in the Battle Dome", goal: 1, img: "assets/badges/dome-2.webp", emoji: "\u{1F3C5}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 2 ? 1 : 0 },
+  { id: "dome-3", group: "dome", name: "Zookeeper Duck Badge", desc: "Beat Zookeeper Duck in the Battle Dome", goal: 1, img: "assets/badges/dome-3.webp", emoji: "\u{1F3C5}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 3 ? 1 : 0 },
+  { id: "dome-4", group: "dome", name: "Mechanic Duck Badge", desc: "Beat Mechanic Duck in the Battle Dome", goal: 1, img: "assets/badges/dome-4.webp", emoji: "\u{1F3C5}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 4 ? 1 : 0 },
+  { id: "dome-5", group: "dome", name: "Station Engineer Duck Badge", desc: "Beat Station Engineer Duck in the Battle Dome", goal: 1, img: "assets/badges/dome-5.webp", emoji: "\u{1F3C5}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 5 ? 1 : 0 },
+  { id: "dome-6", group: "dome", name: "Salon Stylist Duck Badge", desc: "Beat Salon Stylist Duck in the Battle Dome", goal: 1, img: "assets/badges/dome-6.webp", emoji: "\u{1F3C5}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 6 ? 1 : 0 },
+  { id: "dome-7", group: "dome", name: "Astronaut Duck Badge", desc: "Beat Astronaut Duck in the Battle Dome", goal: 1, img: "assets/badges/dome-7.webp", emoji: "\u{1F3C5}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 7 ? 1 : 0 },
+  { id: "dome-8", group: "dome", name: "Commander JP Badge", desc: "Beat Commander JP in the Battle Dome", goal: 1, img: "assets/badges/dome-8.webp", emoji: "\u{1F3C5}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 8 ? 1 : 0 },
+  { id: "dome-belt", group: "dome", name: "Dome Champion", desc: "Beat all 8 trainers and win the Champion\u2019s Belt", goal: 1, img: "assets/badges/dome-belt.webp", emoji: "\u{1F3C6}", check: st => (Number(((st && st.dome) || {}).b) || 0) >= 8 ? 1 : 0 },
+  { id: "dome-endless", group: "dome", name: "Endless Explorer", desc: "Reach wave 10 in Endless mode", goal: 10, img: "", emoji: "\u{1F300}", check: st => Math.min(10, Number(((st && st.dome) || {}).best) || 0) },
   { id: "t-challenge",     group: "teacher", name: "Challenge Accepted", desc: "Battle Ms. Ariana for the first time", goal: 1, img: "assets/badges/t-challenge.webp", emoji: "\u2694\uFE0F", check: teacherBattles },
   { id: "t-tamer",         group: "teacher", name: "Teacher Tamer", desc: "Beat Ms. Ariana once", goal: 1, img: "assets/badges/t-tamer.webp", emoji: "\u{1F34E}", check: teacherWins },
   { id: "t-top",           group: "teacher", name: "Top of the Class", desc: "Beat Ms. Ariana 5 times", goal: 5, img: "assets/badges/t-top.webp", emoji: "\u{1F4DA}", check: teacherWins },

@@ -3,25 +3,26 @@
    Each step checks itself off from the student's save; tapping a step opens the tab where it's done.
    The Treasure Vault step is "check your progress", so it counts as done once the student opens it today
    (remembered on this computer only). */
-import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261121k";
+import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261121y";
 import { heistTodo } from "./heist.js?v=20261119b";
-import { axoOn } from "./axolotl.js?v=20261121k";
+import { axoOn } from "./axolotl.js?v=20261121y";
 import { newsKeyOf, shownNews } from "./news.js?v=20261119b";
-import { freeReady } from "./pets.js?v=20261121k";
-import { tbLeft, tbLive } from "./teachbattle.js?v=20261121k";
+import { freeReady } from "./pets.js?v=20261121y";
+import { tbLeft, tbLive } from "./teachbattle.js?v=20261121y";
+import { arFree } from "./dome.js?v=20261121y";
 import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261119b";
 import { azToday, azNow, todayXP, pullsLeft, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft, BOSS2_LIST, boss2EggLeft, candyLegLeft, snowLegLeft,
   gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261119b";
-import { mqReady } from "./morning.js?v=20261121k";
-import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261121k";
-import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261121k";
+import { mqReady } from "./morning.js?v=20261121y";
+import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261121y";
+import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261121y";
 import { passReady } from "./pass.js?v=20261119b";
 import { pettedToday } from "./bond.js?v=20261119w";
 import { mealsReady } from "./meals.js?v=20261119b";
 import { readyTests } from "./quest.js?v=20261119b";
 import { unthanked } from "./kindness.js?v=20261119b";
-import { kdTodo } from "./kingdom.js?v=20261121k";
-import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261121k";
+import { kdTodo } from "./kingdom.js?v=20261121y";
+import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261121y";
 
 const seenKey = (id, what) => "ck-seen-" + azToday() + "-" + id + "-" + what;
 // 📣 the class announcement (Nov 9): a new one gets a new key, so it shows up on the list again
@@ -104,7 +105,7 @@ export function steps(s, cls, students, battles) {
   { const n = readyTests(s).length; if (n) add("tests", "quest", PICOR("quest", "\u{1F5FA}️"), "Grade Level Quest: battle a guardian", "You passed " + plural(n, "test") + "! A guardian battle is waiting. Win it for a Legendary egg!", false); }
   { const n = tbLeft(s, cls, battles).length, live = tbLive(s, battles);
     if (live && live.status === "invite") add("tbattle", "collect", PICOR("battle", "\u{1F34E}"), "Ms. Ariana started your battle!", "Go to the Battle Arena and tap Accept.", false);
-    else if (n && !s.tbAsk && !live) add("tbattle", "collect", PICOR("battle", "\u{1F34E}"), "Ask Ms. Ariana for a battle", "You reached the weekly goal, so you earned a battle with her!", false); }
+    else if (arFree(s, battles)) add("tbattle", "planet", PIC("assets/planet/dome/ariana-battle.webp"), "Face Ms. Ariana in the Battle Dome", "You opened your Treasure Vault, so you earned a FREE challenge against her on Planet JP!", false); }   // Nov 30
   { const n = students ? unthanked(s, students, cls).length : 0; if (n) add("kind", "pet", PICOR("shoutout", "\u{1F48C}"), "Read your shout-outs", plural(n, "classmate") + " sent you kind words!", false); }
   return out;
 }

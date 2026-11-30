@@ -5,7 +5,8 @@
    Saved on the student: hofSeen = [record keys they've already celebrated]. Just for glory: no rewards. */
 import { esc, goalXP } from "./game.js?v=20261119b";
 import { azToday, owned, family, formOf } from "./collect.js?v=20261119b";
-import { mondayOf } from "./doors.js?v=20261121k";
+import { mondayOf } from "./doors.js?v=20261121y";
+import { artConfetti } from "./confetti.js?v=20261121y";
 
 const inMonth = (date, key) => String(date || "").slice(0, 7) === key;
 const isWeekend = date => { const d = new Date(date + "T12:00:00").getDay(); return d === 0 || d === 6; };
@@ -45,6 +46,8 @@ export const RECORDS = [
   { key: "attack", group: "event", icon: "⚔️", name: "Top Boss Attacker", month: false, unit: n => n + " attack" + (n === 1 ? "" : "s"), val: st => Number(st.attackTotal) || 0 },
   { key: "tower", group: "event", icon: "\u{1F5FC}", name: "Turducken Tower Champion", month: false, unit: n => "wave " + n, val: st => Number(st.revenge && st.revenge.best) || 0 },
   { key: "mountain", group: "event", icon: "⛰️", name: "Present Mountain Champion", month: false, unit: n => "wave " + n, val: st => Number(st.heist && st.heist.best) || 0 },
+  { key: "dome", group: "event", icon: "\u{1F300}", name: "Battle Dome Endless Champion", month: false, unit: n => "wave " + n, val: st => Number(st.dome && st.dome.best) || 0 },
+  { key: "domear", group: "event", icon: "\u{1F34E}", name: "Beat Ms. Ariana (Battle Dome)", month: false, unit: n => n + " win" + (n === 1 ? "" : "s"), val: st => Number(st.dome && st.dome.aWins) || 0 },
   { key: "vault", group: "event", icon: "\u{1F510}", name: "Most Treasure Vaults", unit: n => n + " vault" + (n === 1 ? "" : "s"), val: (st, k) => vaults(st, k) },
   { key: "kind", group: "kind", icon: "\u{1F48C}", name: "Most Shout-outs Sent", unit: n => n + " shout-out" + (n === 1 ? "" : "s"), val: (st, k) => kindSent(st, k) },
   { key: "pets", group: "kind", icon: "\u{1F49E}", name: "Best Friends (most pets)", month: false, unit: n => n + " pet" + (n === 1 ? "" : "s"), val: st => Number((st.bond || {}).n) || 0 },
@@ -106,8 +109,10 @@ export function hofTab(st, students, cls) {
 export function hofParty(st, students, cls) {
   const ks = newRecords(st, students, cls); if (!ks.length) return "";
   const rs = RECORDS.filter(R => ks.includes(R.key));
-  return '<div class="bparty hofparty" role="dialog" aria-label="New record"><div class="bparty-box"><div class="bparty-rays" aria-hidden="true"></div><div class="hofbig">\u{1F3DB}\uFE0F</div><h2>\u{1F389} NEW RECORD! \u{1F389}</h2><p>You made the <b>Hall of Fame</b> for:</p>' +
-    rs.map(R => '<p class="hofnew">' + R.icon + " <b>" + esc(R.name) + "</b></p>").join("") +
-    '<button class="btn big" data-hofok="' + esc(ks.join(",")) + '">\u{1F389} Awesome!</button></div></div>';
+  // 🎨 Nov 29 (Ms. Ariana): the Hall of Fame crest on a gold-framed marble card with red curtains, and the Keep's art confetti
+  return '<div class="bparty hofparty" role="dialog" aria-label="New record"><div class="rwconf">' + artConfetti(50, true) + '</div>' +
+    '<div class="hofcard"><img class="hofcrest" src="assets/hof/record-crest.webp" alt=""><h2 class="hoftitle">NEW RECORD!</h2><p class="hofsub">You made the <b>Hall of Fame</b> for:</p>' +
+    rs.map(R => '<p class="hofnew"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + esc(R.name) + "</b></p>").join("") +
+    '<button class="btn gold big hofok" data-hofok="' + esc(ks.join(",")) + '">Awesome!</button></div></div>';
 }
 export function hofClick(el) { if (el.dataset.hofview) { view = el.dataset.hofview; return true; } return false; }
