@@ -6473,3 +6473,4 @@ img.phxrise{ display:block; width:190px; height:auto; margin:-40px auto 4px; fil
 .wcpage.screen .wctitlebox{ flex-basis:480px; } .wcpage.screen .wcjpimg{ width:130px; } .wcpage.screen .wcjp{ margin:0 0 10px; } .wcpage.screen .wcbubble{ margin-bottom:12px; padding:10px 18px; }
 .wcpage.screen .wcbox{ margin-bottom:10px; padding:10px 14px; } .wcpage.screen .wcpts{ width:96px; height:96px; margin:4px auto 6px; } .wcpage.screen .wcpts > span{ font-size:42px; }
 .songday{ margin:6px 0; } .songday > .songtag{ margin-left:0; font-size:.85em; }
+.mxfor{ font-size:.55em; font-weight:700; color:#7A3CC0; background:#F1E8FF; border-radius:99px; padding:2px 10px; vertical-align:middle; }
