@@ -6903,3 +6903,81 @@ body.ck .card.qprize.un{ filter:drop-shadow(0 0 12px rgba(255,211,77,.8)); }
 body.ck .card.qprize input{ background:#FFF9EC; border-color:#C9A46A; }
 .gsc-hp2{ width:180px; } .gsc-hp2 .tube{ margin:0; height:28px !important; } .gsc-hp2 .tlabel{ font-size:13px; }
 .gsc-hp2 .tlabel{ white-space:nowrap; } .gsc-bar{ margin-top:30px !important; } .gsc-bar > i{ top:-34px !important; }
+/* 🖼️ Dec 1: the club card paper reaches up behind the frame's top band (no wall showing between the band and the paper) */
+body.ck .card.clubcard.framed::after{ top:calc((100cqw / 2172) * (var(--fin) - 75)) !important; border-radius:30px 30px 6px 6px; }
+.qpnow{ background:rgba(255,255,255,.55); border:2px solid #C9A46A; border-radius:12px; padding:8px 12px; margin:4px 0 8px; } .qpnow .qpnowl{ font-weight:800; color:#8E1A24; } .qpnow small{ opacity:.75; }
+/* 📍 Dec 1: the "you are in" grade chip on the Grade Level Quest card */
+.qgchip{ display:inline-flex; align-items:center; gap:10px; padding:4px 16px 4px 4px; border-radius:999px; background:linear-gradient(180deg,#FFF1C2,#F2C14E); border:3px solid #A8661A; box-shadow:0 3px 0 #7A4510, 0 6px 12px rgba(60,30,5,.3); color:#4A2A00; }
+.qgchip img{ width:52px; height:52px; border-radius:50%; object-fit:cover; border:3px solid #fff; box-shadow:0 0 0 2px #A8661A; }
+.qgchip > span{ display:flex; flex-direction:column; line-height:1.05; } .qgchip small{ font-size:10px; font-weight:900; letter-spacing:.14em; color:#8E1A24; }
+.qgchip b{ font:800 18px/1.1 Lora,Georgia,serif; } .qgchip em{ font-style:normal; font-size:12px; font-weight:700; opacity:.8; }
+.qgchip.done{ padding:8px 16px; }
+.questintro .card-head{ align-items:center; } .qgchip img{ width:46px; height:46px; }
+/* 🎁 Dec 1: the grade prize badges use pictures (present / gold lock), no emojis */
+.qpbadge{ display:inline-flex; align-items:center; gap:6px; padding:4px 14px 4px 6px; border-radius:999px; font-weight:900; font-size:13px; letter-spacing:.04em; border:3px solid #A8661A; box-shadow:0 3px 0 #7A4510; white-space:nowrap; }
+.qpbadge img{ width:28px; height:28px; object-fit:contain; }
+.qpbadge.un{ background:linear-gradient(180deg,#FFF3B8,#F6C344); color:#6A2A00; animation:wcglow 2.4s ease-in-out infinite; }
+.qpbadge.lock{ background:linear-gradient(180deg,#FFF6E2,#EAD3A2); color:#5A3A10; font-size:12px; letter-spacing:0; }
+.qpic{ width:26px; height:26px; object-fit:contain; vertical-align:-7px; } .qpyay{ color:#1F7A3E; }
+.qp50::first-letter{ }
+/* 🗺️ Dec 1: a passed stop on the map = the subject picture on a glowing gold medallion (no plain white circle) */
+.qspot.ok{ background:radial-gradient(circle at 50% 38%, #FFF6CC 0%, #F6C344 58%, #B9761C 100%) !important; box-shadow:0 0 0 .45cqw #FFF1B8, 0 0 0 .85cqw #A8661A, 0 0 2.4cqw rgba(255,214,90,.9), 0 .7cqw 1.2cqw rgba(0,0,0,.4) !important; animation:qspotglow 2.6s ease-in-out infinite; }
+.qspot.ok .qsic{ width:70% !important; height:70% !important; filter:drop-shadow(0 .3cqw .3cqw rgba(90,45,0,.5)) !important; }
+.qspot.ok .qok{ width:42% !important; height:42% !important; right:-10% !important; bottom:-10% !important; filter:drop-shadow(0 .2cqw .3cqw rgba(0,0,0,.4)); }
+.qspot.ok::after{ content:""; position:absolute; top:-18%; left:-4%; width:30%; height:30%; background:url(../assets/ui/ck/twinkle.webp) center/contain no-repeat; animation:ttwk2 2.4s ease-in-out infinite; }
+@keyframes qspotglow{ 50%{ box-shadow:0 0 0 .45cqw #FFF1B8, 0 0 0 .85cqw #A8661A, 0 0 3.6cqw rgba(255,214,90,1), 0 .7cqw 1.2cqw rgba(0,0,0,.4); } }
+
+/* 🗺️ Dec 1: Quest page extras — progress tube, portal glow, guardian shadow, walking companion, treasure chest */
+.qprog{ margin:4px 0 12px; } .qprogt{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; } .qprogt b{ font:800 18px Lora,Georgia,serif; color:#8E1A24; } .qprogt small{ font-weight:700; opacity:.7; }
+.qprog .tube{ margin-right:6px; } .qprog .tlabel{ font-weight:900; }
+.qprogdots{ display:flex; justify-content:space-between; margin-top:8px; padding:0 2px; } .qprogdots i{ font-style:normal; font-weight:900; font-size:11px; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:rgba(120,80,30,.15); color:#7A5A30; border:2px solid rgba(120,80,30,.3); }
+.qprogdots i.done{ background:linear-gradient(180deg,#FFF1B8,#F2C14E); color:#5A3000; border-color:#A8661A; } .qprogdots i.here{ background:#8E1A24; color:#FFE7A3; border-color:#F3D27A; box-shadow:0 0 10px rgba(255,214,90,.9); transform:scale(1.15); }
+.qmap{ container-type:inline-size; }
+.qportal{ position:absolute; width:15cqw; height:15cqw; transform:translate(-50%,-50%); pointer-events:none; z-index:1; }
+.qportal i{ position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(190,150,255,.6) 30%, rgba(140,90,255,0) 70%); mix-blend-mode:screen; opacity:.15; animation:qpt 3s ease-in-out infinite; }
+.qportal i + i{ animation-delay:1.5s; inset:-20%; }
+.qportal.p1 i{ opacity:.35; } .qportal.p2 i{ opacity:.6; } .qportal.p3 i{ opacity:1; inset:-35%; animation-duration:1.8s; }
+@keyframes qpt{ 50%{ transform:scale(1.18) rotate(30deg); } }
+.qshadow{ position:absolute; transform:translate(-50%,-88%); width:13cqw; z-index:2; pointer-events:none; text-align:center; }
+.qshadow img{ width:100%; filter:brightness(0) opacity(.62) drop-shadow(0 0 1.2cqw rgba(160,90,255,.85)); animation:qsh 2.6s ease-in-out infinite; }
+.qshadow b{ position:absolute; left:50%; top:30%; transform:translateX(-50%); font:900 5cqw/1 Lora,Georgia,serif; color:#FFE08A; text-shadow:0 0 1cqw #6A2AB8, 0 .3cqw 0 #3A1A5E; }
+@keyframes qsh{ 50%{ transform:translateY(-.8cqw); } }
+.qme.walk{ animation:qwalk 2.2s ease-in-out both; }
+@keyframes qwalk{ from{ translate:var(--wx) var(--wy); } to{ translate:0 0; } }
+.qme.walk .qme-in{ animation:qhop .36s ease-in-out 6; } @keyframes qhop{ 50%{ transform:translateY(-1.2cqw); } }
+.qchest{ position:relative; height:170px; margin:4px auto 6px; width:240px; }
+.qchest img{ position:absolute; left:50%; bottom:22px; transform:translateX(-50%); }
+.qchest .c1, .qchest .c2{ width:130px; } .qchest .c1{ animation:qc1 1.4s ease both; } .qchest .c2{ opacity:0; animation:qc2 .1s linear 1s forwards; }
+@keyframes qc1{ 0%,60%{ transform:translateX(-50%) rotate(0); } 70%{ transform:translateX(-50%) rotate(-6deg); } 80%{ transform:translateX(-50%) rotate(6deg); } 90%{ transform:translateX(-50%) rotate(-4deg); } 100%{ transform:translateX(-50%); opacity:0; } }
+@keyframes qc2{ to{ opacity:1; } }
+.qchest .burst{ position:absolute; left:50%; bottom:40px; width:220px; height:220px; margin-left:-110px; background:url(../assets/ui/popup/popup-burst.webp) center/contain no-repeat; opacity:0; animation:qcb 2.4s ease-out 1s forwards; }
+@keyframes qcb{ 0%{ opacity:0; transform:scale(.3); } 30%{ opacity:.9; transform:scale(1); } 100%{ opacity:.5; transform:scale(1.1) rotate(40deg); } }
+.qchest .wpn{ width:84px; opacity:0; animation:qwp 1s cubic-bezier(.2,1.4,.4,1) 1.1s forwards; filter:drop-shadow(0 0 10px #FFE08A); }
+@keyframes qwp{ from{ opacity:0; transform:translate(-50%,40px) scale(.3) rotate(-30deg); } to{ opacity:1; transform:translate(-50%,-70px) scale(1) rotate(0); } }
+.qchest b{ position:absolute; left:0; right:0; bottom:0; color:#FFE08A; opacity:0; animation:qc2 .3s linear 1.6s forwards; }
+
+/* 🥚 Dec 1: Creature Collector cards on the parchment, with pictures */
+body.ck .card.collhead, body.ck .card.tbcard{ isolation:isolate; position:relative; background:#EAD3A2 !important; padding:28px 30px !important; border:0 !important; outline:0 !important; box-shadow:none !important; filter:drop-shadow(0 8px 10px rgba(50,25,5,.4)); }
+body.ck .card.collhead::before, body.ck .card.tbcard::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px; border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; }
+body.ck .collhead .cstat{ background:linear-gradient(180deg,#FFF6DE,#F6E2B5) !important; border:2px solid #C9A46A !important; box-shadow:0 3px 0 rgba(120,80,30,.25); }
+body.ck .collhead .cstat .ci img{ width:42px; height:42px; object-fit:contain; display:block; filter:drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+body.ck .collhead .cstat b{ color:#8E1A24; } body.ck .collhead p.muted, body.ck .collhead p{ color:#3A2410 !important; font-family:inherit; }
+body.ck .card.tbcard{ display:flex; align-items:center; gap:18px; } .tbpic{ width:120px; height:120px; object-fit:contain; flex:none; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35)); } .tbtxt{ flex:1; min-width:0; }
+body.ck .tbcard .lede{ color:#3A2410 !important; }
+/* 🔔 the limited event creature card: the event's art, a glowing mystery silhouette, easy-to-read words */
+body.ck .card.duckcard{ border:22px solid transparent !important; border-image:url(../assets/keep/wood-sign.webp) 80 / 22px / 0 stretch !important; border-radius:0 !important; padding:16px 22px !important; box-shadow:none !important; filter:drop-shadow(0 8px 10px rgba(0,0,0,.4)); }
+body.ck .card.duckcard.ev-jingle{ background:linear-gradient(90deg,rgba(6,20,40,.35),rgba(6,24,40,.88) 34%),url(../assets/gshow/bg-courtyard.webp) center/cover !important; }
+body.ck .duckcard .duckimg{ width:150px !important; height:150px !important; flex:none; }
+body.ck .duckcard:not(.on):not(.got) .duckimg{ filter:brightness(0) drop-shadow(0 0 10px rgba(255,224,138,.95)) drop-shadow(0 0 22px rgba(160,220,255,.7)) !important; animation:gshfloat 2.6s ease-in-out infinite; }
+body.ck .duckcard .duckt{ position:relative; z-index:1; background:rgba(6,20,40,.6); border:2px solid rgba(255,224,138,.6); border-radius:16px; padding:10px 14px; }
+body.ck .duckcard .duckk{ font-family:inherit !important; font-weight:900; letter-spacing:.08em; color:#FFE08A !important; font-size:12px; }
+body.ck .duckcard h3{ color:#fff !important; font-size:26px; } body.ck .duckcard h3 small{ color:#FFE08A !important; } body.ck .duckcard p{ color:#F4F8FF !important; font-size:15px; line-height:1.4; } body.ck .duckcard p b{ color:#FFE08A; }
+.duckl{ width:22px; height:22px; vertical-align:-5px; }
+/* 🌟 Ultra Legendaries title: plain bright letters on the ribbon (the rainbow letters were hard to read) */
+.ultracard h2 .ugt{ background:none !important; -webkit-background-clip:border-box !important; background-clip:border-box !important; color:#FFF6D8 !important; -webkit-text-fill-color:#FFF6D8 !important; text-shadow:0 2px 0 #5a0f12, 0 0 8px rgba(255,214,90,.6) !important; }
+.qbpanel.win .qchest{ margin-top:10px; height:150px; } .qchest .wpn{ animation-name:qwp2 !important; } @keyframes qwp2{ from{ opacity:0; transform:translate(-50%,40px) scale(.3) rotate(-30deg); } to{ opacity:1; transform:translate(-50%,-34px) scale(1) rotate(0); } }
+.qbpanel.win h3{ position:relative; z-index:3; }
+.qshadow{ width:15cqw !important; z-index:3 !important; } .qshadow img{ filter:brightness(0) opacity(.75) drop-shadow(0 0 .8cqw #B48AFF) drop-shadow(0 0 2cqw rgba(160,90,255,.9)) !important; }
+.bic2{ width:22px; height:22px; object-fit:contain; vertical-align:-5px; margin-right:-2px; }
+body.ck .card.collhead{ padding-bottom:36px !important; }
+body.ck .duckcard:not(.on):not(.got) .duckimg, body.ck .duckcard:not(.on):not(.got) .duckimg img{ filter:brightness(0) drop-shadow(0 0 6px #FFE08A) drop-shadow(0 0 16px rgba(160,220,255,.9)) !important; }

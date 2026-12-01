@@ -4,16 +4,16 @@ import {
   formIndex, formOf, statsOf, seenSet, rollRarity, doPull, arenaOpen, arenaOpenFor, lunchHour, hitGoalToday, LUNCH_ARENA, ARENA_HOURS, fighterFrom, teamSize, alive, resolve, resolveRound, moveOk, MOVES, hitDamage,
   birthdayLeft, pickleLeft, PICKLE_FAM, brewLegLeft, BREW_FAM, feastLegLeft, HARVEST_FAM, gingerLegLeft, GINGER_FAM, snowLegLeft, SNOW_FAM, candyLegLeft, CANDY_FAM, ghostEggLeft, GHOST_FAM, BOSS2_LIST, boss2EggLeft, vaultLegLeft, revengeLegLeft, heistLegLeft, goalLeft, nextGoal, rollRareUp, themeLeft, nextTheme, THEME_TYPES, THEME_EGG, WISH_FAM, spares, spareId, releaseXP, releaseProblem, isStarterFam, STARTERS, RARITY_COLOR, LEVEL_XP, MAX_LEVEL, PULL_XP, ODDS, isSparkle, sparkleImg, hasSparkleArt,
   EVENTS, eventOpen, eventWindow, eventStreak, hasEvent, eventUnlocked, azToday, rollTeacherRarity, teacherPull, TEACHER_ODDS, LIVE, staleBattle
-} from "./collect.js?v=20261201h";
-import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261201h";
+} from "./collect.js?v=20261201k";
+import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261201k";
 // every change to a battle is stamped with the time (upd), so a battle nobody has touched in a while can be ended
 let locking = null, leaving = null;   // battle id while "Lock in team" is saving
 const changeBattle = (id, fn) => changeBattleRaw(id, bt => { const n = fn(bt); if (n) n.upd = new Date().toISOString(); return n; });
 
-import { tradeCard } from "./trade-ui.js?v=20261201h";
-import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261201h";
-import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261201h";
-import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261201h";
+import { tradeCard } from "./trade-ui.js?v=20261201k";
+import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261201k";
+import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261201k";
+import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261201k";
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PER_PAGE = 20;
@@ -64,7 +64,7 @@ export function collectorTab(c) {
   if (!hasStarter(s)) return starterView();
   const pulls = pullsLeft(s, c.cls), leg = legendaryLeft(s), bank = bankXP(s, c.cls), seen = seenSet(s);
   let h = '<div class="card collhead"><div class="collstats">' +
-    stat("\u{1F95A}", pulls, "egg" + (pulls === 1 ? "" : "s") + " to hatch") +
+    stat('<img src="assets/egg-common.webp" alt="">', pulls, "egg" + (pulls === 1 ? "" : "s") + " to hatch") +
     (leg ? stat("\u{1F31F}", leg, "legendary egg" + (leg === 1 ? "" : "s")) : "") +
     (birthdayLeft(s) ? stat("\u{1F382}", birthdayLeft(s), "birthday egg" + (birthdayLeft(s) === 1 ? "" : "s")) : "") +
     (pickleLeft(s) ? stat("\u{1F952}", pickleLeft(s), "Cluckledill egg" + (pickleLeft(s) === 1 ? "" : "s")) : "") +
@@ -81,13 +81,13 @@ export function collectorTab(c) {
     (feastLegLeft(s) ? stat("\u{1F983}", feastLegLeft(s), "Cornucopia egg" + (feastLegLeft(s) === 1 ? "" : "s")) : "") +
     (themeLeft(s) ? stat("\u2728", themeLeft(s), "event egg" + (themeLeft(s) === 1 ? "" : "s")) : "") +
     (goalLeft(s) ? stat("\u{1F3AF}", goalLeft(s), "Goal egg" + (goalLeft(s) === 1 ? "" : "s") + " (Rare+)") : "") +
-    stat("⭐", bank.toLocaleString(), "XP in your bank") +
-    stat("\u{1F4D6}", seen.size + " / " + CREATURES.length, "in your lorebook") + "</div>" +
+    stat('<img src="assets/ui/ck/lv-star.webp" alt="">', bank.toLocaleString(), "XP in your bank") +
+    stat('<img src="assets/badges/lore-50.webp" alt="">', seen.size + " / " + CREATURES.length, "in your lorebook") + "</div>" +
     (s.isTeacher
       ? '<p class="muted" style="margin:10px 0 12px;">Each day you finalize gives you <b>1 egg for every student who hit 120 XP</b> (excused days don\u2019t count). You don\u2019t earn XP: tap <b>\u2B06 Set to Lv 100</b> on a Legendary to max it out. Your other creatures stay at Lv 1.</p>'
       : '<p class="muted" style="margin:10px 0 12px;">Reach ' + PULL_XP + " XP in a day for an egg, and every " + PULL_XP + " more that day earns another." + (c.cls && c.cls.lunchBonus === false ? "" : " \u2600\uFE0F Hit " + PULL_XP + " <b>before lunch</b> for a bonus egg!") + " Next egg today in <b>" + xpToNextPull(s, c.cls) + " XP</b>. All your XP also goes into your bank to level up creatures (" + LEVEL_XP + " XP = 1 level).</p>") +
-    '<div class="row"><button class="btn big" data-cc="hatch"' + (pulls ? "" : " disabled") + ">\u{1F95A} Hatch an egg</button>" +
-    (pulls >= 2 ? '<button class="btn big gold" data-cc="hatchAll">\u{1F95A}\u{1F95A} Hatch all ' + pulls + "</button>" : "") +
+    '<div class="row"><button class="btn big" data-cc="hatch"' + (pulls ? "" : " disabled") + ">" + EGGI + " Hatch an egg</button>" +
+    (pulls >= 2 ? '<button class="btn big gold" data-cc="hatchAll">' + EGGI + EGGI + " Hatch all " + pulls + "</button>" : "") +
     (leg ? '<button class="btn big gold" data-cc="hatchLeg">\u{1F31F} Hatch a legendary egg</button>' : "") +
     (birthdayLeft(s) ? '<button class="btn big bday" data-cc="hatchBday">\u{1F382} Hatch your birthday egg!</button>' : "") +
     (pickleLeft(s) ? '<button class="btn big gold" data-cc="hatchPickle">\u{1F952} Hatch your special event egg!</button>' : "") +
@@ -131,10 +131,11 @@ function eventCard(ev, s, cls) {
     : "Hit " + goal120(cls) + " XP <b>" + ev.streak + " school days in a row</b>" + (ev.haunt ? " during Haunt-O-Ween" : ev.frost ? " during Frostbite Festival" : ev.heart ? " during Sweetheart Showdown" : ev.label ? " during " + ev.label : "") + " to unlock it. Your streak: <b>" + Math.min(st.current, ev.streak) + " / " + ev.streak + "</b>.";
   return '<div class="card duckcard ev-' + ev.key + (on && !got ? " on" : "") + (got ? " got" : "") + '">' + img(dc, "duckimg", got && isSparkle(s, ev.fam)) +
     '<div class="duckt"><span class="duckk">' + ev.icon + " Limited event \u00b7 " + when + "</span>" +
-    "<h3>" + esc(dc.name) + " <small>" + esc(dc.title || "") + "</small></h3><p>" + msg + "</p>" +
+    "<h3>" + esc(dc.name) + " <small>" + esc(dc.title || "") + "</small></h3><p>" + msg.replace("\u{1F512} ", '<img class="duckl" src="assets/planet/dome/ic-lock.webp" alt=""> ') + "</p>" +
     (on && !got && pullsLeft(s, cls) ? '<button class="btn gold" data-cc="hatch">\u{1F95A} Hatch an egg</button>' : "") + "</div></div>";
 }
 const goal120 = cls => (cls && Number(cls.goal)) || 120;
+const EGGI = '<img class="bic2" src="assets/egg-common.webp" alt="">';
 function stat(icon, big, label) { return '<div class="cstat"><span class="ci">' + icon + '</span><b>' + big + "</b><small>" + esc(label) + "</small></div>"; }
 
 function starterView() {

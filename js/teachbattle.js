@@ -2,9 +2,9 @@
 // Unused battles carry over. The student asks (tbAsk = when they asked); Ms. Ariana starts it from her console,
 // which makes a normal battle invite with tb = the week it uses. A finished battle is written to tbUsed by the
 // console (students can't change tbUsed). A battle that's declined or ended by Ms. Ariana/timeout gives the battle back.
-import { weekKey, weekDoorState, subReq } from "./doors.js?v=20261201h";
-import { TEACHER_ID } from "./collect.js?v=20261201h";
-import { esc } from "./game.js?v=20261201h";
+import { weekKey, weekDoorState, subReq } from "./doors.js?v=20261201k";
+import { TEACHER_ID } from "./collect.js?v=20261201k";
+import { esc } from "./game.js?v=20261201k";
 
 export const TB_SINCE = "2026-10-19";   // weeks before this don't count (it started this week)
 const LIVE = ["invite", "team", "lead", "fight"];
@@ -50,7 +50,7 @@ export function tbCard(st, cls, battles, tName) {
   let body;
   if (live) body = live.status === "invite" ? "<b>" + T + " started your battle!</b> Scroll down to the Battle Arena and tap <b>Accept</b>." : "Your battle with " + T + " is going on now. Go get ’em!";
   else body = "Battles with " + T + " now happen in the <b>\u2694\uFE0F Battle Dome on Planet JP</b>! Open your <b>Treasure Vault</b> for a free challenge, or beat Commander JP to face her any time.";   // Nov 30: no more asking her
-  return '<div class="card tbcard"><div class="card-head"><h2>\u{1F34E} Battle ' + T + '</h2><span class="fact">' + (live ? "now" : "Battle Dome") + '</span></div><p class="lede" style="margin:0;">' + body + "</p></div>";
+  return '<div class="card tbcard"><img class="tbpic" src="assets/planet/dome/ariana-battle.webp" alt="" onerror="this.remove()"><div class="tbtxt"><div class="card-head"><h2>Battle ' + T + '</h2><span class="fact">' + (live ? "now" : "Battle Dome") + '</span></div><p class="lede" style="margin:0;">' + body.replace("\u2694\uFE0F ", "") + "</p></div></div>";
 }
 
 // Teacher console: who's asking, oldest ask first

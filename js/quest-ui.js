@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261201h";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261201h";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261201h";
+import { esc } from "./game.js?v=20261201k";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261201k";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261201k";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261201h";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261201k";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -30,17 +30,18 @@ function prizeCard(s) {
   const cur = currentGrade(s); let h = "";
   for (let g = startOf(s); g < Math.min(9, cur + 1); g++) {
     const P = prizeOf(s, g), un = prizeUnlocked(s, g);
-    if (g < cur && (!un || (P && P.given))) continue;
-    h += '<div class="card qprize' + (un ? " un" : "") + '"><div class="card-head"><h2>\u{1F381} ' + esc(GRADES[g].name) + " prize</h2><span class=\"fact\">" + (P && P.given ? "\u2705 given" : un ? "\u{1F389} UNLOCKED" : "\u{1F512} final battle unlocks it") + "</span></div>";
-    if (un && P && (P.name || P.link)) h += '<p class="qpwin">\u{1F389} Your final ' + esc(GRADES[g].short) + " grade battle is ready, so your prize is unlocked: <b>" + esc(P.name || "your prize") + "</b>" + (safeLink(P.link) ? ' <a href="' + esc(P.link) + '" target="_blank" rel="noopener">see it</a>' : "") + (P.given ? " \u2705 Ms. Ariana gave it to you!" : " Ms. Ariana will get it for you!") + "</p>";
-    else if (un) h += '<p class="qpwin">\u{1F389} Your prize is unlocked! Pick one below so Ms. Ariana knows what to get.</p>';
+    if ((P && P.given) || (g < cur && !un)) continue;   // 🎁 Dec 1: once Ms. Ariana marks it given, the card goes away
+    h += '<div class="card qprize' + (un ? " un" : "") + '"><div class="card-head"><h2>\u{1F381} ' + esc(GRADES[g].name) + " prize</h2><span class=\"qpbadge " + (un ? "un" : "lock") + "\">" + (un ? '<img src="' + G0 + 'p-1.webp" alt="">UNLOCKED!' : '<img src="assets/planet/dome/ic-lock.webp" alt="">Unlocks at the final battle') + "</span></div>";
+    // 🎁 Dec 1 (Ms. Ariana): just the prize they have now, then the spot to pick a new one
+    const has = P && (P.name || P.link);
+    h += '<div class="qpnow">' + (has ? '<span class="qpnowl"><img class="qpic" src="' + G0 + 'p-1.webp" alt=""> Your prize:</span> <b>' + esc(P.name || "your prize") + "</b>" + (safeLink(P.link) ? ' <a href="' + esc(P.link) + '" target="_blank" rel="noopener">see it</a>' : "") +
+        ' <small>(' + (P.by === "student" ? "your pick" : "picked by Ms. Ariana") + ")</small>" + (P.given ? " ✅ Ms. Ariana gave it to you!" : un ? ' <b class="qpyay">Unlocked! Ms. Ariana will get it for you.</b>' : "")
+      : '<span class="qpnowl"><img class="qpic" src="' + G0 + 'p-1.webp" alt=""> No prize picked yet.</span>' + (un ? ' <b class="qpyay">It’s unlocked, so pick one!</b>' : "")) + "</div>";
     if (!(P && P.given) && g === cur) {
-      const r = P && P.by === "student" ? (s.qPrizeReq || null) : null, mine = P && P.by === "teacher";
-      if (mine && !qpEdit) h += (un ? "" : '<p class="small">\u{1F381} Ms. Ariana picked a prize for you: <b>' + esc(P.name || "a surprise") + "</b>" + (safeLink(P.link) ? ' <a href="' + esc(P.link) + '" target="_blank" rel="noopener">see it</a>' : "") + "</p>") + '<p class="small qp50">Want something different? You can pick any <b>one item up to $50</b>.</p><button class="btn ghost small" data-qpedit="1">\u270F\uFE0F Pick something else</button>';
-      else if (r && !qpEdit) h += '<p class="small">You picked: <b>' + esc(r.name || "your prize") + '</b> \u2705</p><button class="btn ghost small" data-qpedit="1">\u270F\uFE0F Change my pick</button>';
-      else h += (un ? "" : '<p class="small" style="margin:0 0 6px;">Pick your prize now! It unlocks when your <b>final</b> ' + esc(GRADES[g].short) + " grade guardian battle is ready.</p>") + '<p class="small qp50">\u{1F4B2} Pick any <b>one item up to $50</b>. Paste its link (Amazon, Target\u2026).</p>' +
-        '<input id="qpLink" type="url" maxlength="500" placeholder="\u{1F517} Paste the link to your prize" value="' + esc(r ? r.link || "" : "") + '"><input id="qpName" type="text" maxlength="40" placeholder="What is it? (a few words)" value="' + esc(r ? r.name || "" : "") + '">' +
-        '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-qpsave="' + g + '">\u{1F4E8} Send to Ms. Ariana</button>' + (r || mine ? '<button class="btn ghost small" data-qpedit="0">Cancel</button>' : "") + "</div>";
+      const r = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
+      h += '<p class="small qp50">' + (has ? "Want something else? " : "") + "Pick any <b>one item up to $50</b>. Paste its link (Amazon, Target…)." + (un ? "" : " It unlocks when your <b>final</b> " + esc(GRADES[g].short) + " grade guardian battle is ready.") + "</p>" +
+        '<input id="qpLink" type="url" maxlength="500" placeholder="\u{1F517} Paste the link to your prize" value=""><input id="qpName" type="text" maxlength="40" placeholder="What is it? (a few words)" value="">' +
+        '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-qpsave="' + g + '">\u{1F4E8} ' + (has ? "Send my new pick" : "Send to Ms. Ariana") + "</button></div>";
     }
     h += "</div>";
   }
@@ -50,8 +51,12 @@ function prizeCard(s) {
 export function questTab(s, petMarkup) {
   const cur = currentGrade(s), ready = readyTests(s), held = heldWeapon(s);
   let h = '' +   // Nov 21: the "Go Tell Your Teacher" banner was removed
-    '<div class="card questintro"><div class="card-head"><h2>\u{1F5FA}️ Grade Level Quest</h2><span class="fact">' +
-    (cur >= 9 ? "\u{1F3C6} Road complete!" : "\u{1F4CD} " + esc(GRADES[cur].name)) + "</span></div>" +
+    '<div class="card questintro"><div class="card-head"><h2>\u{1F5FA}️ Grade Level Quest</h2>' +
+    "" + (cur >= 9 ? '<span class="qgchip done"><b>\u{1F3C6} Road complete!</b></span>' : '<span class="qgchip"><img src="' + roadArt(cur) + '" alt=""><span><small>YOU ARE IN</small><b>' + esc(GRADES[cur].name) + "</b><em>" + esc(GRADES[cur].area) + "</em></span></span>") + "</div>" +
+    (() => { const passed = Array.from({ length: 9 }, (_, g) => g < startOf(s) ? 3 : doneCount(s, g)).reduce((a, b) => a + b, 0), pct = passed / 27 * 100;
+      return '<div class="qprog"><div class="qprogt"><b>' + passed + " of 27 tests passed</b><small>K → 8th grade</small></div>" +
+        '<span class="tube ' + AREA_TUBE[Math.min(8, cur)] + '"><span class="tfill" style="width:' + Math.max(2, pct).toFixed(1) + '%"><i class="tshine"></i></span><span class="tlabel">' + Math.round(pct) + "%</span></span>" +
+        '<div class="qprogdots">' + GRADES.map((G, g) => '<i class="' + (g < cur ? "done" : g === cur ? "here" : "") + '" title="' + esc(G.name) + '">' + esc(G.short) + "</i>").join("") + "</div></div>"; })() +
     '<p class="lede" style="font-size:13.5px;">Pass a Math, Reading or Language test and Ms. Ariana unlocks a <b>guardian battle</b>. Win it for a <b>Legendary egg</b>, XP, Comfort Points and a new weapon! ' +
     "Finish all 3 tests at a grade to go through the portal to the next area.</p>";
   if (ready.length) h += '<div class="qready">' + ready.map(r => { const n = doneCount(s, r.g) + 1, fam = GRADES[r.g].guardians[n - 1], gc = formOf(fam, 1);
@@ -85,7 +90,17 @@ function roadCard(s, g, cur, petMarkup) {
     const k = byN[i + 1];
     h += '<span class="qspot' + (k ? " ok" : "") + '" style="left:' + x + "%;top:" + y + '%">' + (k ? SIC(k) + '<img class="qok" src="' + KD_OK + '" alt="done">' : "") + "</span>";
   });
-  if (g === cur && petMarkup) { const n = doneCount(s, g), [x, y] = ROAD_SPOTS[g][Math.min(2, n)]; h += '<span class="qme" style="left:' + x + "%;top:" + y + '%"><span class="qme-in">' + petMarkup + "</span></span>"; }
+  if (g === cur) {   // 🌀 the portal glows brighter with each test passed, and opens when the grade is done
+    const n = doneCount(s, g), [px, py] = PORTAL[g];
+    h += '<span class="qportal p' + n + '" style="left:' + px + "%;top:" + py + '%"><i></i><i></i></span>';
+    if (n < 3) {   // 👤 the next guardian waits on its stop as a dark shadow
+      const fam = GRADES[g].guardians[n], gc = fam ? formOf(fam, 1) : null, [gx, gy] = ROAD_SPOTS[g][n];
+      if (gc) h += '<span class="qshadow" style="left:' + (gx + 9) + "%;top:" + (gy - 7) + '%" title="Who is waiting here?"><img src="' + esc(gc.img) + '" alt=""><b>?</b></span>';
+    }
+  }
+  if (g === cur && petMarkup) { const n = doneCount(s, g), [x, y] = ROAD_SPOTS[g][Math.min(2, n)];
+    const walk = qWalk && qWalk.g === g && qWalk.to === n ? ROAD_SPOTS[g][qWalk.from] : null; if (walk) qWalk = null;   // 🚶 walk from the last stop
+    h += '<span class="qme' + (walk ? " walk" : "") + '" style="left:' + x + "%;top:" + y + "%" + (walk ? ";--wx:" + (walk[0] - x) + "cqw;--wy:" + (walk[1] - y) * 0.5625 + "cqw" : "") + '"><span class="qme-in">' + petMarkup + "</span></span>"; }
   if (g > cur) h += '<span class="qlock">\u{1F512} Finish ' + esc(GRADES[cur] ? GRADES[cur].name : "") + " first</span>";
   h += '</div><div class="qchips">' + SUBJECTS.map(([k, n, i]) => {
     const st = testState(s, g, k);
@@ -93,6 +108,11 @@ function roadCard(s, g, cur, petMarkup) {
   }).join("") + "</div></div>";
   return h + (fin ? "</details>" : "");
 }
+const G0 = "assets/gshow/";
+// 🌀 Dec 1: where each map's portal is (% of the map), the colour of each area's progress tube, and the walk after a win
+const PORTAL = [[79, 22], [80, 22], [78, 24], [81, 25], [80, 25], [87, 24], [80, 22], [82, 20], [82, 22]];
+const AREA_TUBE = ["s-r", "s-f", "s-v", "s-ss", "s-m", "s-f", "s-l", "s-l", "s-w"];
+let qWalk = null;   // { g, from, to } : the companion walks the road to its new stop once   // 🎁 the present art
 const SIC = k => '<img class="qsic" src="assets/ui/subj/' + k + '.webp" alt="">';   // 🖼️ Dec 1: the Checklist's subject pictures
 const KD_OK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2E9E5B" stroke="#145A30" stroke-width="1.5"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
@@ -184,6 +204,7 @@ export function questOverlay(s) {
   if (qb.phase === "won") {
     const n = qb.n, w = weapon(weaponId(qb.g, n - 1));
     h += '<div class="qbpanel win">' + crest(true) + '<h3>\u{1F3C6} You beat ' + esc(gd.name) + "!</h3>" +
+      '<div class="qchest"><img class="c1" src="assets/kingdom/quest-chest-closed.webp" alt=""><img class="c2" src="assets/kingdom/quest-chest-open.webp" alt=""><span class="burst"></span><img class="wpn" src="' + esc(w.img) + '" alt=""><b>New weapon: ' + esc(w.name) + "!</b></div>" +
       '<div class="qrewards"><span>\u{1F95A}<b>Legendary egg</b></span><span>⭐<b>+' + QUEST_XP[n - 1] + " XP</b></span><span>\u{1F6CB}️<b>+" + QUEST_CP[n - 1] + ' Comfort Points</b></span><span><img src="' + esc(w.img) + '" alt=""><b>' + esc(w.name) + "</b></span></div>" +
       (qb.saved ? '<button class="btn big" data-qact="done">Yay! \u{1F389}</button>' : '<p class="muted">Saving your rewards…</p>') + "</div>";
   } else {
@@ -209,7 +230,7 @@ export async function questClick(el, c) {
   const a = el.dataset.qact;
   if (a === "go") { qbStudent = s; makeBattle(); return c.render(true); }
   if (a === "quit") { qb = null; return c.render(true); }
-  if (a === "done") { const g = qb && qb.g; qb = null; if (g != null && SUBJECTS.every(([k]) => doneOf(s)[qKey(g, k)])) qCut = { g, i: 0 }; return c.render(true); }
+  if (a === "done") { const g = qb && qb.g; qb = null; if (g != null && SUBJECTS.every(([k]) => doneOf(s)[qKey(g, k)])) qCut = { g, i: 0 }; else if (g != null) { const n = doneCount(s, g); if (n > 0) qWalk = { g, from: n - 1, to: n }; } return c.render(true); }
 }
 async function claim(c) {
   const s = c.me, key = qKey(qb.g, qb.k);

@@ -8,11 +8,11 @@
      🗺️ finishing all 3 Grade Level Quest tests at their own grade (st.grade = 4 or 5, set by Ms. Ariana; once)
    Saved on the student: ultraEggs, ultraUsed (server), ultraGoals = { st: { s: run start, n: given }, wk: { s, n }, vault: vaults rolled,
      q: true }, ultraLog = [{ why, at }] (newest last). */
-import { esc, weekKey, weekGoal } from "./game.js?v=20261201h";
-import { CLUB_ULTRA_FAMS, PJ_ULTRA_FAMS, KD_ULTRA_FAMS } from "./collect.js?v=20261201h";
-import { ULTRA_FAMS, ULTRA_DUPE, ultraLeft, owned, formOf, family, creature, statsOf, bankXP, LEVEL_XP, MAX_LEVEL } from "./collect.js?v=20261201h";
-import { doneCount, GRADES } from "./quest.js?v=20261201h";
-import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261201h";
+import { esc, weekKey, weekGoal } from "./game.js?v=20261201k";
+import { CLUB_ULTRA_FAMS, PJ_ULTRA_FAMS, KD_ULTRA_FAMS } from "./collect.js?v=20261201k";
+import { ULTRA_FAMS, ULTRA_DUPE, ultraLeft, owned, formOf, family, creature, statsOf, bankXP, LEVEL_XP, MAX_LEVEL } from "./collect.js?v=20261201k";
+import { doneCount, GRADES } from "./quest.js?v=20261201k";
+import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261201k";
 
 export const STREAK_DAYS = 30, WEEKS_IN_ROW = 4, WEEK_XP = 600, VAULT_ULTRA = 0.25;
 export const ULTRA_GRADES = [4, 5];
@@ -124,7 +124,7 @@ export function ultraTracker(st, cls) {
 const UI = (c, cls, sil) => '<img class="' + cls + (sil ? " usil" : "") + '" src="' + esc(c.img) + '" alt="' + esc(sil ? "Unknown Ultra" : c.name) + '" loading="lazy">';
 export function ultraSection(st, cls) {
   const o = owned(st), have = ULTRA_FAMS.filter(f => o[f]), left = ultraLeft(st), bank = bankXP(st, cls), log = st.ultraLog || [];
-  let h = '<div class="card ultracard"><div class="card-head"><h2>\u{1F308} <span class="ugt">Ultra Legendaries</span></h2><span class="fact">' + have.length + " / " + ULTRA_FAMS.length + " found</span></div>" +
+  let h = '<div class="card ultracard"><div class="card-head"><h2><span class="ugt">Ultra Legendaries</span></h2><span class="fact">' + have.length + " / " + ULTRA_FAMS.length + " found</span></div>" +
     '<p class="lede">The strongest creatures in the Keep. Every goal below gives an <b>Ultra egg</b>: a new Ultra joins at level 1, and one you already have goes up <b>+' + ULTRA_DUPE + " levels</b>.</p>";
   if (left) h += '<div class="uegg"><span class="ueggpic"><img src="assets/egg-legendary.webp" alt=""></span><div><b>You have ' + left + " Ultra egg" + (left === 1 ? "" : "s") + "!</b>" +
     (log.length ? '<small>From ' + esc(ultraWhy(log[log.length - 1].why)) + "</small>" : "") + '</div><button class="btn big ultrabtn" data-cc="hatchUltra">\u{1F308} Hatch your Ultra egg!</button></div>';
