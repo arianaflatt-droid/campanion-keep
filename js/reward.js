@@ -4,10 +4,11 @@
    an exciting "REWARD TIME!" pop-up shows what they earned, each with a GO button that takes them right there.
    It only pops when something NEW shows up (a new reward, or more of one), once per change, per student, per day
    (remembered on this computer: localStorage). Page-only: no saves, no extra reads. */
-import { esc, battleOn, nextAttack, bossState, seasonOf } from "./game.js?v=20261130z";
-import { azToday } from "./collect.js?v=20261130z";
-import { steps } from "./checklist.js?v=20261130z";
-import { artConfetti } from "./confetti.js?v=20261130z";
+import { gshowTodo, gsBeaten } from "./gshow.js?v=20261130zn";
+import { esc, battleOn, nextAttack, bossState, seasonOf } from "./game.js?v=20261130zn";
+import { azToday } from "./collect.js?v=20261130zn";
+import { steps } from "./checklist.js?v=20261130zn";
+import { artConfetti } from "./confetti.js?v=20261130zn";
 
 // the Checklist steps that are rewards (not chores), and the words for each
 const KINDS = {
@@ -21,11 +22,15 @@ export function rewardsNow(st, cls, students, battles) {
   try { L = steps(st, cls, students, battles).filter(x => !x.done && KINDS[x.id] && !(x.id === "vault" && !/ready to open/i.test(x.text))); } catch (e) { return []; }
   const out = L.map(x => ({ id: x.id, kind: KINDS[x.id], icon: x.icon, title: x.title, text: x.text, tab: x.tab, n: num(x.text) }));
   try {   // ⚔️ whole-class boss attacks
-    if (battleOn(cls) && !bossState(cls, students).defeated && !(cls.brewSolo || cls.feastSolo)) {
+    if (battleOn(cls) && !(cls.gshow && cls.gshow.on) && !bossState(cls, students).defeated && !(cls.brewSolo || cls.feastSolo)) {
       const atk = nextAttack(st, cls).count;
       if (atk) out.unshift({ id: "boss", kind: "Boss battle", icon: "⚔️", title: "Attack the " + seasonOf(cls).boss + "!", text: atk + " attack" + (atk === 1 ? "" : "s") + " ready for the whole-class battle!", tab: "haunt", n: atk });
     }
   } catch (e) {}
+  try {   // 🎄 Grinch-a-Duck Showdown (one-on-one)
+    const t = gshowTodo(st, cls); if (t && !t.done) out.unshift({ id: "gshow", kind: "Grinch Showdown", icon: "\u{1F384}", title: gsBeaten(st, cls) ? "Rescue presents for the class!" : "Battle your Grinch-a-Duck!", text: t.text, tab: "check", n: num(t.text) });
+  } catch (e) {}
+
   return out;
 }
 const sigOf = L => L.map(x => x.id + ":" + x.n).sort().join("|");
@@ -60,7 +65,7 @@ export function rewardSync(c) {
   const st = ctx.st;
   if (!st || !ctx.cls || ctx.busy) { if (root && !st) close(false); return; }
   if (root) return;   // already showing
-  if (document.querySelector("#shroot,#nwroot,#wsroot,#sdroot,#rvroot,#hsroot,.prizeover")) return;   // the class is looking at something together, or another pop-up is up
+  if (document.querySelector("#shroot,#nwroot,#wsroot,#sdroot,#rvroot,#hsroot,#gsroot .rvover,.prizeover")) return;   // the class is looking at something together, or another pop-up is up
   const L = rewardsNow(st, ctx.cls, ctx.students, ctx.battles); if (!L.length) return;
   const sig = sigOf(L); if (!hasNew(L, seen(st.id))) return;
   shownSig = sig; shownList = L; draw(L);

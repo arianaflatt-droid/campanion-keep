@@ -3,26 +3,27 @@
    Each step checks itself off from the student's save; tapping a step opens the tab where it's done.
    The Treasure Vault step is "check your progress", so it counts as done once the student opens it today
    (remembered on this computer only). */
-import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261130z";
-import { heistTodo } from "./heist.js?v=20261130z";
-import { axoOn } from "./axolotl.js?v=20261130z";
-import { newsKeyOf, shownNews } from "./news.js?v=20261130z";
-import { freeReady } from "./pets.js?v=20261130z";
-import { tbLeft, tbLive } from "./teachbattle.js?v=20261130z";
-import { arFree } from "./dome.js?v=20261130z";
-import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261130z";
+import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261130zn";
+import { heistTodo } from "./heist.js?v=20261130zn";
+import { gshowTodo } from "./gshow.js?v=20261130zn";
+import { axoOn } from "./axolotl.js?v=20261130zn";
+import { newsKeyOf, shownNews } from "./news.js?v=20261130zn";
+import { freeReady } from "./pets.js?v=20261130zn";
+import { tbLeft, tbLive } from "./teachbattle.js?v=20261130zn";
+import { arFree } from "./dome.js?v=20261130zn";
+import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261130zn";
 import { azToday, azNow, todayXP, pullsLeft, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft, BOSS2_LIST, boss2EggLeft, candyLegLeft, snowLegLeft,
-  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261130z";
-import { mqReady } from "./morning.js?v=20261130z";
-import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261130z";
-import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261130z";
-import { passReady } from "./pass.js?v=20261130z";
-import { pettedToday } from "./bond.js?v=20261130z";
-import { mealsReady } from "./meals.js?v=20261130z";
-import { readyTests } from "./quest.js?v=20261130z";
-import { unthanked } from "./kindness.js?v=20261130z";
-import { kdTodo } from "./kingdom.js?v=20261130z";
-import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261130z";
+  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261130zn";
+import { mqReady } from "./morning.js?v=20261130zn";
+import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261130zn";
+import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261130zn";
+import { passReady } from "./pass.js?v=20261130zn";
+import { pettedToday } from "./bond.js?v=20261130zn";
+import { mealsReady } from "./meals.js?v=20261130zn";
+import { readyTests } from "./quest.js?v=20261130zn";
+import { unthanked } from "./kindness.js?v=20261130zn";
+import { kdTodo } from "./kingdom.js?v=20261130zn";
+import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261130zn";
 
 const seenKey = (id, what) => "ck-seen-" + azToday() + "-" + id + "-" + what;
 // 📣 the class announcement (Nov 9): a new one gets a new key, so it shows up on the list again
@@ -97,6 +98,7 @@ export function steps(s, cls, students, battles) {
   if (rvStarted(cls)) { const k = rvStock(s, cls), n = rvBeatCount(s, cls);
     add("revenge", "pet", PIC("assets/gobble/turducken.webp"), "Chase the Turducken", k.energy ? k.energy + " \u26A1 energy ready \u2014 " + (n >= 5 ? "climb the Tower!" : "chapter " + (n + 1) + " of 5!") : "Earn XP for \u26A1 energy (every 10 XP = 1 round).", !k.energy); }
   // 🎄 the Great Present Heist (Christmas break)
+  { const t = gshowTodo(s, cls); if (t) add("gshow", "haunt", PIC("assets/heist/gd-angry.webp"), "Battle the Grinch-a-Duck", t.text, t.done); }
   { const t = heistTodo(s, cls); if (t) add("heist", "pet", PIC("assets/heist/gd-base.webp"), "Chase the Grinch-a-Duck", t.text, t.done); }
   // 9. Season Pass
   if (!(cls && cls.passOff)) { const n = passReady(s, cls); add("pass", "pass", PICOR("pass", "\u{1F39F}️"), "Claim Season Pass rewards", n ? plural(n, "reward") + " ready!" : "No rewards waiting.", !n); }

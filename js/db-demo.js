@@ -3,8 +3,8 @@
    it saves lives only in this browser (localStorage "ck-demo-db"). Nothing touches Firebase or the class.
    The console's 🎮 Student demo button saves a copy of the class settings ("ck-demo-class") and opens demo.html;
    this file then makes a demo student who has hit every goal, plus a few pretend classmates. */
-import { BADGES } from "./badges.js?v=20261130z";
-import { ROSTER } from "./game.js?v=20261130z";
+import { BADGES } from "./badges.js?v=20261130zn";
+import { ROSTER } from "./game.js?v=20261130zn";
 const K = "ck-demo-db";
 let MEM = null;   // works even if the browser blocks storage
 const read = () => { if (!MEM) { try { MEM = JSON.parse(localStorage.getItem(K)) || null; } catch (e) {} if (!MEM) MEM = seed(); } return JSON.parse(JSON.stringify(MEM)); };
@@ -77,7 +77,7 @@ export const teacherSignIn = async () => {}, anonSignIn = async () => {};
 // the server (Cloud Function) runs the real functions/actions.js against the mock data
 export async function ck(op, input) {
   if (PREVIEW) throw new Error("This is a teacher preview — nothing is saved.");
-  const A = await import("./server-actions.js?v=20261130z");   // the real server code, run here in the browser
+  const A = await import("./server-actions.js?v=20261130zn");   // the real server code, run here in the browser
   const s = read(), sid = "demo";
   if (!sid || !s["students/" + sid]) throw new Error("Open Companion Keep from your personal link first.");
   const cls = s["class"] || {}, st = Object.assign({ id: sid }, JSON.parse(JSON.stringify(s["students/" + sid])));
@@ -138,3 +138,11 @@ export const spinPrizeRef = id => ({ path: "spinPrizes/" + id });
 export const newSpinPrizeRef = () => ({ path: "spinPrizes/p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
 export function watchSpinPrizes(cb) { return watch(() => list("spinPrizes"), cb); }
 export async function getSpinPrizes() { return JSON.parse(JSON.stringify(list("spinPrizes"))); }
+
+/* 🎨 Star Gallery (mock) */
+export const GAL_SLOTS = 6;
+export const galRef = id => ({ path: "gallery/" + id });
+export async function galFor(sid) { const s = read(); return Object.keys(s).filter(k => k.startsWith("gallery/") && s[k] && s[k].sid === sid).map(k => Object.assign({ id: k.slice(8) }, s[k])); }
+export async function galSave(sid, slot, data) { const s = read(); s["gallery/" + sid + "_" + slot] = Object.assign({}, data, { sid, slot, at: new Date().toISOString() }); write(s); }
+export async function galDel(id) { const s = read(); delete s["gallery/" + id]; write(s); }
+export async function snapsBefore(cutoff, n) { const s = read(); return Object.keys(s).filter(k => k.startsWith("snaps/") && s[k] && String(s[k].stamp) < cutoff).slice(0, n || 400).map(k => k.slice(6)); }

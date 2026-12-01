@@ -8,10 +8,10 @@
    Students enter their look, then vote on 2 pairs a day with the names hidden ("Which one fits the theme best?").
    The winner WAITS for Ms. Ariana: she approves it in "Get ready: Morning + Afternoon mode", then it's on Announcements.
    Saved on the student: fs = { look, e: { wk, look }, vt: { wk, w: [winner ids] }, vd: { d, n } } (one save per action). */
-import { esc } from "./game.js?v=20261130z";
-import { azToday } from "./collect.js?v=20261130z";
-import { mondayOf, addDays } from "./doors.js?v=20261130z";
-import { planetCtx } from "./safari.js?v=20261130z";
+import { esc } from "./game.js?v=20261130zn";
+import { azToday } from "./collect.js?v=20261130zn";
+import { mondayOf, addDays } from "./doors.js?v=20261130zn";
+import { planetCtx } from "./safari.js?v=20261130zn";
 
 const A = "assets/fashion/";
 export const THEMES = [
@@ -215,7 +215,7 @@ function studioPage(st, T, mine, open) {
     '<div class="fsrow">' + ["model", "white"].map(m => '<button class="btn small' + (D.m === m ? " gold" : " ghost") + '" data-fs="m:' + m + '">' + (m === "model" ? "\u{1F47D} Alien duck" : "\u{1F986} White duck") + "</button>").join("") +
     '<button class="btn small ghost" data-fs="tuck">' + (D.tuck === 0 ? "⬇️ Top over" : "⬆️ Top tucked in") + "</button></div>" +
     (ui.trim >= 0 && D.tr[ui.trim] ? '<div class="fsrow">✨ Trim: <button class="btn small ghost" data-fs="tz:1">➕ Bigger</button><button class="btn small ghost" data-fs="tz:-1">➖ Smaller</button><button class="btn small ghost" data-fs="tr:1">↻ Turn</button><button class="btn small ghost" data-fs="tdel">\u{1F5D1}️ Remove</button></div><div class="fssw small">' + COLORS.map(c => '<button style="background:' + c + '" class="' + (D.tr[ui.trim].c === c ? "on" : "") + '" data-fs="tc:' + c + '" aria-label="trim color"></button>').join("") + "</div>" : "") +
-    '<div class="fsrow">' + (open ? '<button class="btn gold" data-fs="save">\u{1F4BE} Save my look</button>' + (T ? '<button class="btn gold" data-fs="enter">\u{1F451} ' + (mine ? "Update my contest entry" : "Enter the contest") + "</button>" : "") : '<span class="small muted">Planet JP is closed. You can still try things on!</span>') +
+    '<div class="fsrow">' + (open ? '<button class="btn gold" data-fs="save">\u{1F4BE} Save my look</button>' + '<button class="btn" data-fs="gal">\u{1F5BC}\uFE0F Put it in my Star Gallery</button>' + (T ? '<button class="btn gold" data-fs="enter">\u{1F451} ' + (mine ? "Update my contest entry" : "Enter the contest") + "</button>" : "") : '<span class="small muted">Planet JP is closed. You can still try things on!</span>') +
     '<button class="btn small ghost" data-fs="reset">Start over</button></div></div>';
   // the wardrobe
   h += '<div class="fspanel"><div class="fscats">' + CATS.map(([k, e, n]) => '<button class="fscat' + (ui.cat === k ? " on" : "") + '" data-fs="c:' + k + '">' + e + "<small>" + n + "</small></button>").join("") + "</div>" +
@@ -279,6 +279,7 @@ function act(a, v) {
   if (a === "reset") { D = blank(); ui.trim = -1; return rer(); }
   if (!C || !C.open) return;
   const fs = Object.assign({}, fsOf(C.st));
+  if (a === "gal") { window.dispatchEvent(new CustomEvent("ck-gal-look", { detail: { look: JSON.parse(JSON.stringify(D)), name: themeOf(C.cls) ? themeOf(C.cls).t || "" : "" } })); return; }   // 🎨 Nov 30: to the Star Gallery
   if (a === "save") { fs.look = JSON.parse(JSON.stringify(D)); return save({ fs }, "Saved! \u{1F4BE}"); }
   if (a === "enter") { const T = themeOf(C.cls); if (!T) return; fs.look = JSON.parse(JSON.stringify(D)); fs.e = { wk: wkOf(), look: fs.look, t: T.t }; return save({ fs }, "You’re in the " + T.t + " contest! \u{1F451}"); }
   if (a === "vote") {

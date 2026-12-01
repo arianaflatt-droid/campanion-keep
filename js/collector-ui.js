@@ -4,15 +4,15 @@ import {
   formIndex, formOf, statsOf, seenSet, rollRarity, doPull, arenaOpen, arenaOpenFor, lunchHour, hitGoalToday, LUNCH_ARENA, ARENA_HOURS, fighterFrom, teamSize, alive, resolve, resolveRound, moveOk, MOVES, hitDamage,
   birthdayLeft, pickleLeft, PICKLE_FAM, brewLegLeft, BREW_FAM, feastLegLeft, HARVEST_FAM, gingerLegLeft, GINGER_FAM, snowLegLeft, SNOW_FAM, candyLegLeft, CANDY_FAM, ghostEggLeft, GHOST_FAM, BOSS2_LIST, boss2EggLeft, vaultLegLeft, revengeLegLeft, heistLegLeft, goalLeft, nextGoal, rollRareUp, themeLeft, nextTheme, THEME_TYPES, THEME_EGG, WISH_FAM, spares, spareId, releaseXP, releaseProblem, isStarterFam, STARTERS, RARITY_COLOR, LEVEL_XP, MAX_LEVEL, PULL_XP, ODDS, isSparkle, sparkleImg, hasSparkleArt,
   EVENTS, eventOpen, eventWindow, eventStreak, hasEvent, eventUnlocked, azToday, rollTeacherRarity, teacherPull, TEACHER_ODDS, LIVE, staleBattle
-} from "./collect.js?v=20261130z";
-import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261130z";
+} from "./collect.js?v=20261130zn";
+import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261130zn";
 // every change to a battle is stamped with the time (upd), so a battle nobody has touched in a while can be ended
 let locking = null, leaving = null;   // battle id while "Lock in team" is saving
 const changeBattle = (id, fn) => changeBattleRaw(id, bt => { const n = fn(bt); if (n) n.upd = new Date().toISOString(); return n; });
 
-import { tradeCard } from "./trade-ui.js?v=20261130z";
-import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261130z";
-import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261130z";
+import { tradeCard } from "./trade-ui.js?v=20261130zn";
+import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261130zn";
+import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261130zn";
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PER_PAGE = 20;
@@ -526,13 +526,21 @@ function playFor(e, me) {
 // Both moves in → play the round (one transaction; if both pages try, the second finds nothing to do).
 // Player A plays it right away; player B waits a moment first (in case A's page is closed or slow).
 const resolving = {};
+// ❄️ Nov 30 freeze fix: a round could stall for good if its one save failed or was slow (a weak connection, a sleeping
+// Chromebook) because nothing tried again. Now: A plays the round right away, B steps in after 2.5 s, and while a battle is
+// open either page tries again every 3 s until the round moves on. The transaction makes sure it only ever plays once.
 function resolveSoon(id) {
   const bt = (ctx.battles || []).find(b => b.id === id); if (!bt || bt.status !== "fight" || !bt.moves || !bt.moves.A || !bt.moves.B) return;
-  const key = id + ":" + (bt.round || 0); if (resolving[key]) return; resolving[key] = true;
-  const go = () => changeBattle(id, b => { if (b.status !== "fight" || !b.moves || !b.moves.A || !b.moves.B || (b.round || 0) !== (bt.round || 0)) return null; resolveRound(b); return b; })
-    .catch(e => { console.error("round", e); delete resolving[key]; });
-  if (sideOf(bt) === "A") go(); else setTimeout(() => { const now = (ctx.battles || []).find(b => b.id === id); if (now && now.status === "fight" && (now.round || 0) === (bt.round || 0) && now.moves && now.moves.A && now.moves.B) go(); else delete resolving[key]; }, 2500);
+  const key = id + ":" + (bt.round || 0), t = resolving[key], now = Date.now();
+  if (t === "done" || (t && now - t < 5000)) return;
+  const first = !t, mine = sideOf(bt) === "A";
+  if (first && !mine) { resolving[key] = now - 2500; return; }   // B: wait ~2.5 s, then the watchdog lets it try
+  resolving[key] = now;
+  changeBattle(id, b => { if (b.status !== "fight" || !b.moves || !b.moves.A || !b.moves.B || (b.round || 0) !== (bt.round || 0)) return null; resolveRound(b); return b; })
+    .then(() => { resolving[key] = "done"; }).catch(e => { console.error("round", e); resolving[key] = now - 5000; });
 }
+if (typeof window !== "undefined") setInterval(() => { try { if (ctx && battleOpen) { resolveSoon(battleOpen); const el = document.querySelector("[data-bwait]"); if (el) { const s = Math.round((Date.now() - Number(el.dataset.bwait)) / 1000); el.hidden = s < 45; } } } catch (e) {} }, 3000);
+
 function battleOverlay() {
   if (!battleOpen) return "";
   const bt = (ctx.battles || []).find(b => b.id === battleOpen);
@@ -600,7 +608,8 @@ function battleOverlay() {
 function movePanel(bt, me, them, thN) {
   const mine = bt.moves && bt.moves[me], theirs = bt.moves && bt.moves[them];
   if (mine) return '<div class="bpanel small"><p>' + MOVES[mine.m].icon + " You picked <b>" + (mine.m === "swap" ? "Swap to " + esc(bt.team[me][mine.to].name) : mine.m === "alt" ? esc((bt.team[me][bt.active[me]].alt || {}).name || "Special") : mine.m === "alt2" || mine.m === "alt3" ? esc((((bt.team[me][bt.active[me]].more || [])[mine.m === "alt2" ? 0 : 1] || {}).alt || {}).name || "Special") : MOVES[mine.m].name) + "</b>. Waiting for " + esc(thN) + "\u2026</p>" +
-    '<button class="btn ghost small" data-cc="undoMove">Change my move</button></div>';
+    '<button class="btn ghost small" data-cc="undoMove">Change my move</button>' +
+    (!theirs ? '<p class="small bwaitmsg" data-bwait="' + (Date.parse(bt.upd || "") || Date.now()) + '" hidden>\u{1F914} ' + esc(thN) + " hasn\u2019t picked in a while. They might have left or lost their internet. You can keep waiting, or tap <b>Leave</b> to end the battle (it won\u2019t count for anyone).</p>" : "") + "</div>";
   const f = bt.team[me][bt.active[me]], o = bt.team[them][bt.active[them]];
   const dmg = hitDamage(f, o, false), back = hitDamage(o, f, false);
   let hint = "";

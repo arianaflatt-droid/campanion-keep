@@ -1,14 +1,14 @@
 // Nudge messages: short, friendly "you're close!" notes at the top of a student's page.
 // Each rule returns a nudge or null; the most useful few are shown (lower pri = shown first).
-import { seasonOf, dayXP, simulate, GEAR, goalXP, arr5, esc, isHaunt, battleOn, nextAttack, companionOf, bossState } from "./game.js?v=20261130z";
-import { azToday, brewLegLeft, feastLegLeft, gingerLegLeft, snowLegLeft, candyLegLeft, ghostEggLeft, BOSS2_LIST, boss2EggLeft, vaultLegLeft, pickleLeft, birthdayLeft, EVENTS, eventOpen, eventUnlocked, hasEvent, eventStreak, creature, family, azNow, pullsLeft, legendaryLeft, bankXP, LEVEL_XP, PULL_XP, hasStarter, owned, MAX_LEVEL } from "./collect.js?v=20261130z";
-import { badgeState } from "./badges.js?v=20261130z";
-import { mqReady } from "./morning.js?v=20261130z";
-import { unthanked } from "./kindness.js?v=20261130z";
-import { pettedToday } from "./bond.js?v=20261130z";
-import { mealsReady } from "./meals.js?v=20261130z";
-import { passReady } from "./pass.js?v=20261130z";
-import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261130z";
+import { seasonOf, dayXP, simulate, GEAR, goalXP, arr5, esc, isHaunt, battleOn, nextAttack, companionOf, bossState } from "./game.js?v=20261130zn";
+import { azToday, brewLegLeft, feastLegLeft, gingerLegLeft, snowLegLeft, candyLegLeft, ghostEggLeft, BOSS2_LIST, boss2EggLeft, vaultLegLeft, pickleLeft, birthdayLeft, EVENTS, eventOpen, eventUnlocked, hasEvent, eventStreak, creature, family, azNow, pullsLeft, legendaryLeft, bankXP, LEVEL_XP, PULL_XP, hasStarter, owned, MAX_LEVEL } from "./collect.js?v=20261130zn";
+import { badgeState } from "./badges.js?v=20261130zn";
+import { mqReady } from "./morning.js?v=20261130zn";
+import { unthanked } from "./kindness.js?v=20261130zn";
+import { pettedToday } from "./bond.js?v=20261130zn";
+import { mealsReady } from "./meals.js?v=20261130zn";
+import { passReady } from "./pass.js?v=20261130zn";
+import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261130zn";
 
 const MAX_SHOWN = 3;
 const WEEKDAY = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4 };
@@ -97,7 +97,7 @@ export function nudges(st, cls, battles, students) {
   }
 
   // ---- Haunt-O-Ween / Gobble-Palooza ----
-  if (battleOn(cls) && !bossState(cls, students).defeated) {
+  if (battleOn(cls) && !(cls && cls.gshow && cls.gshow.on) && !bossState(cls, students).defeated) {
     const atk = nextAttack(st, cls).count;
     if (atk && !(cls && (cls.brewSolo || cls.feastSolo))) add(1, "⚔️", "You have <b>" + plural(atk, "attack") + "</b> ready for the " + seasonOf(cls).boss + "!", "haunt", 1);
   }

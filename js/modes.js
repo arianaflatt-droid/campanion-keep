@@ -7,15 +7,15 @@
    The step lives on the class doc (cls.mm = { on, k, i, id }), one small write per step.
    📰 "Pop it open on every screen": cls.newsShow = { id, open } puts the announcements over every student's page until
    she closes it (students can tap "Got it" to close it on their own screen). */
-import { esc, battleOn } from "./game.js?v=20261130z";
-import { soloOn } from "./solobrew.js?v=20261130z";
-import { azToday } from "./collect.js?v=20261130z";
-import { newsPage, shownNews } from "./news.js?v=20261130z";
-import { secretBanner } from "./secret.js?v=20261130z";
-import { p120On, p60On } from "./party.js?v=20261130z";
-import { extraSteps } from "./mmextra.js?v=20261130z";
-import { domeNews } from "./dome.js?v=20261130z";
-import { fsNews } from "./fashion.js?v=20261130z";
+import { esc, battleOn } from "./game.js?v=20261130zn";
+import { soloOn } from "./solobrew.js?v=20261130zn";
+import { azToday } from "./collect.js?v=20261130zn";
+import { newsPage, shownNews } from "./news.js?v=20261130zn";
+import { secretBanner } from "./secret.js?v=20261130zn";
+import { p120On, p60On } from "./party.js?v=20261130zn";
+import { extraSteps } from "./mmextra.js?v=20261130zn";
+import { domeNews } from "./dome.js?v=20261130zn";
+import { fsNews } from "./fashion.js?v=20261130zn";
 
 export const MM_STEPS = {
   am: [
@@ -45,7 +45,7 @@ export function mmState(cls) {
   return { k: m.k, i, id: m.id || "", steps, step: steps[i], last: i === steps.length - 1 };
 }
 // what the battle step shows today: an event screen (pie table / feast / cauldron …), the Battle Area, or nothing
-export const battleKind = cls => { const s = soloOn(cls), b = battleOn(cls); if (s && b) return cls.mm && cls.mm.v === "battle" ? "battle" : "solo"; return s ? "solo" : b ? "battle" : "none"; };
+export const battleKind = cls => { const s = soloOn(cls), b = battleOn(cls) || !!(cls && cls.gshow && cls.gshow.on); if (s && b) return cls.mm && cls.mm.v === "battle" ? "battle" : "solo"; return s ? "solo" : b ? "battle" : "none"; };
 export const launchedToday = students => (students || []).filter(s => s.companionId && !s.isTeacher && s.planet && s.planet.last === azToday());
 
 /* ---------- console: the Start card (top of the Daily tab) ---------- */
@@ -80,7 +80,7 @@ export function mmBar(cls, students, all) {
   if (st.k === "battle") {
     const bk = battleKind(cls);
     if (soloOn(cls) && battleOn(cls)) bits.push(bk === "solo" ? '<button class="btn small" data-act="mmView" data-v="battle">\u2694\uFE0F Show the Battle Area instead</button>' : '<button class="btn small" data-act="mmView" data-v="solo">\u{1F4FA} Show the event screen instead</button>');
-    tip = bk === "solo" ? "The event screen is on the student screen. Watch the class add to it!" : bk === "battle" ? "The Battle Area is on the student screen for " + (S.k === "am" ? "morning attacks." : "boss attacks.") : "No battle or event is on right now. Tap Next.";
+    tip = cls && cls.gshow && cls.gshow.on && bk === "battle" ? "\u{1F381} The Present Meter is on the student screen. Watch the presents pop up as students rescue them!" : bk === "solo" ? "The event screen is on the student screen. Watch the class add to it!" : bk === "battle" ? "The Battle Area is on the student screen for " + (S.k === "am" ? "morning attacks." : "boss attacks.") : "No battle or event is on right now. Tap Next.";
   }
   if (st.party) {
     const on = st.party === "120" ? p120On(cls) : p60On(cls);

@@ -84,6 +84,16 @@ service cloud.firestore {
       match /snaps/{snapId} {
         allow read, write: if isTeacher();
       }
+      // 🎨 Nov 30: Star Gallery (Planet JP). Each saved piece is gallery/{sid}_{slot}. A student can see, save and remove ONLY
+      // their own pieces (6 frames, slots 0–5, one picture each); the teacher can see and remove anyone's.
+      match /gallery/{galId} {
+        allow read, delete: if isTeacher() || (seated() && resource.data.sid == mySid());
+        allow create, update: if isTeacher() || (seated() && request.resource.data.sid == mySid()
+          && request.resource.data.slot is int && request.resource.data.slot >= 0 && request.resource.data.slot < 6
+          && galId == mySid() + "_" + string(request.resource.data.slot)
+          && request.resource.data.img is string && request.resource.data.img.size() < 900000
+          && request.resource.data.keys().hasOnly(["sid", "slot", "kind", "img", "name", "at"]));
+      }
 
       // ---- Arena battles ----
       // Only the two players (or the teacher) can start or change a battle, the players can't be swapped, and each step has

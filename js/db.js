@@ -1,13 +1,13 @@
 // Firebase setup shared by both pages.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocs, getDoc, getFirestore, doc, collection, onSnapshot, query, where, setDoc as fbSetDoc, updateDoc as fbUpdateDoc, deleteDoc as fbDeleteDoc, writeBatch as fbWriteBatch, runTransaction, deleteField
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, getDocs, getDoc, getFirestore, doc, collection, onSnapshot, query, where, limit, setDoc as fbSetDoc, updateDoc as fbUpdateDoc, deleteDoc as fbDeleteDoc, writeBatch as fbWriteBatch, runTransaction, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInAnonymously
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
-import { firebaseConfig, CLASS_ID, TEACHER_EMAILS, ADMIN_EMAILS, switchClass } from "./firebase-config.js?v=20261130z";
+import { firebaseConfig, CLASS_ID, TEACHER_EMAILS, ADMIN_EMAILS, switchClass } from "./firebase-config.js?v=20261130zn";
 export { CLASS_ID, switchClass };
 
 // Teacher preview (student.html?s=ID&preview=1): the page shows a student's view, but nothing is ever written.
@@ -204,6 +204,8 @@ export function watchSeats(cb, onErr) { return onSnapshot(seatsCol, snap => cb(s
 export const snapsCol = db ? collection(db, "classes", CLASS_ID, "snaps") : null;
 export const snapRef = id => doc(db, "classes", CLASS_ID, "snaps", id);
 export async function snapsFor(sid) { const q = await getDocs(query(snapsCol, where("sid", "==", sid))); return q.docs.map(d => Object.assign({ id: d.id }, d.data())); }
+// 🧹 Nov 30: backups older than the cutoff (oldest first, a few hundred at a time)
+export async function snapsBefore(cutoff, n) { const q = await getDocs(query(snapsCol, where("stamp", "<", cutoff), limit(n || 400))); return q.docs.map(d => d.id); }
 export async function snapsAt(stamp) { const q = await getDocs(query(snapsCol, where("stamp", "==", stamp))); return q.docs.map(d => Object.assign({ id: d.id }, d.data())); }
 
 // A student who belongs to another class: switch this computer to it (once per page visit, so it can never loop)
@@ -298,3 +300,11 @@ export const spinPrizeRef = id => doc(db, "classes", CLASS_ID, "spinPrizes", id)
 export const newSpinPrizeRef = () => doc(collection(db, "classes", CLASS_ID, "spinPrizes"));
 export function watchSpinPrizes(cb) { return onSnapshot(collection(db, "classes", CLASS_ID, "spinPrizes"), snap => cb(snap.docs.map(d => Object.assign({ id: d.id }, d.data()))), () => cb([])); }
 export async function getSpinPrizes() { const snap = await getDocs(collection(db, "classes", CLASS_ID, "spinPrizes")); return snap.docs.map(d => Object.assign({ id: d.id }, d.data())); }
+
+/* ---------- 🎨 Nov 30: Star Gallery (Planet JP). Each saved piece is its own doc, gallery/{sid}_{slot} = { sid, slot, kind, img, name, at },
+   read only when the gallery opens (never on page load). Only that student and the teacher can read or change them. */
+export const GAL_SLOTS = 6;
+export const galRef = id => doc(db, "classes", CLASS_ID, "gallery", id);
+export async function galFor(sid) { if (!sid) return []; const q = await getDocs(query(collection(db, "classes", CLASS_ID, "gallery"), where("sid", "==", sid))); return q.docs.map(d => Object.assign({ id: d.id }, d.data())); }
+export const galSave = (sid, slot, data) => (PREVIEW ? none() : fbSetDoc(galRef(sid + "_" + slot), Object.assign({}, data, { sid, slot, at: new Date().toISOString() })));
+export const galDel = id => fbDeleteDoc(galRef(id));

@@ -11,11 +11,11 @@
      the Hall of Fame + the Announcements. Dome battles vs her count toward the teacher badges.
    Saved on the student (one save when a battle ends): dome = { b, s:{n:1|2}, t:{wk:used}, w, ws, best, em:{}, ab, aw:[wks], as, asb, av, aWins }
    and the rewards in the same write (planet.dust, doorEggs, eggBoost, legendaryPulls, outfits, roomOwned, coll + collTouch). */
-import { esc, weekKey } from "./game.js?v=20261130z";
-import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261130z";
-import { CREATURES } from "./creatures.js?v=20261130z";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261130z";
-import { domeVaultLeft } from "./teachbattle.js?v=20261130z";
+import { esc, weekKey } from "./game.js?v=20261130zn";
+import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261130zn";
+import { CREATURES } from "./creatures.js?v=20261130zn";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261130zn";
+import { domeVaultLeft } from "./teachbattle.js?v=20261130zn";
 
 const D = "assets/planet/dome/", BG = "assets/badges/";
 export const TICKET_XP = 30;
@@ -270,7 +270,8 @@ function draw() {
       '<button class="btn gold big" data-dm="go"' + (B.picks.length ? "" : " disabled") + ">" + ic("vs") + " Battle!</button></div>";
     el.innerHTML = h + "</div>"; return;
   }
-  const bt = B.bt, me = bt.team.A[bt.active.A] || bt.team.A.find(f => f.cur > 0) || bt.team.A[0], them = bt.team.B[bt.active.B] || bt.team.B.find(f => f.cur > 0) || bt.team.B[0];
+  const bt = B.bt, me = bt.team.A[bt.active.A] || bt.team.A.find(f => f.cur > 0) || bt.team.A[0], them = bt.team.B.find(f => f.cur > 0 && f === bt.team.B[bt.active.B]) || bt.team.B.find(f => f.cur > 0) || (B.lastB != null ? bt.team.B[B.lastB] : null) || bt.team.B[bt.active.B] || bt.team.B[0];
+  if (them && them.cur > 0) B.lastB = bt.team.B.indexOf(them);   // after a win, keep showing the one that just fainted
   h += '<div class="dmfield"><div class="dmside them"><div class="dmbar"><b>' + esc(them.name) + "</b> Lv " + them.lvl + dots(bt.team.B, bt.active.B) + hp(them) + '</div><img class="dmmon" src="' + them.img + '" alt=""></div>' +
     '<div class="dmside mine"><img class="dmmon me" src="' + me.img + '" alt=""><div class="dmbar"><b>' + esc(me.name) + "</b> Lv " + me.lvl + dots(bt.team.A, bt.active.A) + hp(me, true) + "</div></div></div>";
   h += '<div class="dmpanel"><p class="dmlog">' + (B.lines.join("<br>") || "&nbsp;") + "</p>";

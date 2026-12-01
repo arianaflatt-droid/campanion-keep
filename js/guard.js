@@ -4,12 +4,12 @@
    Rollback: once a day the console saves a snapshot of every student (snaps/{stamp}__{id}, teacher only).
    You can put back a student's creatures, or their whole game save, from any snapshot. Your own records
    (XP, attendance, names, the eggs and bonuses you give) are never rolled back. */
-import { esc } from "./game.js?v=20261130z";
-import { azToday } from "./collect.js?v=20261130z";
-import { cardOf, sameData } from "./card.js?v=20261130z";
-import { BADGES } from "./badges.js?v=20261130z";
-import { cardRef } from "./db.js?v=20261130z";
-import { setDoc, updateDoc, deleteDoc, writeBatch, db, classRef, studentRef, keysRef, getKeys, seatRef, snapRef, snapsFor, snapsAt, deleteField } from "./db.js?v=20261130z";
+import { esc } from "./game.js?v=20261130zn";
+import { azToday } from "./collect.js?v=20261130zn";
+import { cardOf, sameData } from "./card.js?v=20261130zn";
+import { BADGES } from "./badges.js?v=20261130zn";
+import { cardRef } from "./db.js?v=20261130zn";
+import { setDoc, updateDoc, deleteDoc, writeBatch, db, classRef, studentRef, keysRef, getKeys, seatRef, snapRef, snapsFor, snapsAt, snapsBefore, deleteField } from "./db.js?v=20261130zn";
 
 // Fields only the teacher writes (same list as the rules). A rollback never touches these.
 export const TEACHER_FIELDS = ["testXp", "name", "order", "goalSubject", "xp", "lunchXp", "status", "early", "xpHist", "deaths", "items",
@@ -41,7 +41,16 @@ export async function autoSnap(cls, students) {
   if (snapping || !cls || !students.length || cls.snapDay === azToday()) return;
   snapping = true;
   try { await snapAll(students, azToday()); await updateDoc(classRef, { snapDay: azToday(), snapStamps: addStamp(cls, azToday()) }); } catch (e) { console.warn("snapshot", e); }
+  try { await dropOld(cls); } catch (e) { console.warn("old backups", e); }
   snapping = false;
+}
+// 🧹 Nov 30 (Ms. Ariana OK'd): keep only the last 30 days of backups. Runs right after the daily backup, a few hundred at a time,
+// so the first days just catch up on the old ones. Reads + deletes only the backups it removes.
+export const KEEP_DAYS = 30;
+async function dropOld(cls) {
+  const t = new Date(azToday() + "T12:00:00"); t.setDate(t.getDate() - KEEP_DAYS); const cutoff = t.toISOString().slice(0, 10);
+  const ids = await snapsBefore(cutoff, 400); if (ids.length) { const b = writeBatch(db); ids.forEach(id => b.delete(snapRef(id))); await b.commit(); }
+  const keep = (cls.snapStamps || []).filter(x => String(x) >= cutoff); if (keep.length !== (cls.snapStamps || []).length) await updateDoc(classRef, { snapStamps: keep });
 }
 const addStamp = (cls, st) => Array.from(new Set([].concat(cls.snapStamps || [], [st]))).sort().slice(-60);
 async function snapAll(students, stamp, tag) {

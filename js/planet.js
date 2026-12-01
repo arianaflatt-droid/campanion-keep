@@ -7,22 +7,22 @@
    A launch is saved on the student: planet = { n: launches, last: "YYYY-MM-DD", streak, best } (one write a day).
    Wave 2 adds a space minigame between liftoff and landing; Planet JP itself comes later, one piece at a time.
    Pictures live in assets/planet/ — until one is uploaded (ART below) the stand-in drawing is used. */
-import { esc, weekKey } from "./game.js?v=20261130z";
-import { azToday, azNow } from "./collect.js?v=20261130z";
-import { axoDay, schoolDayFor } from "./axolotl.js?v=20261130z";
-import { addDays, todayPlan, weekTotal, histWeekTotal } from "./doors.js?v=20261130z";
-import { GAMES, gameOfDay, gameByKey, play, preload } from "./spacegames.js?v=20261130z";
-import { setHitCheck, afterOn, PJ_AFTER, PJ_AFTER_END, pjCloseAt, pjAfterAt, pjClock } from "./safari.js?v=20261130z";
-import { ZONES, safariSync, freshSt, albumHTML, filmLeft, pageCount, pageSize, aliensFound, zoneAliens, FREE_FILM, ROLL_COST, shopHTML, netsOf, NETS, netImg, pjWindow, classOpenAll, PJ_LATE, pjBreakDay, pjBreakXP } from "./safari.js?v=20261130z";
-import { cafeHTML } from "./cafe.js?v=20261130z";
-import { shopPageHTML } from "./spaceshop.js?v=20261130z";
-import { hangarHTML } from "./hangar.js?v=20261130z";
-import { stationHTML, stationAdminLine, doubleWaiting } from "./station.js?v=20261130z";
-import { zooHTML } from "./zoo.js?v=20261130z";
-import { adoptHTML, PP as NEB_PP } from "./pets.js?v=20261130z";
-import { parkHTML } from "./petpark.js?v=20261130z";
-import { missionsHTML, placeBang } from "./missions.js?v=20261130z";
-import { duckImgOf, flameFxOf, trailOf } from "./shop-data.js?v=20261130z";
+import { esc, weekKey } from "./game.js?v=20261130zn";
+import { azToday, azNow } from "./collect.js?v=20261130zn";
+import { axoDay, schoolDayFor } from "./axolotl.js?v=20261130zn";
+import { addDays, todayPlan, weekTotal, histWeekTotal } from "./doors.js?v=20261130zn";
+import { GAMES, gameOfDay, gameByKey, play, preload } from "./spacegames.js?v=20261130zn";
+import { setHitCheck, afterOn, PJ_AFTER, PJ_AFTER_END, pjCloseAt, pjAfterAt, pjClock } from "./safari.js?v=20261130zn";
+import { ZONES, safariSync, freshSt, albumHTML, filmLeft, pageCount, pageSize, aliensFound, zoneAliens, FREE_FILM, ROLL_COST, shopHTML, netsOf, NETS, netImg, pjWindow, classOpenAll, PJ_LATE, pjBreakDay, pjBreakXP } from "./safari.js?v=20261130zn";
+import { cafeHTML } from "./cafe.js?v=20261130zn";
+import { shopPageHTML } from "./spaceshop.js?v=20261130zn";
+import { hangarHTML } from "./hangar.js?v=20261130zn";
+import { stationHTML, stationAdminLine, doubleWaiting } from "./station.js?v=20261130zn";
+import { zooHTML } from "./zoo.js?v=20261130zn";
+import { adoptHTML, PP as NEB_PP } from "./pets.js?v=20261130zn";
+import { parkHTML } from "./petpark.js?v=20261130zn";
+import { missionsHTML, placeBang } from "./missions.js?v=20261130zn";
+import { duckImgOf, flameFxOf, trailOf } from "./shop-data.js?v=20261130zn";
 
 export const PJ_OPEN = 11 * 60, PJ_CLOSE = 12 * 60 + 55;   // minutes after midnight, Arizona time
 const A = "assets/planet/";
@@ -393,6 +393,7 @@ const HUB_PLACES = [
   { k: "swap", name: "\u{1F527} Swap Shop", x: 87, y: 68, w: 20, html: () => '<img src="' + A + 'shop/swap-shop.webp" alt="">' },
   { k: "zoo", name: "\u{1F992} Space Zoo", x: 13.5, y: 40.5, w: 15, html: () => '<img src="' + A + 'zoo/zoo-gate.webp" alt="">' },
   { k: "adopt", name: "\u{1F43E} Adoption Center", x: 41, y: 40, w: 10, html: () => '<img src="' + NEB_PP + 'adopt-building.webp" alt="">' },   // 🐾 Nebbles (Nov 9)
+  { k: "gallery", name: "\u{1F3A8} Cosmic Art Studio", x: 77, y: 81, w: 8, html: () => '<img src="assets/planet/gallery/gallery-building.webp" alt="">' },   // 🎨 Art Studio + Star Gallery (Nov 30)
   { k: "fashion", name: "\u{1F457} Fashion Studio", x: 49, y: 85, w: 7.5, html: () => '<img src="assets/fashion/studio-building.webp" alt="">' },   // 👗 Duck Fashion Studio (Nov 30)
   { k: "dome", name: "\u2694\uFE0F Battle Dome", x: 57.5, y: 26.5, w: 9.5, html: () => '<img src="assets/planet/dome/dome-building.webp" alt="">' },   // ⚔️ Battle Dome (Nov 30)
   { k: "salon", name: "\u{1F487} Nebble Salon", x: 73, y: 50, w: 7.5, html: () => '<img src="assets/pets/salon/salon-building.webp" alt="">' },   // 💇 Nebble Salon (Nov 25)
@@ -411,12 +412,13 @@ function hubHTML(st, n) {
   HUB_PLACES.forEach(p => { h += '<button class="hubplace hub-' + p.k + '" style="left:' + p.x + "%;top:" + p.y + "%;width:" + p.w + '%" ' + (p.k === "colony" ? 'data-pjcolony="1"' : 'data-pjzone="' + p.k + '"') + ">" + p.html() + (placeBang(st, p.k) ? '<span class="hubbang" title="Something to do here today!">!</span>' : "") + '<span class="hublbl">' + p.name.replace(/^\S+\s+/, "") + "</span></button>"; });   // Nov 20: the map labels without the emoji
   return h + "</div></div>";
 }
-import { arianaHTML, arianaToday } from "./ariana.js?v=20261130z";
-import { boardHTML } from "./board.js?v=20261130z";
-import { moonHTML } from "./moon.js?v=20261130z";
-import { salonHTML } from "./salon.js?v=20261130z";
-import { domeHTML } from "./dome.js?v=20261130z";
-import { fashionHTML } from "./fashion.js?v=20261130z";
+import { arianaHTML, arianaToday } from "./ariana.js?v=20261130zn";
+import { boardHTML } from "./board.js?v=20261130zn";
+import { moonHTML } from "./moon.js?v=20261130zn";
+import { salonHTML } from "./salon.js?v=20261130zn";
+import { domeHTML } from "./dome.js?v=20261130zn";
+import { fashionHTML } from "./fashion.js?v=20261130zn";
+import { galleryHTML } from "./gallery.js?v=20261130zn";
 // 👽 Nov 12: every Planet JP page gets the hidden Alien Ms. Ariana check at the end
 // ◀ ▶ between the zones (locked zones show how many launches they need)
 function zoneArrows(z, n) {
@@ -446,6 +448,7 @@ function planetTab0(st, cls, students, petOf, preview) {
   if (zoneOpen === "board") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + boardHTML(st, pjOpen(st, cls) || !!preview);
   if (zoneOpen === "moon") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + moonHTML(st, cls, students, petOf, pjOpen(st, cls) || !!preview);
   if (zoneOpen === "park") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + parkHTML(st, cls, pjOpen(st, cls) || !!preview, students);
+  if (zoneOpen === "gallery") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + galleryHTML(st, cls, pjOpen(st, cls) || !!preview);   // 🎨 Nov 30
   if (zoneOpen === "fashion") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + fashionHTML(st, cls, students, pjOpen(st, cls) || !!preview);   // 👗 Duck Fashion Studio (Nov 30)
   if (zoneOpen === "dome") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + domeHTML(st, cls, students, [], pjOpen(st, cls) || !!preview);   // ⚔️ Battle Dome (Nov 30)
   if (zoneOpen === "salon") return h + '<div class="row" style="margin:0 0 10px;"><button class="btn pjmapback" data-pjzone=""><b>←</b> Back to the Map</button></div>' + salonHTML(st, cls, pjOpen(st, cls) || !!preview);   // 💇 Nebble Salon (Nov 25)
