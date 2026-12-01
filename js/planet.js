@@ -7,22 +7,22 @@
    A launch is saved on the student: planet = { n: launches, last: "YYYY-MM-DD", streak, best } (one write a day).
    Wave 2 adds a space minigame between liftoff and landing; Planet JP itself comes later, one piece at a time.
    Pictures live in assets/planet/ — until one is uploaded (ART below) the stand-in drawing is used. */
-import { esc, weekKey } from "./game.js?v=20261201k";
-import { azToday, azNow } from "./collect.js?v=20261201k";
-import { axoDay, schoolDayFor } from "./axolotl.js?v=20261201k";
-import { addDays, todayPlan, weekTotal, histWeekTotal } from "./doors.js?v=20261201k";
-import { GAMES, gameOfDay, gameByKey, play, preload } from "./spacegames.js?v=20261201k";
-import { setHitCheck, afterOn, PJ_AFTER, PJ_AFTER_END, pjCloseAt, pjAfterAt, pjClock } from "./safari.js?v=20261201k";
-import { ZONES, safariSync, freshSt, albumHTML, filmLeft, pageCount, pageSize, aliensFound, zoneAliens, FREE_FILM, ROLL_COST, shopHTML, netsOf, NETS, netImg, pjWindow, classOpenAll, PJ_LATE, pjBreakDay, pjBreakXP } from "./safari.js?v=20261201k";
-import { cafeHTML } from "./cafe.js?v=20261201k";
-import { shopPageHTML } from "./spaceshop.js?v=20261201k";
-import { hangarHTML } from "./hangar.js?v=20261201k";
-import { stationHTML, stationAdminLine, doubleWaiting } from "./station.js?v=20261201k";
-import { zooHTML } from "./zoo.js?v=20261201k";
-import { adoptHTML, PP as NEB_PP } from "./pets.js?v=20261201k";
-import { parkHTML } from "./petpark.js?v=20261201k";
-import { missionsHTML, placeBang } from "./missions.js?v=20261201k";
-import { duckImgOf, flameFxOf, trailOf } from "./shop-data.js?v=20261201k";
+import { esc, weekKey } from "./game.js?v=20261201m";
+import { azToday, azNow } from "./collect.js?v=20261201m";
+import { axoDay, schoolDayFor } from "./axolotl.js?v=20261201m";
+import { addDays, todayPlan, weekTotal, histWeekTotal } from "./doors.js?v=20261201m";
+import { GAMES, gameOfDay, gameByKey, play, preload } from "./spacegames.js?v=20261201m";
+import { setHitCheck, afterOn, PJ_AFTER, PJ_AFTER_END, pjCloseAt, pjAfterAt, pjClock } from "./safari.js?v=20261201m";
+import { ZONES, safariSync, freshSt, albumHTML, filmLeft, pageCount, pageSize, aliensFound, zoneAliens, FREE_FILM, ROLL_COST, shopHTML, netsOf, NETS, netImg, pjWindow, classOpenAll, PJ_LATE, pjBreakDay, pjBreakXP } from "./safari.js?v=20261201m";
+import { cafeHTML } from "./cafe.js?v=20261201m";
+import { shopPageHTML } from "./spaceshop.js?v=20261201m";
+import { hangarHTML } from "./hangar.js?v=20261201m";
+import { stationHTML, stationAdminLine, doubleWaiting } from "./station.js?v=20261201m";
+import { zooHTML } from "./zoo.js?v=20261201m";
+import { adoptHTML, PP as NEB_PP } from "./pets.js?v=20261201m";
+import { parkHTML } from "./petpark.js?v=20261201m";
+import { missionsHTML, placeBang } from "./missions.js?v=20261201m";
+import { duckImgOf, flameFxOf, trailOf } from "./shop-data.js?v=20261201m";
 
 export const PJ_OPEN = 11 * 60, PJ_CLOSE = 12 * 60 + 55;   // minutes after midnight, Arizona time
 const A = "assets/planet/";
@@ -412,13 +412,13 @@ function hubHTML(st, n) {
   HUB_PLACES.forEach(p => { h += '<button class="hubplace hub-' + p.k + '" style="left:' + p.x + "%;top:" + p.y + "%;width:" + p.w + '%" ' + (p.k === "colony" ? 'data-pjcolony="1"' : 'data-pjzone="' + p.k + '"') + ">" + p.html() + (placeBang(st, p.k) ? '<span class="hubbang" title="Something to do here today!">!</span>' : "") + '<span class="hublbl">' + p.name.replace(/^\S+\s+/, "") + "</span></button>"; });   // Nov 20: the map labels without the emoji
   return h + "</div></div>";
 }
-import { arianaHTML, arianaToday } from "./ariana.js?v=20261201k";
-import { boardHTML } from "./board.js?v=20261201k";
-import { moonHTML } from "./moon.js?v=20261201k";
-import { salonHTML } from "./salon.js?v=20261201k";
-import { domeHTML } from "./dome.js?v=20261201k";
-import { fashionHTML } from "./fashion.js?v=20261201k";
-import { galleryHTML } from "./gallery.js?v=20261201k";
+import { arianaHTML, arianaToday } from "./ariana.js?v=20261201m";
+import { boardHTML } from "./board.js?v=20261201m";
+import { moonHTML } from "./moon.js?v=20261201m";
+import { salonHTML } from "./salon.js?v=20261201m";
+import { domeHTML } from "./dome.js?v=20261201m";
+import { fashionHTML } from "./fashion.js?v=20261201m";
+import { galleryHTML } from "./gallery.js?v=20261201m";
 // 👽 Nov 12: every Planet JP page gets the hidden Alien Ms. Ariana check at the end
 // ◀ ▶ between the zones (locked zones show how many launches they need)
 function zoneArrows(z, n) {

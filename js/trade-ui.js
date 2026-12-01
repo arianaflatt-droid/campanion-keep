@@ -8,9 +8,9 @@
 // (spares don't count), limited event creatures (Duckarune, Hexaduck) can't be traded, and not during a battle.
 // Trading follows the same schedule as the arena (its own switches in the teacher console), and a player has to
 // tick "I'm ready to trade" (tradeReady) before anyone can send them an offer.
-import { esc } from "./game.js?v=20261201k";
-import { seenSet, owned, ownedFams, family, formOf, creature, RARITY_COLOR, hasStarter, spares, spareId, tradeOpen, tradeOpenFor, lunchHour, hitGoalToday, ARENA_HOURS, LUNCH_ARENA, LIVE, staleBattle, TEACHER_ID } from "./collect.js?v=20261201k";
-import { newTradeRef, changeTrade, setDoc, ck, ckMessage } from "./db.js?v=20261201k";
+import { esc } from "./game.js?v=20261201m";
+import { seenSet, owned, ownedFams, family, formOf, creature, RARITY_COLOR, hasStarter, spares, spareId, tradeOpen, tradeOpenFor, lunchHour, hitGoalToday, ARENA_HOURS, LUNCH_ARENA, LIVE, staleBattle, TEACHER_ID } from "./collect.js?v=20261201m";
+import { newTradeRef, changeTrade, setDoc, ck, ckMessage } from "./db.js?v=20261201m";
 
 let pick = { who: "", theirs: "", mine: "" };
 let settling = {};
@@ -72,12 +72,12 @@ export function tradeCard(ctx) {
   const incoming = list.filter(t => open(t) && t.b.id === s.id);
   const outgoing = list.filter(t => open(t) && t.a.id === s.id);
   const recent = list.filter(t => t.status === "accepted").sort((x, y) => String(y.created).localeCompare(String(x.created))).slice(0, 3);
-  let h = '<div class="card tradecard"><div class="card-head"><h2>\u{1F504} Trading</h2><span class="fact ' + (isOpen ? "open" : "") + '">' + (isOpen ? "OPEN" : "closed") + "</span></div>";
+  let h = '<div class="card tradecard"><div class="card-head"><h2>Trading</h2><span class="trstat ' + (isOpen ? "open" : "") + '"><i></i>' + (isOpen ? "Trading is OPEN" : "Closed right now") + "</span></div>";
 
   incoming.forEach(t => {
     h += '<div class="trrow in"><div class="trside">' + pic(t.give) + "<small><b>" + esc(t.a.name) + "</b> gives<br>" + esc(label(t.give)) + (newFor(s, t.give) ? "<br>" + NEW_TAG : "") + "</small></div>" +
-      '<span class="trarrow">⇄</span><div class="trside">' + pic(t.get) + "<small>for your<br>" + esc(label(t.get)) + "</small></div>" +
-      '<div class="trbtns">' + (isOpen ? '<button class="btn small" data-tr="accept" data-t="' + t.id + '">Accept</button>' : '<span class="muted small">Accept when trading opens</span>') + '<button class="btn ghost small" data-tr="decline" data-t="' + t.id + '">No thanks</button></div></div>';
+      '<span class="trarrow"><img src="assets/ui/ck/trick-sparkle.webp" alt="" onerror="this.remove()"><b>\u21C4</b></span><div class="trside">' + pic(t.get) + "<small>for your<br>" + esc(label(t.get)) + "</small></div>" +
+      '<div class="trbtns">' + (isOpen ? '<button class="btn small" data-tr="accept" data-t="' + t.id + '">Accept</button>' : '<span class="trwait"><img src="assets/planet/dome/ic-lock.webp" alt="">Accept when trading opens</span>') + '<button class="btn ghost small" data-tr="decline" data-t="' + t.id + '">No thanks</button></div></div>';
   });
   outgoing.forEach(t => {
     h += '<div class="trrow out"><div class="trside">' + pic(t.give) + "<small>Your<br>" + esc(label(t.give)) + "</small></div>" +
@@ -93,8 +93,8 @@ export function tradeCard(ctx) {
   // trading closed: offers can still be declined or cancelled, but no new ones
   if (!isOpen) {
     const closed = cls && (cls.tradeOff || cls.tradeOverride === "closed");
-    return h + '<p class="lede">' + (closed ? "Trading is closed right now." : "Trading opens " + esc(ARENA_HOURS) + ".") + "</p>" +
-      (closed || (cls && cls.lunchTrade === false) ? "" : '<p class="lede" style="margin-top:6px;">\u2600\uFE0F <b>Lunch trading:</b> ' + esc(LUNCH_ARENA) + "." + (lunchHour() && !hitGoalToday(s, cls) ? " Hit 120 XP to join right now!" : "") + "</p>") +
+    return h + '<div class="trhours"><b>When can I trade?</b><span>' + (closed ? "Trading is closed right now." : esc(ARENA_HOURS)) + "</span></div>" +
+      (closed || (cls && cls.lunchTrade === false) ? "" : '<div class="trhours lunch"><b>Lunch trading</b><span>' + esc(LUNCH_ARENA) + "." + (lunchHour() && !hitGoalToday(s, cls) ? " Hit 120 XP to join right now!" : "") + "</span></div>") +
       (!closed && cls && cls.goalTrade && !hitGoalToday(s, cls) ? '<p class="lede" style="margin-top:6px;">\u2B50 Hit 120 XP today and you can trade right away!</p>' : "") + "</div>";
   }
   if (lunchOnly) h += '<p class="lede" style="margin-bottom:10px;">' + (cls && cls.goalTrade ? "\u2B50 <b>120 XP traders</b> \u2014 you hit 120 XP today, so you can trade with other players who did too!" : "\u2600\uFE0F <b>Lunch trading</b> until 1 pm \u2014 you hit 120 XP today, so you can trade with other players who did too!") + "</p>";

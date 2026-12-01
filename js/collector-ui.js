@@ -4,16 +4,16 @@ import {
   formIndex, formOf, statsOf, seenSet, rollRarity, doPull, arenaOpen, arenaOpenFor, lunchHour, hitGoalToday, LUNCH_ARENA, ARENA_HOURS, fighterFrom, teamSize, alive, resolve, resolveRound, moveOk, MOVES, hitDamage,
   birthdayLeft, pickleLeft, PICKLE_FAM, brewLegLeft, BREW_FAM, feastLegLeft, HARVEST_FAM, gingerLegLeft, GINGER_FAM, snowLegLeft, SNOW_FAM, candyLegLeft, CANDY_FAM, ghostEggLeft, GHOST_FAM, BOSS2_LIST, boss2EggLeft, vaultLegLeft, revengeLegLeft, heistLegLeft, goalLeft, nextGoal, rollRareUp, themeLeft, nextTheme, THEME_TYPES, THEME_EGG, WISH_FAM, spares, spareId, releaseXP, releaseProblem, isStarterFam, STARTERS, RARITY_COLOR, LEVEL_XP, MAX_LEVEL, PULL_XP, ODDS, isSparkle, sparkleImg, hasSparkleArt,
   EVENTS, eventOpen, eventWindow, eventStreak, hasEvent, eventUnlocked, azToday, rollTeacherRarity, teacherPull, TEACHER_ODDS, LIVE, staleBattle
-} from "./collect.js?v=20261201k";
-import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261201k";
+} from "./collect.js?v=20261201m";
+import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261201m";
 // every change to a battle is stamped with the time (upd), so a battle nobody has touched in a while can be ended
 let locking = null, leaving = null;   // battle id while "Lock in team" is saving
 const changeBattle = (id, fn) => changeBattleRaw(id, bt => { const n = fn(bt); if (n) n.upd = new Date().toISOString(); return n; });
 
-import { tradeCard } from "./trade-ui.js?v=20261201k";
-import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261201k";
-import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261201k";
-import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261201k";
+import { tradeCard } from "./trade-ui.js?v=20261201m";
+import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261201m";
+import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261201m";
+import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261201m";
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PER_PAGE = 20;
@@ -104,15 +104,22 @@ export function collectorTab(c) {
     (feastLegLeft(s) ? '<button class="btn big gold" data-cc="hatchHarvest">\u{1F983} Hatch your Top Feast egg!</button>' : "") +
     (goalLeft(s) ? '<button class="btn big gold" data-cc="hatchGoal">\u{1F3AF} Hatch a Goal egg' + (goalLeft(s) > 1 ? " (" + goalLeft(s) + ")" : "") + "</button>" : "") +
     (themeLeft(s) ? '<button class="btn big gold" data-cc="hatchTheme"><img src="assets/egg-' + nextTheme(s) + '.webp" alt="" style="height:1.5em;vertical-align:middle;margin:-4px 4px -4px 0;">Hatch your ' + THEME_EGG[nextTheme(s)] + "!</button>" : "") +
-    '<button class="btn ghost big" data-cc="book">\u{1F4D6} Open lorebook</button></div>' +
+    '<button class="btn big ccbook" data-cc="book"><img src="assets/lore-cover.jpg" alt="">Open lorebook</button></div>' +
     '<p class="muted" style="margin-top:8px;">Egg odds: ' + (s.isTeacher ? TEACHER_ODDS : ODDS).map(([r, p]) => r + " " + (p < 0.01 ? (p * 100).toFixed(2) : Number.isInteger(Math.round(p * 1000) / 10) ? Math.round(p * 100) : (p * 100).toFixed(1)) + "%").join(" · ") + "</p></div>";
   if (!s.isTeacher) h += eventCards(s, c.cls);
-  h += ultraSection(s, c.cls);   // 🌈 Ultra Legendaries get their own section
-  h += myCreatures(s, bank);
-  h += arenaCard(s);
-  h += tradeCard(c);
-  return h;
+  // 🗂️ Dec 1: the Collector is split into 4 parts (one shows at a time), so the page isn't so long
+  const v = collView(s, c.cls), ul = ultraLeft(s), ih = (src, al) => '<img src="' + src + '" alt="' + al + '">';
+  const bar = '<div class="ccviews">' + [["hatch", ih("assets/egg-common.webp", ""), "Hatch eggs", pulls + leg], ["mine", ih("assets/ui/ck/btn-paw.webp", ""), "My creatures", 0],
+    ["ultra", ih("assets/egg-legendary.webp", ""), "Ultra Legendaries", ul], ["battle", ih("assets/quest/gear/5-sword.webp", ""), "Battle & trade", 0]]
+    .map(([k, ic, t, n]) => '<button class="ccv' + (v === k ? " on" : "") + '" data-cc="view" data-v="' + k + '">' + ic + "<b>" + t + "</b>" + (n ? "<i>" + n + "</i>" : "") + "</button>").join("") + "</div>";
+  if (v === "hatch") return bar + h;
+  if (v === "ultra") return bar + ultraSection(s, c.cls);
+  if (v === "battle") return bar + arenaCard(s) + tradeCard(c);
+  return bar + myCreatures(s, bank);
 }
+let ccView = (() => { try { return localStorage.getItem("ck-ccview") || ""; } catch (e) { return ""; } })();
+export function collView(s, cls) { if (["hatch", "mine", "ultra", "battle"].includes(ccView)) return ccView; return s && pullsLeft(s, cls) ? "hatch" : "mine"; }
+let cardOpen = {};
 // Limited event cards (Duckarune, Hexaduck): shown only while each event is running
 function eventCards(s, cls) { return EVENTS.map(ev => eventCard(ev, s, cls)).join(""); }
 function eventCard(ev, s, cls) {
@@ -193,14 +200,16 @@ function myCreatures(s, bank) {
   fams.forEach(f => {
     const e = owned(s)[f], lvl = e.lvl || 1, c = formOf(f, lvl), st = statsOf(c, lvl), maxed = lvl >= MAX_LEVEL;
     const next = family(f).forms[formIndex(f, lvl) + 1], evoAt = c.evolvesAt;
-    h += '<div class="mycard' + (e.fav ? " fav" : "") + '" style="--rc:' + RARITY_COLOR[c.rarity] + '">' + favBtn(f, e) + '<button class="mypic" data-cc="detail" data-id="' + c.id + '">' + img(c, "", spOf(f)) + "</button>" +
+    const op = !!cardOpen[f];   // 🗂️ Dec 1: small cards; "More" shows stats, trade and release
+    h += '<div class="mycard' + (e.fav ? " fav" : "") + (op ? " open" : " compact") + '" style="--rc:' + RARITY_COLOR[c.rarity] + '">' + favBtn(f, e) + '<button class="mypic" data-cc="detail" data-id="' + c.id + '">' + img(c, "", spOf(f)) + "</button>" +
       nameRow(f, e, c) + '<span class="lv">Lv ' + lvl + "</span>" +
-      '<small class="muted">❤ ' + st.hp + " · \u{1F6E1} " + st.df + " · ⚔ " + st.dmg + "</small>" +
-      (next && evoAt ? '<small class="evo">Evolves at Lv ' + evoAt + "</small>" : "") +
+      (op ? '<small class="muted">❤ ' + st.hp + " · \u{1F6E1} " + st.df + " · ⚔ " + st.dmg + "</small>" +
+      (next && evoAt ? '<small class="evo">Evolves at Lv ' + evoAt + "</small>" : "") : "") +
       (s.isTeacher ? (teacherLegFam(f) ? '<button class="btn small" data-cc="lvl100" data-fam="' + f + '"' + (maxed ? " disabled" : "") + ">" + (maxed ? "Lv 100 \u2705" : "\u2B06 Set to Lv 100") + "</button>" : "")
         : '<button class="btn small" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "Max level" : "⬆ Level up · " + LEVEL_XP + " XP") + "</button>") +
-      (fams.length > 1 && !family(f).event ? (e.fav ? '<small class="muted" style="margin-top:4px;">\u2B50 Favorites can\u2019t be traded</small>' : tradeBtn("m:" + f, e.forTrade)) : "") +
-      (fams.length > 1 && !family(f).event && s.petCreature !== f ? releaseRow("m:" + f, f, e.nick || c.name) : "") + "</div>";
+      (op ? (fams.length > 1 && !family(f).event ? (e.fav ? '<small class="muted" style="margin-top:4px;">\u2B50 Favorites can\u2019t be traded</small>' : tradeBtn("m:" + f, e.forTrade)) : "") +
+      (fams.length > 1 && !family(f).event && s.petCreature !== f ? releaseRow("m:" + f, f, e.nick || c.name) : "") : "") +
+      '<button class="mymore" data-cc="cardMore" data-fam="' + f + '">' + (op ? "\u25B2 Less" : "\u22EF More") + "</button></div>";
   });
   h += "</div>";
   const sp = spares(s);
@@ -671,6 +680,8 @@ export async function onClick(el, c) {
   ctx = c;
   const a = el.dataset.cc, s = c.me;
   if (a === "hatchAll") return hatchAll(c);
+  if (a === "view") { ccView = el.dataset.v; try { localStorage.setItem("ck-ccview", ccView); } catch (e) {} scrollTo({ top: 0 }); return c.render(true); }
+  if (a === "cardMore") { const f = el.dataset.fam; cardOpen[f] = !cardOpen[f]; return c.render(true); }
   if (a === "collMin") { collMin = !collMin; try { localStorage.setItem("ck-collMin", collMin ? "1" : "0"); } catch (e) {} return c.render(true); }
   if (a === "hatchAllClose") { bulkHatch = null; busyUntil = 0; return c.render(true); }
   if (a === "starter" && !s.isTeacher) { if (hasStarter(s)) return; return serverDo(c, "starter", { fam: el.dataset.fam }); }

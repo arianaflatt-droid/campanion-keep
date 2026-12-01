@@ -6981,3 +6981,51 @@ body.ck .duckcard h3{ color:#fff !important; font-size:26px; } body.ck .duckcard
 .bic2{ width:22px; height:22px; object-fit:contain; vertical-align:-5px; margin-right:-2px; }
 body.ck .card.collhead{ padding-bottom:36px !important; }
 body.ck .duckcard:not(.on):not(.got) .duckimg, body.ck .duckcard:not(.on):not(.got) .duckimg img{ filter:brightness(0) drop-shadow(0 0 6px #FFE08A) drop-shadow(0 0 16px rgba(160,220,255,.9)) !important; }
+
+/* 🗂️ Dec 1: Creature Collector in 4 parts + small creature cards + folded Ultra groups */
+.ccviews{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 14px; }
+.ccv{ position:relative; display:flex; align-items:center; gap:8px; padding:8px 12px; border:12px solid transparent; border-image:url(../assets/keep/wood-sign.webp) 80 fill / 12px / 0 stretch; background:none; color:#FFF3D0; font:800 15px Lora,Georgia,serif; text-shadow:0 1px 2px #000; cursor:pointer; filter:drop-shadow(0 4px 5px rgba(0,0,0,.35)); }
+.ccv img{ width:36px; height:36px; object-fit:contain; flex:none; } .ccv b{ text-align:left; line-height:1.1; }
+.ccv.on{ filter:drop-shadow(0 0 10px #FFD34D) brightness(1.12); transform:translateY(-2px); } .ccv.on b{ color:#FFE08A; }
+.ccv i{ position:absolute; top:-10px; right:-10px; min-width:24px; height:24px; border-radius:12px; background:#E23B3B; color:#fff; font:900 13px/24px Karla,sans-serif; text-align:center; font-style:normal; padding:0 6px; border:2px solid #fff; }
+@media (max-width:700px){ .ccviews{ grid-template-columns:repeat(2,1fr); } }
+.mycard.compact .lv{ margin-bottom:2px; }
+.mymore{ margin-top:6px; background:none; border:0; color:#8A5A10; font-weight:800; font-size:12px; cursor:pointer; text-decoration:underline; }
+.ucell.uhid{ grid-column:span 2; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.uhidp{ display:flex; } .uhidp img{ width:54px; height:54px; object-fit:contain; margin:0 -10px; }
+.ufold{ margin-top:12px; border:2px solid rgba(201,164,106,.6); border-radius:14px; padding:4px 12px 8px; background:rgba(255,255,255,.25); }
+.ufold > summary{ cursor:pointer; list-style:none; } .ufold > summary::-webkit-details-marker{ display:none; }
+.ufold > summary h3{ margin:6px 0; display:flex; align-items:center; gap:8px; } .ufold > summary h3::after{ content:"\25BE Show"; margin-left:auto; font:700 12px Karla,sans-serif; color:#8A5A10; } .ufold[open] > summary h3::after{ content:"\25B4 Hide"; }
+body.ck .card.ultracard{ isolation:isolate; position:relative; background:#EAD3A2 !important; padding:28px 30px !important; border:0 !important; outline:0 !important; box-shadow:none !important; filter:drop-shadow(0 8px 10px rgba(50,25,5,.4)); }
+body.ck .card.ultracard::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px; border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; }
+/* 📖 Dec 1: the lorebook button: a leather book button with the lorebook picture */
+body.ck .btn.ccbook{ display:inline-flex !important; align-items:center; gap:8px; background:linear-gradient(180deg,#9B3A2A,#6E2216) !important; color:#FFE7A3 !important; border:3px solid #E9B949 !important; box-shadow:0 4px 0 #4A140C, inset 0 2px 0 rgba(255,255,255,.2) !important; border-radius:14px !important; font-family:Lora,Georgia,serif; font-weight:800; text-shadow:0 1px 2px #000; padding:6px 16px 6px 8px !important; }
+body.ck .btn.ccbook img{ width:34px; height:34px; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+body.ck .btn.ccbook:hover{ filter:brightness(1.1); transform:translateY(-1px); }
+body.ck .btn.ccbook img{ width:26px !important; height:38px !important; object-fit:cover; border-radius:3px; box-shadow:0 2px 3px rgba(0,0,0,.4); }
+/* 🌟 Dec 1: the Ultra "found" counter: a glowing gem badge */
+.ufound{ display:inline-flex; align-items:center; gap:6px; padding:3px 14px 3px 4px; border-radius:999px; background:linear-gradient(135deg,#3A1677,#6A2AB8 50%,#2F6FD6); border:3px solid #F3D27A; box-shadow:0 3px 0 #5A3A10, 0 0 14px rgba(170,120,255,.6); color:#fff; }
+.ufound img{ width:34px; height:34px; object-fit:contain; filter:drop-shadow(0 0 6px rgba(255,230,140,.9)); }
+.ufound b{ font:900 22px/1 "Bricolage Grotesque",Lora,serif; color:#FFE08A; } .ufound b small{ font-size:14px; color:#E6D8FF; margin-left:1px; }
+.ufound em{ font-style:normal; font-weight:800; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#E6D8FF; }
+
+/* 🌟 Dec 1: Ultra goals with pictures + sparkly tubes; group titles with pictures and gem counters */
+body.ck .ultracard .ugoal{ background:linear-gradient(180deg,#FFF6DE,#F6E2B5) !important; border:2px solid #C9A46A; box-shadow:0 3px 0 rgba(120,80,30,.25); align-items:center; }
+.ugoal .ugi img{ width:40px; height:40px; object-fit:contain; display:block; filter:drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+.utube{ height:22px !important; margin:3px 6px 3px 0; } .utube .tlabel{ font-size:11px; }
+.ugh{ width:30px; height:30px; object-fit:contain; vertical-align:-8px; filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.ucount{ display:inline-flex; align-items:baseline; gap:1px; padding:2px 12px; border-radius:999px; background:linear-gradient(135deg,#3A1677,#6A2AB8 55%,#2F6FD6); border:2px solid #F3D27A; color:#FFE08A; font:900 15px "Bricolage Grotesque",Lora,serif; box-shadow:0 2px 0 #5A3A10; }
+.ucount small{ color:#E6D8FF; font-size:12px; }
+/* 🔄 Dec 1: Trading on the parchment: status pill, cream offer cards, sparkle swap, hours boxes */
+body.ck .card.tradecard{ isolation:isolate; position:relative; background:#EAD3A2 !important; padding:28px 30px !important; border:0 !important; outline:0 !important; box-shadow:none !important; filter:drop-shadow(0 8px 10px rgba(50,25,5,.4)); }
+body.ck .card.tradecard::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px; border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; }
+.trstat{ display:inline-flex; align-items:center; gap:6px; padding:4px 14px; border-radius:999px; font-weight:900; font-size:13px; background:#F1E6D0; color:#7A5A30; border:3px solid #A8661A; box-shadow:0 3px 0 #7A4510; }
+.trstat i{ width:10px; height:10px; border-radius:50%; background:#B23A2A; box-shadow:0 0 6px #B23A2A; } .trstat.open{ background:linear-gradient(180deg,#DFF7D6,#9BE36B); color:#1F5A2A; } .trstat.open i{ background:#2E9E5B; box-shadow:0 0 8px #3FBF5A; }
+body.ck .tradecard .trrow{ background:linear-gradient(180deg,#FFF9EC,#F6E8C8) !important; border:3px solid #C9A46A !important; border-radius:16px !important; box-shadow:0 4px 0 rgba(120,80,30,.25); padding:12px 14px !important; }
+body.ck .tradecard .trrow.in{ border-color:#3FA46A !important; box-shadow:0 0 0 3px rgba(63,164,106,.2), 0 4px 0 rgba(120,80,30,.25); }
+body.ck .tradecard .trside img{ border-radius:14px; border:3px solid #E9B949; background:radial-gradient(circle,#fff,#FFF1C2); }
+.trarrow{ position:relative; display:grid; place-items:center; width:46px; height:46px; } .trarrow img{ position:absolute; inset:0; width:100%; height:100%; animation:bpSpin 8s linear infinite; opacity:.8; } .trarrow b{ position:relative; font-size:26px; color:#8E1A24; }
+.trwait{ display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:13px; color:#6A4A20; } .trwait img{ width:20px; height:20px; }
+.trhours{ display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; background:rgba(255,255,255,.45); border:2px dashed #C9A46A; border-radius:12px; padding:8px 12px; margin-top:8px; color:#3A2410; }
+.trhours b{ color:#8E1A24; } .trhours.lunch b::before{ content:""; display:inline-block; width:20px; height:20px; margin-right:6px; vertical-align:-4px; background:url(../assets/wcup/ic-120.webp) center/contain no-repeat; }
+body.ck .tradecard .modebox{ background:linear-gradient(180deg,#FFF9EC,#F6E8C8) !important; border:3px solid #C9A46A !important; border-radius:16px !important; box-shadow:0 3px 0 rgba(120,80,30,.25); } body.ck .tradecard .modebox b{ color:#8E1A24; }

@@ -8,11 +8,11 @@
      🗺️ finishing all 3 Grade Level Quest tests at their own grade (st.grade = 4 or 5, set by Ms. Ariana; once)
    Saved on the student: ultraEggs, ultraUsed (server), ultraGoals = { st: { s: run start, n: given }, wk: { s, n }, vault: vaults rolled,
      q: true }, ultraLog = [{ why, at }] (newest last). */
-import { esc, weekKey, weekGoal } from "./game.js?v=20261201k";
-import { CLUB_ULTRA_FAMS, PJ_ULTRA_FAMS, KD_ULTRA_FAMS } from "./collect.js?v=20261201k";
-import { ULTRA_FAMS, ULTRA_DUPE, ultraLeft, owned, formOf, family, creature, statsOf, bankXP, LEVEL_XP, MAX_LEVEL } from "./collect.js?v=20261201k";
-import { doneCount, GRADES } from "./quest.js?v=20261201k";
-import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261201k";
+import { esc, weekKey, weekGoal } from "./game.js?v=20261201m";
+import { CLUB_ULTRA_FAMS, PJ_ULTRA_FAMS, KD_ULTRA_FAMS } from "./collect.js?v=20261201m";
+import { ULTRA_FAMS, ULTRA_DUPE, ultraLeft, owned, formOf, family, creature, statsOf, bankXP, LEVEL_XP, MAX_LEVEL } from "./collect.js?v=20261201m";
+import { doneCount, GRADES } from "./quest.js?v=20261201m";
+import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261201m";
 
 export const STREAK_DAYS = 30, WEEKS_IN_ROW = 4, WEEK_XP = 600, VAULT_ULTRA = 0.25;
 export const ULTRA_GRADES = [4, 5];
@@ -103,19 +103,22 @@ export async function ultraSync(c) {
 }
 
 /* ---------- the tracker ---------- */
-const bar = (n, goal) => '<span class="ubar"><i style="width:' + Math.min(100, goal ? n / goal * 100 : 0).toFixed(1) + '%"></i></span>';
+// ✨ Dec 1: the goal bars are the Checklist's sparkly tubes (each goal its own color)
+let barK = 0; const BARC = ["s-f", "s-l", "s-m", "s-r"];
+const bar = (n, goal) => { const p = Math.min(100, goal ? n / goal * 100 : 0); return '<span class="tube ' + BARC[barK++ % 4] + ' utube"><span class="tfill" style="width:' + Math.max(p ? 3 : 0, p).toFixed(1) + '%"><i class="tshine"></i></span><span class="tlabel">' + n + " / " + goal + "</span></span>"; };
 export function ultraTracker(st, cls) {
+  barK = 0;
   const sr = streakRun(st, cls), wr = weekRun(st, cls), g = goalsOf(st), gr = gradeOf(st), qt = questTests(st);
   const sIn = sr.cur % STREAK_DAYS, sNext = (Math.floor(sr.cur / STREAK_DAYS) + 1) * STREAK_DAYS;
   const wIn = wr.cur % WEEKS_IN_ROW, thisOk = wr.thisWeek >= wr.goal;
   const row = (icon, name, prog, sub, done) => '<div class="ugoal' + (done ? " done" : "") + '"><span class="ugi">' + icon + "</span><div><b>" + name + "</b>" + prog + '<small>' + sub + "</small></div></div>";
   return '<div class="ugoals">' +
-    row("\u{1F525}", STREAK_DAYS + " days in a row at 120 XP", bar(sIn, STREAK_DAYS),
+    row('<img src="assets/ui/ck/streak-flame.webp" alt="">', STREAK_DAYS + " days in a row at 120 XP", bar(sIn, STREAK_DAYS),
       sr.cur ? "Day <b>" + sr.cur + "</b> of your streak · Ultra at day " + sNext : "Hit 120 XP today to start your streak!") +
-    row("\u{1F4C5}", WEEKS_IN_ROW + " weeks in a row at " + WEEK_XP + " XP", bar(wIn, WEEKS_IN_ROW),
+    row('<img src="assets/wcup/ic-120.webp" alt="">', WEEKS_IN_ROW + " weeks in a row at " + WEEK_XP + " XP", bar(wIn, WEEKS_IN_ROW),
       "Week <b>" + wIn + "</b> of " + WEEKS_IN_ROW + " · this week: " + wr.thisWeek.toLocaleString() + " / " + wr.goal + " XP" + (thisOk ? " ✅" : "")) +
-    row("\u{1F48E}", "Treasure Vault", "", (Number(g.vault) || 0) ? "Every vault you open has a <b>25% chance</b> of an Ultra egg." : "Your <b>first</b> vault has an Ultra egg inside for sure!") +
-    row("\u{1F5FA}️", "Grade Level Quest", gr ? bar(qt, 3) : "",
+    row('<img src="assets/vault/vault-closed.webp" alt="">', "Treasure Vault", "", (Number(g.vault) || 0) ? "Every vault you open has a <b>25% chance</b> of an Ultra egg." : "Your <b>first</b> vault has an Ultra egg inside for sure!") +
+    row('<img src="assets/quest/gear/5-sword.webp" alt="">', "Grade Level Quest", gr ? bar(qt, 3) : "",
       g.q ? "✅ Done! You finished your " + esc(GRADES[gr || 4].name) + " tests." : gr ? "Finish all 3 " + esc(GRADES[gr].name) + " tests: <b>" + qt + " / 3</b> (one time)" : "Ms. Ariana will set your grade soon.", !!g.q) +
     "</div>";
 }
@@ -124,11 +127,12 @@ export function ultraTracker(st, cls) {
 const UI = (c, cls, sil) => '<img class="' + cls + (sil ? " usil" : "") + '" src="' + esc(c.img) + '" alt="' + esc(sil ? "Unknown Ultra" : c.name) + '" loading="lazy">';
 export function ultraSection(st, cls) {
   const o = owned(st), have = ULTRA_FAMS.filter(f => o[f]), left = ultraLeft(st), bank = bankXP(st, cls), log = st.ultraLog || [];
-  let h = '<div class="card ultracard"><div class="card-head"><h2><span class="ugt">Ultra Legendaries</span></h2><span class="fact">' + have.length + " / " + ULTRA_FAMS.length + " found</span></div>" +
+  let h = '<div class="card ultracard"><div class="card-head"><h2><span class="ugt">Ultra Legendaries</span></h2><span class="ufound"><img src="assets/egg-legendary.webp" alt=""><b>' + have.length + "<small>/" + ULTRA_FAMS.length + "</small></b><em>found</em></span></div>" +
     '<p class="lede">The strongest creatures in the Keep. Every goal below gives an <b>Ultra egg</b>: a new Ultra joins at level 1, and one you already have goes up <b>+' + ULTRA_DUPE + " levels</b>.</p>";
   if (left) h += '<div class="uegg"><span class="ueggpic"><img src="assets/egg-legendary.webp" alt=""></span><div><b>You have ' + left + " Ultra egg" + (left === 1 ? "" : "s") + "!</b>" +
     (log.length ? '<small>From ' + esc(ultraWhy(log[log.length - 1].why)) + "</small>" : "") + '</div><button class="btn big ultrabtn" data-cc="hatchUltra">\u{1F308} Hatch your Ultra egg!</button></div>';
   if (!st.isTeacher) h += ultraTracker(st, cls);
+  h += '<h3 style="margin:16px 0 6px;"><img class="ugh" src="assets/egg-legendary.webp" alt=""> My Ultra Legendaries <span class="ucount">' + have.length + "<small>/" + ULTRA_FAMS.length + "</small></span></h3>";
   h += '<div class="ugrid">' + ULTRA_FAMS.map(f => {
     const fm = family(f), e = o[f];
     if (!e) { const c = creature(fm.forms[0]); return '<div class="ucell unk">' + UI(c, "uimg", true) + "<b>???</b><small>" + c.types.map(esc).join(" / ") + "</small></div>"; }
@@ -138,7 +142,7 @@ export function ultraSection(st, cls) {
       '<button class="btn small" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "Max level" : "⬆ Level up · " + LEVEL_XP + " XP") + "</button></div>";
   }).join("") + "</div>";
   // 🎨 Club Ultras: only from finishing a club (js/clubs.js); unknown ones show as ??? with the club to finish
-  if (CLUB_ULTRA_FAMS.length) h += '<h3 style="margin:16px 0 6px;">\u{1F3A8} Club Ultras <span class="fact">' + CLUB_ULTRA_FAMS.filter(f => o[f]).length + " / " + CLUB_ULTRA_FAMS.length + '</span></h3><p class="muted small" style="margin:0 0 8px;">Finish every step of a club to get its own Ultra. Only club members can get them!</p><div class="ugrid">' +
+  if (CLUB_ULTRA_FAMS.length) h += '<h3 style="margin:16px 0 6px;"><img class="ugh" src="assets/clubs/egg-imagineers.webp" alt=""> Club Ultras <span class="ucount">' + CLUB_ULTRA_FAMS.filter(f => o[f]).length + "<small>/" + CLUB_ULTRA_FAMS.length + '</small></span></h3><p class="muted small" style="margin:0 0 8px;">Finish every step of a club to get its own Ultra. Only club members can get them!</p><div class="ugrid">' +
     CLUB_ULTRA_FAMS.map(f => { const fm = family(f), e = o[f], c0 = creature(fm.forms[0]);
       if (!e) return '<div class="ucell unk">' + UI(c0, "uimg", true) + "<b>???</b><small>" + esc(CLUB_NAMES[fm.club] || "a club") + "</small></div>";
       const lvl = e.lvl || 1, c = formOf(f, lvl), s2 = statsOf(c, lvl), maxed = lvl >= MAX_LEVEL;
@@ -146,7 +150,7 @@ export function ultraSection(st, cls) {
         '<small class="muted">❤ ' + s2.hp + " · \u{1F6E1} " + s2.df + " · ⚔ " + s2.dmg + "</small>" +
         '<button class="btn small" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "Max level" : "⬆ Level up · " + LEVEL_XP + " XP") + "</button></div>"; }).join("") + "</div>";
   // 🪐 Planet JP Ultra (Nov 12): only from the Planet JP Ultra Egg in the Space Shop (3,000 Stardust)
-  if (PJ_ULTRA_FAMS.length) h += '<h3 style="margin:16px 0 6px;">\u{1FA90} Planet JP Ultra <span class="fact">' + PJ_ULTRA_FAMS.filter(f => o[f]).length + " / " + PJ_ULTRA_FAMS.length + '</span></h3><p class="muted small" style="margin:0 0 8px;">Hatch it from the <b>Planet JP Ultra Egg</b> in the Space Shop (3,000 ⭐ Stardust). Another egg = +5 levels. It evolves at Lv 30 and Lv 65!</p><div class="ugrid">' +
+  if (PJ_ULTRA_FAMS.length) h += '<h3 style="margin:16px 0 6px;"><img class="ugh" src="assets/planet/planet-jp.webp" alt=""> Planet JP Ultra <span class="ucount">' + PJ_ULTRA_FAMS.filter(f => o[f]).length + "<small>/" + PJ_ULTRA_FAMS.length + '</small></span></h3><p class="muted small" style="margin:0 0 8px;">Hatch it from the <b>Planet JP Ultra Egg</b> in the Space Shop (3,000 ⭐ Stardust). Another egg = +5 levels. It evolves at Lv 30 and Lv 65!</p><div class="ugrid">' +
     PJ_ULTRA_FAMS.map(f => { const fm = family(f), e = o[f], c0 = creature(fm.forms[0]);
       if (!e) return '<div class="ucell unk">' + UI(c0, "uimg", true) + "<b>???</b><small>Planet JP Ultra Egg</small></div>";
       const lvl = e.lvl || 1, c = formOf(f, lvl), s2 = statsOf(c, lvl), maxed = lvl >= MAX_LEVEL;
@@ -154,15 +158,22 @@ export function ultraSection(st, cls) {
         '<small class="muted">❤ ' + s2.hp + " · \u{1F6E1} " + s2.df + " · ⚔ " + s2.dmg + "</small>" +
         '<button class="btn small" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "Max level" : "⬆ Level up · " + LEVEL_XP + " XP") + "</button></div>"; }).join("") + "</div>";
   // 🌊 Kingdom Ultra (Nov 17): only from the Kingdom Ultra Egg (the Royal rank prize in the Axolotl Kingdom)
-  if (KD_ULTRA_FAMS.length) h += '<h3 style="margin:16px 0 6px;">\u{1F30A} Kingdom Ultra <span class="fact">' + KD_ULTRA_FAMS.filter(f => o[f]).length + " / " + KD_ULTRA_FAMS.length + '</span></h3><p class="muted small" style="margin:0 0 8px;">Hatch it from the <b>Planet JP Ultra Egg</b> in the Space Shop (3,000 ⭐ Stardust). Another egg = +5 levels. It evolves at Lv 30 and Lv 65!</p><div class="ugrid">' +
+  if (KD_ULTRA_FAMS.length) h += '<h3 style="margin:16px 0 6px;"><img class="ugh" src="assets/kingdom/ultra/ultra-egg-360.webp" alt=""> Kingdom Ultra <span class="ucount">' + KD_ULTRA_FAMS.filter(f => o[f]).length + "<small>/" + KD_ULTRA_FAMS.length + '</small></span></h3><p class="muted small" style="margin:0 0 8px;">Hatch it from the <b>Kingdom Ultra Egg</b>, the Royal rank prize in the Axolotl Kingdom. Another egg = +5 levels. It evolves as it levels up!</p><div class="ugrid">' +
     KD_ULTRA_FAMS.map(f => { const fm = family(f), e = o[f], c0 = creature(fm.forms[0]);
       if (!e) return '<div class="ucell unk">' + UI(c0, "uimg", true) + "<b>???</b><small>Kingdom Ultra Egg</small></div>";
       const lvl = e.lvl || 1, c = formOf(f, lvl), s2 = statsOf(c, lvl), maxed = lvl >= MAX_LEVEL;
       return '<div class="ucell"><button class="mypic" data-cc="detail" data-id="' + c.id + '">' + UI(c, "uimg") + "</button><b>" + esc(e.nick || c.name) + '</b><span class="lv">Lv ' + lvl + "</span>" +
         '<small class="muted">❤ ' + s2.hp + " · \u{1F6E1} " + s2.df + " · ⚔ " + s2.dmg + "</small>" +
         '<button class="btn small" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "Max level" : "⬆ Level up · " + LEVEL_XP + " XP") + "</button></div>"; }).join("") + "</div>";
+  // 🗂️ Dec 1: unfound Ultras collapse into one "still hidden" tile per group, and the club / Planet JP / Kingdom groups fold up
+  h = h.replace(/(?:<div class="ucell unk">[\s\S]*?<\/div>)+/g, run => { const n = (run.match(/class="ucell unk"/g) || []).length, pics = (run.match(/<img [^>]*>/g) || []).slice(0, 3).join("");
+    return '<div class="ucell unk uhid"><span class="uhidp">' + pics + "</span><b>+" + n + " still hidden</b><small>Keep reaching goals to find " + (n === 1 ? "it" : "them") + "!</small></div>"; });
+  const parts = h.split('<h3 style="margin:16px 0 6px;">');
+  h = parts[0] + parts.slice(1).map((p, i) => { const k = "uf" + i, j = p.indexOf("</h3>"); return '<details class="ufold" data-fold="' + k + '"' + (ufOpen(k) ? " open" : "") + "><summary><h3>" + p.slice(0, j) + "</h3></summary>" + p.slice(j + 5) + "</details>"; }).join("");
   return h + "</div>";
 }
+const UF = {}; const ufOpen = k => !!UF[k];   // Dec 1: everything starts folded each time the page opens
+if (typeof document !== "undefined") document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.dataset && d.dataset.fold) UF[d.dataset.fold] = d.open; }, true);
 const CLUB_NAMES = { imagineers: "Finish Imagineers Club", teamtrials: "Finish Team Trials", popupshop: "Finish Pop-Up Shop", impactmakers: "Finish Impact Makers", masterpiece: "Finish Masterpiece Club",
   eureka: "Finish Eureka Club", trainingcamp: "Finish Training Camp", pixelstudio: "Finish Pixel Studio", english: "Finish Language Club" };
 

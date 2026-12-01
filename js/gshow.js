@@ -10,10 +10,10 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261201k";
-import { azToday } from "./collect.js?v=20261201k";
-import { subFor } from "./teams.js?v=20261201k";
-import { adventEarned } from "./advent.js?v=20261201k";
+import { esc, SEASON, companionOf } from "./game.js?v=20261201m";
+import { azToday } from "./collect.js?v=20261201m";
+import { subFor } from "./teams.js?v=20261201m";
+import { adventEarned } from "./advent.js?v=20261201m";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
