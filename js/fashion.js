@@ -8,10 +8,10 @@
    Students enter their look, then vote on 2 pairs a day with the names hidden ("Which one fits the theme best?").
    The winner WAITS for Ms. Ariana: she approves it in "Get ready: Morning + Afternoon mode", then it's on Announcements.
    Saved on the student: fs = { look, e: { wk, look }, vt: { wk, w: [winner ids] }, vd: { d, n } } (one save per action). */
-import { esc } from "./game.js?v=20261201a";
-import { azToday } from "./collect.js?v=20261201a";
-import { mondayOf, addDays } from "./doors.js?v=20261201a";
-import { planetCtx } from "./safari.js?v=20261201a";
+import { esc } from "./game.js?v=20261201b";
+import { azToday } from "./collect.js?v=20261201b";
+import { mondayOf, addDays } from "./doors.js?v=20261201b";
+import { planetCtx } from "./safari.js?v=20261201b";
 
 const A = "assets/fashion/";
 export const THEMES = [
@@ -348,7 +348,27 @@ export function weekChamp(students, wk) {   // the last champ of week wk + its l
   for (let x = addDays(wk, 6); x >= wk; x = addDays(x, -1)) { const w = dayWinner(students, x, wk); if (w) { const n = dayVotes(students, x); return { s: w.s, d: x, list: entries(students, wk).map(s => ({ s, n: n[s.id] || 0 })).sort((a, b) => b.n - a.n) }; } }
   return null;
 }
+// 👑 Dec 1 (Ms. Ariana): "Reveal today's winner" right after the vote (cls.fsRev = { d, at }). Looks only, no names. Voting closes once it's revealed.
+export const fsRevealed = cls => !!(cls && cls.fsRev && cls.fsRev.d === azToday());
+export function fsRevealInfo(students) {
+  const d = azToday(), wk = wkOf(), w = dayWinner(students, d, wk), before = champBefore(students, d), n = dayVotes(students, d);
+  const voted = (students || []).filter(s => (fsOf(s).mvh || {})[d]).length, E = entries(students, wk);
+  return { w, stays: !!(w && before && before.id === w.s.id), first: !before, voted, num: w ? E.findIndex(s => s.id === w.s.id) + 1 : 0,
+    rest: E.filter(s => !w || s.id !== w.s.id).map(s => ({ s, n: n[s.id] || 0, num: E.findIndex(x => x.id === s.id) + 1 })).sort((a, b) => b.n - a.n) };
+}
+const confetti = () => '<div class="fsrconf" aria-hidden="true">' + Array.from({ length: 40 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + "%;animation-delay:" + ((i * 97) % 1800) + "ms;background:" + ["#FFD34D", "#FF7AD9", "#7AE7FF", "#8BF08B", "#B08CFF"][i % 5] + '"></i>').join("") + "</div>";
+function revealScreen(cls, students) {
+  const T = themeOf(cls), R = fsRevealInfo(students); fsPaint();
+  if (!R.w) return '<div class="mxscreen fsvscreen fsreveal"><div class="fsvhead"><span class="mxwtag">\u{1F457} FASHION VOTE</span><h1>No votes yet today!</h1></div></div>';
+  const fri = new Date(azToday() + "T12:00:00").getDay() === 5;
+  return '<div class="mxscreen fsvscreen fsreveal">' + confetti() + '<div class="fsvhead"><span class="mxwtag">\u{1F457} ' + esc(T ? T.t : "FASHION VOTE") + "</span><h1>" +
+    (fri ? "\u{1F3C6} This week’s winning look!" : R.stays ? "\u{1F451} The champ stays!" : R.first ? "\u{1F451} Our first champ!" : "\u{1F451} A NEW champ!") + "</h1></div>" +
+    '<div class="fsrwin"><span class="fsrcrown">\u{1F451}</span>' + lookCv(fsOf(R.w.s).e.look) + "<b>Look #" + R.num + "</b><em>" + R.w.n + " vote" + (R.w.n === 1 ? "" : "s") + "</em></div>" +
+    (R.rest.length ? '<div class="fsrrest">' + R.rest.slice(0, 12).map(x => '<div class="fsvcard">' + lookCv(fsOf(x.s).e.look) + "<b>#" + x.num + "</b><small>" + x.n + " vote" + (x.n === 1 ? "" : "s") + "</small></div>").join("") + "</div>" : "") +
+    "<p class=\"fsrnote\">" + R.voted + " voted · " + (fri ? "Ms. Ariana will share the winner soon!" : "Tomorrow: keep the champ, or pick a new favorite!") + "</p></div>";
+}
 export function fsVoteScreen(cls, students) {
+  if (fsRevealed(cls)) return revealScreen(cls, students);
   const T = themeOf(cls), wk = wkOf(), E = entries(students, wk), d = azToday(), champ = champBefore(students, d), n = dayVotes(students, d);
   const voted = (students || []).filter(s => (fsOf(s).mvh || {})[d]).length;
   fsPaint();
@@ -356,16 +376,20 @@ export function fsVoteScreen(cls, students) {
     (E.length < 2 ? '<p class="fsvnone">Not enough looks yet. Enter yours in the Fashion Studio on Planet JP!</p>' :
     '<div class="fsvgrid">' + E.map((s, i) => '<div class="fsvcard' + (champ && champ.id === s.id ? " champ" : "") + '">' + (champ && champ.id === s.id ? '<span class="fsvcrown">\u{1F451}</span>' : "") + lookCv(fsOf(s).e.look) + "<b>#" + (i + 1) + "</b></div>").join("") + "</div>") + "</div>";
 }
-let vRoot = null, vSig = "", vPick = null, vDone = {};
+let vRoot = null, vSig = "", vPick = null, vDone = {}, vRevDone = {};
 export function fsVoteSync(o) {   // o = { cls, st, students, step, patch } from the student page (Morning mode)
   const on = o && o.step && o.step.k === "fsvote" && o.st; if (!on) { if (vRoot) { vRoot.remove(); vRoot = null; vSig = ""; } return false; }
   const d = azToday(), wk = wkOf(), st = o.st, mine = (fsOf(st).mvh || {})[d], E = entries(o.students, wk).filter(s => s.id !== st.id), champ = champBefore(o.students, d);
-  if (vDone[d]) { if (vRoot) { vRoot.remove(); vRoot = null; } return true; }
-  const sig = d + "|" + JSON.stringify(mine || null) + "|" + (vPick || "") + "|" + E.map(s => s.id).join(",") + "|" + (champ ? champ.id : ""); if (vRoot && sig === vSig) return true; vSig = sig;
+  const rev = fsRevealed(o.cls);
+  if (rev ? vRevDone[d] : vDone[d]) { if (vRoot) { vRoot.remove(); vRoot = null; } return true; }
+  const sig = (rev ? "R|" : "") + d + "|" + JSON.stringify(mine || null) + "|" + (vPick || "") + "|" + E.map(s => s.id).join(",") + "|" + (champ ? champ.id : ""); if (vRoot && sig === vSig) return true; vSig = sig;
   if (!vRoot) { vRoot = document.createElement("div"); vRoot.id = "fsvroot"; document.body.appendChild(vRoot); }
   const T = themeOf(o.cls); let h;
   const card = (s, act, label) => '<button class="fsvote" data-fsv="' + act + '">' + lookCv(fsOf(s).e.look) + "<b>" + label + "</b></button>";
-  if (mine) { const f = E.concat([st]).find(s => s.id === mine.f);
+  if (rev) { const R = fsRevealInfo(o.students), fri = new Date(d + "T12:00:00").getDay() === 5, me = R.w && R.w.s.id === st.id;
+    h = '<div class="mxsbox fsvbox">' + confetti() + '<span class="mxwtag">\u{1F457} FASHION VOTE</span><h2>' + (!R.w ? "Voting is closed!" : fri ? "\u{1F3C6} This week\u2019s winning look!" : R.stays ? "\u{1F451} The champ stays!" : "\u{1F451} Today\u2019s winner!") + "</h2>" +
+      (R.w ? '<div class="fsvone">' + lookCv(fsOf(R.w.s).e.look) + "</div>" : "") + '<p class="mxthanks">' + (me ? "\u{1F389} That\u2019s YOUR look! Shh, it\u2019s a secret\u2026" : R.w ? "Look #" + R.num + " \u00b7 " + R.w.n + " vote" + (R.w.n === 1 ? "" : "s") : "") + '</p><button class="btn" data-fsv="rclose">OK</button></div>'; }
+  else if (mine) { const f = E.concat([st]).find(s => s.id === mine.f);
     h = '<div class="mxsbox fsvbox"><span class="mxwtag">\u{1F457} FASHION VOTE</span><h2>Thanks for voting!</h2>' + (f ? '<div class="fsvone">' + lookCv(fsOf(f).e.look) + "</div>" : "") + '<p class="mxthanks">' + (champ && mine.f === champ.id ? "You kept the champ \u{1F451}" : "Your vote is in ⭐") + '</p><button class="btn" data-fsv="close">Done</button></div>'; }
   else if (E.length < 2 && !(E.length === 1 && champ)) h = '<div class="mxsbox fsvbox"><span class="mxwtag">\u{1F457} FASHION VOTE</span><h2>Not enough looks yet!</h2><p class="mxthanks">Enter yours in the Fashion Studio on Planet JP.</p><button class="btn" data-fsv="close">OK</button></div>';
   else if (vPick && champ && vPick !== champ.id && champ.id !== st.id) { const p = E.find(s => s.id === vPick);
@@ -376,6 +400,8 @@ export function fsVoteSync(o) {   // o = { cls, st, students, step, patch } from
 }
 if (typeof document !== "undefined") document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-fsv]"); if (!b || !vRoot || !vRoot._o) return; const o = vRoot._o, [a, id] = b.dataset.fsv.split(":"), d = azToday();
+  if (a === "rclose") { vRevDone[d] = 1; vRoot.remove(); vRoot = null; return; }
+  if (fsRevealed(o.cls)) return;   // voting is closed once it's revealed
   if (a === "close") { vDone[d] = 1; vRoot.remove(); vRoot = null; return; }
   if (a === "back") { vPick = null; vSig = ""; return fsVoteSync(o); }
   const champ = champBefore(o.students, d);

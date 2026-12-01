@@ -7,15 +7,15 @@
    The step lives on the class doc (cls.mm = { on, k, i, id }), one small write per step.
    📰 "Pop it open on every screen": cls.newsShow = { id, open } puts the announcements over every student's page until
    she closes it (students can tap "Got it" to close it on their own screen). */
-import { esc, battleOn } from "./game.js?v=20261201a";
-import { soloOn } from "./solobrew.js?v=20261201a";
-import { azToday } from "./collect.js?v=20261201a";
-import { newsPage, shownNews } from "./news.js?v=20261201a";
-import { secretBanner } from "./secret.js?v=20261201a";
-import { p120On, p60On } from "./party.js?v=20261201a";
-import { extraSteps } from "./mmextra.js?v=20261201a";
-import { domeNews } from "./dome.js?v=20261201a";
-import { fsNews } from "./fashion.js?v=20261201a";
+import { esc, battleOn } from "./game.js?v=20261201b";
+import { soloOn } from "./solobrew.js?v=20261201b";
+import { azToday } from "./collect.js?v=20261201b";
+import { newsPage, shownNews } from "./news.js?v=20261201b";
+import { secretBanner } from "./secret.js?v=20261201b";
+import { p120On, p60On } from "./party.js?v=20261201b";
+import { extraSteps } from "./mmextra.js?v=20261201b";
+import { domeNews } from "./dome.js?v=20261201b";
+import { fsNews, fsRevealed, fsRevealInfo } from "./fashion.js?v=20261201b";
 
 export const MM_STEPS = {
   am: [
@@ -72,6 +72,9 @@ export function mmBar(cls, students, all) {
   }
   if (st.pop) { const P = cls.popShow, done = P && P.page === st.pop && Date.now() - (Number(P.t) || 0) < 15 * 60000;
     bits.push('<button class="btn small gold" data-act="mmPop" data-v="' + st.pop + '">\u{1F4FA} Open ' + (st.pop === "check" ? "the Checklist" : "the Treasure Vault") + " on every screen</button>" + (done ? '<span class="small">\u2705 Opened</span>' : "")); }
+  if (st.k === "fsvote") { const R = fsRevealInfo(students);   // 👑 Dec 1: reveal the winner right after the vote
+    bits.push(fsRevealed(cls) ? '<span class="small">\u{1F451} Revealed on every screen (voting is closed).</span><button class="btn small ghost" data-act="mmFsRevOff">Hide it (reopen voting)</button>'
+      : '<button class="btn small gold" data-act="mmFsRev"' + (R.voted ? "" : " disabled") + ">\u{1F451} Reveal today\u2019s winner (" + R.voted + " voted)</button>"); }
   if (st.rockets) {
     const l = launchedToday(students);
     bits.push('<button class="btn small gold" data-act="mmRockets"' + (l.length ? "" : " disabled") + ">\u{1F680} Blast off today’s rockets (" + l.length + ")</button>");

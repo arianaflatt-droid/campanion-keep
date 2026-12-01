@@ -6727,3 +6727,39 @@ body.ck .minicard .mctxt .btn.ghost{ margin-top:6px; }
 .gshrule{margin:12px 0 0;background:rgba(255,224,138,.15);border:2px dashed rgba(255,224,138,.6);border-radius:12px;padding:8px 12px;font-size:14px}
 .gshpws{grid-template-columns:repeat(6,1fr)}
 @media (max-width:760px){.gshpws{grid-template-columns:repeat(3,1fr)}}
+
+/* 👑 Dec 1: the fashion vote reveal */
+.fsreveal{ position:relative; overflow:hidden; align-items:center; text-align:center; }
+.fsreveal .fsvhead h1{ font-size:clamp(34px,5vw,70px); text-shadow:0 4px 0 #5B2A86, 0 0 30px rgba(255,211,77,.8); animation:fsrpop .7s cubic-bezier(.2,1.5,.4,1) both; }
+.fsrwin{ position:relative; display:inline-flex; flex-direction:column; align-items:center; margin:3vh auto 1vh; background:#fff; border-radius:28px; padding:14px 22px 10px; box-shadow:0 0 0 8px #FFD34D, 0 0 60px rgba(255,211,77,.95); animation:fsrin 1s cubic-bezier(.2,1.4,.4,1) .2s both; }
+.fsrwin .fscv{ height:min(44vh,420px); width:auto; }
+.fsrwin b{ font:900 clamp(22px,2.6vw,34px) Karla,sans-serif; color:#5B2A86; } .fsrwin em{ font-style:normal; font-weight:900; color:#C2410C; font-size:clamp(16px,1.8vw,24px); }
+.fsrcrown{ position:absolute; top:-74px; font-size:84px; animation:fsrcrown 2s ease-in-out infinite; filter:drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+.fsrrest{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:2vh; opacity:.92; } .fsrrest .fsvcard{ width:110px; } .fsrrest .fscv{ max-height:12vh; } .fsrrest small{ display:block; font-weight:800; }
+.fsrnote{ font:800 clamp(16px,1.6vw,24px) Karla,sans-serif; margin-top:2vh; }
+.fsrconf{ position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden; } .fsrconf i{ position:absolute; top:-20px; width:10px; height:16px; border-radius:3px; animation:fsrfall 3.2s linear infinite; }
+.fsvbox{ position:relative; overflow:hidden; } .fsvbox > *:not(.fsrconf){ position:relative; z-index:1; }
+@keyframes fsrfall{ to{ transform:translateY(110vh) rotate(720deg); } }
+@keyframes fsrin{ from{ transform:scale(.2) rotate(-12deg); opacity:0; } to{ transform:scale(1) rotate(0); opacity:1; } }
+@keyframes fsrpop{ from{ transform:scale(.4); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes fsrcrown{ 50%{ transform:translateY(-8px) rotate(6deg); } }
+/* 📺 Dec 1: the Present Meter is one fixed 1600 × 900 picture (scaled to fit by fitMeter in teacher.js); these rules beat the older size rules */
+.gsmeter{ width:1600px !important; height:900px !important; min-height:0 !important; box-sizing:border-box; padding:24px 34px 18px !important; gap:14px !important; margin:0 auto; }
+.gsmeter .gsmgrid{ grid-template-columns:340px 1fr !important; gap:26px !important; min-height:0; }
+.gsmeter .gsmside{ min-height:0 !important; height:100%; }
+.gsmeter .gsmhero{ grid-template-columns:1fr 300px !important; }
+.gsmeter .gsmplaque h1{ font-size:64px !important; } .gsmeter .gsmnum b{ font-size:130px !important; } .gsmeter .gsmnum span{ font-size:28px !important; }
+.gsmeter .gsmgdimg{ width:240px !important; height:240px !important; } .gsmeter .gsmbubble{ font-size:20px !important; }
+.gsmeter .gsmgoal{ font-size:22px !important; }
+.gsmeter .gsmcols{ grid-template-columns:1.2fr 1fr !important; flex:1; min-height:0; }
+.gsmeter .gsmbox{ min-height:0; overflow:hidden; } .gsmeter .gsmbox h3{ font-size:24px !important; }
+.gsmeter .gsmlist li{ font-size:24px !important; grid-template-columns:44px 48px 1fr 1.1fr 64px !important; }
+.gsmeter .gsmwall{ grid-template-columns:repeat(auto-fill,minmax(96px,1fr)) !important; }
+.gsmeter .gsmtree{ height:200px !important; } .gsmeter .gsmtreeimg{ max-height:200px !important; }
+.wrap.gsfull .gsmeter{ min-height:0 !important; }
+@media (max-width:900px){ .gsmeter .gsmgrid{ grid-template-columns:340px 1fr !important; } .gsmeter .gsmhero{ grid-template-columns:1fr 300px !important; } .gsmeter .gsmcols{ grid-template-columns:1.2fr 1fr !important; } }
+.gsmeter .gsmbox{ overflow:visible !important; margin-top:22px !important; display:flex; flex-direction:column; }
+.gsmeter .gsmwall, .gsmeter .gsmlist{ flex:1; min-height:0; overflow:hidden; }
+.gsmeter .gsmwall{ grid-template-columns:repeat(auto-fill,minmax(66px,1fr)) !important; gap:6px !important; align-content:start; }
+.gsmeter .gsmwall .w{ aspect-ratio:auto !important; height:62px; } .gsmeter .gsmwall .w b{ font-size:12px !important; } .gsmeter .gsmwall .w.on .gsmpet{ width:30px !important; height:30px !important; } .gsmeter .gsmwall .w i{ font-size:20px; }
+.gsmeter .gsmwall .w{ height:76px !important; justify-content:center; } .gsmeter .gsmwall .w b{ position:static !important; line-height:1.1; }
