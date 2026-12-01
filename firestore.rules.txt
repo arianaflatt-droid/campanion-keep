@@ -1,5 +1,5 @@
 rules_version = '2';
-// Companion Keep rules, version 4.2 (Nov 10, 2026: testXp, the Goal Subject XP left, is teacher-only and private. 4.1 Nov 7: wkGoal + pjGo are teacher-only. 4.0 Nov 6: many classes: admins, classDir, per-class teachers; 3.3 Google sign-in only). Earlier: 3.1 (Oct 25). Tests: tests/rules.test.mjs (run with the Firebase emulator).
+// Companion Keep rules, version 4.4 (Dec 1, 2026: spinPrizes put back + 🎨 gallery (Nov 30). 4.3 Nov 13: spinPrizes, the Spin to Pick prize lists. 4.2 Nov 10: testXp, the Goal Subject XP left, is teacher-only and private. 4.1 Nov 7: wkGoal + pjGo are teacher-only. 4.0 Nov 6: many classes: admins, classDir, per-class teachers; 3.3 Google sign-in only). Earlier: 3.1 (Oct 25). Tests: tests/rules.test.mjs (run with the Firebase emulator).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -205,6 +205,11 @@ service cloud.firestore {
       }
       // Ms. Ariana's announcement picture: like the class doc, nothing about any one student
       match /news/{docId} {
+        allow read: if request.auth != null;
+        allow write: if isTeacher();
+      }
+      // 🎡 Spin to Pick prize lists (Nov 13): everyone signed in can see them, only the teacher changes them
+      match /spinPrizes/{docId} {
         allow read: if request.auth != null;
         allow write: if isTeacher();
       }
