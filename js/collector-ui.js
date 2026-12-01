@@ -117,8 +117,9 @@ export function collectorTab(c) {
   if (v === "battle") return bar + arenaCard(s) + tradeCard(c);
   return bar + myCreatures(s, bank);
 }
-let ccView = (() => { try { return localStorage.getItem("ck-ccview") || ""; } catch (e) { return ""; } })();
-export function collView(s, cls) { if (["hatch", "mine", "ultra", "battle"].includes(ccView)) return ccView; return s && pullsLeft(s, cls) ? "hatch" : "mine"; }
+let ccView = "hatch";   // Dec 1: the Collector always opens on Hatch eggs
+export const resetCollView = () => { ccView = "hatch"; };
+export function collView() { return ["hatch", "mine", "ultra", "battle"].includes(ccView) ? ccView : "hatch"; }
 let cardOpen = {};
 // Limited event cards (Duckarune, Hexaduck): shown only while each event is running
 function eventCards(s, cls) { return EVENTS.map(ev => eventCard(ev, s, cls)).join(""); }
@@ -170,7 +171,7 @@ function nameRow(f, e, c) {
   if (naming === f) return '<div class="nickedit"><input id="nickIn" type="text" maxlength="' + NICK_MAX + '" value="' + esc(e.nick || "") + '" placeholder="' + esc(c.name) + '">' +
     '<div class="row" style="gap:4px;justify-content:center;"><button class="btn small" data-cc="nickSave" data-fam="' + f + '">Save</button><button class="btn ghost small" data-cc="nickCancel">Cancel</button></div></div>';
   return (e.nick ? "<b>" + esc(e.nick) + '</b><small class="muted">' + esc(c.name) + "</small>" : "<b>" + esc(c.name) + "</b>") +
-    '<button class="nickbtn" data-cc="nick" data-fam="' + f + '" title="Give it a name">\u270F\uFE0F ' + (e.nick ? "Rename" : "Name it") + "</button>";
+    '<button class="nickbtn" data-cc="nick" data-fam="' + f + '" title="Give it a name"><img src="assets/ui/subj/l.webp" alt="">' + (e.nick ? "Rename" : "Name it") + "</button>";
 }
 // Battle team picker (Oct 30): favorites + the 10 highest-level creatures (anything already picked stays), or everything with "Show all".
 let teamAll = false;
@@ -193,10 +194,11 @@ let collMin = (() => { try { return localStorage.getItem("ck-collMin") === "1"; 
 function myCreatures(s, bank) {
   RELS = s;
   const fams = sortedFams(s).filter(f => !isUltra(f)), nFav = fams.filter(f => owned(s)[f].fav).length, nSp = spares(s).length;   // Ultras are in their own section
-  const minBtn = '<button class="btn ghost small" data-cc="collMin" style="margin-left:8px;">' + (collMin ? "\u2795 Show" : "\u2796 Minimize") + "</button>";
-  if (collMin) return '<div class="card"><div class="card-head"><h2>My creatures</h2><span class="fact">' + fams.length + " families" + (nFav ? " \u00b7 \u2B50 " + nFav : "") + (nSp ? " \u00b7 \u{1F504} " + nSp + " spare" + (nSp === 1 ? "" : "s") : "") + minBtn + "</span></div>" +
+  const minBtn = '<button class="mcmin" data-cc="collMin"><img src="assets/ui/ck/btn-paw.webp" alt=""><b>' + (collMin ? "Show all" : "Fold up") + "</b><i>" + (collMin ? "\u25BE" : "\u25B4") + "</i></button>";
+  const head = '<span class="mchead">' + (s.isTeacher ? "" : '<span class="ucount mcxp" title="XP you can spend on leveling up"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + Number(bank).toLocaleString() + "</b><small>XP to level up \u00b7 " + Math.floor(bank / LEVEL_XP) + " level" + (Math.floor(bank / LEVEL_XP) === 1 ? "" : "s") + "</small></span>") + '<span class="ucount mcfam"><img src="assets/ui/ck/btn-paw.webp" alt=""><b>' + fams.length + "</b><small>families</small></span>" + (nFav ? '<span class="ucount mcfav"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + nFav + "</b></span>" : "") + minBtn + "</span>";
+  if (collMin) return '<div class="card mycreatures"><div class="card-head"><h2>My creatures</h2>' + head + "</div>" +
     '<p class="muted small" style="margin:0;">Your creatures are hidden. Tap <b>\u2795 Show</b> to see them.</p></div>';
-  let h = '<div class="card"><div class="card-head"><h2>My creatures</h2><span class="fact">' + fams.length + " families" + (nFav ? " \u00b7 \u2B50 " + nFav : "") + minBtn + "</span></div>" + '<p class="muted small" style="margin:-4px 0 10px;">Tap \u2606 to favorite a creature. Favorites show first here and when you pick a battle team.</p>' + '<div class="mygrid">';
+  let h = '<div class="card mycreatures"><div class="card-head"><h2>My creatures</h2>' + head + "</div>" + '<p class="muted small" style="margin:-4px 0 10px;">Tap \u2606 to favorite a creature. Favorites show first here and when you pick a battle team.</p>' + '<div class="mygrid">';
   fams.forEach(f => {
     const e = owned(s)[f], lvl = e.lvl || 1, c = formOf(f, lvl), st = statsOf(c, lvl), maxed = lvl >= MAX_LEVEL;
     const next = family(f).forms[formIndex(f, lvl) + 1], evoAt = c.evolvesAt;
@@ -206,7 +208,7 @@ function myCreatures(s, bank) {
       (op ? '<small class="muted">❤ ' + st.hp + " · \u{1F6E1} " + st.df + " · ⚔ " + st.dmg + "</small>" +
       (next && evoAt ? '<small class="evo">Evolves at Lv ' + evoAt + "</small>" : "") : "") +
       (s.isTeacher ? (teacherLegFam(f) ? '<button class="btn small" data-cc="lvl100" data-fam="' + f + '"' + (maxed ? " disabled" : "") + ">" + (maxed ? "Lv 100 \u2705" : "\u2B06 Set to Lv 100") + "</button>" : "")
-        : '<button class="btn small" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "Max level" : "⬆ Level up · " + LEVEL_XP + " XP") + "</button>") +
+        : '<button class="lvbtn" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "<b>Max level!</b>" : '<img src="assets/ui/ck/lv-star.webp" alt=""><b>Level up</b><small>' + LEVEL_XP + " XP</small>") + "</button>") +
       (op ? (fams.length > 1 && !family(f).event ? (e.fav ? '<small class="muted" style="margin-top:4px;">\u2B50 Favorites can\u2019t be traded</small>' : tradeBtn("m:" + f, e.forTrade)) : "") +
       (fams.length > 1 && !family(f).event && s.petCreature !== f ? releaseRow("m:" + f, f, e.nick || c.name) : "") : "") +
       '<button class="mymore" data-cc="cardMore" data-fam="' + f + '">' + (op ? "\u25B2 Less" : "\u22EF More") + "</button></div>";
@@ -680,7 +682,7 @@ export async function onClick(el, c) {
   ctx = c;
   const a = el.dataset.cc, s = c.me;
   if (a === "hatchAll") return hatchAll(c);
-  if (a === "view") { ccView = el.dataset.v; try { localStorage.setItem("ck-ccview", ccView); } catch (e) {} scrollTo({ top: 0 }); return c.render(true); }
+  if (a === "view") { ccView = el.dataset.v; scrollTo({ top: 0 }); return c.render(true); }
   if (a === "cardMore") { const f = el.dataset.fam; cardOpen[f] = !cardOpen[f]; return c.render(true); }
   if (a === "collMin") { collMin = !collMin; try { localStorage.setItem("ck-collMin", collMin ? "1" : "0"); } catch (e) {} return c.render(true); }
   if (a === "hatchAllClose") { bulkHatch = null; busyUntil = 0; return c.render(true); }

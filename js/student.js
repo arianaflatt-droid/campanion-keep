@@ -71,7 +71,7 @@ import { tourSync } from "./tour.js?v=20261201m";
 import { roomHTML, FIT_SLOTS, slotKind, KIND_NAMES, KIND_ICON, EVERYDAY_PRICE, THEMED_PRICE, TROPHY_PRICE, TYPE_THEMES, SEASON_THEMES, THEME_NAMES, TROPHIES,
   itemArt as roomArt, itemName, parseItem, owned as roomOwned, bought as roomBought, STARTERS as ROOM_STARTERS, fitOf, cpLeft, cpEarned, everydayItems, setItems, setPrice, liveSeason, trophyUnlocked, itemId,
   ROOMS, EXTRA_ROOMS, ROOM_PRICE, hasRoom, roomStarters, fitIn, slotTakes, roomExtras, PET_SPOT_KEYS, petSpotLabel, petSpotOf, ACTIVITY_IDS, ACTIVITY_PRICE } from "./room.js?v=20261201m";
-import { collectorTab, collView, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing, endMyBattle } from "./collector-ui.js?v=20261201m";
+import { collectorTab, collView, resetCollView, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing, endMyBattle } from "./collector-ui.js?v=20261201m";
 
 let fxFor = null;   // the student whose companion is being drawn (for the potion glow)
 const petHTML = (c, worn, held) => { const h = petBase(c, worn, held), fx = fxFor ? potionFx(fxFor) : ""; return fx ? h.replace('class="petwrap', 'class="petwrap' + fx) : h; };
@@ -1461,7 +1461,7 @@ document.addEventListener("click", async ev => {
     flash("\u{1F4EC} Sent! Ms. Ariana will put " + name + " in your vault.", true); return; }
   if ((el = ev.target.closest("[data-kdenter],[data-kdlater]"))) { const me0 = students.find(x => x.id === me); if (me0 && cls) kdPopMark(me0, cls);
     if (el.dataset.kdenter) { if (tab !== "kd") kdBack = tab; tab = "kd"; try { localStorage.setItem("ck-tab", tab); } catch (e) {} render(true); scrollTo({ top: 0 }); } else render(true); return; }
-  if ((el = ev.target.closest("[data-tab]"))) { if (el.dataset.tab === "kd" && tab !== "kd") kdBack = tab; if (el.dataset.tab === "planet" && tab !== "planet") pjBack = tab; tab = el.dataset.tab; try { localStorage.setItem("ck-tab", tab); } catch (e) {} render(true); scrollTo({ top: 0 }); return; }
+  if ((el = ev.target.closest("[data-tab]"))) { if (el.dataset.tab === "kd" && tab !== "kd") kdBack = tab; if (el.dataset.tab === "planet" && tab !== "planet") pjBack = tab; if (el.dataset.tab === "collect" && tab !== "collect") resetCollView(); tab = el.dataset.tab; try { localStorage.setItem("ck-tab", tab); } catch (e) {} render(true); scrollTo({ top: 0 }); return; }
   // Teacher preview can't save anything, so say so instead of doing nothing.
   if (PREVIEW && (ev.target.closest("[data-tr]") || ev.target.closest('[data-cc="decline"],[data-cc="accept"],[data-cc="challenge"],[data-cc="move"],[data-cc="leaveBattle"]'))) { flash("This is a teacher preview \u2014 battles and trades only work on the student\u2019s own page (or in your teacher console)."); return; }
   if ((el = ev.target.closest("[data-tr]"))) { const s = students.find(x => x.id === me); if (s && !PREVIEW) await onTradeClick(el, collectorCtx(s)).catch(e => showErr(e)); return; }

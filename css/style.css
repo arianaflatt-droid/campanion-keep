@@ -7029,3 +7029,41 @@ body.ck .tradecard .trside img{ border-radius:14px; border:3px solid #E9B949; ba
 .trhours{ display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; background:rgba(255,255,255,.45); border:2px dashed #C9A46A; border-radius:12px; padding:8px 12px; margin-top:8px; color:#3A2410; }
 .trhours b{ color:#8E1A24; } .trhours.lunch b::before{ content:""; display:inline-block; width:20px; height:20px; margin-right:6px; vertical-align:-4px; background:url(../assets/wcup/ic-120.webp) center/contain no-repeat; }
 body.ck .tradecard .modebox{ background:linear-gradient(180deg,#FFF9EC,#F6E8C8) !important; border:3px solid #C9A46A !important; border-radius:16px !important; box-shadow:0 3px 0 rgba(120,80,30,.25); } body.ck .tradecard .modebox b{ color:#8E1A24; }
+/* 🐾 Dec 1: My creatures header: gem counters (like the Ultra one) + a Show / Hide pill */
+.mchead{ display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ucount img{ width:22px; height:22px; object-fit:contain; vertical-align:-5px; margin-right:4px; } .ucount b{ font:900 16px "Bricolage Grotesque",Lora,serif; } .ucount small{ margin-left:4px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; font-size:11px; }
+.mcmin{ padding:5px 14px; border-radius:999px; border:3px solid #A8661A; background:linear-gradient(180deg,#FFF1C2,#F2C14E); color:#5A3000; font:900 13px Karla,sans-serif; box-shadow:0 3px 0 #7A4510; cursor:pointer; }
+.mcmin:hover{ filter:brightness(1.06); } .mcmin:active{ transform:translateY(2px); box-shadow:0 1px 0 #7A4510; }
+/* 🐾 Dec 1: My creatures on the same parchment sheet as the other cards, with cream creature cards */
+body.ck .card.mycreatures{ isolation:isolate; position:relative; background:#EAD3A2 !important; padding:28px 30px !important; border:0 !important; border-image:none !important; outline:0 !important; box-shadow:none !important; filter:drop-shadow(0 8px 10px rgba(50,25,5,.4)); }
+body.ck .card.mycreatures::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px; border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; }
+body.ck .mycreatures .mycard{ background:linear-gradient(180deg,#FFF9EC,#F6E8C8) !important; border:3px solid var(--rc, #C9A46A) !important; box-shadow:0 4px 0 rgba(120,80,30,.25) !important; }
+body.ck .mycreatures .mycard.fav{ box-shadow:0 0 0 3px #FFD34D, 0 4px 0 rgba(120,80,30,.25) !important; }
+body.ck .mycreatures > p.muted{ color:#5A3A10 !important; font-family:inherit; }
+/* 🐾 Dec 1: name pencil picture, a cooler Level up button, XP-to-spend badge, wooden fold button */
+.nickbtn{ display:inline-flex !important; align-items:center; gap:4px; } .nickbtn img{ width:18px; height:18px; object-fit:contain; }
+.lvbtn{ display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:6px; padding:7px 8px; border-radius:14px; border:3px solid #A8661A; cursor:pointer;
+  background:linear-gradient(180deg,#FFE58A,#F6B93B); color:#5A2A00; box-shadow:0 4px 0 #B5701A, inset 0 2px 0 rgba(255,255,255,.6); font-family:inherit; }
+.lvbtn img{ width:24px; height:24px; object-fit:contain; filter:drop-shadow(0 1px 1px rgba(0,0,0,.3)); } .lvbtn b{ font:900 15px "Bricolage Grotesque",Lora,serif; } .lvbtn small{ font-weight:800; font-size:11px; background:rgba(255,255,255,.6); border-radius:999px; padding:1px 7px; }
+.lvbtn:not(:disabled):hover{ filter:brightness(1.06); transform:translateY(-1px); } .lvbtn:not(:disabled):active{ transform:translateY(3px); box-shadow:0 1px 0 #B5701A; }
+.lvbtn:disabled{ filter:grayscale(.75) brightness(.95); opacity:.75; cursor:default; box-shadow:0 3px 0 #9A8A70; }
+.mcxp{ background:linear-gradient(135deg,#7A4A10,#C98A1E 55%,#E6B23A) !important; } .mcxp small{ color:#FFF3D0 !important; text-transform:none !important; letter-spacing:0 !important; }
+.mcmin{ display:inline-flex !important; align-items:center; gap:6px; padding:2px 12px 2px 4px !important; border:10px solid transparent !important; border-image:url(../assets/keep/wood-sign.webp) 80 fill / 10px / 0 stretch !important; background:none !important; color:#FFF3D0 !important; text-shadow:0 1px 2px #000; box-shadow:none !important; border-radius:0 !important; filter:drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.mcmin img{ width:24px; height:24px; } .mcmin b{ font:800 14px Lora,Georgia,serif; } .mcmin i{ font-style:normal; font-size:12px; }
+/* 🌟 Dec 1: Ms. Ariana's Ultra frame (assets/ui/frame-ultra.webp, 1762 × 892). Drawn at one scale (k = card width / 1762); only the plain sides stretch. */
+body.ck .card.ultracard{ container-type:inline-size; background:none !important; padding:calc(100cqw * 250 / 1762) calc(100cqw * 175 / 1762) calc(100cqw * 135 / 1762) !important; filter:drop-shadow(0 10px 14px rgba(40,10,70,.45)); }
+body.ck .card.ultracard::before{ inset:0 !important; border-width:calc(100cqw * 300 / 1762) calc(100cqw * 170 / 1762) calc(100cqw * 160 / 1762) !important;
+  border-image:url(../assets/ui/frame-ultra.webp) 300 170 160 / calc(100cqw * 300 / 1762) calc(100cqw * 170 / 1762) calc(100cqw * 160 / 1762) / 0 stretch !important; z-index:-1; }
+body.ck .card.ultracard::after{ content:""; position:absolute; z-index:-2; pointer-events:none; left:calc(100cqw * 120 / 1762); right:calc(100cqw * 120 / 1762); top:calc(100cqw * 150 / 1762); bottom:calc(100cqw * 80 / 1762);
+  background:url(../assets/keep/parchment.webp) center/cover, #F3E2BE; border-radius:14px; }
+body.ck .card.ultracard .card-head{ margin-top:-4px; }
+body.ck .card.ultracard{ padding-top:calc(100cqw * 205 / 1762) !important; } .lvbtn{ white-space:nowrap; padding:6px 6px !important; gap:4px; } .lvbtn b{ font-size:14px; } .lvbtn img{ width:20px; height:20px; }
+/* 🔴🟢 Dec 1: the trading light is a glossy glass bulb in a gold ring (pulses when open) */
+.trstat i{ position:relative; width:18px !important; height:18px !important; border-radius:50%; flex:none;
+  background:radial-gradient(circle at 35% 30%, #FFD6D0 0%, #F0473A 35%, #9A1A12 80%) !important; box-shadow:0 0 0 2px #E9B949, 0 0 0 3px #7A4510, 0 0 8px rgba(240,71,58,.7) !important; }
+.trstat i::after{ content:""; position:absolute; left:4px; top:3px; width:6px; height:4px; border-radius:50%; background:rgba(255,255,255,.85); }
+.trstat.open i{ background:radial-gradient(circle at 35% 30%, #E6FFD8 0%, #4ADE80 35%, #15803D 80%) !important; box-shadow:0 0 0 2px #E9B949, 0 0 0 3px #7A4510, 0 0 10px rgba(74,222,128,.9) !important; animation:trpulse 1.6s ease-in-out infinite; }
+@keyframes trpulse{ 50%{ box-shadow:0 0 0 2px #E9B949, 0 0 0 3px #7A4510, 0 0 18px rgba(74,222,128,1); } }
+.trstat{ gap:8px !important; padding:5px 16px 5px 8px !important; }
+/* 🌟 the Ultra frame's sides repeat (gems and swirls stay their real shape) instead of stretching when the card gets tall */
+body.ck .card.ultracard::before{ border-image-repeat:round !important; }

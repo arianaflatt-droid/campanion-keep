@@ -66,7 +66,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261201m";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261201m";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec01m";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "nov21l";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -487,7 +487,7 @@ function detectEvents() {
     const was = seen && seen[s.id];
     if (!seen || !was) return;
     const c = companionOf(s), pet = s.name || s.petName || c.name, petN = s.petName || c.name;   // pop-ups use the student's (first) name
-    if (now[s.id].unlocked > was.unlocked) fresh.push({ id: s.id, text: pet + " unlocked the " + byId(ITEMS, sim.unlocked[sim.unlocked.length - 1]).name + "!", sub: sim.bestRun + "-day 120 XP streak", glyph: byId(ITEMS, sim.unlocked[sim.unlocked.length - 1]).glyph, pet: c.glyph });
+    if (now[s.id].unlocked > was.unlocked) fresh.push({ id: s.id, text: pet + " unlocked the " + byId(ITEMS, sim.unlocked[sim.unlocked.length - 1]).name + "!", sub: sim.bestRun + "-day 120 XP streak", glyph: byId(ITEMS, sim.unlocked[sim.unlocked.length - 1]).glyph, pet: c.glyph , img: byId(ITEMS, sim.unlocked[sim.unlocked.length - 1]).img || "assets/emoji/gear-" + sim.unlocked[sim.unlocked.length - 1] + ".webp"});
     if (now[s.id].side >= 0 && was.side !== now[s.id].side) fresh.push({ id: s.id, text: pet + "’s " + (side === "duck" ? "duck" : side === "axolotl" ? "axolotl" : SIDEKICKS[side] || "axolotl") + " came to lunch!", sub: "Hit 120 XP before lunch", glyph: "☀️", pet: c.glyph });
     if (gsOn(cls) && now[s.id].gbeat && !was.gbeat) fresh.push({ id: s.id, text: pet + " beat the Grinch-a-Duck!", sub: "One-on-one showdown · sticker earned", glyph: "\u{1F3C6}", pet: c.glyph });
     else if (gsOn(cls) && now[s.id].gpr > (was.gpr || 0)) { const t = gsClass(cls, students, null), n = now[s.id].gpr - (was.gpr || 0); fresh.push({ id: s.id, text: pet + " rescued " + n + " present" + (n === 1 ? "" : "s") + "!", sub: "Class: " + t.total.toLocaleString() + " / " + t.goal.toLocaleString(), glyph: "\u{1F381}", pet: c.glyph }); }
@@ -497,7 +497,7 @@ function detectEvents() {
       battleHit(hitFor);
     }
     const newB = now[s.id].badges.filter(id => !(was.badges || []).includes(id)).map(badgeById).filter(Boolean);
-    if (newB.length) fresh.push({ id: s.id, text: pet + " earned " + (newB.length === 1 ? "the " + newB[0].name + " badge!" : newB.length + " new badges!"), sub: newB.length === 1 ? newB[0].desc : newB.map(b => b.name).slice(0, 3).join(" \u00b7 ") + (newB.length > 3 ? "\u2026" : ""), glyph: "\u{1F3C5}", pet: c.glyph });
+    if (newB.length) fresh.push({ id: s.id, text: pet + " earned " + (newB.length === 1 ? "the " + newB[0].name + " badge!" : newB.length + " new badges!"), sub: newB.length === 1 ? newB[0].desc : newB.map(b => b.name).slice(0, 3).join(" \u00b7 ") + (newB.length > 3 ? "\u2026" : ""), glyph: "\u{1F3C5}", pet: c.glyph , img: newB.length === 1 ? "assets/badges/" + newB[0].id + ".webp" : ""});
     if (capes > was.capes) fresh.push({ id: s.id, text: pet + "\u2019s " + petN + " is back thanks to a Phoenix Feather!", sub: "Welcome back", glyph: "\u{1F525}", pet: c.glyph });
   });
   seen = now;
@@ -558,10 +558,14 @@ function runParty() {
   // 🖼️ Nov 30: the projector pop-up uses the gold card + burst and pictures instead of emojis (an emoji shows if a picture is missing)
   el.className = "party fancy"; el.setAttribute("role", "status");
   const PIC = { "\u2694\uFE0F": "assets/quest/gear/5-sword.webp", "\u{1F525}": "assets/ui/phoenix-feather.webp", "\u{1F3C5}": "assets/ui/ck/lv-star.webp", "\u{1F381}": "assets/xmas/ic-present.webp",
-    "\u{1F49A}": "assets/ui/ck/hp-heart.webp", "\u{1F389}": "assets/ui/ck/lv-star.webp", "\u2600\uFE0F": "assets/ui/ck/lv-star.webp" };
+    "\u{1F49A}": "assets/ui/ck/hp-heart.webp", "\u{1F389}": "assets/ui/ck/lv-star.webp", "\u2600\uFE0F": "assets/ui/ck/lv-star.webp",
+    // 🖼️ Dec 1: every pop-up uses a picture (no plain emojis on the projector)
+    "\u{1F3C6}": "assets/wcup/wc-trophy.webp", "\u{1F451}": "assets/emoji/gear-crown.webp", "\u{1F9D9}": "assets/gear/witch-hat.png", "\u{1F98C}": "assets/gear/reindeer-antlers.webp",
+    "\u{1F3A7}": "assets/gear/earmuffs.webp", "\u{1F32E}": "assets/gear/taco-hat.webp" };
+  const HAT_POP = { lucky: "assets/gear/vip-hat.webp", heart: "assets/gear/cupid-crown.webp", gobble: "assets/gear/pilgrim-hat.webp" };
   const who = p.id && students.find(x => x.id === p.id), comp = who && companionOf(who), boss = SEASON && SEASON.bossImg;
-  const L = PIC[p.glyph], R = comp && comp.img ? comp.img : (!p.id && boss ? boss : "");
-  const pic = (src, emo) => src ? '<img class="pe" src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<span class=pe>' + emo + '</span>\'">' : '<span class="pe" aria-hidden="true">' + emo + "</span>";
+  const L = p.img || (p.glyph === "\u{1F3A9}" ? HAT_POP[SEASON && SEASON.key] || "assets/gear/pilgrim-hat.webp" : PIC[p.glyph]) || "assets/ui/ck/lv-star.webp", R = comp && comp.img ? comp.img : (boss || "assets/ui/ck/lv-star.webp");
+  const pic = (src, emo) => '<img class="pe" src="' + esc(src) + '" alt="" onerror="this.onerror=null;this.src=\'assets/ui/ck/lv-star.webp\'">';
   el.innerHTML = '<i class="pburst" aria-hidden="true"></i>' + pic(L, p.glyph) + '<span class="ptx"><span class="pt">' + esc(p.text) + '</span><span class="ps">' + esc(p.sub) + "</span></span>" + pic(R, p.pet);
   document.body.appendChild(el);
   confetti();
