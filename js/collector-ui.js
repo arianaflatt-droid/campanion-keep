@@ -4,15 +4,16 @@ import {
   formIndex, formOf, statsOf, seenSet, rollRarity, doPull, arenaOpen, arenaOpenFor, lunchHour, hitGoalToday, LUNCH_ARENA, ARENA_HOURS, fighterFrom, teamSize, alive, resolve, resolveRound, moveOk, MOVES, hitDamage,
   birthdayLeft, pickleLeft, PICKLE_FAM, brewLegLeft, BREW_FAM, feastLegLeft, HARVEST_FAM, gingerLegLeft, GINGER_FAM, snowLegLeft, SNOW_FAM, candyLegLeft, CANDY_FAM, ghostEggLeft, GHOST_FAM, BOSS2_LIST, boss2EggLeft, vaultLegLeft, revengeLegLeft, heistLegLeft, goalLeft, nextGoal, rollRareUp, themeLeft, nextTheme, THEME_TYPES, THEME_EGG, WISH_FAM, spares, spareId, releaseXP, releaseProblem, isStarterFam, STARTERS, RARITY_COLOR, LEVEL_XP, MAX_LEVEL, PULL_XP, ODDS, isSparkle, sparkleImg, hasSparkleArt,
   EVENTS, eventOpen, eventWindow, eventStreak, hasEvent, eventUnlocked, azToday, rollTeacherRarity, teacherPull, TEACHER_ODDS, LIVE, staleBattle
-} from "./collect.js?v=20261201c";
-import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261201c";
+} from "./collect.js?v=20261201g";
+import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261201g";
 // every change to a battle is stamped with the time (upd), so a battle nobody has touched in a while can be ended
 let locking = null, leaving = null;   // battle id while "Lock in team" is saving
 const changeBattle = (id, fn) => changeBattleRaw(id, bt => { const n = fn(bt); if (n) n.upd = new Date().toISOString(); return n; });
 
-import { tradeCard } from "./trade-ui.js?v=20261201c";
-import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261201c";
-import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261201c";
+import { tradeCard } from "./trade-ui.js?v=20261201g";
+import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261201g";
+import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261201g";
+import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261201g";
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PER_PAGE = 20;
@@ -541,6 +542,7 @@ function resolveSoon(id) {
 }
 if (typeof window !== "undefined") setInterval(() => { try { if (ctx && battleOpen) { resolveSoon(battleOpen); const el = document.querySelector("[data-bwait]"); if (el) { const s = Math.round((Date.now() - Number(el.dataset.bwait)) / 1000); el.hidden = s < 45; } } } catch (e) {} }, 3000);
 
+const vsDone = {};
 function battleOverlay() {
   if (!battleOpen) return "";
   const bt = (ctx.battles || []).find(b => b.id === battleOpen);
@@ -553,7 +555,7 @@ function battleOverlay() {
     const ms = k === 0 ? 200 : behind > 4 ? 140 : nx.k === "hit" || nx.k === "faint" ? 600 : nx.k === "send" || nx.k === "win" ? 500 : 320;   // Nov 3: quicker
     replayTimer = setTimeout(() => { replayTimer = null; shown[bt.id] = (shown[bt.id] || 0) + 1; ctx.render(true); }, ms); }
   const caught = k >= logLen, v = viewState(bt, k);
-  let h = '<div class="battleover" style="background-image:url(assets/arena-bg.jpg)"><div class="bhead"><b>' + esc(meN) + "</b> vs <b>" + esc(thN) + '</b><button class="btn ghost small" data-cc="mute" aria-label="Sound">' + (muted() ? "\u{1F507}" : "\u{1F50A}") + '</button>' + (caught ? "" : '<button class="btn ghost small" data-cc="skipReplay" title="Skip to now">\u23E9 Skip</button>') + '<button class="btn ghost small" data-cc="leaveBattle">' + (LIVE.includes(bt.status) ? "\u{1F6AA} Leave (ends the battle)" : "Close") + "</button></div>";
+  let h = '<div class="battleover" style="background-image:url(' + BBG.arena + '),url(assets/arena-bg.jpg)"><div class="bhead"><b>' + esc(meN) + "</b> vs <b>" + esc(thN) + '</b><button class="btn ghost small" data-cc="mute" aria-label="Sound">' + (muted() ? "\u{1F507}" : "\u{1F50A}") + '</button>' + (caught ? "" : '<button class="btn ghost small" data-cc="skipReplay" title="Skip to now">\u23E9 Skip</button>') + '<button class="btn ghost small" data-cc="leaveBattle">' + (LIVE.includes(bt.status) ? "\u{1F6AA} Leave (ends the battle)" : "Close") + "</button></div>";
   if (bt.status === "declined") return h + '<div class="bpanel"><p>The challenge was declined.</p></div></div>';
   if (bt.status === "ended") return h + '<div class="bpanel"><h3>Battle ended</h3><p>' + (bt.endedBy === "teacher" ? "Ms. Ariana ended this battle." : bt.endedBy === "time" ? "Nobody moved for a while, so the battle ended." : esc(bt.endedBy === ctx.me.id ? "You" : bt.endedName || thN) + " left the battle.") +
     ' It doesn\u2019t count for anyone.</p><button class="btn big" data-cc="closeBattle">Close</button></div></div>';
@@ -581,16 +583,22 @@ function battleOverlay() {
     const cls = (anim && anim.s === x ? " attacking" : anim ? " hurt" : "") + (fresh && fresh.k === "send" && fresh.s === x ? " enter" : "") +
       (winner ? (winner === x ? " cheer" : " bow") : "");
     return '<div class="fside ' + side + cls + '">' + (f ? '<div class="fbar"><b>' + esc(f.name) + "</b> Lv " + f.lvl +
-      '<span class="hpt"><span style="width:' + Math.max(0, v[x].hp[i] / f.hp * 100) + '%"></span></span><small>' + v[x].hp[i] + " / " + f.hp + "</small></div>" +
+      hpFrame(v[x].hp[i], f.hp) + "</div>" +
       '<div class="mon" style="' + bob + '"><span class="flipper' + (((x === me) ? (f.face === "L") : (f.face !== "L")) ? " flip" : "") + '">' + img(f, "fimg" + (v[x].hp[i] <= 0 ? " ko" : ""), f.sparkle) + "</span></div>" : '<div class="fbar"><small>' + esc(x === me ? "Choose who goes first" : "Waiting…") + "</small></div>") +
       '<div class="balls">' + (bt.team[x] || []).map((t, j) => '<span class="' + (v[x].hp[j] <= 0 ? "ko" : "") + '"></span>').join("") + "</div></div>"; }).join("");
-  if (anim) {
-    const att = bt.team[anim.s][anim.ai], fromMine = anim.s === me, fx = TYPE_FX[att.type] || "\u{1F4AB}";
-    h += '<div class="bfx ' + (fromMine ? "up" : "down") + (anim.crit ? " crit" : "") + '"><span class="proj">' + fx + "</span><span class=\"proj p2\">" + fx + "</span><span class=\"proj p3\">" + fx + "</span>" +
-      '<span class="boom">' + fx + "</span>" +
-      '<span class="dnum' + (anim.crit ? " crit" : anim.weak ? " weak" : "") + '">' + (anim.miss ? "MISS!" : (anim.crit ? "CRIT! " : "") + "-" + anim.dmg + (anim.weak && !anim.crit ? "<small>super effective!</small>" : anim.guarded ? "<small>guarded</small>" : "")) + "</span></div>";
-  }
-  if (healFx || guardFx) { const e = healFx || guardFx; h += '<div class="bfx2 ' + (e.s === me ? "mine" : "theirs") + '"><span>' + (healFx ? "\u{1F49A} +" + healFx.amt : "\u{1F6E1}\uFE0F") + "</span></div>"; }
+  // ✨ Dec 1: her battle art (bfx.js): the type effect flies over, bursts, crit / super effective / miss tags, faint puff, status pictures, special-move flash
+  { const P = { mine: { x: 24, y: 66 }, theirs: { x: 74, y: 26 } }, at = x => (x === me ? P.mine : P.theirs), other = x => (x === "A" ? "B" : "A");
+    let fxh = "";
+    if (anim) { const att = bt.team[anim.s][anim.ai], info = hitInfo(att, anim); fxh += (info.sp ? cutinFx(info.sp, att.img, info.name, 0) : "") + hitFx(anim, info.type, at(anim.s), at(other(anim.s)), info.sp ? 1000 : 0); }
+    if (fresh && fresh.k === "faint") fxh += faintFx(at(fresh.s), 0);
+    if (healFx) fxh += statusFx("heal", at(healFx.s), 0);
+    if (guardFx) fxh += statusFx("shield", at(guardFx.s), 0);
+    if (fresh && (fresh.k === "poison" || fresh.k === "daze")) fxh += statusFx(fresh.k === "poison" ? "poison" : "stun", at(other(fresh.s)), 0);
+    if (fresh && fresh.k === "psn") fxh += statusFx(fresh.burn ? "burn" : "poison", at(fresh.s), 0);
+    if (fresh && fresh.k === "ux") { if (fresh.sp) { const f = (bt.team[fresh.s] || [])[fresh.i] || {}; fxh += cutinFx("u", f.img, String(fresh.t || "").replace(/^.*ULTRA SPECIAL:\s*/, "").split("!")[0], 0); } else fxh += statusFx(statusOf(fresh.t), at(fresh.s), 0); }
+    // ⚔️ the VS intro the first time both leads are out
+    if (v.A.i != null && v.B.i != null && !(bt.log || []).slice(0, k).some(e => e.k === "hit") && !vsDone[bt.id] && bt.team.A && bt.team.B) { vsDone[bt.id] = 1; const a = bt.team[me][v[me].i], b = bt.team[them][v[them].i]; fxh += vsFx(a.img, a.name, b.img, b.name); }
+    if (fxh) h += '<div class="bxlayer">' + fxh + "</div>"; }
   if (winner) h += '<div class="confetti">' + Array.from({ length: 36 }, (_, n) => '<i style="left:' + ((n * 37) % 100) + "%;animation-delay:" + ((n * 97) % 1400) + "ms;background:" + ["#FFD34D", "#FF7AD9", "#7AE7FF", "#8BF08B", "#B08CFF"][n % 5] + '"></i>').join("") + "</div>";
   h += "</div>";
   h += '<div class="bline">' + (v.line || "&nbsp;") + "</div>";
@@ -600,7 +608,7 @@ function battleOverlay() {
       opts.map(o => '<button class="tpick" data-cc="lead" data-i="' + o.i + '">' + img(o.f, "", o.f.sparkle) + "<b>" + esc(o.f.name) + "</b><small>❤ " + o.f.cur + "/" + o.f.hp + "</small></button>").join("") + "</div></div>";
   } else if (caught && bt.status === "lead") h += '<div class="bpanel small"><p>Waiting for ' + esc(thN) + " to choose…</p></div>";
   if (caught && bt.status === "fight") h += movePanel(bt, me, them, thN);
-  if (caught && bt.status === "done") h += '<div class="bpanel"><h3>' + (bt.forfeit ? (bt.forfeit === me ? "You gave up this battle." : "\u{1F3F3}\uFE0F " + esc(thN) + " gave up.") + '</h3><p class="small" style="margin:-4px 0 10px;color:#CFC3E6;">Battles that end with Give up don\u2019t count toward badges.</p><h3 style="display:none">' : bt.winner === me ? "\u{1F3C6} You win!" : "Good battle!") + '</h3><button class="btn big" data-cc="closeBattle">Close</button></div>';
+  if (caught && bt.status === "done") h += '<div class="bpanel">' + (bt.forfeit ? "" : crest(bt.winner === me)) + '<h3>' + (bt.forfeit ? (bt.forfeit === me ? "You gave up this battle." : "\u{1F3F3}\uFE0F " + esc(thN) + " gave up.") + '</h3><p class="small" style="margin:-4px 0 10px;color:#CFC3E6;">Battles that end with Give up don\u2019t count toward badges.</p><h3 style="display:none">' : bt.winner === me ? "\u{1F3C6} You win!" : "Good battle!") + '</h3><button class="btn big" data-cc="closeBattle">Close</button></div>';
   return h + "</div>";
 }
 

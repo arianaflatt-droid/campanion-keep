@@ -7,8 +7,8 @@
    Data: the console reads the shared Google Sheet (gviz CSV, public link) and saves only the daily numbers on the class doc:
    cls.wcup = { at, d: { "2026-12-01": { Kennedy: [roster, fullAMPM, at120, schoolXP, weekendXP] } } }  (one write when they change).
    Everything else (scores, seeds, bracket, champion) is worked out on each screen from those numbers. */
-import { esc } from "./game.js?v=20261201c";
-import { azToday } from "./collect.js?v=20261201c";
+import { esc } from "./game.js?v=20261201g";
+import { azToday } from "./collect.js?v=20261201g";
 
 export const WC_SHEET = "1Nm8huiKnOxO85wgn6qhlim0jEWX6k_n3FqSMMVVEkaE";
 export const WC_CLASSES = ["Kennedy", "Kameryn", "Ariana", "Kristen", "Hasina", "Katy", "Erica", "Paola"];
@@ -163,7 +163,7 @@ function bigMatch(m, title, screen) {
   const w = winnerOf(m);
   return '<div class="wcbox' + (m.ready ? " done" : "") + '">' + head + '<div class="wcteams n' + list.length + '">' + list.map((c, i) => {
       const x = m.ready ? m.S.find(y => y.c === c) : null;
-      return (i ? '<div class="wcvsx">VS</div>' : "") + '<div class="wcteam' + (c === WC_ME ? " me" : "") + (m.ready && c === w ? " win" : "") + '">' + (m.ready && c === w ? '<span class="wccrown">\u{1F451}</span>' : "") +
+      return (i ? '<div class="wcvsx">' + pic("wc-vs", "VS", "", "wcvsimg") + "</div>" : "") + '<div class="wcteam' + (c === WC_ME ? " me" : "") + (m.ready && c === w ? " win" : "") + '">' + (m.ready && c === w ? '<span class="wccrown">\u{1F451}</span>' : "") +
         "<b>" + esc(c) + "</b>" + (m.ready ? '<div class="wcpts"><span>' + (+m.pts[c].toFixed(1)) + "</span><small>points</small></div>" + CATS.map(([k, , f]) => { const mxv = Math.max(1, ...list.map(cc => { const y = m.S.find(z => z.c === cc); return y ? Number(y.s[k]) || 0 : 0; })), pc = k === "xp" ? (Number(x.s.xp) || 0) / mxv * 100 : Math.min(100, Number(x.s[k]) || 0);
           return '<div class="wccat' + (m.cat[c][k] >= 2 ? " top" : "") + '"><i class="wcfill" style="width:' + pc.toFixed(1) + '%"></i>' + pic(CATIC[k][0], "", CATIC[k][1], "wcic") + '<em class="wccl">' + CATIC[k][2] + "</em><span>" + f(x.s) + "</span></div>"; }).join("") : "") + "</div>"; }).join("") + "</div>" +
     (m.ready ? "" : '<p class="wchint">❄️ The score comes in tomorrow morning.</p>') + "</div>";
@@ -186,7 +186,7 @@ export function wcPage(cls, students, opt) {
     '<div class="wcjp">' + pic(cheer ? "jp-announcer-cheer" : "jp-announcer", "Commander JP", "assets/planet/dome/" + (cheer ? "jp-cheer" : "jp-battle") + ".webp", "wcjpimg") +
     '<div class="wcbubble"><small>\u{1F399}️ COMMANDER JP</small>' + say.map((t, i) => "<p" + (i ? "" : ' class="lead"') + ">" + t + "</p>").join("") + "</div></div>";
   if (st.champ) h += '<div class="wcpodium"><div class="p2">' + pic("wc-medal-2", "", "\u{1F948}", "wcmedal") + "<b>" + esc(st.second || "") + '</b></div><div class="p1">' + pic("wc-medal-1", "", "\u{1F947}", "wcmedal") + "<b>" + esc(st.champ) + '</b></div><div class="p3">' + pic("wc-medal-3", "", "\u{1F949}", "wcmedal") + "<b>" + esc(st.third || "") + "</b></div></div>";
-  if (today && !st.champ) h += bigMatch(today, "\u{1F3D2} TODAY’S MATCH", opt.screen) +
+  if (today && !st.champ) h += bigMatch(today, pic("wc-ic-match", "", "\u{1F3D2}", "wcic wch2ic") + " TODAY’S MATCH", opt.screen) +
     (di >= 0 ? '<div class="wclive"><b>' + pic("ic-120", "", "⭐", "wcic") + " Today so far: " + hit + " of " + kids.length + " in Ariana’s class at " + goal + ' XP</b><span><i style="width:' + (kids.length ? hit / kids.length * 100 : 0).toFixed(1) + '%"></i></span></div>' : "");
   if (last) h += bigMatch(last, winnerOf(last) === WC_ME ? "\u{1F389} ARIANA WON THE LAST MATCH!" : "LAST MATCH", opt.screen);
   if (st.seeds) h += '<div class="wcbox"><div class="wch2">\u{1F5FA}️ ARIANA’S ROAD TO THE CUP<small>first loss = comeback bracket · second loss = out</small></div>' + pathHTML(st) +

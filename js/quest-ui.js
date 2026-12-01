@@ -1,8 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261201c";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261201c";
+import { esc } from "./game.js?v=20261201g";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261201g";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261201g";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261201c";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261201g";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -109,7 +110,7 @@ function makeBattle() {
   gd.dmg = Math.max(2, Math.round(weakest * 0.035 * (50 + Math.min(...team.map(f => f.df))) / 50));   // its hits only tickle (even super effective ones)
   gd.dodge = 0; gd.poison = 0; gd.daze = 0; gd.alt = null;
   qb.bt = { a: { id: "me", name: s.name }, b: { id: "g", name: gd.name }, team: { A: team, B: [gd] }, active: { A: 0, B: 0 }, moves: { A: null, B: null }, log: [], status: "fight", turn: "A", round: 0 };
-  qb.phase = "fight"; qb.lines = ["✨ The Guardian’s Blessing powers up your team!", esc(gd.name) + " appears!"];
+  qb.vs = 1; qb.phase = "fight"; qb.lines = ["✨ The Guardian’s Blessing powers up your team!", esc(gd.name) + " appears!"];
 }
 let qbStudent = null;
 function aiMove() { const r = Math.random(); return r < 0.7 ? { m: "attack" } : r < 0.85 ? { m: "power" } : { m: "guard" }; }
@@ -117,6 +118,7 @@ function playRound(mv) {
   const bt = qb.bt, before = bt.log.length;
   bt.moves = { A: mv, B: aiMove() };
   resolveRound(bt);
+  qb.fx = bt.log.slice(before);
   // the blessing never lets the student lose: bring out the next creature, or revive the team
   if (bt.active.A == null) {
     const next = bt.team.A.findIndex(f => f.cur > 0);
@@ -143,12 +145,12 @@ function lineOf(e) {
   return "";
 }
 const pic = f => '<img src="' + esc(f.img) + '" alt="">';
-const bar = f => '<span class="qhp"><span style="width:' + Math.max(0, f.cur / f.hp * 100) + '%"></span></span><small>' + Math.max(0, f.cur) + " / " + f.hp + "</small>";
+const bar = f => hpFrame(f.cur, f.hp);
 export function questOverlay(s) {
   if (!qb) return "";
   qbStudent = s;
   const G = GRADES[qb.g], gc = formOf(qb.fam, 1);
-  let h = '<div class="qbover" style="background-image:url(' + battleArt(qb.g) + ')"><div class="qbtop"><b>' + esc(G.name) + " · " + esc(G.area) + "</b> — " + esc(SUBJ[qb.k].n) + " test" +
+  let h = '<div class="qbover" style="background-image:url(' + battleArt(qb.g) + '),url(' + BBG.quest + ')"><div class="qbtop"><b>' + esc(G.name) + " · " + esc(G.area) + "</b> — " + esc(SUBJ[qb.k].n) + " test" +
     (qb.phase !== "won" ? '<button class="btn ghost small" data-qact="quit">Leave</button>' : "") + "</div>";
   if (qb.phase === "pick") {
     h += '<div class="qbpanel"><h3>Pick up to 3 creatures to battle <span style="color:' + RARITY_COLOR.Legendary + '">' + esc(gc.name) + "</span></h3>" +
@@ -159,11 +161,14 @@ export function questOverlay(s) {
   }
   const bt = qb.bt, me = bt.team.A[bt.active.A] || bt.team.A[0], gd = bt.team.B[0];
   h += '<div class="qbfield"><div class="qbside them">' + '<div class="qbbar"><b>' + esc(gd.name) + "</b> Lv " + gd.lvl + bar(gd) + "</div>" + pic(gd) + "</div>" +
-    '<div class="qbside mine">' + pic(me) + '<div class="qbbar"><b>' + esc(me.name) + "</b> ✨ blessed" + bar(me) + "</div></div></div>" +
+    '<div class="qbside mine">' + pic(me) + '<div class="qbbar"><b>' + esc(me.name) + "</b> ✨ blessed" + bar(me) + "</div></div>" +
+    (qb.vs ? vsFx(me.img, me.name, gd.img, gd.name) : "") + "</div>" +
     '<div class="qbpanel small"><p>' + (qb.lines.join("<br>") || "&nbsp;") + "</p></div>";
+  if (qb.fx) { const evs = qb.fx, bt2 = bt; setTimeout(() => { const r = document.querySelector(".qbover"); if (r) placeFx(r.querySelector(".qbfield"), r.querySelector(".qbside.mine img"), r.querySelector(".qbside.them img"), pos => roundFx(bt2, evs, pos)); }, 0); }
+  qb.fx = null; qb.vs = 0;
   if (qb.phase === "won") {
     const n = qb.n, w = weapon(weaponId(qb.g, n - 1));
-    h += '<div class="qbpanel win"><h3>\u{1F3C6} You beat ' + esc(gd.name) + "!</h3>" +
+    h += '<div class="qbpanel win">' + crest(true) + '<h3>\u{1F3C6} You beat ' + esc(gd.name) + "!</h3>" +
       '<div class="qrewards"><span>\u{1F95A}<b>Legendary egg</b></span><span>⭐<b>+' + QUEST_XP[n - 1] + " XP</b></span><span>\u{1F6CB}️<b>+" + QUEST_CP[n - 1] + ' Comfort Points</b></span><span><img src="' + esc(w.img) + '" alt=""><b>' + esc(w.name) + "</b></span></div>" +
       (qb.saved ? '<button class="btn big" data-qact="done">Yay! \u{1F389}</button>' : '<p class="muted">Saving your rewards…</p>') + "</div>";
   } else {

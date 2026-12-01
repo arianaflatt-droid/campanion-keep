@@ -10,10 +10,10 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261201c";
-import { azToday } from "./collect.js?v=20261201c";
-import { subFor } from "./teams.js?v=20261201c";
-import { adventEarned } from "./advent.js?v=20261201c";
+import { esc, SEASON, companionOf } from "./game.js?v=20261201g";
+import { azToday } from "./collect.js?v=20261201g";
+import { subFor } from "./teams.js?v=20261201g";
+import { adventEarned } from "./advent.js?v=20261201g";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -402,19 +402,25 @@ export function gsScreen(cls, students) {
   const look = (cls && cls.gshow && cls.gshow.look) === "pile" ? "pile" : "cane";   // 🍬 candy-cane tube (default) or 🎁 pile of presents
   // 🎁 the tube fills with a pile of presents (4 kinds, assets/gshow/p-1..4.webp; stand-in: the present icon in 4 colors)
   const stack = Array.from({ length: 30 }, (_, i) => '<img class="gsmp gsmp' + (i % 4 + 1) + '" src="' + G + "p-" + (i % 4 + 1) + '.webp" alt="" onerror="this.onerror=null;this.src=\'assets/xmas/ic-present.webp\';this.classList.add(\'fb\')" style="--r:' + ((i * 37) % 24 - 12) + 'deg">').join("");
-  const bar = '<div class="gsmbar"><span><i style="height:' + Math.max(pct, 3).toFixed(1) + '%">' + (look === "pile" ? '<b class="gsmstack">' + stack + "</b>" : "") + "<em>" + pic("assets/xmas/ic-present.webp", "assets/xmas/ic-present.webp", "") + "</em></i>" + marks + '<b class="gsmpct">' + Math.floor(pct) + "%</b></span></div>";
+  // 🍬 Dec 1: her candy-cane tube picture (meter-frame.webp); the fill sits inside its glass window, the milestones line up with the window
+  const bar = '<div class="gsmbar art"><span><b class="gsmwin"><i style="height:' + Math.max(pct, 3).toFixed(1) + '%">' + (look === "pile" ? '<b class="gsmstack">' + stack + "</b>" : "") + "</i></b>" +
+    '<b class="gsmmks">' + marks + '</b><b class="gsmpct">' + Math.floor(pct) + "%</b></span></div>";
   const medal = i => i < 3 ? '<img class="gsmmed" src="assets/wcup/wc-medal-' + (i + 1) + '.webp" alt="" onerror="this.replaceWith(\'' + ["\u{1F947}", "\u{1F948}", "\u{1F949}"][i] + '\')">' : '<b class="gsmrk">' + (i + 1) + "</b>";
   const face = s => { const k = companionOf(s) || {}; return k.img ? '<img class="gsmpet" src="' + esc(k.img) + '" alt="" onerror="this.remove()">' : '<span class="gsmpet">' + (k.glyph || "") + "</span>"; };
   const most = top.length ? Number(top[0].r.pr) || 1 : 1;
   return '<div class="gsmeter ' + look + '" style="background-image:linear-gradient(180deg,rgba(8,30,52,.15),rgba(8,24,40,.78)),url(' + BG + "),url(" + BG_FB + ')"><div class="gsmsnow"></div>' +
     '<div class="gsmgrid"><div class="gsmside">' + bar + '<div class="gsmtree">' + pic(G + "meter-tree-" + stage + ".webp", "", "gsmtreeimg") + '<span class="gsmtreefb" style="--thaw:' + (pct / 100).toFixed(2) + '">\u{1F384}</span></div></div>' +
     '<div class="gsmmain"><div class="gsmhero"><div class="gsmmid"><div class="gsmplaque"><small>GRINCH-A-DUCK SHOWDOWN</small><h1>Present Meter</h1></div>' +
-    '<div class="gsmnum"><b>' + c.total.toLocaleString() + "</b><span>of " + c.goal.toLocaleString() + " presents rescued</span></div></div>" +
+    '<div class="gsmnum"><div class="gsmtag"><img src="' + G + 'p-1.webp" alt="" onerror="this.remove()"><b>' + c.total.toLocaleString() + "</b></div><span>of <b>" + c.goal.toLocaleString() + "</b> presents rescued</span>" +
+    '<em class="gsmtogo">' + (c.done ? "\u{1F389} GOAL REACHED!" : "\u{1F381} " + Math.max(0, c.goal - c.total).toLocaleString() + " more to go!") + "</em></div></div>" +
     '<div class="gsmgd"><div class="gsmbubble">“' + esc(say) + "”</div>" + gd + "</div></div>" +
-    '<p class="gsmgoal">' + (c.done ? "\u{1F389} WE DID IT! The class beat the Grinch-a-Duck! A holiday outfit is coming for our class Duck!" : "\u{1F3AF} At " + c.goal.toLocaleString() + " presents: a holiday outfit for our class Duck + Reindeer Antlers, Hot Cocoa and the Grinch-a-Duck sidekick!") + "</p>" +
-    '<div class="gsmcols"><div class="gsmbox"><h3>Top present finders</h3>' + (top.length ? '<ol class="gsmlist">' + top.map((x, i) => "<li>" + medal(i) + face(x.s) + "<b>" + esc(x.s.name) + '</b><span class="gsmmini"><i style="width:' + ((Number(x.r.pr) || 0) / most * 100).toFixed(0) + '%"></i></span><em>' + (Number(x.r.pr) || 0) + "</em></li>").join("") + "</ol>" : '<p class="gsmempty">No presents rescued yet. Be the first!</p>') + "</div>" +
-    '<div class="gsmbox"><h3>Beat their Grinch-a-Duck <small>' + beat.length + " of " + kids.length + "</small></h3>" + ('<div class="gsmwall">' + beat.map(s => '<span class="w on">' + face(s) + "<b>" + esc(s.name) + "</b></span>").join("") +
-      Array.from({ length: Math.max(0, kids.length - beat.length) }, () => '<span class="w"><i>\u2744\uFE0F</i><b>?</b></span>').join("") + "</div>" + (beat.length ? "" : '<p class="gsmempty">Who will be first?</p>')) + "</div></div>" +
+    '<div class="gsmgoal2"><b>' + (c.done ? "\u{1F389} WE DID IT! The class unlocked:" : "\u{1F3AF} At " + c.goal.toLocaleString() + " presents the class unlocks:") + "</b>" +
+    [[G + "ms-outfit.webp", "Holiday outfit for our Duck"], ["assets/gear/reindeer-antlers.webp", "Reindeer Antlers"], ["assets/gear/hot-cocoa.webp", "Hot Cocoa"], ["assets/jingle/grinchaduck-sidekick.webp", "Grinch-a-Duck sidekick"]]
+      .map(([src, n]) => '<span' + (c.done ? ' class="on"' : "") + '><img src="' + src + '" alt="" onerror="this.remove()"><small>' + n + "</small></span>").join("") + "</div>" +
+    '<div class="gsmcols"><div class="gsmbox"><h3>Top present finders</h3>' + '<ol class="gsmlist">' + top.map((x, i) => "<li>" + medal(i) + face(x.s) + "<b>" + esc(x.s.name) + '</b><span class="tube gstube"><span class="tfill" style="width:' + Math.max(4, (Number(x.r.pr) || 0) / most * 100).toFixed(0) + '%"><i class="tshine"></i></span></span><em>' + (Number(x.r.pr) || 0) + "</em></li>").join("") +
+      Array.from({ length: Math.max(0, 5 - top.length) }, (_, j) => '<li class="open">' + medal(top.length + j) + '<span class="gsmpet">\u{1F381}</span><b>Could be YOU!</b><span class="gsmmini"></span><em>\u2014</em></li>').join("") + "</ol>" + "</div>" +
+    '<div class="gsmbox"><h3>Beat their Grinch-a-Duck <small>' + beat.length + " of " + kids.length + "</small></h3>" + ('<p class="gsmwallnote">' + (beat.length ? "\u2B50 " + beat.length + " beaten \u00b7 " + Math.max(0, kids.length - beat.length) + " frozen presents still waiting!" : "\u2744\uFE0F Every frozen present is a classmate still battling. Who will be first?") + "</p>" + '<div class="gsmwall">' + beat.map(s => '<span class="w on">' + face(s) + "<b>" + esc(s.name) + "</b></span>").join("") +
+      Array.from({ length: Math.max(0, kids.length - beat.length) }, (_, j) => '<span class="w"><img src="' + G + "p-" + (j % 3 + 1) + '.webp" alt="" onerror="this.remove()"></span>').join("") + "</div>") + "</div></div>" +
     '<p class="gsmfoot">\u26A1 Full days (120 XP + 3 rings): 1 round per 30 XP \u00b7 \u{1F381} 1 present for every 250 damage</p></div></div></div>';
 }
 export const GS_OUTFIT = "\u{1F986} Holiday outfit for our class Duck";

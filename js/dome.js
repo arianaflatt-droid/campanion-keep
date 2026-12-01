@@ -11,11 +11,12 @@
      the Hall of Fame + the Announcements. Dome battles vs her count toward the teacher badges.
    Saved on the student (one save when a battle ends): dome = { b, s:{n:1|2}, t:{wk:used}, w, ws, best, em:{}, ab, aw:[wks], as, asb, av, aWins }
    and the rewards in the same write (planet.dust, doorEggs, eggBoost, legendaryPulls, outfits, roomOwned, coll + collTouch). */
-import { esc, weekKey } from "./game.js?v=20261201c";
-import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261201c";
-import { CREATURES } from "./creatures.js?v=20261201c";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261201c";
-import { domeVaultLeft } from "./teachbattle.js?v=20261201c";
+import { esc, weekKey } from "./game.js?v=20261201g";
+import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261201g";
+import { CREATURES } from "./creatures.js?v=20261201g";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261201g";
+import { domeVaultLeft } from "./teachbattle.js?v=20261201g";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261201g";
 
 const D = "assets/planet/dome/", BG = "assets/badges/";
 export const TICKET_XP = 30;
@@ -170,7 +171,7 @@ function start(kind, n, diff) {
 function fight() {
   const st = C.st, team = B.picks.map(f => fighterFrom(st, f)).filter(Boolean);
   B.bt = { a: { id: "me" }, b: { id: "cpu" }, team: { A: team, B: B.foe.team }, active: { A: 0, B: 0 }, moves: { A: null, B: null }, log: [], status: "fight", turn: "A", round: 0 };
-  B.phase = "fight"; B.lines = ["Go, <b>" + esc(team[0].name) + "</b>!", esc(B.foe.name) + " sends out <b>" + esc(B.foe.team[0].name) + "</b>!"];
+  B.vs = 1; B.phase = "fight"; B.lines = ["Go, <b>" + esc(team[0].name) + "</b>!", esc(B.foe.name) + " sends out <b>" + esc(B.foe.team[0].name) + "</b>!"];
   draw();
 }
 function aiMove(f, me) {
@@ -184,6 +185,7 @@ function round(mv) {
   const bt = B.bt, before = bt.log.length, foe = bt.team.B[bt.active.B];
   bt.moves = { A: mv, B: aiMove(foe, bt.team.A[bt.active.A]) };
   resolveRound(bt);
+  B.fx = bt.log.slice(before);   // ✨ the round's effects play on the next draw
   B.lines = bt.log.slice(before).map(lineOf).filter(Boolean);
   if (bt.status === "done") return end(bt.winner === "A");
   if (bt.active.B == null) { const f = next("B"); if (f) B.lines.push(esc(B.foe.name) + " sends out <b>" + esc(f.name) + "</b>!"); }
@@ -254,12 +256,12 @@ function save() {
 }
 
 /* ---------- drawing the battle layer ---------- */
-const hp = (f, mine) => tube(Math.max(0, f.cur / f.hp * 100), (mine ? "s-sc" : "s-l") + " dmthp", Math.max(0, f.cur) + " / " + f.hp + " HP", mine ? "sc" : "l");
+const hp = (f, mine) => hpFrame(f.cur, f.hp);   // ❤️ Dec 1: her framed HP bar
 const dots = (team, act) => '<span class="dmdots">' + team.map((f, i) => '<i class="' + (f.cur > 0 ? (i === act ? "on" : "") : "out") + '"></i>').join("") + "</span>";
 function draw() {
   if (!B) return;
   const el = layer(), st = C.st, foe = B.foe;
-  let h = '<div class="dmover" style="background-image:url(' + D + 'dome-arena.webp)"><div class="dmtop"><b>' + (B.kind === "ar" ? ic("ariana") + " Final boss" : B.kind === "endless" ? ic("endless") + " Endless · wave " + B.wave : "\u{1F3C6} Trainer " + B.n + (B.diff !== "n" ? " · " + (B.diff === "h" ? "Hard" : "Expert") : "")) + "</b>" +
+  let h = '<div class="dmover" style="background-image:url(' + BBG.dome + '),url(' + D + 'dome-arena.webp)"><div class="dmtop"><b>' + (B.kind === "ar" ? ic("ariana") + " Final boss" : B.kind === "endless" ? ic("endless") + " Endless · wave " + B.wave : "\u{1F3C6} Trainer " + B.n + (B.diff !== "n" ? " · " + (B.diff === "h" ? "Hard" : "Expert") : "")) + "</b>" +
     (B.phase === "pick" || B.phase === "fight" || B.phase === "wave" ? '<button class="btn ghost small" data-dm="quit">' + (B.phase === "pick" ? "Back" : "Give up") + "</button>" : "") + "</div>";
   h += '<img class="dmfoe' + (B.phase === "won" ? " sad" : "") + '" src="' + (B.phase === "lost" ? foe.win || foe.img : foe.img) + '" alt="">';
   if (B.phase === "pick") {
@@ -273,7 +275,9 @@ function draw() {
   const bt = B.bt, me = bt.team.A[bt.active.A] || bt.team.A.find(f => f.cur > 0) || bt.team.A[0], them = bt.team.B.find(f => f.cur > 0 && f === bt.team.B[bt.active.B]) || bt.team.B.find(f => f.cur > 0) || (B.lastB != null ? bt.team.B[B.lastB] : null) || bt.team.B[bt.active.B] || bt.team.B[0];
   if (them && them.cur > 0) B.lastB = bt.team.B.indexOf(them);   // after a win, keep showing the one that just fainted
   h += '<div class="dmfield"><div class="dmside them"><div class="dmbar"><b>' + esc(them.name) + "</b> Lv " + them.lvl + dots(bt.team.B, bt.active.B) + hp(them) + '</div><img class="dmmon" src="' + them.img + '" alt=""></div>' +
-    '<div class="dmside mine"><img class="dmmon me" src="' + me.img + '" alt=""><div class="dmbar"><b>' + esc(me.name) + "</b> Lv " + me.lvl + dots(bt.team.A, bt.active.A) + hp(me, true) + "</div></div></div>";
+    '<div class="dmside mine"><img class="dmmon me" src="' + me.img + '" alt=""><div class="dmbar"><b>' + esc(me.name) + "</b> Lv " + me.lvl + dots(bt.team.A, bt.active.A) + hp(me, true) + "</div></div>" +
+    (B.vs ? vsFx(me.img, me.name, them.img, them.name) : "") + "</div>";
+  const fxNow = B.fx; B.fx = null; B.vs = 0;
   h += '<div class="dmpanel"><p class="dmlog">' + (B.lines.join("<br>") || "&nbsp;") + "</p>";
   if (B.phase === "fight") {
     const btn = (m, label, sub, ok) => '<button class="mvbtn mv-' + m + '" data-dm="mv:' + m + '"' + (ok ? "" : " disabled") + ">" + ic(MVIC[m]) + " <b>" + label + "</b><small>" + sub + "</small></button>";
@@ -285,11 +289,12 @@ function draw() {
     h += '<button class="btn gold big" data-dm="wave">' + ic("endless") + ' Next wave!</button><button class="btn ghost" data-dm="stop">Stop here (save wave ' + B.wave + ")</button>";
   } else {
     const win = B.phase === "won" || (B.kind === "endless" && B.waves > 0);
-    h += '<div class="dmresult ' + (B.phase === "won" ? "win" : "lose") + '"><h2>' + (B.phase === "won" ? ic("ladder", "big") + " You won!" : B.kind === "endless" ? ic("endless") + " Run over: " + B.waves + " wave" + (B.waves === 1 ? "" : "s") + "!" : "So close!") + "</h2>" +
+    h += '<div class="dmresult ' + (B.phase === "won" ? "win" : "lose") + '">' + crest(B.phase === "won" || (B.kind === "endless" && B.waves > 0)) + '<h2>' + (B.phase === "won" ? ic("ladder", "big") + " You won!" : B.kind === "endless" ? ic("endless") + " Run over: " + B.waves + " wave" + (B.waves === 1 ? "" : "s") + "!" : "So close!") + "</h2>" +
       "<p>" + esc(B.phase === "won" ? foe.lose || "Great battle!" : B.kind === "endless" ? "Great run! Level up your team and try again." : "Level up your creatures, try a different team, and come back with another ticket!") + "</p>" +
       (B.won2 ? (B.won2.length ? '<div class="dmwon">' + B.won2.map(x => "<span>" + x + "</span>").join("") + "</div>" : "") + '<button class="btn gold big" data-dm="done">' + (win ? "Yay!" : "OK") + "</button>" : '<p class="small muted">Saving…</p>') + "</div>";
   }
   el.innerHTML = h + "</div></div>";
+  if (fxNow) placeFx(el.querySelector(".dmfield"), el.querySelector(".dmmon.me"), el.querySelector(".dmside.them .dmmon"), pos => roundFx(bt, fxNow, pos));
 }
 
 /* ---------- clicks ---------- */
