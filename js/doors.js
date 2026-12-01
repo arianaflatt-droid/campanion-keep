@@ -1,4 +1,4 @@
-/* ---------- Daily Doors (Haunted Doors / Harvest Doors / Advent Calendar) ----------
+/* ---------- Daily Doors (Haunted Doors / Harvest Doors / Workshop Doors) ----------
    A side quest during an event. Every day the same list of doors (tasks) shows up; the teacher can change
    the list, or set a different list for one day. A student taps "I did it!" -> the teacher approves ->
    a present appears on the student's screen and they open it for a reward.
@@ -8,9 +8,9 @@
    Saved on the student: doors = { "YYYY-MM-DD": { "0": { st: "wait"|"ok"|"no"|"open", at, r }, g: { st: "open", r } } }
    plus lastDoor = "YYYY-MM-DD/<door>" (which door the last save touched; the save rules check it).
    Class: doorsOn (on/off), doorList (default list), doorDays = { "YYYY-MM-DD": [..] } (one-day lists). */
-import { azToday } from "./collect.js?v=20261201g";
-import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal } from "./game.js?v=20261201g";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261201g";
+import { azToday } from "./collect.js?v=20261201h";
+import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal } from "./game.js?v=20261201h";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261201h";
 
 // A door that starts with "!" is always open (not locked behind the first doors). The "!" isn't shown.
 export const DOOR_DEFAULT = [
@@ -46,7 +46,7 @@ export const doorText = (task, st, cls) => {
   if (cls && st) t = t.replace(/\b(\d+)\s+(Math|Reading|Language)\s+XP\b/gi, (all, n, w) => { const k = { math: "m", reading: "r", language: "l" }[w.toLowerCase()], to = subFor(cls, st, k); return to !== k ? n + " " + SUB_NAMES[to] + " XP" : all; });
   return t;
 };
-export const DOOR_NAMES = { haunt: "Haunted Doors", gobble: "Harvest Doors", jingle: "Advent Calendar", frost: "Frozen Doors", heart: "Mailbox Doors", lucky: "Rainbow Doors" };
+export const DOOR_NAMES = { haunt: "Haunted Doors", gobble: "Harvest Doors", jingle: "Workshop Doors", frost: "Frozen Doors", heart: "Mailbox Doors", lucky: "Rainbow Doors" };
 export const DOOR_ICON = { haunt: "\u{1F6AA}", gobble: "\u{1F6AA}", jingle: "\u{1F4C5}", frost: "\u{1F6AA}", heart: "\u{1F4EC}", lucky: "\u{1F308}" };
 export const DOOR_ART = { haunt: "assets/doors/door-haunt.webp", gobble: "assets/doors/door-gobble.webp", jingle: "assets/doors/door-jingle.webp", frost: "assets/doors/door-frost.webp", heart: "assets/doors/door-heart.webp", lucky: "assets/doors/door-lucky.webp" };
 export const doorName = () => DOOR_NAMES[SEASON.key] || "Daily Doors";

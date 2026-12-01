@@ -10,10 +10,10 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261201g";
-import { azToday } from "./collect.js?v=20261201g";
-import { subFor } from "./teams.js?v=20261201g";
-import { adventEarned } from "./advent.js?v=20261201g";
+import { esc, SEASON, companionOf } from "./game.js?v=20261201h";
+import { azToday } from "./collect.js?v=20261201h";
+import { subFor } from "./teams.js?v=20261201h";
+import { adventEarned } from "./advent.js?v=20261201h";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -81,10 +81,20 @@ export function gshowCard(st, cls, students) {
   if (!gsOn(cls) || !st) return "";
   const k = gsStock(st, cls), r = gsOf(st, cls), left = GS_HP - done0(r);
   if (!gsStarted(cls)) return '<div class="card rvcard gscard"><img class="rvcard-tk" src="' + A + 'gd-angry.webp" alt=""><div class="rvcard-txt"><h3>\u{1F384} Grinch-a-Duck Showdown!</h3><p>The Grinch-a-Duck strikes on <b>' + dayLabel(win(cls).from) + "</b>! Get ready…</p></div></div>";
-  return '<div class="card rvcard gscard"><img class="rvcard-tk" src="' + A + (r.beat ? "gd-base.webp" : "gd-angry.webp") + '" alt=""><div class="rvcard-txt"><h3>\u{1F384} Grinch-a-Duck Showdown!</h3>' +
-    "<p><b>⚡ " + k.energy + "</b> energy · " + (r.beat ? "\u{1F3C6} You beat him! Now rescue presents for the class." : "Your Grinch-a-Duck has <b>" + left.toLocaleString() + "</b> HP left") + " · \u{1F381} you rescued <b>" + (Number(r.pr) || 0) + "</b></p>" +
-    classBar(cls, students, st) +
-    (gsEnded(cls) ? '<p class="small">The Showdown is over. Thank you for every present you saved!</p>' : '<p class="small">Full days (120 XP + all 3 rings) give rounds: 30 XP = 1 ⚡. The rings give power-ups too!</p><button class="btn gold" data-gs="open">\u{1F384} ' + (r.beat ? "Rescue presents!" : "Battle the Grinch-a-Duck!") + "</button>") + "</div></div>";
+  // 🎄 Dec 1: the card matches the Showdown art (courtyard, the Grinch-a-Duck, presents, the Checklist's sparkly tube)
+  const c = gsClass(cls, students, st), pct = Math.min(100, c.total / c.goal * 100), hpPct = Math.max(0, left / GS_HP * 100);
+  const gd = r.beat ? G + "gd-defeated.webp" : left < GS_HP / 2 ? G + "gd-nervous.webp" : A + "gd-angry.webp";
+  const stat = (img, n, lab) => '<div class="gscstat"><img src="' + img + '" alt="" onerror="this.remove()"><b>' + n + "</b><small>" + lab + "</small></div>";
+  const ms = [25, 50, 75, 100].map(m => '<i class="' + (pct >= m ? "on" : "") + '" style="left:' + m + '%"><img src="' + (m === 100 ? G + "ms-outfit.webp" : G + "p-" + (m / 25) + ".webp") + '" alt="" onerror="this.remove()"></i>').join("");
+  return '<div class="card gscard2" style="background-image:linear-gradient(90deg,rgba(6,20,40,.25),rgba(6,16,30,.8) 42%),url(' + BG + "),url(" + BG_FB + ')">' +
+    '<div class="gsc-boss"><img src="' + gd + '" alt="" onerror="this.src=\'' + A + 'gd-angry.webp\'">' + (r.beat ? '<span class="gsc-won">\u{1F3C6} BEATEN!</span>' : '<span class="gsc-hp2"><span class="tube gstube"><span class="tfill" style="width:' + Math.max(2, hpPct).toFixed(1) + '%"><i class="tshine"></i></span><span class="tlabel">' + left.toLocaleString() + " HP</span></span></span>") + "</div>" +
+    '<div class="gsc-main"><div class="gsc-plaque"><small>JINGLE JAM · DEC 1–11</small><b>Grinch-a-Duck Showdown</b></div>' +
+    '<div class="gsc-stats">' + stat("assets/ui/ck/streak-flame.webp", k.energy, k.energy === 1 ? "round ready" : "rounds ready") + stat(G + "p-1.webp", Number(r.pr) || 0, "presents you rescued") + stat(G + "p-3.webp", c.beat + " / " + c.n, "beat theirs") + "</div>" +
+    '<div class="gsc-class"><div class="gsc-ct"><b>\u{1F381} Class presents: ' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + "</b><small>" + (c.done ? "\u{1F389} WE DID IT! Holiday outfit for our class Duck!" : "Goal: a holiday outfit for our class Duck + Antlers, Hot Cocoa & the sidekick") + "</small></div>" +
+    '<div class="gsc-bar"><span class="tube gstube"><span class="tfill" style="width:' + Math.max(2, pct).toFixed(1) + '%"><i class="tshine"></i></span></span>' + ms + "</div></div>" +
+    (gsEnded(cls) ? '<p class="gsc-tip">The Showdown is over. Thank you for every present you saved!</p>' :
+      '<div class="gsc-go"><button class="gshgo' + (k.energy ? "" : " off") + '" data-gs="open"><span>' + (r.beat ? "\u{1F381} RESCUE PRESENTS!" : "⚔️ BATTLE!") + "</span><small>" + (k.energy ? "Tap to play" : "Open it to see your Grinch-a-Duck") + "</small></button>" +
+      '<p class="gsc-tip">\u{1F4C5} Full days (120 XP + all 3 rings) give rounds: every 30 XP = 1 ⚡. Rings give power-ups!</p></div>') + "</div></div>";
 }
 export function gshowTodo(st, cls) {
   if (!gsStarted(cls) || gsEnded(cls)) return null;

@@ -6846,3 +6846,60 @@ body.ck .minicard .mctxt .btn.ghost{ margin-top:6px; }
 body.ck .card.songreq input, body.ck .card.songreq select{ background:#FFF9EC; border-color:#C9A46A; }
 /* 📰 Dec 1: announcement notices (fashion theme, visitors) have no square box behind the torn paper */
 body.ck .card.spcard.sp-visit{ background:none !important; } body.ck .card.spcard.sp-visit::before{ inset:0; }
+
+/* 🎄 Dec 1: the Showdown card on the Jingle Jam tab, in the Showdown's own art */
+body.ck .card.gscard2{ position:relative; display:flex; gap:18px; align-items:center; padding:20px 22px !important; color:#fff; background-size:cover; background-position:center 30%;
+  border:24px solid transparent !important; border-image:url(../assets/keep/wood-sign.webp) 80 / 24px / 0 stretch !important; border-radius:0 !important; box-shadow:none !important; filter:drop-shadow(0 8px 10px rgba(0,0,0,.4)); }
+.gsc-boss{ flex:none; width:190px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.gsc-boss img{ width:180px; height:180px; object-fit:contain; filter:drop-shadow(0 10px 14px rgba(0,0,0,.6)); animation:gshfloat 2.6s ease-in-out infinite; }
+.gsc-hp{ position:relative; width:170px; height:26px; border-radius:14px; background:rgba(0,0,0,.5); border:3px solid #F3D27A; overflow:hidden; }
+.gsc-hp i{ position:absolute; inset:0 auto 0 0; background:linear-gradient(90deg,#3FBF5A,#9BE36B); } .gsc-hp b{ position:relative; display:block; text-align:center; font-size:14px; line-height:20px; text-shadow:0 1px 3px #000; }
+.gsc-won{ font-weight:900; color:#FFE08A; background:rgba(0,0,0,.45); border:3px solid #F3D27A; border-radius:14px; padding:2px 12px; }
+.gsc-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:10px; }
+.gsc-plaque{ align-self:flex-start; padding:6px 22px 8px; border-radius:16px; background:linear-gradient(180deg,#C8302F,#8E1A1C); border:3px solid #F3D27A; box-shadow:0 4px 0 #5a0f12, 0 8px 16px rgba(0,0,0,.35); }
+.gsc-plaque small{ display:block; font-weight:900; letter-spacing:.16em; color:#FFE7A3; font-size:11px; } .gsc-plaque b{ font:900 24px/1.1 "Bricolage Grotesque",Lora,serif; text-shadow:0 2px 0 #5a0f12; }
+.gsc-stats{ display:flex; gap:8px; flex-wrap:wrap; }
+.gscstat{ flex:1; min-width:110px; display:flex; align-items:center; gap:8px; background:rgba(10,30,55,.65); border:2px solid rgba(255,224,138,.7); border-radius:14px; padding:6px 10px; }
+.gscstat img{ width:38px; height:38px; object-fit:contain; } .gscstat b{ font-size:24px; color:#FFE08A; line-height:1; } .gscstat small{ font-size:12px; font-weight:700; line-height:1.15; }
+.gsc-class{ background:rgba(12,52,30,.82); border:3px solid #F3D27A; border-radius:16px; padding:8px 14px 12px; }
+.gsc-ct{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; align-items:baseline; } .gsc-ct b{ color:#FFE7A8; } .gsc-ct small{ font-size:12px; color:#DDF5DC; }
+.gsc-bar{ position:relative; margin:22px 18px 2px 4px; } .gsc-bar .tube{ margin:0; }
+.gsc-bar > i{ position:absolute; top:-26px; transform:translateX(-50%); } .gsc-bar > i:last-child{ transform:translateX(-80%); }
+.gsc-bar > i img{ width:34px; height:34px; object-fit:contain; filter:grayscale(.85) brightness(.85) drop-shadow(0 2px 3px rgba(0,0,0,.5)); } .gsc-bar > i.on img{ filter:drop-shadow(0 0 8px #FFE08A); }
+.gsc-go{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; } .gsc-go .gshgo{ width:auto; min-width:230px; padding:10px 26px; } .gsc-go .gshgo span{ font-size:24px; }
+.gsc-tip{ margin:0; flex:1; min-width:200px; font-size:13px; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+@media (max-width:640px){ body.ck .card.gscard2{ flex-direction:column; } .gsc-boss{ width:auto; } }
+/* 👑 Dec 1: on a VIP day the mood bubble stays centered above the companion (the VIP rule made it sit beside wide creatures) */
+body.ck .mypet.vip .stage > .moodbub.instage{ position:absolute; z-index:6; }
+
+.gscstat b{ white-space:nowrap; }
+/* 👑 Dec 1: the fashion winner on Announcements, on the same torn paper as the theme notice */
+body.ck .fswinnews{ display:flex; align-items:center; gap:18px; position:relative; }
+body.ck .fswinnews .fscv{ width:130px !important; flex:none; background:radial-gradient(circle,#FFF6D8,#FFD9EE 70%); border-radius:20px; box-shadow:0 0 0 4px #FFD34D, 0 0 18px rgba(255,211,77,.8); }
+body.ck .fswinnews small{ display:block; font-weight:800; letter-spacing:.06em; color:#B0347E !important; }
+body.ck .fswinnews b{ display:block; font:800 26px/1.1 Lora,Georgia,serif; color:#8E1A24 !important; } body.ck .fswinnews p{ color:#3A2410 !important; margin:4px 0 0; } body.ck .fswinnews p b{ display:inline; font:inherit; font-weight:800; }
+.fswcrown{ position:absolute; left:84px; top:8px; font-size:34px; z-index:2; transform:rotate(-12deg); }
+
+/* 🗺️ Dec 1: Grade Level Quest road: subject pictures (not emojis) on the map and chips */
+.qspot{ display:grid; place-items:center; } .qspot .qsic{ width:62%; height:62%; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.qspot .qok{ position:absolute; right:-6%; bottom:-6%; width:38%; height:38%; } .qspot i{ display:none; }
+.qchip{ display:inline-flex !important; align-items:center; gap:6px; } .qchip .qsic{ width:26px; height:26px; object-fit:contain; } .qchip .qcok{ width:20px; height:20px; }
+.qchip em{ font-style:normal; font-size:12px; font-weight:700; opacity:.75; }
+.qnext{ text-align:center; font-weight:700; margin:4px 0 14px; color:#FFF3D0; text-shadow:0 1px 3px #000; }
+.qp50{ background:rgba(232,169,28,.18); border:2px dashed #C9A46A; border-radius:10px; padding:6px 10px; margin:6px 0 !important; }
+/* 🎬 grade complete cutscene */
+.qcutover{ justify-content:center; background:rgba(10,6,24,.85) !important; }
+.qcut{ width:min(760px,96vw); border-radius:22px; overflow:hidden; border:5px solid #F3D27A; box-shadow:0 0 50px rgba(255,214,110,.6); background:#1a1030; animation:fsrin .7s cubic-bezier(.2,1.4,.4,1) both; }
+.qcutpic{ position:relative; aspect-ratio:16/8; background-size:cover; background-position:center; animation:gskb 6s ease-out both; }
+.qcutpic.in{ animation:qcutin 1.2s ease-out both; } @keyframes qcutin{ from{ filter:brightness(3) blur(6px); transform:scale(1.15); } to{ filter:none; transform:scale(1); } }
+.qcutburst{ position:absolute; inset:0; background:url(../assets/ui/popup/popup-burst.webp) center/70% no-repeat; animation:bpSpin 20s linear infinite; opacity:.8; mix-blend-mode:screen; }
+.qcutbox{ padding:16px 22px 22px; text-align:center; color:#fff; background:linear-gradient(180deg,#3B1677,#22104A); }
+.qcutbox small{ font-weight:900; letter-spacing:.14em; color:#FFE08A; } .qcutbox h2{ margin:4px 0; font:900 34px/1.1 "Bricolage Grotesque",Lora,serif; } .qcutbox p{ margin:4px 0 12px; }
+.qcutsubs{ display:flex; justify-content:center; gap:14px; margin:0 0 14px; } .qcutsubs .qsic{ width:56px; height:56px; animation:gsmpop .6s ease both; } .qcutsubs .qsic:nth-child(2){ animation-delay:.2s; } .qcutsubs .qsic:nth-child(3){ animation-delay:.4s; }
+/* 📜 parchment on the Grade Level Quest cards */
+body.ck .card.questintro, body.ck .card.qprize{ isolation:isolate; position:relative; background:#EAD3A2 !important; padding:28px 30px !important; border:0 !important; outline:0 !important; box-shadow:none !important; }
+body.ck .card.questintro::before, body.ck .card.qprize::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px; border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; }
+body.ck .card.qprize.un{ filter:drop-shadow(0 0 12px rgba(255,211,77,.8)); }
+body.ck .card.qprize input{ background:#FFF9EC; border-color:#C9A46A; }
+.gsc-hp2{ width:180px; } .gsc-hp2 .tube{ margin:0; height:28px !important; } .gsc-hp2 .tlabel{ font-size:13px; }
+.gsc-hp2 .tlabel{ white-space:nowrap; } .gsc-bar{ margin-top:30px !important; } .gsc-bar > i{ top:-34px !important; }

@@ -1,13 +1,13 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261201g";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261201g";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261201g";
+import { esc } from "./game.js?v=20261201h";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261201h";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261201h";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261201g";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261201h";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
-export const questBusy = () => !!qb;
+export const questBusy = () => !!qb || !!qCut;
 
 
 /* ---------- 🎁 Nov 30: a prize for each grade (like the Vault prize) ----------
@@ -20,6 +20,8 @@ export function prizeUnlocked(st, g) {
 }
 export function prizeOf(st, g) {
   const t = ((st && st.qPrize) || {})[g], r = st && st.qPrizeReq && Number(st.qPrizeReq.g) === g ? st.qPrizeReq : null;
+  // Dec 1: her prize is the starting pick; a pick the student sends AFTER she set it replaces it (older settings count as set Dec 1)
+  if (t && (t.name || t.link) && r && String(r.at || "") > String(t.setAt || "2026-12-01T12:00:00Z")) return { name: r.name, link: r.link, by: "student", given: t.given };
   return t && (t.name || t.link) ? Object.assign({ by: "teacher" }, t) : r ? { name: r.name, link: r.link, by: "student", given: t && t.given } : t ? Object.assign({}, t) : null;
 }
 const safeLink = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? String(u) : "";
@@ -32,13 +34,14 @@ function prizeCard(s) {
     h += '<div class="card qprize' + (un ? " un" : "") + '"><div class="card-head"><h2>\u{1F381} ' + esc(GRADES[g].name) + " prize</h2><span class=\"fact\">" + (P && P.given ? "\u2705 given" : un ? "\u{1F389} UNLOCKED" : "\u{1F512} final battle unlocks it") + "</span></div>";
     if (un && P && (P.name || P.link)) h += '<p class="qpwin">\u{1F389} Your final ' + esc(GRADES[g].short) + " grade battle is ready, so your prize is unlocked: <b>" + esc(P.name || "your prize") + "</b>" + (safeLink(P.link) ? ' <a href="' + esc(P.link) + '" target="_blank" rel="noopener">see it</a>' : "") + (P.given ? " \u2705 Ms. Ariana gave it to you!" : " Ms. Ariana will get it for you!") + "</p>";
     else if (un) h += '<p class="qpwin">\u{1F389} Your prize is unlocked! Pick one below so Ms. Ariana knows what to get.</p>';
-    if (!(P && P.by === "teacher") && !(P && P.given) && g === cur) {
-      const r = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
-      if (r && !qpEdit) h += '<p class="small">You picked: <b>' + esc(r.name || "your prize") + '</b> \u2705</p><button class="btn ghost small" data-qpedit="1">\u270F\uFE0F Change my pick</button>';
-      else h += (un ? "" : '<p class="small" style="margin:0 0 6px;">Pick your prize now! It unlocks when your <b>final</b> ' + esc(GRADES[g].short) + " grade guardian battle is ready.</p>") +
+    if (!(P && P.given) && g === cur) {
+      const r = P && P.by === "student" ? (s.qPrizeReq || null) : null, mine = P && P.by === "teacher";
+      if (mine && !qpEdit) h += (un ? "" : '<p class="small">\u{1F381} Ms. Ariana picked a prize for you: <b>' + esc(P.name || "a surprise") + "</b>" + (safeLink(P.link) ? ' <a href="' + esc(P.link) + '" target="_blank" rel="noopener">see it</a>' : "") + "</p>") + '<p class="small qp50">Want something different? You can pick any <b>one item up to $50</b>.</p><button class="btn ghost small" data-qpedit="1">\u270F\uFE0F Pick something else</button>';
+      else if (r && !qpEdit) h += '<p class="small">You picked: <b>' + esc(r.name || "your prize") + '</b> \u2705</p><button class="btn ghost small" data-qpedit="1">\u270F\uFE0F Change my pick</button>';
+      else h += (un ? "" : '<p class="small" style="margin:0 0 6px;">Pick your prize now! It unlocks when your <b>final</b> ' + esc(GRADES[g].short) + " grade guardian battle is ready.</p>") + '<p class="small qp50">\u{1F4B2} Pick any <b>one item up to $50</b>. Paste its link (Amazon, Target\u2026).</p>' +
         '<input id="qpLink" type="url" maxlength="500" placeholder="\u{1F517} Paste the link to your prize" value="' + esc(r ? r.link || "" : "") + '"><input id="qpName" type="text" maxlength="40" placeholder="What is it? (a few words)" value="' + esc(r ? r.name || "" : "") + '">' +
-        '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-qpsave="' + g + '">\u{1F4E8} Send to Ms. Ariana</button>' + (r ? '<button class="btn ghost small" data-qpedit="0">Cancel</button>' : "") + "</div>";
-    } else if (P && P.by === "teacher" && !un) h += '<p class="small">Ms. Ariana picked your prize: <b>' + esc(P.name || "a surprise") + "</b> \u{1F381}</p>";
+        '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-qpsave="' + g + '">\u{1F4E8} Send to Ms. Ariana</button>' + (r || mine ? '<button class="btn ghost small" data-qpedit="0">Cancel</button>' : "") + "</div>";
+    }
     h += "</div>";
   }
   return h;
@@ -65,8 +68,9 @@ export function questTab(s, petMarkup) {
   h += "</div>";
   // the road, current grade first, then the rest in order
   // 📜 Nov 21: current grade first, then the ones still ahead, then the finished ones (folded up) at the bottom
-  const order = cur < 9 ? [cur].concat([...Array(9).keys()].filter(g => g > cur), [...Array(9).keys()].filter(g => g < cur)) : [...Array(9).keys()];
+  const order = cur < 9 ? [cur].concat([...Array(9).keys()].filter(g => g < cur)) : [...Array(9).keys()];   // 📜 Dec 1: just the grade they're on (+ finished ones folded)
   order.forEach(g => { h += roadCard(s, g, cur, petMarkup); });
+  if (cur < 8) h += '<p class="qnext">\u{1F512} Next up: <b>' + esc(GRADES[cur + 1].name) + "</b> \u00b7 " + esc(GRADES[cur + 1].area) + "</p>";
   return h;
 }
 function roadCard(s, g, cur, petMarkup) {
@@ -79,16 +83,17 @@ function roadCard(s, g, cur, petMarkup) {
     '<div class="qroad' + (g === cur ? " here" : "") + (g > cur ? " later" : "") + '"><div class="qmap"><img class="qbg" src="' + roadArt(g) + '" alt="' + esc(G.name + " — " + G.area) + '" loading="lazy">';
   ROAD_SPOTS[g].forEach(([x, y], i) => {
     const k = byN[i + 1];
-    h += '<span class="qspot' + (k ? " ok" : "") + '" style="left:' + x + "%;top:" + y + '%">' + (k ? SUBJ[k].i + "<i>✓</i>" : "") + "</span>";
+    h += '<span class="qspot' + (k ? " ok" : "") + '" style="left:' + x + "%;top:" + y + '%">' + (k ? SIC(k) + '<img class="qok" src="' + KD_OK + '" alt="done">' : "") + "</span>";
   });
   if (g === cur && petMarkup) { const n = doneCount(s, g), [x, y] = ROAD_SPOTS[g][Math.min(2, n)]; h += '<span class="qme" style="left:' + x + "%;top:" + y + '%"><span class="qme-in">' + petMarkup + "</span></span>"; }
   if (g > cur) h += '<span class="qlock">\u{1F512} Finish ' + esc(GRADES[cur] ? GRADES[cur].name : "") + " first</span>";
   h += '</div><div class="qchips">' + SUBJECTS.map(([k, n, i]) => {
     const st = testState(s, g, k);
-    return '<span class="qchip ' + (st || "todo") + '">' + i + " " + n + " " + (st === "done" ? "✅" : st === "battle" ? '<button class="btn small" data-qfight="' + g + ":" + k + '">⚔️ Battle!</button>' : st === "wait" ? "⏳ saved" : "⬜") + "</span>";
+    return '<span class="qchip ' + (st || "todo") + '">' + SIC(k) + "<b>" + n + "</b>" + (st === "done" ? '<img class="qcok" src="' + KD_OK + '" alt="done">' : st === "battle" ? '<button class="btn small gold" data-qfight="' + g + ":" + k + '">⚔️ Battle!</button>' : st === "wait" ? '<em class="qcwait">saved</em>' : '<em class="qctodo">pass the test</em>') + "</span>";
   }).join("") + "</div></div>";
   return h + (fin ? "</details>" : "");
 }
+const SIC = k => '<img class="qsic" src="assets/ui/subj/' + k + '.webp" alt="">';   // 🖼️ Dec 1: the Checklist's subject pictures
 const KD_OK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2E9E5B" stroke="#145A30" stroke-width="1.5"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
 /* ---------- student: the guardian battle (on this page only, vs the computer) ---------- */
@@ -146,7 +151,17 @@ function lineOf(e) {
 }
 const pic = f => '<img src="' + esc(f.img) + '" alt="">';
 const bar = f => hpFrame(f.cur, f.hp);
+let qCut = null;   // 🎬 Dec 1: "grade complete" cutscene { g, i }
+function cutHTML() {
+  const g = qCut.g, G = GRADES[g], N = GRADES[g + 1], i = qCut.i;
+  if (i === 0) return '<div class="qcut"><div class="qcutpic" style="background-image:url(' + roadArt(g) + ')"><div class="qcutburst"></div></div><div class="qcutbox"><small>\u{1F3C6} GRADE COMPLETE!</small><h2>' + esc(G.name) + " is finished!</h2>" +
+    "<p>You beat all 3 guardians of <b>" + esc(G.area) + "</b>. Math \u2714 Reading \u2714 Language \u2714</p>" + '<div class="qcutsubs">' + SUBJECTS.map(([k]) => SIC(k)).join("") + '</div><button class="btn gold big" data-qact="cutnext">' + (N ? "Through the portal \u25B6" : "Yay! \u{1F389}") + "</button></div></div>";
+  if (!N) { qCut = null; return ""; }
+  return '<div class="qcut"><div class="qcutpic in" style="background-image:url(' + roadArt(g + 1) + ')"></div><div class="qcutbox"><small>\u2728 A NEW AREA UNLOCKED</small><h2>Welcome to ' + esc(N.name) + "!</h2>" +
+    "<p><b>" + esc(N.area) + "</b> is open. New guardians and new weapons are waiting. Pass your next test to start!</p>" + (prizeOf(qbStudent || {}, g) ? "" : "") + '<button class="btn gold big" data-qact="cutnext">Let\u2019s go! \u{1F680}</button></div></div>';
+}
 export function questOverlay(s) {
+  if (qCut) { qbStudent = s; const c = cutHTML(); if (c) return '<div class="qbover qcutover">' + c + "</div>"; }
   if (!qb) return "";
   qbStudent = s;
   const G = GRADES[qb.g], gc = formOf(qb.fam, 1);
@@ -187,13 +202,14 @@ export async function questClick(el, c) {
   const s = c.me;
   if (el.dataset.qfight) { const [g, k] = el.dataset.qfight.split(":"); if (!startFight(s, Number(g), k)) c.flash("That battle isn’t ready yet."); return c.render(true); }
   if (el.dataset.qhold) { const id = el.dataset.qhold; return c.patch({ held: s.held === id ? null : id }); }
+  if (el.dataset.qact === "cutnext") { if (qCut) { qCut.i++; if (qCut.i > 1) qCut = null; } return c.render(true); }
   if (!qb) return;
   if (el.dataset.qpick) { const f = el.dataset.qpick; qb.picks = qb.picks.includes(f) ? qb.picks.filter(x => x !== f) : qb.picks.length < 3 ? qb.picks.concat([f]) : qb.picks; return c.render(true); }
   if (el.dataset.qmove) { if (qb.phase !== "fight") return; playRound({ m: el.dataset.qmove }); c.render(true); if (qb.phase === "won") await claim(c); return; }
   const a = el.dataset.qact;
   if (a === "go") { qbStudent = s; makeBattle(); return c.render(true); }
   if (a === "quit") { qb = null; return c.render(true); }
-  if (a === "done") { qb = null; return c.render(true); }
+  if (a === "done") { const g = qb && qb.g; qb = null; if (g != null && SUBJECTS.every(([k]) => doneOf(s)[qKey(g, k)])) qCut = { g, i: 0 }; return c.render(true); }
 }
 async function claim(c) {
   const s = c.me, key = qKey(qb.g, qb.k);
@@ -211,7 +227,7 @@ function prizeCell(s) {
   const cur = currentGrade(s); let out = [];
   for (let g = startOf(s); g < Math.min(9, cur + 1); g++) {
     const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (g < cur && (!un || (P && P.given))) continue;
-    out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + '"><small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : "") : '<i class="muted">no pick yet</i>') +
+    out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + '"><small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : " <small>(yours \u00b7 they can change it)</small>") : '<i class="muted">no pick yet</i>') +
       " " + (P && P.given ? "\u2705" : un ? "\u{1F389}" : "\u{1F512}") +
       ' <button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':set" title="Set or change the prize">\u270F\uFE0F</button>' + (un && !(P && P.given) ? '<button class="btn small" data-qprize="' + s.id + ":" + g + ':given">Given \u2714</button>' : P && P.given ? '<button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':undo" title="Not given yet">\u21A9</button>' : "") + "</div>");
   }
@@ -221,7 +237,7 @@ export async function questPrizeClick(el, ctx) {
   const [sid, gs, act] = el.dataset.qprize.split(":"), g = Number(gs), s = ctx.students.find(x => x.id === sid); if (!s) return;
   const all = Object.assign({}, s.qPrize || {}), P = prizeOf(s, g) || {}, cur = Object.assign({}, all[g] || {});
   if (act === "set") { const name = prompt("Prize for " + s.name + " (" + GRADES[g].name + "):", P.name || ""); if (name == null) return; const link = prompt("Link (optional):", P.link || ""); if (link == null) return;
-    cur.name = String(name).trim().slice(0, 60); cur.link = safeLink(String(link).trim()) || (String(link).trim() ? "https://" + String(link).trim().replace(/^https?:\/\//, "") : ""); }
+    cur.setAt = new Date().toISOString(); cur.name = String(name).trim().slice(0, 60); cur.link = safeLink(String(link).trim()) || (String(link).trim() ? "https://" + String(link).trim().replace(/^https?:\/\//, "") : ""); }
   if (act === "given") { if (!cur.name && P.name) { cur.name = P.name; cur.link = safeLink(P.link); } cur.given = new Date().toISOString().slice(0, 10); }
   if (act === "undo") delete cur.given;
   all[g] = cur; await ctx.patch(sid, { qPrize: all }); if (act === "given") ctx.flash("\u{1F381} Marked as given.", true);

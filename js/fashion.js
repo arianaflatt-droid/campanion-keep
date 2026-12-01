@@ -8,10 +8,10 @@
    Students enter their look, then vote on 2 pairs a day with the names hidden ("Which one fits the theme best?").
    The winner WAITS for Ms. Ariana: she approves it in "Get ready: Morning + Afternoon mode", then it's on Announcements.
    Saved on the student: fs = { look, e: { wk, look }, vt: { wk, w: [winner ids] }, vd: { d, n } } (one save per action). */
-import { esc } from "./game.js?v=20261201g";
-import { azToday } from "./collect.js?v=20261201g";
-import { mondayOf, addDays } from "./doors.js?v=20261201g";
-import { planetCtx } from "./safari.js?v=20261201g";
+import { esc } from "./game.js?v=20261201h";
+import { azToday } from "./collect.js?v=20261201h";
+import { mondayOf, addDays } from "./doors.js?v=20261201h";
+import { planetCtx } from "./safari.js?v=20261201h";
 
 const A = "assets/fashion/";
 export const THEMES = [
@@ -306,7 +306,7 @@ export function fsNews(cls) {
   const W = cls && cls.fsWin, T = themeOf(cls); let h = "";
   // 👗 Nov 30 (Ms. Ariana): this week's fashion theme is on Announcements too
   if (T) h += '<div class="card spcard sp-visit fsnews fstheme"><img src="' + A + 'designer-duck-cheer.webp" alt=""><div><small>\u{1F457} THIS WEEK\u2019S FASHION THEME</small><b>' + esc(T.t) + "</b>" + (T.tip ? "<p>" + esc(T.tip) + "</p>" : "") + '<p class="fsthint">Design your look in the Fashion Studio on Planet JP. We vote every morning, Tuesday to Friday!</p></div></div>';
-  if (W && W.wk === addDays(wkOf(), -7)) { fsPaint(); h += '<div class="card fsnews">' + lookCv(W.look) + '<div><b>\u{1F451} This week\u2019s Duck Announcer: ' + esc(W.n) + "</b><p>Winner of the <b>" + esc(W.t || "") + "</b> fashion contest!</p></div></div>"; }
+  if (W && W.wk === addDays(wkOf(), -7)) { fsPaint(); h += '<div class="card spcard sp-visit fsnews fswinnews"><span class="fswcrown">\u{1F451}</span>' + lookCv(W.look) + '<div><small>\u{1F457} LAST WEEK\u2019S FASHION WINNER</small><b>' + esc(W.n) + "</b><p>Winner of the <b>" + esc(W.t || "") + "</b> fashion contest, and this week\u2019s Duck Announcer!</p></div></div>"; }
   return h;
 }
 let TC = null;
