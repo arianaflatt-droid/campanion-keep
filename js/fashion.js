@@ -8,10 +8,10 @@
    Students enter their look, then vote on 2 pairs a day with the names hidden ("Which one fits the theme best?").
    The winner WAITS for Ms. Ariana: she approves it in "Get ready: Morning + Afternoon mode", then it's on Announcements.
    Saved on the student: fs = { look, e: { wk, look }, vt: { wk, w: [winner ids] }, vd: { d, n } } (one save per action). */
-import { esc } from "./game.js?v=20261201v";
-import { azToday } from "./collect.js?v=20261201v";
-import { mondayOf, addDays } from "./doors.js?v=20261201v";
-import { planetCtx } from "./safari.js?v=20261201v";
+import { esc } from "./game.js?v=20261201w";
+import { azToday } from "./collect.js?v=20261201w";
+import { mondayOf, addDays } from "./doors.js?v=20261201w";
+import { planetCtx } from "./safari.js?v=20261201w";
 
 const A = "assets/fashion/";
 export const THEMES = [
@@ -107,7 +107,7 @@ async function tidy(L, coat, b, o) {
   }
   // pants: close the gap between the two legs (the lower half only, where the duck's bottom showed through)
   if (o.inner && gy0 >= 0) for (let y = Math.round(gy0 + (gy1 - gy0) * 0.3); y <= gy1; y++) { const r = y * W; let last = -1;
-    for (let xx = 0; xx < W; xx++) { if (p[(r + xx) * 4 + 3] > 140) { if (last >= 0 && xx - last > 1 && xx - last <= 150) { let ok = 1; for (let k = last + 1; k < xx; k++) if (!body(r + k)) { ok = 0; break; } if (ok) for (let k = last + 1; k < xx; k++) fill(r + k, r + Math.max(0, last - 2)); } last = xx; } } }
+    for (let xx = 0; xx < W; xx++) { if (p[(r + xx) * 4 + 3] > 140) { if (last >= 0 && xx - last > 1 && xx - last <= 150) { let ok = 1; for (let k = last + 1; k < xx; k++) if (!body(r + k)) { ok = 0; break; } if (ok) for (let k = last + 1; k < xx; k++) { if (o.erase) { const R = o.base ? o.base[(r + k) * 4] : 0, G = o.base ? o.base[(r + k) * 4 + 1] : 0; if (!(R > G + 18 && R > 150)) o.erase[r + k] = 1; } else fill(r + k, r + Math.max(0, last - 2)); } } last = xx; } } }
   // pants: the duck's bottom just under the hem, between the two legs, gets covered too
   if (o.inner && gy0 >= 0 && o.base) { const bp = o.base; let g0 = W, g1 = -1;
     for (let xx = 0; xx < W; xx++) for (let y = gy0; y <= gy1; y += 4) if (p[(y * W + xx) * 4 + 3] > 140) { g0 = Math.min(g0, xx); g1 = Math.max(g1, xx); break; }
@@ -115,22 +115,24 @@ async function tidy(L, coat, b, o) {
     const m0 = g0, m1 = g1;
     for (let xx = m0; xx <= m1; xx++) { let yb = -1; for (let y = gy1; y >= gy0; y--) if (p[(y * W + xx) * 4 + 3] > 140) { yb = y; break; } if (yb < 0) continue;
       const src = Math.max(gy0, yb - 4) * W + xx;
-      for (let y = yb + 1; y < Math.min(H, yb + 40); y++) { const i = y * W + xx, R = bp[i * 4], G = bp[i * 4 + 1]; if (bp[i * 4 + 3] < 90 || (R > G + 18 && R > 150)) break; fill(i, src); } } }   // stop at the orange legs (and their soft edge)
+      for (let y = yb + 1; y < Math.min(H, yb + 40); y++) { const i = y * W + xx, R = bp[i * 4], G = bp[i * 4 + 1]; if (bp[i * 4 + 3] < 90 || (R > G + 18 && R > 150)) break; if (o.erase) o.erase[i] = 1; else fill(i, src); } } }   // stop at the orange legs (and their soft edge)
   // 3) small up-and-down gaps (between a top's hem and the waistband)
   for (let xx = 0; xx < W; xx++) { let last = -1;
     for (let y = 0; y < H; y++) { const i = y * W + xx; if (p[i * 4 + 3] > 140) { if (last >= 0 && y - last > 1 && y - last <= 10) { let ok = 1; for (let k = last + 1; k < y; k++) if (!body(k * W + xx)) { ok = 0; break; } if (ok) for (let k = last + 1; k < y; k++) fill(k * W + xx, last * W + xx); } last = y; } } }
   x.putImageData(d, 0, 0);
 }
+const OVER_SHOES = { skirt: 1, shorts: 1, overalls: 1, flares: 1, pjpants: 1 };   // bell-bottoms and pajama pants hang over the shoes too
+const TALL_SHOES = { rainboots: 1, hightops: 1 };   // only tall boots get the pants tucked in; low shoes just sit in front of the pant legs
 function tuck(L, SH, bp) {
   const W = L.width, H = L.height, sd = SH.getContext("2d").getImageData(0, 0, W, H).data, x = L.getContext("2d"), d = x.getImageData(0, 0, W, H), p = d.data;
   const col = new Int32Array(W).fill(-1);   // the top edge of the shoe in each column
   for (let xx = 0; xx < W; xx++) for (let y = 0; y < H; y++) if (sd[(y * W + xx) * 4 + 3] > 128) { col[xx] = y; break; }
   const blobs = []; let cur = null;   // one per shoe: its left/right edge and its top
   for (let xx = 0; xx < W; xx++) { if (col[xx] >= 0) { if (!cur || xx - cur.x1 > 6) blobs.push(cur = { x0: xx, x1: xx, y0: col[xx] }); else { cur.x1 = xx; cur.y0 = Math.min(cur.y0, col[xx]); } } }
-  blobs.forEach(B => { const y0 = B.y0 + 8, a = Math.max(0, B.x0 - 90), z = Math.min(W - 1, B.x1 + 90);
+  blobs.forEach(B => { const y0 = B.y0, a = Math.max(0, B.x0 - 90), z = Math.min(W - 1, B.x1 + 90);
     for (let y = y0; y < H; y++) for (let xx = a; xx <= z; xx++) { const i = y * W + xx; if (!p[i * 4 + 3] || sd[i * 4 + 3] >= 128) continue;
-      // keep the pants where they cover the duck's round bottom (fur); cut only what hangs past it (over the legs or off the body)
-      const R0 = bp[i * 4], G0 = bp[i * 4 + 1], fur = bp[i * 4 + 3] > 90 && !(R0 > G0 + 18 && R0 > 150); if (!fur) p[i * 4 + 3] = 0; } });
+      // keep the pants inside the duck's own outline (they cover its bottom and legs); cut only what hangs off the duck around the shoes
+      if (!bp || !bp[i]) p[i * 4 + 3] = 0; } });
   x.putImageData(d, 0, 0);
 }
 // look = { m: "model" | "white", it: { slot: { p, s: [fabric, fabric, fabric] } }, tuck: 1|0, tr: [{ t, x, y, z, r }] } (x, y in % of the picture)
@@ -148,19 +150,23 @@ export async function drawLook(out, look) {
       mx.drawImage(fm, 0, 0, c.width, c.height); const md = mx.getImageData(0, 0, c.width, c.height); for (let i = 0; i < md.data.length; i += 4) { md.data[i + 3] = md.data[i]; } mx.putImageData(md, 0, 0); x.drawImage(m2, 0, 0); }
     ctx.drawImage(c, 0, 0);
   } else ctx.drawImage(base, 0, 0);
-  const pantsOn = !(it.dress && it.dress.p) && it.bottom && it.bottom.p; if (!pantsOn) await P("shoes");
+  // 👗 Dec 2 (Ms. Ariana): skirts, shorts and overalls (and dresses) go OVER the shoes, even tall boots; long pants are tucked into them
+  const pantsOn = !(it.dress && it.dress.p) && it.bottom && it.bottom.p && !OVER_SHOES[it.bottom.p]; if (!pantsOn) await P("shoes");
   // 🧵 Nov 30 (Ms. Ariana): the body clothes are drawn on their own layer first, then tidied: no duck fur peeking at the hips
   // between the clothes and the body edge, and nothing under a coat sticking out past the coat's sleeves
   const L = document.createElement("canvas"); L.width = cv.width; L.height = cv.height; const lx = L.getContext("2d"), Q = s => it[s] && it[s].p ? drawPiece(lx, it[s].p, b, it[s].s) : null;
   // the bottom (or dress) gets its own layer first: the gap between pant legs is closed and its sides reach the body edge
   const Lb = document.createElement("canvas"); Lb.width = L.width; Lb.height = L.height; const bot = it.dress && it.dress.p ? "dress" : it.bottom && it.bottom.p ? "bottom" : "";
-  if (bot) { await drawPiece(Lb.getContext("2d"), it[bot].p, b, it[bot].s); await tidy(Lb, null, b, { inner: bot === "bottom", wide: 1, base: ctx.getImageData(0, 0, cv.width, cv.height).data }); }
+  // ✂️ Dec 2: the duck's fluffy bottom just under the pant hem is erased (a clean hem), instead of being painted over in fabric
+  if (bot) { const er = new Uint8Array(cv.width * cv.height); await drawPiece(Lb.getContext("2d"), it[bot].p, b, it[bot].s);
+    await tidy(Lb, null, b, { inner: bot === "bottom", wide: 1, base: ctx.getImageData(0, 0, cv.width, cv.height).data, erase: er });
+    const bd = ctx.getImageData(0, 0, cv.width, cv.height); let any = 0; for (let i = 0; i < er.length; i++) if (er[i]) { bd.data[i * 4 + 3] = 0; any = 1; } if (any) ctx.putImageData(bd, 0, 0); }
   if (bot === "dress" || look.tuck === 0) { lx.drawImage(Lb, 0, 0); await Q("top"); } else { await Q("top"); lx.drawImage(Lb, 0, 0); }
   let coat = null; if (it.outer && it.outer.p) { coat = document.createElement("canvas"); coat.width = L.width; coat.height = L.height; await drawPiece(coat.getContext("2d"), it.outer.p, b, it.outer.s); }
   await tidy(L, coat, b);
   // 👢 Dec 2 (Ms. Ariana): pants are tucked INTO the boots: shoes go over the pant legs, and any pant leg that is wider
   // (or longer) than the shoe below the shoe's top edge is cut off, so nothing shows around or under the boots
-  let SH = null; if (pantsOn && it.shoes && it.shoes.p) { SH = document.createElement("canvas"); SH.width = L.width; SH.height = L.height; await drawPiece(SH.getContext("2d"), it.shoes.p, b, it.shoes.s, true); tuck(L, SH, ctx.getImageData(0, 0, cv.width, cv.height).data); }
+  let SH = null; if (pantsOn && it.shoes && it.shoes.p) { SH = document.createElement("canvas"); SH.width = L.width; SH.height = L.height; await drawPiece(SH.getContext("2d"), it.shoes.p, b, it.shoes.s, true); if (TALL_SHOES[it.shoes.p]) tuck(L, SH, await maskOf(A + "base-" + b + ".webp")); }
   ctx.drawImage(L, 0, 0); if (SH) ctx.drawImage(SH, 0, 0); if (coat) ctx.drawImage(coat, 0, 0);
   for (const s of ["neck", "bag", "face", "hat"]) await P(s);
   octx.drawImage(cv, 0, TOPPAD);
