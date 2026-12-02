@@ -15,11 +15,11 @@
      page-only (localStorage), no database writes.
    Saved in planet.pets = { o: { key: { n: name, p: personality, h: outfit id or "", at: date adopted } }, buddy: key, rel: releases }
    through safari.js planetSave, so the other Planet JP saves aren't overwritten. */
-import { esc, OUTFITS } from "./game.js?v=20261201r";
-import { azToday } from "./collect.js?v=20261201r";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261201r";
-import { lookHTML } from "./nebmakeup.js?v=20261201r";
-import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261201r";
+import { esc, OUTFITS } from "./game.js?v=20261201v";
+import { azToday } from "./collect.js?v=20261201v";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261201v";
+import { lookHTML } from "./nebmakeup.js?v=20261201v";
+import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261201v";
 
 export const PA = "assets/pets/", PP = PA + "place/";
 export const TIERS = [

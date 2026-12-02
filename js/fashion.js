@@ -8,10 +8,10 @@
    Students enter their look, then vote on 2 pairs a day with the names hidden ("Which one fits the theme best?").
    The winner WAITS for Ms. Ariana: she approves it in "Get ready: Morning + Afternoon mode", then it's on Announcements.
    Saved on the student: fs = { look, e: { wk, look }, vt: { wk, w: [winner ids] }, vd: { d, n } } (one save per action). */
-import { esc } from "./game.js?v=20261201r";
-import { azToday } from "./collect.js?v=20261201r";
-import { mondayOf, addDays } from "./doors.js?v=20261201r";
-import { planetCtx } from "./safari.js?v=20261201r";
+import { esc } from "./game.js?v=20261201v";
+import { azToday } from "./collect.js?v=20261201v";
+import { mondayOf, addDays } from "./doors.js?v=20261201v";
+import { planetCtx } from "./safari.js?v=20261201v";
 
 const A = "assets/fashion/";
 export const THEMES = [
@@ -111,13 +111,26 @@ async function tidy(L, coat, b, o) {
   // pants: the duck's bottom just under the hem, between the two legs, gets covered too
   if (o.inner && gy0 >= 0 && o.base) { const bp = o.base; let g0 = W, g1 = -1;
     for (let xx = 0; xx < W; xx++) for (let y = gy0; y <= gy1; y += 4) if (p[(y * W + xx) * 4 + 3] > 140) { g0 = Math.min(g0, xx); g1 = Math.max(g1, xx); break; }
-    const m0 = Math.round(g0 + (g1 - g0) * 0.35), m1 = Math.round(g0 + (g1 - g0) * 0.65);
+    // Dec 2 (Ms. Ariana): white fur still showed under the hem beside the legs, so this now runs the whole width of the bottoms
+    const m0 = g0, m1 = g1;
     for (let xx = m0; xx <= m1; xx++) { let yb = -1; for (let y = gy1; y >= gy0; y--) if (p[(y * W + xx) * 4 + 3] > 140) { yb = y; break; } if (yb < 0) continue;
       const src = Math.max(gy0, yb - 4) * W + xx;
-      for (let y = yb + 1; y < Math.min(H, yb + 40); y++) { const i = y * W + xx, R = bp[i * 4], G = bp[i * 4 + 1]; if (bp[i * 4 + 3] < 90 || (R > G + 25 && R > 150)) break; fill(i, src); } } }
+      for (let y = yb + 1; y < Math.min(H, yb + 40); y++) { const i = y * W + xx, R = bp[i * 4], G = bp[i * 4 + 1]; if (bp[i * 4 + 3] < 90 || (R > G + 18 && R > 150)) break; fill(i, src); } } }   // stop at the orange legs (and their soft edge)
   // 3) small up-and-down gaps (between a top's hem and the waistband)
   for (let xx = 0; xx < W; xx++) { let last = -1;
     for (let y = 0; y < H; y++) { const i = y * W + xx; if (p[i * 4 + 3] > 140) { if (last >= 0 && y - last > 1 && y - last <= 10) { let ok = 1; for (let k = last + 1; k < y; k++) if (!body(k * W + xx)) { ok = 0; break; } if (ok) for (let k = last + 1; k < y; k++) fill(k * W + xx, last * W + xx); } last = y; } } }
+  x.putImageData(d, 0, 0);
+}
+function tuck(L, SH, bp) {
+  const W = L.width, H = L.height, sd = SH.getContext("2d").getImageData(0, 0, W, H).data, x = L.getContext("2d"), d = x.getImageData(0, 0, W, H), p = d.data;
+  const col = new Int32Array(W).fill(-1);   // the top edge of the shoe in each column
+  for (let xx = 0; xx < W; xx++) for (let y = 0; y < H; y++) if (sd[(y * W + xx) * 4 + 3] > 128) { col[xx] = y; break; }
+  const blobs = []; let cur = null;   // one per shoe: its left/right edge and its top
+  for (let xx = 0; xx < W; xx++) { if (col[xx] >= 0) { if (!cur || xx - cur.x1 > 6) blobs.push(cur = { x0: xx, x1: xx, y0: col[xx] }); else { cur.x1 = xx; cur.y0 = Math.min(cur.y0, col[xx]); } } }
+  blobs.forEach(B => { const y0 = B.y0 + 8, a = Math.max(0, B.x0 - 90), z = Math.min(W - 1, B.x1 + 90);
+    for (let y = y0; y < H; y++) for (let xx = a; xx <= z; xx++) { const i = y * W + xx; if (!p[i * 4 + 3] || sd[i * 4 + 3] >= 128) continue;
+      // keep the pants where they cover the duck's round bottom (fur); cut only what hangs past it (over the legs or off the body)
+      const R0 = bp[i * 4], G0 = bp[i * 4 + 1], fur = bp[i * 4 + 3] > 90 && !(R0 > G0 + 18 && R0 > 150); if (!fur) p[i * 4 + 3] = 0; } });
   x.putImageData(d, 0, 0);
 }
 // look = { m: "model" | "white", it: { slot: { p, s: [fabric, fabric, fabric] } }, tuck: 1|0, tr: [{ t, x, y, z, r }] } (x, y in % of the picture)
@@ -145,7 +158,10 @@ export async function drawLook(out, look) {
   if (bot === "dress" || look.tuck === 0) { lx.drawImage(Lb, 0, 0); await Q("top"); } else { await Q("top"); lx.drawImage(Lb, 0, 0); }
   let coat = null; if (it.outer && it.outer.p) { coat = document.createElement("canvas"); coat.width = L.width; coat.height = L.height; await drawPiece(coat.getContext("2d"), it.outer.p, b, it.outer.s); }
   await tidy(L, coat, b);
-  ctx.drawImage(L, 0, 0); if (pantsOn && it.shoes && it.shoes.p) await drawPiece(ctx, it.shoes.p, b, it.shoes.s, true); if (coat) ctx.drawImage(coat, 0, 0);   // shoes go over the pant legs
+  // 👢 Dec 2 (Ms. Ariana): pants are tucked INTO the boots: shoes go over the pant legs, and any pant leg that is wider
+  // (or longer) than the shoe below the shoe's top edge is cut off, so nothing shows around or under the boots
+  let SH = null; if (pantsOn && it.shoes && it.shoes.p) { SH = document.createElement("canvas"); SH.width = L.width; SH.height = L.height; await drawPiece(SH.getContext("2d"), it.shoes.p, b, it.shoes.s, true); tuck(L, SH, ctx.getImageData(0, 0, cv.width, cv.height).data); }
+  ctx.drawImage(L, 0, 0); if (SH) ctx.drawImage(SH, 0, 0); if (coat) ctx.drawImage(coat, 0, 0);
   for (const s of ["neck", "bag", "face", "hat"]) await P(s);
   octx.drawImage(cv, 0, TOPPAD);
   if (it.back && it.back.p === "umbrella") { octx.save(); octx.translate(0, TOPPAD); await drawPiece(octx, it.back.p, b, it.back.s); octx.restore(); }   // Nov 30: held in the hand, over the head
@@ -302,8 +318,13 @@ if (typeof document !== "undefined") {
 }
 
 /* ---------- 👑 Announcements + the console (approve the winner in the Morning setup) ---------- */
-export function fsNews(cls) {
+export function fsNews(cls, students) {
   const W = cls && cls.fsWin, T = themeOf(cls); let h = "";
+  // 👑 Dec 2 (Ms. Ariana): the look the class voted for is today's Duck Announcer (after today's vote is revealed, today's
+  // winner; before it, the champ from the last vote this week). Looks only, no names, like the reveal.
+  if (students && T) { const d = azToday(), wk = wkOf(d), today = fsRevealed(cls) ? dayWinner(students, d, wk) : null, c = today ? today.s : champBefore(students, d);
+    if (c && fsOf(c).e && fsOf(c).e.wk === wk) { fsPaint(); const num = entries(students, wk).findIndex(x => x.id === c.id) + 1;
+      h += '<div class="card spcard sp-visit fsnews fswinnews fstoday"><span class="fswcrown">\u{1F451}</span>' + lookCv(fsOf(c).e.look) + '<div><small>\u{1F399}\uFE0F TODAY\u2019S DUCK ANNOUNCER</small><b>Look #' + num + "</b><p>The class voted this look the champ of <b>" + esc(T.t) + "</b>! It\u2019s reading today\u2019s announcements.</p></div></div>"; } }
   // 👗 Nov 30 (Ms. Ariana): this week's fashion theme is on Announcements too
   if (T) h += '<div class="card spcard sp-visit fsnews fstheme"><img src="' + A + 'designer-duck-cheer.webp" alt=""><div><small>\u{1F457} THIS WEEK\u2019S FASHION THEME</small><b>' + esc(T.t) + "</b>" + (T.tip ? "<p>" + esc(T.tip) + "</p>" : "") + '<p class="fsthint">Design your look in the Fashion Studio on Planet JP. We vote every morning, Tuesday to Friday!</p></div></div>';
   if (W && W.wk === addDays(wkOf(), -7)) { fsPaint(); h += '<div class="card spcard sp-visit fsnews fswinnews"><span class="fswcrown">\u{1F451}</span>' + lookCv(W.look) + '<div><small>\u{1F457} LAST WEEK\u2019S FASHION WINNER</small><b>' + esc(W.n) + "</b><p>Winner of the <b>" + esc(W.t || "") + "</b> fashion contest, and this week\u2019s Duck Announcer!</p></div></div>"; }

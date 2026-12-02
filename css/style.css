@@ -7135,3 +7135,26 @@ span.emo{ display:inline-block; line-height:1; font-style:normal; }
   background:#FFD34D; color:#3A2410; font:600 15px/1.35 system-ui,sans-serif; box-shadow:0 0 0 3px #B5651D, 0 10px 26px rgba(0,0,0,.45); animation:fwpulse 2.4s ease-in-out infinite; pointer-events:none; }
 #feedwarn b{ font-weight:900; } #feedwarn small{ display:block; margin-top:3px; font-size:13px; font-weight:500; }
 @keyframes fwpulse{ 0%,100%{ box-shadow:0 0 0 3px #B5651D, 0 10px 26px rgba(0,0,0,.45); } 50%{ box-shadow:0 0 0 6px #E0392B, 0 10px 26px rgba(0,0,0,.45); } }
+/* 👀 Dec 2: At a glance tab (Planet JP list + XP by subject) */
+.glh{ margin:10px 0 4px; font-size:16px; }
+.glchips{ display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 6px; }
+.glchip{ padding:4px 12px; border-radius:99px; font-weight:700; font-size:14px; background:#EEF0F4; border:1px solid #D5D9E2; }
+.glchip.ok{ background:#DDF6E3; border-color:#7BC98F; color:#1D5E2E; font-size:15px; } .glchip.done{ background:#E6E9FF; border-color:#A9B2F2; color:#2D3A8C; }
+.glchip.fill{ background:#FFF5D6; border-color:#E8CD7A; } .glchip.miss{ background:#FCE4E4; border-color:#E3A1A1; }
+.glchip small{ font-weight:600; opacity:.75; margin-left:4px; }
+.glmore summary{ cursor:pointer; font-weight:700; margin-top:8px; }
+.gltable{ overflow-x:auto; }
+.gltable table{ width:100%; border-collapse:collapse; font-size:14px; }
+.gltable th, .gltable td{ padding:6px 10px; border-bottom:1px solid var(--line-2,#e4e4e4); text-align:center; white-space:nowrap; }
+.gltable thead th{ position:sticky; top:0; background:var(--card,#fff); font-size:13px; }
+.gltable tbody th{ text-align:left; font-weight:700; }
+.gltable td b{ font-size:15px; } .gltable td small{ opacity:.6; } .gltable td em{ font-style:normal; font-size:12px; font-weight:700; color:#6B3FA0; }
+.gltable td.ok{ background:#DDF6E3; } .gltable td.part{ background:#FFF5D6; } .gltable td.none{ color:#999; }
+.glswap{ font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; background:#EFE6FA; color:#6B3FA0; margin-left:4px; }
+.glpick{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 10px; }
+.glpb{ border:1px solid #CFD5E0; background:#fff; border-radius:99px; padding:5px 14px; font:inherit; font-weight:700; font-size:14px; cursor:pointer; }
+.glpb.on{ background:#5B3FD9; border-color:#5B3FD9; color:#fff; }
+.glcount{ margin-left:auto; font-size:14px; } .glcount b{ font-size:18px; color:#1D5E2E; }
+.glth{ border:0; background:none; font:inherit; font-weight:800; font-size:13px; cursor:pointer; padding:2px 8px; border-radius:8px; text-decoration:underline dotted; text-underline-offset:3px; }
+.glth:hover, .glth.on{ background:#EFE6FA; color:#5B3FD9; }
+.gltable.one table{ max-width:520px; } .gltable.one td b{ font-size:18px; }
