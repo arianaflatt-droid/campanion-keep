@@ -8,10 +8,10 @@
    Each potion: +20 candy and a potion glow for the day. Shelf rewards at 3 / 6 / 10 / 15 potions.
    Saved on the student (student-writable): soloBrew = { days: { date: potions }, fx: { date: effect }, extra: { date: { e|b|s: n } }, got: { "3": true, ... } }
    Shelf rewards use fields the student page may write: doorEggs, candyBonus, doorXP, legendaryPulls, soloBrewLeg (counted by brewLegLeft). */
-import { esc, isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, boostMult } from "./game.js?v=20261201m";
-import { azToday } from "./collect.js?v=20261201m";
-import { TEAM_EVENTS, ingOf, subFor, SUB_NAMES, PER_XP, EFFECTS, effect, cauldronHTML, soloTableHTML, soloHouseHTML, soloBoxHTML, soloTrapHTML, DISHES } from "./teams.js?v=20261201m";
-import { SUBJECT_KEYS, addDays } from "./doors.js?v=20261201m";
+import { esc, isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, boostMult } from "./game.js?v=20261201r";
+import { azToday } from "./collect.js?v=20261201r";
+import { TEAM_EVENTS, ingOf, subFor, SUB_NAMES, PER_XP, EFFECTS, effect, cauldronHTML, soloTableHTML, soloHouseHTML, soloBoxHTML, soloTrapHTML, DISHES } from "./teams.js?v=20261201r";
+import { SUBJECT_KEYS, addDays } from "./doors.js?v=20261201r";
 
 export const BREW = TEAM_EVENTS.potion;
 const FEAST_ING = { key: "solofeast", ing: [
@@ -199,9 +199,17 @@ const dayName = iso => { const [y, m, dd] = iso.split("-").map(Number); return n
 const bar = (have, need) => '<span class="pbar"><span style="width:' + Math.min(100, need ? have / need * 100 : 100) + '%"></span></span>';
 // 🖼️ Nov 19: the Feast Kitchen uses Ms. Ariana's pictures for the ingredients, the dish and the Feast Table prizes
 const FPIC = { e: "ing-corn", b: "ing-potato", s: "ing-bread", g: "ing-spice" };
-const gi = (k, g, cls) => k.key === "gobble" && FPIC[g.k] ? '<img class="fpic' + (cls ? " " + cls : "") + '" src="assets/feast/' + FPIC[g.k] + '.webp" alt="">' : g.icon;
+// 🍪 Dec 1: the Gingerbread Bakery uses pictures too (assets/ginger/), the emoji shows until a picture is uploaded
+const GA = "assets/ginger/", GPIC = { e: "ing-gingerbread", b: "ing-icing", s: "ing-gumdrops", g: "ing-sprinkles" };
+export const jpic = (src, emo, cls) => '<img class="' + (cls || "fpic") + '" src="' + src + '" alt="" onerror="var e=document.createElement(\'span\');e.className=this.className+\' emo\';e.textContent=\'' + emo + '\';this.replaceWith(e)">';
+export const jingIng = (g, cls) => GPIC[g.k] ? jpic(GA + GPIC[g.k] + ".webp", g.icon, cls) : g.icon;
+export const jingBatch = cls => jpic(GA + "cookie.webp", "\u{1F36A}", cls);
+const TUBE = { m: "s-m", r: "s-r", l: "s-l", g: "s-ss" };
+const tube = (have, need, sub) => '<span class="tube ' + (TUBE[sub] || "s-ss") + ' ptube"><span class="tfill" style="width:' + Math.min(100, need ? have / need * 100 : 100) + '%"><i class="tshine"></i></span></span>';
+const gi = (k, g, cls) => k.key === "jingle" ? jingIng(g, "fpic" + (cls ? " " + cls : "")) : k.key === "gobble" && FPIC[g.k] ? '<img class="fpic' + (cls ? " " + cls : "") + '" src="assets/feast/' + FPIC[g.k] + '.webp" alt="">' : g.icon;
 const MPIC = { 3: "assets/egg-common.webp", 6: "assets/feast/ing-corn.webp", 10: "assets/badges/feast-master.webp", 15: "assets/egg-gobble.webp" };
-const mi = (k, m) => k.key === "gobble" && MPIC[m.n] ? '<img class="fpic" src="' + MPIC[m.n] + '" alt="">' : m.icon;
+const JMPIC = { 3: "assets/egg-common.webp", 6: "assets/gshow/p-1.webp", 10: "assets/badges/master-baker.webp", 15: "assets/egg-jingle.webp" };
+const mi = (k, m) => k.key === "jingle" && JMPIC[m.n] ? jpic(JMPIC[m.n], m.icon) : k.key === "gobble" && MPIC[m.n] ? '<img class="fpic" src="' + MPIC[m.n] + '" alt="">' : m.icon;
 // 🍽️ Nov 19: the Feast Kitchen table is Ms. Ariana's big round table: same dishes, new spots
 const FG = '<img class="fguest g1" src="assets/gobble/turducken-sidekick.webp" alt=""><img class="fguest g2" src="assets/ghost-pet.png" alt="">' +
   '<img class="fplate p1" src="assets/feast/plate.webp" alt="" onerror="this.src=\'assets/feast/mashed.webp\';this.onerror=null"><img class="fplate p2" src="assets/feast/plate.webp" alt="" onerror="this.src=\'assets/feast/pie.webp\';this.onerror=null">';
@@ -216,7 +224,7 @@ export function soloCard(st, cls, flash) {
   const c = { E: k.E, team: { id: "solo-" + st.id }, have: d.left, brewed: d.made > 0 && !d.ready };
   const pic = k.key === "gobble" ? roundTable(soloTableHTML("solo-" + st.id, d.total, c.brewed)) : k.art === "box" ? soloBoxHTML("solo-" + st.id, d.total, c.brewed) : k.art === "trap" ? soloTrapHTML("solo-" + st.id, d.total, c.brewed) : k.art ? soloHouseHTML("solo-" + st.id, d.total, k.art === "snowman" ? "snowman" : "ginger") : cauldronHTML(c);
   const nm = soloOf(st, k).name;
-  let h = '<div class="card potion tev-' + k.cls + ' solobrew"><div class="card-head"><h2>' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.icon) + " " + (nm ? esc(nm) : k.title) + '</h2><span class="fact">' + d.total + " " + (d.total === 1 ? k.one : k.many) + " " + k.done + "</span></div>" +
+  let h = '<div class="card potion tev-' + k.cls + ' solobrew"><div class="card-head"><h2>' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.key === "jingle" ? jingBatch() : k.icon) + " " + (nm ? esc(nm) : k.title) + '</h2><span class="fact">' + d.total + " " + (d.total === 1 ? k.one : k.many) + " " + k.done + "</span></div>" +
     (naming === k.field
       ? '<div class="row potname" style="gap:8px;align-items:center;margin:4px 0 8px;"><input id="potNameIn" type="text" maxlength="' + NAME_MAX + '" placeholder="Name your ' + k.where + '" value="' + esc(nm || "") + '" style="flex:1;min-width:160px">' +
         '<button class="btn small" data-act="potNameSave">Save</button><button class="btn ghost small" data-act="potNameCancel">Cancel</button></div>'
@@ -224,18 +232,18 @@ export function soloCard(st, cls, flash) {
     pic +
     '<p class="lede" style="margin:8px 0;text-align:center;"><b>Today’s recipe</b>: ' + ings.filter(g => d.need[g.k]).map(g => d.need[g.k] + " " + gi(k, g) + " " + g.name).join(" + ") + "</p>";
   h += '<div class="recipe">' + ings.filter(g => d.need[g.k]).map(g => { const sub = srcName(st, cls, g) + "", hv = Math.min(d.left[g.k], d.need[g.k]);
-    return '<div class="pring"><span class="ri-ic">' + gi(k, g, "big") + '</span><span class="ri-nm">' + g.name + " <small>(" + esc(sub) + ")</small></span>" + bar(hv, d.need[g.k]) +
+    return '<div class="pring"><span class="ri-ic">' + gi(k, g, "big") + '</span><span class="ri-nm">' + g.name + " <small>(" + esc(sub) + ")</small></span>" + (k.key === "jingle" ? tube(hv, d.need[g.k], g.goal ? "g" : subFor(cls, st, g.sub)) : bar(hv, d.need[g.k])) +
       '<b class="ri-n">' + d.left[g.k] + " / " + d.need[g.k] + (d.left[g.k] >= d.need[g.k] ? " ✅" : "") + "</b></div>"; }).join("") + "</div>";
-  if (nWait) h += '<p class="small" style="text-align:center;margin:10px 0 0;">\u{1F4E6} <b>' + nWait + " " + (nWait === 1 ? k.one : k.many) + "</b> waiting from earlier days (your XP from " + wait.map(x => dayName(x.date)).join(", ") + " came in later). " + k.verb + " " + (nWait === 1 ? "it" : "them") + " now!</p>";
-  if (all) h += '<div style="text-align:center;margin:12px 0;"><button class="attackbtn" data-act="soloBrew">' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.icon) + " " + k.verb + " a " + k.one + "!" + (all > 1 ? " (" + all + " ready)" : "") + "</button></div>";
+  if (nWait) h += '<p class="small" style="text-align:center;margin:10px 0 0;">' + (k.key === "jingle" ? jingBatch() : "\u{1F4E6}") + ' <b>' + nWait + " " + (nWait === 1 ? k.one : k.many) + "</b> waiting from earlier days (your XP from " + wait.map(x => dayName(x.date)).join(", ") + " came in later). " + k.verb + " " + (nWait === 1 ? "it" : "them") + " now!</p>";
+  if (all) h += '<div style="text-align:center;margin:12px 0;"><button class="attackbtn" data-act="soloBrew">' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.key === "jingle" ? jingBatch() : k.icon) + " " + k.verb + " a " + k.one + "!" + (all > 1 ? " (" + all + " ready)" : "") + "</button></div>";
   else {
     const g = ings.filter(x => d.need[x.k] && d.left[x.k] < d.need[x.k]).map(x => Math.ceil((d.need[x.k] - d.left[x.k]) * (x.goal ? SEED_XP : PER_XP)) + " more " + srcName(st, cls, x) + " XP");
     h += '<p class="small" style="text-align:center;margin:10px 0;">' + (d.made ? "✨ You " + k.done + " " + d.made + " " + (d.made === 1 ? k.one : k.many) + " today! " : "") + "Next " + k.one + ": earn <b>" + g.join("</b> and <b>") + "</b>.</p>";
   }
   if (fx) h += '<div class="banner info" style="margin:8px 0;">✨ Your companion is glowing with a <b>' + fx.icon + " " + esc(fx.name) + "</b> today!</div>";
   // shelf
-  const shown = Math.min(d.total, 15), dish = i => k.key === "gobble" ? '<img src="assets/feast/' + DISHES[i % DISHES.length].k + '.webp" alt="" style="width:100%;height:100%;object-fit:contain" onerror="this.replaceWith(document.createTextNode(\'\\u{1F37D}\\uFE0F\'))">' : k.key === "jingle" ? "\u{1F36A}" : k.key === "frost" ? "\u26C4" : k.key === "heart" ? "\u{1F36B}" : k.key === "lucky" ? "\u{1FA99}" : "\u{1F9EA}";
-  h += '<h3 class="pshelfh" style="margin-top:14px;">' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.key === "jingle" ? "\u{1F381}" : k.key === "frost" ? "\u2744\uFE0F" : k.key === "heart" ? "\u{1F36C}" : k.key === "lucky" ? "\u{1F340}" : "\u{1F9F4}") + " " + k.shelfTitle + '</h3><div class="pshelf">' + Array.from({ length: 15 }, (_, i) => '<span class="' + (i < shown ? "on" : "") + (k.shelf.some(m => m.n === i + 1) ? " goal" : "") + '">' + (i < shown ? dish(i) : k.shelf.some(m => m.n === i + 1) ? mi(k, k.shelf.find(m => m.n === i + 1)) : "") + "</span>").join("") +
+  const shown = Math.min(d.total, 15), dish = i => k.key === "gobble" ? '<img src="assets/feast/' + DISHES[i % DISHES.length].k + '.webp" alt="" style="width:100%;height:100%;object-fit:contain" onerror="this.replaceWith(document.createTextNode(\'\\u{1F37D}\\uFE0F\'))">' : k.key === "jingle" ? jingBatch("sdish") : k.key === "frost" ? "\u26C4" : k.key === "heart" ? "\u{1F36B}" : k.key === "lucky" ? "\u{1FA99}" : "\u{1F9EA}";
+  h += '<h3 class="pshelfh" style="margin-top:14px;">' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.key === "jingle" ? jingBatch() : k.key === "frost" ? "\u2744\uFE0F" : k.key === "heart" ? "\u{1F36C}" : k.key === "lucky" ? "\u{1F340}" : "\u{1F9F4}") + " " + k.shelfTitle + '</h3><div class="pshelf">' + Array.from({ length: 15 }, (_, i) => '<span class="' + (i < shown ? "on" : "") + (k.shelf.some(m => m.n === i + 1) ? " goal" : "") + '">' + (i < shown ? dish(i) : k.shelf.some(m => m.n === i + 1) ? mi(k, k.shelf.find(m => m.n === i + 1)) : "") + "</span>").join("") +
     (d.total > 15 ? '<span class="more">+' + (d.total - 15) + "</span>" : "") + "</div>";
   h += '<ul class="pmiles">' + k.shelf.map(m => '<li class="' + (d.total >= m.n ? "done" : "") + '"><b>' + m.n + " " + k.many + "</b>: " + mi(k, m) + " " + m.label + (d.total >= m.n ? " ✅" : " (" + (m.n - d.total) + " to go)") + "</li>").join("") + "</ul>";
   const mySw = k.E.ing.filter(g => subFor(cls, st, g.sub) !== g.sub);

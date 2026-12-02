@@ -62,10 +62,17 @@ function feederMain(CFG) {
       "<div>Last sent to Companion Keep: <b>" + ago(S.lastSend) + "</b></div>" +
       "<div>Next check: <b>" + (S.busy ? "checking now…" : S.next ? Math.max(0, Math.round((S.next - Date.now()) / 60000)) + " min" : "—") + "</b></div>" +
       "<div style='margin-top:8px;color:" + (ok ? "#b8f5c4" : "#ffd27a") + "'>Last problem: " + S.problem + "</div>" +
-      "<div style='margin-top:12px;font-size:13px;color:#bdb6d6'>Feeder version: Nov 11e (new Timeback calls) \u00B7 class list from " + idsFrom + " \u00B7 page: " + esc(location.pathname + (location.search ? "?" + location.search.slice(1, 30) + "\u2026" : "")) + "."+" Leave this tab open all day (don\u2019t click to other Timeback pages in it). It only reads from Timeback. If the laptop sleeps, click the feeder bookmark again.</div>";
+      // Dec 1: Chrome only asks "Leave site?" (which keeps the feeder alive) after someone has clicked on the page once
+      (navigator.userActivation && !navigator.userActivation.hasBeenActive
+        ? "<div style='margin-top:10px;padding:8px 10px;border-radius:10px;background:#ffd27a;color:#3a2410;font-weight:800;cursor:pointer'>\u{1F449} Click this card once so Chrome protects the feeder from reloads.</div>"
+        : "<div style='margin-top:8px;color:#b8f5c4'>\u{1F512} Protected from reloads</div>") +
+      "<div style='margin-top:12px;font-size:13px;color:#bdb6d6'>Feeder version: Dec 1b (stays open) \u00B7 class list from " + idsFrom + " \u00B7 page: " + esc(location.pathname + (location.search ? "?" + location.search.slice(1, 30) + "\u2026" : "")) + "."+" Leave this tab open all day (don\u2019t click to other Timeback pages in it). It only reads from Timeback. If Chrome asks \u201CLeave site?\u201D, click <b>Cancel</b> to keep the feeder. If the laptop sleeps, click the feeder bookmark again.</div>";
   };
   setInterval(draw, 1000); draw();
   try { navigator.locks && navigator.locks.request("ck-feeder", () => new Promise(() => {})); } catch (e) {}   // keeps Chrome from freezing this tab
+  // Dec 1: the feeder kept disappearing after a while. A bookmark can't survive the page reloading, so if Timeback
+  // (or anything else) tries to reload or leave this page, Chrome now asks "Leave site?" first. Click Cancel to keep the feeder running.
+  try { W.addEventListener("beforeunload", e => { e.preventDefault(); e.returnValue = ""; return ""; }); } catch (e) {}
   W.__ckFeeder = { show: () => { card.style.display = "block"; } };
   if (!ids.length) { S.state = "No class list"; S.problem = "Open Learning Metrics → My Class, then click the bookmark."; return; }
 

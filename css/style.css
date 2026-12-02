@@ -7067,3 +7067,71 @@ body.ck .card.ultracard{ padding-top:calc(100cqw * 205 / 1762) !important; } .lv
 .trstat{ gap:8px !important; padding:5px 16px 5px 8px !important; }
 /* 🌟 the Ultra frame's sides repeat (gems and swirls stay their real shape) instead of stretching when the card gets tall */
 body.ck .card.ultracard::before{ border-image-repeat:round !important; }
+/* 🍪 Dec 1: the Class Bakery (Gingerbread projector). Uses the feast's parchment boards; the scene is a warm kitchen:
+   oven (left) · mixing bowl (middle) · cookie tray (right). Art in assets/ginger/ (stand-ins until it's uploaded). */
+#soloscr .ss-jingle{ background:radial-gradient(ellipse at 30% 40%,#7A3A12 0%,#3E1A08 55%,#1A0A03 100%); }
+.ss-jingle.ss-gobble .ssscene{ align-items:stretch; background:radial-gradient(ellipse at 50% 70%, rgba(255,170,70,.3), transparent 60%), url(../assets/ginger/bakery-bg.webp) center bottom / cover no-repeat,
+  linear-gradient(180deg,#F6D9A8 0%,#E8B77A 58%,#8A5326 58%,#6B3E1C 100%) !important; }
+.ssbake{ position:absolute; inset:0; }
+.ssbake .sbart{ display:block; width:100%; height:auto; filter:drop-shadow(0 14px 16px rgba(0,0,0,.45)); }
+.sboven,.sbbowl,.sbtray{ position:absolute; display:flex; align-items:flex-end; justify-content:center; font-size:clamp(90px,12vw,190px); line-height:1; }
+.sboven{ left:3%; bottom:12%; width:31%; } .sbbowl{ left:36%; bottom:14%; width:28%; z-index:2; } .sbtray{ right:3%; bottom:13%; width:31%; aspect-ratio:4/3; }
+.sbtray:not(:has(img)){ border-radius:14px; background:linear-gradient(#D9DDE3,#9CA3AD); box-shadow:inset 0 0 0 6px #C3C8CF, 0 14px 16px rgba(0,0,0,.4); }
+.sbglow{ position:absolute; left:18%; right:18%; bottom:14%; height:34%; border-radius:30%; background:radial-gradient(ellipse,rgba(255,150,40,.85),rgba(255,90,0,.25) 60%,transparent 75%); filter:blur(8px); opacity:.25; animation:sbglow 2.6s ease-in-out infinite; pointer-events:none; }
+.sboven.on .sbglow{ animation:sbbake 1.6s ease-out; }
+@keyframes sbglow{ 0%,100%{ opacity:.22; } 50%{ opacity:.4; } }
+@keyframes sbbake{ 0%{ opacity:.3; transform:scale(1); } 40%{ opacity:1; transform:scale(1.25); } 100%{ opacity:.3; transform:scale(1); } }
+.sbbowl.mix{ animation:sbmix .9s ease-in-out; transform-origin:50% 90%; }
+@keyframes sbmix{ 0%,100%{ transform:rotate(0); } 20%{ transform:rotate(-6deg); } 40%{ transform:rotate(6deg); } 60%{ transform:rotate(-4deg); } 80%{ transform:rotate(3deg); } }
+.sbcookies{ position:absolute; inset:8% 6%; }
+.sbck{ position:absolute; width:20%; transform:translate(-50%,-50%); font-size:clamp(26px,3vw,48px); text-align:center; line-height:1; }
+.sbck .sbckimg{ width:100%; height:auto; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+.sbck.new{ animation:sbckin .9s cubic-bezier(.2,1.5,.4,1); }
+@keyframes sbckin{ 0%{ transform:translate(-50%,-260%) scale(.5); opacity:0; } 70%{ opacity:1; } 100%{ transform:translate(-50%,-50%) scale(1); } }
+.ssdrop.bake{ animation-name:ssdropb; } .ssdrop.bake .ssic.big{ height:clamp(56px,5.5vw,92px); }
+@keyframes ssdropb{ 0%{ transform:translate(-50%,0) rotate(0); opacity:0; } 15%{ opacity:1; } 85%{ transform:translate(-50%,30vh) rotate(200deg); opacity:1; } 100%{ transform:translate(-50%,33vh) scale(.4) rotate(240deg); opacity:0; } }
+.sspuff.bake{ left:78%; top:46%; } .sspuff.bake img{ width:clamp(120px,13vw,220px); }
+.ss-jingle .sstop h1 .ssic.ttl{ height:2em; }
+/* 🏠 a finished house pop-up */
+.sshouse{ position:absolute; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:rgba(20,8,2,.72); animation:shin .5s ease-out; }
+.sshouse.out{ animation:shout .5s ease-in forwards; }
+.shcard{ position:relative; display:flex; align-items:center; gap:3vw; padding:3vh 4vw; max-width:92vw; }
+.shrays{ position:absolute; left:30%; top:50%; width:70vmin; height:70vmin; transform:translate(-50%,-50%); border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,227,138,.35) 0 10deg, transparent 10deg 20deg); animation:shspin 12s linear infinite; mask:radial-gradient(circle,#000 30%,transparent 70%); -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%); }
+.shimg{ position:relative; width:min(42vw,62vh); height:auto; filter:drop-shadow(0 0 40px rgba(255,210,120,.8)); animation:shpop 1s cubic-bezier(.2,1.5,.4,1); }
+.shtxt{ position:relative; display:flex; flex-direction:column; gap:.6vh; color:#FFF3D0; font-family:Lora, Georgia, serif; text-shadow:0 4px 0 rgba(0,0,0,.4); }
+.shtxt small{ font-size:clamp(20px,2.4vw,40px); color:#FFE38A; font-weight:700; letter-spacing:.05em; }
+.shtxt b{ font-size:clamp(52px,7vw,120px); line-height:1; color:#fff; }
+.shtxt span{ font-size:clamp(22px,2.6vw,42px); color:#FFD9A0; font-style:italic; }
+.shtxt em{ font-style:normal; font-size:clamp(22px,2.4vw,40px); }
+.shc{ position:absolute; top:-10%; font-style:normal; font-size:clamp(28px,3vw,52px); animation:shfall 3.2s ease-in infinite; }
+.shc .fpic{ height:1.3em; width:auto; }
+@keyframes shin{ from{ opacity:0; } to{ opacity:1; } } @keyframes shout{ to{ opacity:0; } }
+@keyframes shpop{ 0%{ transform:scale(.3) rotate(-8deg); opacity:0; } 100%{ transform:scale(1) rotate(0); opacity:1; } }
+@keyframes shspin{ to{ transform:translate(-50%,-50%) rotate(360deg); } }
+@keyframes shfall{ 0%{ transform:translateY(0) rotate(0); opacity:0; } 10%{ opacity:1; } 100%{ transform:translateY(110vh) rotate(300deg); opacity:0; } }
+/* 🍪 the student's Gingerbread card: pictures + Checklist tubes for the ingredients */
+.potion .pring .ptube{ grid-area:bar; height:20px; }
+.tev-ginger .fpic{ height:1.4em; width:auto; vertical-align:-.3em; } .tev-ginger .ri-ic .fpic.big{ height:42px; }
+.tev-ginger .pshelf .sdish{ width:100%; height:100%; object-fit:contain; }
+.tev-ginger .pmiles .fpic{ height:1.6em; }
+/* stand-in emoji while a Gingerbread picture isn't uploaded yet */
+span.emo{ display:inline-block; line-height:1; font-style:normal; }
+.sspuff .sspimg.emo{ font-size:clamp(100px,11vw,180px); } .sstube2 .sstgoal.emo{ font-size:40px; height:auto; }
+.sbck .sbckimg.emo{ font-size:clamp(30px,3.2vw,52px); } .ssbake .sbart.emo{ width:auto; font-size:clamp(100px,12vw,190px); }
+.shc .emo{ font-size:1em; } .tev-ginger .ri-ic .emo.big{ font-size:34px; } .tev-ginger .pshelf .sdish.emo{ font-size:28px; }
+.ssic.emo,.fpic.emo,.sshic.emo{ height:auto; width:auto; vertical-align:-.1em; margin:0 .1em; }
+/* 🍪 half a shared screen: the kitchen stays big on top, the count + Top Bakers sit side by side under it */
+@media (max-width:900px), (max-aspect-ratio:6/5){
+  .ss-jingle .ssmain{ grid-template-columns:1fr; grid-template-rows:minmax(260px,50vh) 1fr; }
+  .ss-jingle .ssside{ display:grid; grid-template-columns:1fr 1fr; gap:10px; min-height:0; align-items:start; }
+  .ss-jingle .ssfeed{ display:none; }
+  .ss-jingle .ssbig{ white-space:normal; }
+  .ss-jingle .sshow{ gap:6px; padding:4px 10px 10px; }
+  .ss-jingle .sshow span{ padding:2px 8px; }
+}
+/* 📡 Dec 2: "the CK Feeder stopped" warning, bottom-left corner of the projector and the console (above every full-screen view) */
+#feedwarn{ position:fixed; left:14px; bottom:14px; z-index:2147483000; max-width:min(440px,calc(100vw - 28px)); padding:10px 16px 10px 14px; border-radius:14px;
+  background:#FFD34D; color:#3A2410; font:600 15px/1.35 system-ui,sans-serif; box-shadow:0 0 0 3px #B5651D, 0 10px 26px rgba(0,0,0,.45); animation:fwpulse 2.4s ease-in-out infinite; pointer-events:none; }
+#feedwarn b{ font-weight:900; } #feedwarn small{ display:block; margin-top:3px; font-size:13px; font-weight:500; }
+@keyframes fwpulse{ 0%,100%{ box-shadow:0 0 0 3px #B5651D, 0 10px 26px rgba(0,0,0,.45); } 50%{ box-shadow:0 0 0 6px #E0392B, 0 10px 26px rgba(0,0,0,.45); } }

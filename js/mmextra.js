@@ -11,10 +11,10 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261201m";
-import { wcOn, wcPage } from "./wcup.js?v=20261201m";
-import { esc } from "./game.js?v=20261201m";
-import { azToday } from "./collect.js?v=20261201m";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261201r";
+import { wcOn, wcPage } from "./wcup.js?v=20261201r";
+import { esc } from "./game.js?v=20261201r";
+import { azToday } from "./collect.js?v=20261201r";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -60,10 +60,13 @@ export function extraSteps(cls, k, base) {
   if (k === "pm") return V.concat(base);
   const out = [{ k: "music", ic: "\u{1F3B5}", t: "Music", tab: "daily", card: "mxMusicCard", tip: "Tap \u25B6 Play the song. Students rate it out of 5 stars on their screens." },
     { k: "warm", ic: "\u{1F64B}", t: "Warm-up", tab: "daily", card: "mxWarmCard", tip: "Students answer on their screens. Answers pop onto the student screen as they come in." }];
-  { const d = azToday(); if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") out.push({ k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The Winter Class Cup on the big screen: our last match, today's match and the standings or bracket." }); }   // 🏆 Nov 30
+  // 🏆 Dec 2: the Winter Cup comes right after the videos (after the Announcements when there are no videos)
+  let WC = null;
+  { const d = azToday(); if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") WC = ({ k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The Winter Class Cup on the big screen: our last match, today's match and the standings or bracket." }); }   // 🏆 Nov 30
   if (fsVoteDay(cls)) out.push({ k: "fsvote", ic: "\u{1F457}", t: "Fashion vote", tab: "daily", card: "fsSetupCard", tip: "Every look this week is on the student screen. Students pick their favorite, then keep the champ or switch." });   // 👗 Nov 30
   slidesOf(cls).forEach((s, i) => out.push({ k: "slide", si: i, sid: s.id, ic: "\u{1F5BC}\uFE0F", t: s.label || "Slide " + (i + 1), tab: "daily", card: "mxSlideCard", tip: s.link ? "Students get a \u201CGo to this link\u201D button." : "Full screen on the student screen." }));
-  base.forEach(st => { out.push(st); if (st.k === "news") V.forEach(v => out.push(v)); });
+  base.forEach(st => { out.push(st); if (st.k === "news") { V.forEach(v => out.push(v)); if (WC) { out.push(WC); WC = null; } } });
+  if (WC) out.splice(Math.min(out.length, 2), 0, WC);   // no Announcements step today: keep it near the start like before
   return out;
 }
 
