@@ -10,10 +10,10 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261201y";
-import { azToday } from "./collect.js?v=20261201y";
-import { subFor } from "./teams.js?v=20261201y";
-import { adventEarned } from "./advent.js?v=20261201y";
+import { esc, SEASON, companionOf } from "./game.js?v=20261202d";
+import { azToday } from "./collect.js?v=20261202d";
+import { subFor } from "./teams.js?v=20261202d";
+import { adventEarned } from "./advent.js?v=20261202d";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -70,6 +70,24 @@ export function gsClass(cls, students, me) {
   return { total, beat, n, goal: gsGoal(cls), done: total >= gsGoal(cls) || !!(cls && cls.gshow && cls.gshow.goalAt) };
 }
 const cur = () => SEASON.cur || "presents";
+/* 🥪 Dec 2 (Ms. Ariana): Lunch Buddy assist. A student who beat their Grinch-a-Duck can send their Grinch-a-Duck Lunch Buddy
+   to help ONE classmate who isn't done yet, once a day. The classmate's next round gets the buddy: it pops in and does a
+   "Snack Smack" every 1.5 seconds and every tap hits +5 harder. Saved on the helper (gs.help = { d, to }) and on the
+   classmate when they use it (gs.hu = [helper id + day]); classmates see each other's gs on the public cards (no new reads). */
+const BUDDY = J + "grinchaduck-sidekick.webp", BUDDY_HIT = 80, BUDDY_EVERY = 1500, BUDDY_TAP = 5;
+const first = s => String((s && s.name) || "A classmate").split(" ")[0];
+const gsId = cls => cls && cls.gshow && cls.gshow.id;
+function buddiesFor(me, cls, students) {
+  const id = gsId(cls), used = (gsOf(me, cls).hu || []);
+  return (students || []).filter(s => s && s.id !== me.id && s.gs && s.gs.id === id && s.gs.help && s.gs.help.to === me.id && s.gs.help.d)
+    .map(s => ({ key: s.id + ":" + s.gs.help.d, name: first(s) })).filter(b => !used.includes(b.key));
+}
+function helpTargets(me, cls, students) {
+  const id = gsId(cls);
+  return (students || []).filter(s => s && !s.isTeacher && s.companionId && s.id !== me.id && !(s.gs && s.gs.id === id && s.gs.beat))
+    .map(s => ({ s, hp: s.gs && s.gs.id === id ? Math.min(GS_HP, Number(s.gs.hp) || 0) : 0 })).sort((a, b) => b.hp - a.hp || String(a.s.name).localeCompare(String(b.s.name)));
+}
+const helpedToday = (me, cls) => { const h = gsOf(me, cls).help; return h && h.d === azToday() ? h : null; };
 const dayLabel = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); };
 const classBar = (cls, students, me) => { const c = gsClass(cls, students, me), pct = Math.min(100, c.total / c.goal * 100);
   return '<div class="gsclass"><b>\u{1F381} Class presents rescued: ' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + "</b>" + '<span class="gsbar"><i style="width:' + pct.toFixed(1) + '%"></i></span>' +
@@ -121,6 +139,21 @@ function stockRow(k) {
     '<span title="Cocoa Shields (25 Reading each)">☕ <b>' + k.shield + '</b></span><span title="Jingle Blasts (25 Language each)">\u{1F514} <b>' + k.cry + "</b></span>" +
     '<span title="Holiday Spirit (each 120 XP day)">\u{1F384} <b>' + k.rage + "</b></span></div>";
 }
+function buddyPanel(st, cls) {
+  if (gsEnded(cls)) return "";
+  const h = helpedToday(st, cls);
+  if (h) { const to = (C.students || []).find(s => s.id === h.to), usedIt = to && to.gs && (to.gs.hu || []).includes(st.id + ":" + h.d);
+    return '<div class="gsbudsent"><img src="' + BUDDY + '" alt=""><div><b>' + (usedIt ? "\u{1F389} Your Lunch Buddy helped " + esc(first(to)) + "!" : "\u{1F96A} Your Lunch Buddy is on the way to " + esc(first(to)) + "!") + "</b><small>You can send it again tomorrow.</small></div></div>"; }
+  if (!helpTargets(st, cls, C.students).length) return "";
+  return '<button class="gsbudbtn" data-gs="buddy"><img src="' + BUDDY + '" alt=""><span><b>\u{1F96A} Send your Lunch Buddy!</b><small>Help a classmate who hasn\u2019t beaten theirs yet (once a day)</small></span></button>';
+}
+function drawBuddyPick() {
+  const L = helpTargets(C.st, C.cls, C.students);
+  let h = '<div class="rvover gshub gsbudpick" style="background-image:linear-gradient(180deg,rgba(6,20,40,.6),rgba(6,16,30,.94) 70%),url(' + BG + "),url(" + BG_FB + ')"><div class="rvtop"><b>\u{1F96A} Send your Lunch Buddy</b><button class="btn ghost small" data-gs="hub">\u2190 Back</button></div>' +
+    '<div class="gsbphead"><img src="' + BUDDY + '" alt=""><p>Who needs help? Your Lunch Buddy will jump into their <b>next round</b> with Snack Smacks, and every tap they make hits harder!</p></div><div class="gsbplist">' +
+    L.map(({ s, hp }) => { const pct = Math.max(1, (GS_HP - hp) / GS_HP * 100); return '<button class="gsbpone" data-gs="send:' + esc(s.id) + '"><b>' + esc(s.name) + '</b><span class="gsbphp"><i style="width:' + pct.toFixed(1) + '%"></i></span><small>' + (GS_HP - hp).toLocaleString() + " HP left</small></button>"; }).join("") + "</div></div>";
+  rootEl().innerHTML = h;
+}
 function drawHub() {
   if (!C || !C.st) return;
   const st = C.st, cls = C.cls, r = gsOf(st, cls), k = gsStock(st, cls), d = done0(r), p = r.beat ? RESCUE : phaseAt(d), left = GS_HP - d;
@@ -130,16 +163,17 @@ function drawHub() {
   const tile = (ic, n, name, how, cl) => '<div class="gshpw' + (n ? "" : " zero") + (cl ? " " + cl : "") + '"><span class="gshic">' + ic + "</span><b>" + n + "</b><em>" + name + "</em><small>" + how + "</small></div>";
   const ms = [25, 50, 75, 100].map(m => '<i class="' + (pct >= m ? "on" : "") + '" style="left:' + m + '%">' + (m === 100 ? pic(G + "ms-outfit.webp", "assets/xmas/outfit-holly.webp") : pic(G + "p-" + (m / 25) + ".webp", "assets/xmas/ic-present.webp")) + "</i>").join("");
   let h = '<div class="rvover gshub" style="background-image:linear-gradient(180deg,rgba(6,20,40,.55),rgba(6,16,30,.92) 70%),url(' + BG + "),url(" + BG_FB + ')"><div class="rvtop"><b>\u{1F384} Grinch-a-Duck Showdown</b><button class="btn ghost small" data-gs="close">✕</button></div><div class="gshwrap">';
+  { const B = r.beat ? [] : buddiesFor(st, cls, C.students); if (B.length) h += '<div class="gsbudnote"><img src="' + BUDDY + '" alt=""><div><b>\u{1F96A} ' + esc(B[0].name) + " sent their Lunch Buddy to help you!</b><small>Your next round, the Lunch Buddy jumps in with Snack Smacks and every tap hits harder." + (B.length > 1 ? " (" + B.length + " buddies waiting: one per round)" : "") + "</small></div></div>"; }
   h += '<div class="gshhero"><div class="gshboss"><div class="gshbubble">“' + esc(p.say) + "”</div>" + boss + "</div>";
   h += '<div class="gshpanel">' + (r.beat
     ? '<div class="gshwon"><span>\u{1F3C6}</span><div><b>You beat your Grinch-a-Duck!</b><small>Your \u{1F3F7}️ sticker is on its way from Ms. Ariana.</small></div></div>' +
-      '<div class="gshmine"><img src="assets/xmas/ic-present.webp" alt=""><div><b>' + (Number(r.pr) || 0) + '</b><small>presents YOU rescued</small></div></div><p class="gshtip">Keep going! Every round still rescues presents for the class.</p>'
+      '<div class="gshmine"><img src="assets/xmas/ic-present.webp" alt=""><div><b>' + (Number(r.pr) || 0) + '</b><small>presents YOU rescued</small></div></div><p class="gshtip">Keep going! Every round still rescues presents for the class.</p>' + buddyPanel(st, cls)
     : '<small class="gshlab">YOUR GRINCH-A-DUCK</small><div class="gshhp"><i style="width:' + Math.max(hpPct, 1).toFixed(1) + '%"></i><b>' + left.toLocaleString() + " HP</b></div>" +
       '<div class="gshmine"><img src="assets/xmas/ic-present.webp" alt=""><div><b>' + (Number(r.pr) || 0) + '</b><small>presents you rescued</small></div></div><p class="gshtip">Your hits are saved after every round. Beat him for 100 ' + esc(cur()) + " + a real \u{1F3F7}️ sticker!</p>") +
     (gsEnded(cls) ? '<p class="gshtip">The Showdown is over.</p>' : '<button class="gshgo' + (k.energy ? "" : " off") + '" data-gs="fight"' + (k.energy ? "" : " disabled") + "><span>" + (r.beat ? "\u{1F381} RESCUE PRESENTS!" : "⚔️ FIGHT!") + "</span><small>" + (k.energy ? k.energy + " \u26A1 round" + (k.energy === 1 ? "" : "s") + " ready" : "Hit 120 XP + all 3 rings for more rounds") + "</small></button>") +
     '<div class="gshstory"><button data-gs="story:open">\u{1F3AC} Watch the story</button>' + (r.beat ? '<button data-gs="story:end">\u{1F3AC} Watch the ending</button>' : "") + "</div></div></div>";
   h += '<div class="gshsec"><h3>\u{1F381} Class presents rescued <b>' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + '</b></h3><div class="gshbar"><span><i style="width:' + pct.toFixed(1) + '%"></i></span>' + ms + "</div>" +
-    "<p>" + (c.done ? "\u{1F389} WE DID IT! The class beat the Grinch-a-Duck! A holiday outfit for our class Duck is on the way!" : "At " + c.goal.toLocaleString() + ": a holiday outfit for our class Duck + Reindeer Antlers, Hot Cocoa and the Grinch-a-Duck sidekick!") + " · " + c.beat + " of " + c.n + " have beaten theirs.</p></div>";
+    "<p>" + (c.done ? "\u{1F389} WE DID IT! The class beat the Grinch-a-Duck! A holiday outfit for our class Duck is on the way!" : "At " + c.goal.toLocaleString() + ": a holiday outfit for our class Duck + Reindeer Antlers, Hot Cocoa and the Grinch-a-Duck sidekick for everyone who beat their own Grinch-a-Duck!") + " · " + c.beat + " of " + c.n + " have beaten theirs.</p></div>";
   h += '<div class="gshsec"><h3>\u{1F392} Your power-ups</h3><div class="gshpws">' +
     tile("\u26A1", k.energy, "Rounds", "full day: 1 per 30 XP", "en") + tile("❄️", k.pie, "Snowball Bomb", "each 25 Math") + tile("☕", k.shield, "Cocoa Shield", "each 25 Reading") +
     tile("\u{1F514}", k.cry, "Jingle Blast", "each 25 Language") + tile("\u{1F384}", k.rage, "Holiday Spirit", "each 120 XP day") + tile("\u2615", k.coco, "Hot Cocoa", "from the Jingle Shop") + "</div>" +
@@ -170,7 +204,7 @@ function startFight() {
   if (!k.energy || gsEnded(cls)) return;
   const rescue = !!r.beat;
   F = { rescue, t0: now() + 1400, end: 0, dmg: 0, combo: 0, cryUntil: 0, rage: false, shield: false, last: 0, nextAtk: 0, tele: 0, dodged: false,
-    d0: rescue ? 0 : done0(r), gifts: 0, splats: [], giftT: 0, stunUntil: 0, used: { pie: 0, shield: 0, cry: 0, rage: 0, coco: 0 }, cocoUntil: 0, k, over: false, ph: null };
+    d0: rescue ? 0 : done0(r), buddy: rescue ? null : (buddiesFor(st, cls, C.students)[0] || null), budT: 0, gifts: 0, splats: [], giftT: 0, stunUntil: 0, used: { pie: 0, shield: 0, cry: 0, rage: 0, coco: 0 }, cocoUntil: 0, k, over: false, ph: null };
   F.end = F.t0 + ROUND_SEC * 1000; F.ph = cph(); F.nextAtk = F.t0 + F.ph.atk * 1000;
   view = { fight: true }; drawFight(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); sfx("start");
 }
@@ -185,6 +219,7 @@ function drawFight() {
     '<div class="rvcombo"><i id="gsCombo"></i><span>\u{1F525} COMBO</span></div>' +
     '<button class="rvboss" id="gsBoss" data-gs="hit" aria-label="Hit the Grinch-a-Duck"><img id="gsBossImg" src="' + p.boss + '" alt="" draggable="false"></button>' +
     '<div class="rvwarn" id="gsWarn">!</div><div id="gsFx"></div>' +
+    (F.buddy ? '<div class="gsbuddy" id="gsBuddy"><img src="' + BUDDY + '" alt=""><span>' + esc(F.buddy.name) + "\u2019s Lunch Buddy</span></div>" : "") +
     '<div class="rvcount" id="gsCount">' + esc(F.rescue ? "Find the hidden presents! Hit him and catch the good ones!" : p.say) + "</div></div>" +
     '<div class="rvbtns"><button class="rvdodge" data-gs="dodge">\u{1F4A8} DODGE</button>' +
     pwBtn("pie", "❄️", "Snowball Bomb", k.pie) + pwBtn("shield", "☕", "Cocoa Shield", k.shield) + pwBtn("cry", "\u{1F514}", "Jingle Blast", k.cry) + pwBtn("rage", "\u{1F384}", "Holiday Spirit", k.rage) + (k.coco ? pwBtn("coco", "\u2615", "Hot Cocoa", k.coco) : "") + "</div></div>";
@@ -221,6 +256,10 @@ function tick() {
       else { F.combo = 0; pop("OUCH!", "bad"); sfx("ouch"); const s = $("gsStage"); if (s) { s.classList.add("hurt"); setTimeout(() => s.classList.remove("hurt"), 300); } }
       F.tele = 0; F.nextAtk = t + sp * 1000 * (0.8 + Math.random() * 0.4);
     }
+    if (F.buddy && t - F.budT >= BUDDY_EVERY) { F.budT = t; addDmg(BUDDY_HIT, true); const fx = $("gsFx"), bd = $("gsBuddy");
+      if (bd) { bd.classList.remove("smack"); void bd.offsetWidth; bd.classList.add("smack"); }
+      if (fx) { const e = document.createElement("span"); e.className = "gsbudhit"; e.innerHTML = "\u{1F96A} SNACK SMACK! -" + BUDDY_HIT; fx.appendChild(e); setTimeout(() => e.remove(), 900); }
+      if (b) { b.classList.remove("ow"); void b.offsetWidth; b.classList.add("ow"); } }
     if (t >= F.end || left() <= 0) return finish();
   }
   paint(); raf = requestAnimationFrame(tick);
@@ -248,7 +287,7 @@ function pop(text, kind) { const fx = document.getElementById("gsFx"); if (!fx) 
 function hitBoss() {
   const t = now(); if (!F || F.over || t < F.t0 || t - F.last < 55) return; F.last = t;
   if (F.stunUntil > t) { pop("\u{1F4AB} Stunned!", "bad"); return; }
-  const m = mult(), base = 10 + (C.st && C.st.antlersHat ? ANTLER : 0) + (F.cocoUntil > t ? 10 : 0); addDmg(base * m); F.combo++; sfx("tap");
+  const m = mult(), base = 10 + (C.st && C.st.antlersHat ? ANTLER : 0) + (F.cocoUntil > t ? 10 : 0) + (F.buddy ? BUDDY_TAP : 0); addDmg(base * m); F.combo++; sfx("tap");
   if (Math.random() < 0.16) burstGift();   // 🎁 presents fly out of his sack
   const b = document.getElementById("gsBoss"); if (b) { b.classList.remove("ow"); void b.offsetWidth; b.classList.add("ow"); }
   if (F.combo >= 20) { F.combo = 0; addDmg(400 * m, true); superBurst(400 * m); sfx("super"); for (let i = 0; i < 3; i++) setTimeout(burstGift, i * 120); }
@@ -290,6 +329,7 @@ async function finish() {
   F.over = true; cancelAnimationFrame(raf);
   const st = C.st, cls = C.cls, r = JSON.parse(JSON.stringify(gsOf(st, cls))), today = azToday(), got = roundPresents();
   r.id = cls.gshow.id; r.op = 1; r.used = (Number(r.used) || 0) + 1; r.rounds = (Number(r.rounds) || 0) + 1; r.pr = (Number(r.pr) || 0) + got;
+  if (F.buddy) r.hu = (r.hu || []).concat([F.buddy.key]).slice(-40);   // 🥪 this buddy has helped
   r.pw = Object.assign({ pie: 0, shield: 0, cry: 0, rage: 0, coco: 0 }, r.pw || {}); Object.keys(F.used).forEach(k => { r.pw[k] = (Number(r.pw[k]) || 0) + F.used[k]; });
   const data = {}, won = [];
   let victory = false;
@@ -341,6 +381,10 @@ function onClick(ev) {
   const a = el.dataset.gs;
   if (a === "close") { view = null; F = null; cancelAnimationFrame(raf); rootEl().innerHTML = ""; return; }
   if (a === "hub") { view = "hub"; drawHub(); return; }
+  if (a === "buddy") { if (C && C.preview) { C.flash("This is a teacher preview \u2014 nothing is saved."); return; } view = "buddy"; drawBuddyPick(); return; }
+  if (a.startsWith("send:")) { const to = a.slice(5), st = C.st, cls = C.cls; if (helpedToday(st, cls) || !helpTargets(st, cls, C.students).some(x => x.s.id === to)) return;
+    const r = JSON.parse(JSON.stringify(gsOf(st, cls))); r.id = cls.gshow.id; r.help = { d: azToday(), to }; st.gs = r; if (C.patch) C.patch({ gs: r }); sfx("win");
+    const nm = first((C.students || []).find(s => s.id === to)); view = "hub"; drawHub(); if (C.flash) C.flash("\u{1F96A} Your Lunch Buddy is on the way to " + nm + "!"); return; }
   if (a === "cutnext") { const L = view && view.cut === "end" ? END : OPEN; if (view && view.cut && view.i < L.length - 1) { view.i++; drawCut(); sfx("pop"); } else cutDone(); return; }
   if (a === "cutskip") { cutDone(); return; }
   if (a === "story:open" || a === "story:end") { playCut(a.slice(6)); return; }
@@ -426,7 +470,7 @@ export function gsScreen(cls, students) {
     '<div class="gsmgd"><div class="gsmbubble">“' + esc(say) + "”</div>" + gd + "</div></div>" +
     '<div class="gsmgoal2"><b>' + (c.done ? "\u{1F389} WE DID IT! The class unlocked:" : "\u{1F3AF} At " + c.goal.toLocaleString() + " presents the class unlocks:") + "</b>" +
     [[G + "ms-outfit.webp", "Holiday outfit for our Duck"], ["assets/gear/reindeer-antlers.webp", "Reindeer Antlers"], ["assets/gear/hot-cocoa.webp", "Hot Cocoa"], ["assets/jingle/grinchaduck-sidekick.webp", "Grinch-a-Duck sidekick"]]
-      .map(([src, n]) => '<span' + (c.done ? ' class="on"' : "") + '><img src="' + src + '" alt="" onerror="this.remove()"><small>' + n + "</small></span>").join("") + "</div>" +
+      .map(([src, n]) => '<span' + (c.done ? ' class="on"' : "") + '><img src="' + src + '" alt="" onerror="this.remove()"><small>' + n + "</small></span>").join("") + '<em class="gsmfine">\u2B50 Antlers, Cocoa + sidekick: for everyone who beats their OWN Grinch-a-Duck</em></div>' +
     '<div class="gsmcols"><div class="gsmbox"><h3>Top present finders</h3>' + '<ol class="gsmlist">' + top.map((x, i) => "<li>" + medal(i) + face(x.s) + "<b>" + esc(x.s.name) + '</b><span class="tube gstube"><span class="tfill" style="width:' + Math.max(4, (Number(x.r.pr) || 0) / most * 100).toFixed(0) + '%"><i class="tshine"></i></span></span><em>' + (Number(x.r.pr) || 0) + "</em></li>").join("") +
       Array.from({ length: Math.max(0, 5 - top.length) }, (_, j) => '<li class="open">' + medal(top.length + j) + '<span class="gsmpet">\u{1F381}</span><b>Could be YOU!</b><span class="gsmmini"></span><em>\u2014</em></li>').join("") + "</ol>" + "</div>" +
     '<div class="gsmbox"><h3>Beat their Grinch-a-Duck <small>' + beat.length + " of " + kids.length + "</small></h3>" + ('<p class="gsmwallnote">' + (beat.length ? "\u2B50 " + beat.length + " beaten \u00b7 " + Math.max(0, kids.length - beat.length) + " frozen presents still waiting!" : "\u2744\uFE0F Every frozen present is a classmate still battling. Who will be first?") + "</p>" + '<div class="gsmwall">' + beat.map(s => '<span class="w on">' + face(s) + "<b>" + esc(s.name) + "</b></span>").join("") +

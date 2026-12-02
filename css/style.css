@@ -7182,3 +7182,152 @@ body.ck .card.ultracard::before{ border-width:calc(100cqw * 275 / 1763) calc(100
 .fsdside.wait{ min-height:28vh; display:flex; flex-direction:column; justify-content:center; gap:10px; background:rgba(255,255,255,.75); border:4px dashed #fff; }
 .fsdvs{ font:900 clamp(36px,5vw,80px) Lora,Georgia,serif; color:#FFD34D; text-shadow:0 4px 0 #7A2E9E, 0 0 20px rgba(255,211,77,.7); }
 .fsvscreen.hasduel .fsvgrid{ grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); } .fsvscreen.hasduel .fsvcard .fscv{ max-height:14vh; }
+/* 🏆 Dec 2: Bracket Battle (Morning mode game) */
+.brscreen{ flex-direction:column; justify-content:flex-start; padding:3vh 3vw; color:#fff; overflow:hidden;
+  background:radial-gradient(circle at 50% 0%,#FFD38A,#E05A8C 45%,#4B1B7A 100%); }
+.brhead{ text-align:center; width:100%; } .brhead h1{ margin:.6vh 0; font:900 clamp(26px,3.4vw,54px) Lora,Georgia,serif; text-shadow:0 4px 0 rgba(0,0,0,.25); }
+.brhead p{ margin:0; font:700 clamp(15px,1.4vw,22px) Karla,sans-serif; }
+.brcloud{ display:flex; flex-wrap:wrap; gap:1vw; justify-content:center; align-content:flex-start; margin-top:3vh; width:100%; }
+.brbub{ padding:.8vh 1.4vw; border-radius:99px; font:800 clamp(16px,1.6vw,26px) Karla,sans-serif; color:#3B1677; background:#fff; box-shadow:0 6px 14px rgba(0,0,0,.2); animation:brpop .5s cubic-bezier(.2,1.5,.4,1); }
+.brbub.c1{ background:#FFF1B8; } .brbub.c2{ background:#D6F5FF; } .brbub.c3{ background:#FFD9EC; } .brbub.c4{ background:#DDF8D8; } .brbub.c5{ background:#EADBFF; }
+@keyframes brpop{ from{ transform:scale(.3); opacity:0; } to{ transform:scale(1); opacity:1; } }
+.brduel{ display:flex; align-items:stretch; justify-content:center; gap:2vw; width:100%; margin-top:2vh; }
+.brside{ flex:1; max-width:34vw; min-height:16vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1vh; padding:2vh 1.5vw; border-radius:28px; color:#3B1677;
+  background:#fff; box-shadow:0 10px 26px rgba(0,0,0,.3); text-align:center; }
+.brside.a{ box-shadow:0 0 0 6px #4FC3F7, 0 10px 26px rgba(0,0,0,.3); } .brside.b{ box-shadow:0 0 0 6px #FF8A65, 0 10px 26px rgba(0,0,0,.3); }
+.brside b{ font:900 clamp(22px,2.8vw,46px) Lora,Georgia,serif; line-height:1.1; } .brside em{ font:800 clamp(15px,1.4vw,22px) Karla,sans-serif; font-style:normal; color:#B0347E; }
+.brvs{ align-self:center; font:900 clamp(30px,4.4vw,72px) Lora,Georgia,serif; color:#FFD34D; text-shadow:0 4px 0 #7A2E9E; }
+.brbar{ width:min(70vw,900px); height:16px; border-radius:99px; background:#FF8A65; margin:1.6vh auto .6vh; overflow:hidden; box-shadow:inset 0 2px 4px rgba(0,0,0,.25); }
+.brbar i{ display:block; height:100%; background:#4FC3F7; transition:width .6s; }
+.brhint{ margin:0 0 1vh; font:700 clamp(14px,1.2vw,19px) Karla,sans-serif; text-align:center; width:100%; }
+.brtree{ display:flex; gap:1vw; justify-content:center; align-items:stretch; width:100%; margin-top:1vh; flex:1; min-height:0; }
+.brcol{ display:flex; flex-direction:column; justify-content:space-around; gap:.6vh; min-width:0; flex:1; max-width:18vw; }
+.brcol small{ text-align:center; font:900 clamp(10px,.9vw,14px) Karla,sans-serif; letter-spacing:.08em; opacity:.9; }
+.brm{ display:flex; flex-direction:column; gap:2px; padding:3px; border-radius:10px; background:rgba(255,255,255,.18); }
+.brm.now{ background:rgba(255,211,77,.55); box-shadow:0 0 0 3px #FFD34D; }
+.brm span{ padding:2px 8px; border-radius:7px; background:rgba(255,255,255,.9); color:#3B1677; font:800 clamp(10px,.95vw,15px) Karla,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.brm span.won{ background:#FFD34D; } .brm span.lost{ opacity:.45; text-decoration:line-through; }
+.brcol.champ .brm span{ font-size:clamp(12px,1.2vw,19px); text-align:center; }
+.brwin{ text-align:center; margin:2vh 0; } .brwin small{ display:block; font:900 clamp(16px,1.6vw,26px) Karla,sans-serif; color:#FFD34D; letter-spacing:.06em; }
+.brwin b{ display:inline-block; margin-top:1vh; padding:1.4vh 3vw; border-radius:24px; background:#fff; color:#7A2E9E; font:900 clamp(34px,5vw,84px) Lora,Georgia,serif; box-shadow:0 0 0 8px #FFD34D, 0 0 50px rgba(255,211,77,.9); animation:brpop .8s cubic-bezier(.2,1.5,.4,1); }
+.brwin.small b{ font-size:30px; padding:10px 20px; color:#7A2E9E; } .brsbox .brwin small{ color:#B0347E; }
+.brdone .brtree{ opacity:.85; }
+/* student */
+.brsbox #brIn{ width:100%; font:inherit; font-size:20px; padding:10px 14px; border-radius:14px; border:2px solid #E0B44C; text-align:center; }
+.brvote{ display:flex; align-items:center; gap:10px; margin:10px 0; } .brvb{ flex:1; min-height:110px; padding:14px; border-radius:20px; border:4px solid #4FC3F7; background:#fff; font:900 22px Lora,Georgia,serif; color:#3B1677; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+.brvb + .brvs + .brvb{ border-color:#FF8A65; } .brvb.on{ background:#FFF3C4; box-shadow:0 0 0 4px #FFD34D; } .brvb small{ font:800 13px Karla,sans-serif; color:#1D5E2E; }
+.brvote .brvs{ font-size:22px; color:#B0347E; text-shadow:none; }
+/* console */
+.brpicks{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.brpick{ display:inline-flex; flex-direction:column; align-items:flex-start; padding:5px 12px; border-radius:12px; border:2px solid #D5D9E2; background:#fff; font:inherit; cursor:pointer; text-align:left; }
+.brpick b{ font-size:14px; } .brpick small{ font-size:11px; opacity:.65; } .brpick.on{ border-color:#5B3FD9; background:#EEE8FF; } .brpick.hid{ opacity:.4; text-decoration:line-through; }
+#brroot{ position:fixed; inset:0; z-index:9700; display:flex; align-items:center; justify-content:center; padding:14px; } #brroot .mxsbox{ width:min(620px,96vw); max-height:92vh; overflow:auto; }
+#brroot .mxthanks{ font-size:17px; margin:8px 0; } #brroot h2{ margin:4px 0 6px; }
+/* 🏆 Dec 2 (later): Bracket Battle gets the castle-arena look: the arena picture behind, the prompt on the red ribbon,
+   parchment answer cards with gold frames, the VS badge, a glossy two-color vote tube, gold plaques in the bracket,
+   and the champion under the gold crest with a burst behind it */
+.brscreen{ background:linear-gradient(180deg, rgba(30,10,60,.35), rgba(30,10,60,.15) 40%, rgba(20,6,40,.7)), url(../assets/battle/bg-arena.webp) center / cover no-repeat, #3B1677 !important; }
+.brhead h1{ margin:.8vh 0 .4vh; text-shadow:none; }
+.brttl{ display:inline-block; max-width:80vw; border-style:solid; border-color:transparent; border-width:0 60px; border-image:url(../assets/keep/title-ribbon.webp) 0 140 fill / 0 60px / 0 stretch;
+  padding:.25em .4em .55em; color:#FFF3D0; font:900 clamp(24px,3vw,48px) Lora,Georgia,serif; text-shadow:0 3px 3px #5A0810; filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+.brhead p{ display:inline-block; margin-top:.6vh; padding:4px 16px; border-radius:99px; background:rgba(20,6,40,.55); }
+.brbub{ transform:rotate(var(--rot,0deg)); padding:1vh 1.6vw; border-radius:14px; color:#3A2410 !important; font-family:Lora,Georgia,serif; font-weight:900;
+  background:url(../assets/keep/parchment.webp) center / cover, #F3E2BE !important; box-shadow:0 0 0 3px #E6B23A, 0 0 0 5px #8A5A10, 0 8px 16px rgba(0,0,0,.4); }
+.brbub::before{ content:""; display:inline-block; width:.55em; height:.55em; margin-right:.45em; border-radius:50%; vertical-align:.1em; background:radial-gradient(circle at 35% 30%,#FFD6D0,#E0392B 60%,#7A1010); box-shadow:0 1px 2px rgba(0,0,0,.5); }
+.brside{ position:relative; color:#3A2410; background:url(../assets/keep/parchment.webp) center / cover, #F3E2BE; border-radius:26px; padding:3vh 2vw;
+  border:6px solid #E6B23A; outline:3px solid #8A5A10; outline-offset:0; }
+.brside.a{ box-shadow:0 0 0 6px #2E8FD8, 0 0 40px rgba(79,195,247,.9), 0 12px 26px rgba(0,0,0,.45); }
+.brside.b{ box-shadow:0 0 0 6px #E0602E, 0 0 40px rgba(255,138,101,.9), 0 12px 26px rgba(0,0,0,.45); }
+.brside b{ color:#4A1D6E; } .brside em{ display:inline-block; padding:4px 14px; border-radius:99px; color:#fff !important; background:#2E8FD8; font-size:clamp(15px,1.4vw,22px); }
+.brside.b em{ background:#E0602E; }
+img.brvs{ width:clamp(90px,10vw,170px); height:auto; flex:none; align-self:center; filter:drop-shadow(0 8px 12px rgba(0,0,0,.5)); animation:brvspulse 1.6s ease-in-out infinite; }
+@keyframes brvspulse{ 50%{ transform:scale(1.08) rotate(-3deg); } }
+.brbar{ position:relative; height:26px; background:linear-gradient(180deg,#FFB08A,#E0602E 55%,#A83A14); box-shadow:inset 0 2px 4px rgba(0,0,0,.35), 0 0 0 3px #E6B23A, 0 0 0 5px #8A5A10, 0 6px 12px rgba(0,0,0,.4); }
+.brbar > i{ position:relative; background:linear-gradient(180deg,#9EE3FF,#2E8FD8 55%,#16568F); border-right:3px solid #fff; }
+.brbar .tshine{ position:absolute; left:8px; right:8px; top:3px; height:6px; border-radius:99px; background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0)); }
+.brhint{ text-shadow:0 2px 3px rgba(0,0,0,.6); }
+.brtree{ padding:1vh 1vw; border-radius:20px; background:rgba(20,6,40,.45); box-shadow:inset 0 0 0 2px rgba(230,178,58,.5); }
+.brcol small{ color:#FFE38A; text-shadow:0 2px 2px rgba(0,0,0,.6); }
+.brm{ position:relative; background:linear-gradient(#F7D57A,#C98A1E); padding:3px; border-radius:10px; box-shadow:0 0 0 2px #8A5A10, 0 4px 8px rgba(0,0,0,.4); }
+.brcol:not(.champ) .brm::after{ content:""; position:absolute; left:100%; top:50%; width:1vw; height:3px; background:#E6B23A; }
+.brm span{ background:url(../assets/keep/parchment.webp) center / cover, #FFF6E0; color:#3A2410; font-family:Lora,Georgia,serif; font-weight:800; }
+.brm span.won{ background:linear-gradient(#FFF3B0,#FFD34D); color:#6B3A00; } .brm span.lost{ opacity:.5; }
+.brm.now{ background:linear-gradient(#FFF3B0,#FFD34D); box-shadow:0 0 0 3px #fff, 0 0 22px rgba(255,227,138,1); animation:brnow 1.4s ease-in-out infinite; }
+@keyframes brnow{ 50%{ box-shadow:0 0 0 3px #fff, 0 0 34px rgba(255,227,138,1); } }
+.brcol.champ .brm{ background:linear-gradient(#FFE38A,#E6A92C); }
+.brwin{ position:relative; display:flex; flex-direction:column; align-items:center; margin:0 0 1vh; }
+.brwin .brburst{ position:absolute; top:-2vh; width:min(36vh,340px); opacity:.9; animation:brspin 10s linear infinite; z-index:0; }
+@keyframes brspin{ to{ transform:rotate(360deg); } }
+.brwin .brcrest{ position:relative; z-index:1; width:min(24vh,230px); height:auto; filter:drop-shadow(0 10px 16px rgba(0,0,0,.5)); animation:brpop .8s cubic-bezier(.2,1.5,.4,1); }
+.brwin small{ position:relative; z-index:2; margin-top:-1vh; color:#FFE38A !important; text-shadow:0 2px 3px rgba(0,0,0,.7); }
+.brwin b{ position:relative; z-index:2; color:#4A1D6E; background:url(../assets/keep/parchment.webp) center / cover, #F3E2BE; border:6px solid #E6B23A; box-shadow:0 0 0 3px #8A5A10, 0 0 60px rgba(255,211,77,.95); }
+/* student vote buttons get the same cards */
+.brvb{ background:url(../assets/keep/parchment.webp) center / cover, #F3E2BE; color:#4A1D6E; border:5px solid #2E8FD8; box-shadow:0 6px 14px rgba(0,0,0,.25); }
+.brvb + .brvs + .brvb{ border-color:#E0602E; } .brvb.on{ box-shadow:0 0 0 4px #FFD34D, 0 0 20px rgba(255,211,77,.9); background:url(../assets/keep/parchment.webp) center / cover, #FFF3C4; }
+/* 🎤 Dec 2: Bracket Battle's own art (assets/bracket/): the game-show stage, the marquee title sign, gold card frames,
+   the blue/orange VS badge, gold plaques in the bracket, the trophy and the duck host */
+.brscreen{ background:linear-gradient(180deg, rgba(20,6,40,.05), rgba(20,6,40,.1) 55%, rgba(20,6,40,.55)), url(../assets/bracket/bg-stage.webp) center / cover no-repeat, #5B2A9E !important; }
+.brttl{ border-width:22px 52px !important; border-image:url(../assets/bracket/banner.webp) 90 200 fill / 22px 52px / 0 stretch !important;
+  padding:.1em .3em .15em !important; color:#FFF3D0 !important; text-shadow:0 3px 4px #2A0A5C !important; filter:drop-shadow(0 10px 14px rgba(0,0,0,.45)); }
+.brhead p{ background:rgba(42,10,92,.6); box-shadow:0 0 0 2px rgba(255,211,77,.6); }
+.brbub{ background:#fff !important; color:#3B1677 !important; border-radius:14px; box-shadow:0 0 0 3px #FFD34D, 0 0 18px rgba(255,211,77,.6), 0 8px 16px rgba(0,0,0,.35) !important; }
+.brbub::before{ background:radial-gradient(circle at 35% 30%,#FFF6C8,#FFD34D 55%,#B07A10) !important; }
+.brside{ border:0 !important; outline:0 !important; border-radius:0 !important; background:none !important; padding:4vh 3vw !important;
+  border-style:solid !important; border-color:transparent !important; border-width:30px !important; border-image:url(../assets/bracket/card-frame.webp) 95 fill / 30px / 0 stretch !important; }
+.brside::before{ content:""; position:absolute; inset:-16px; z-index:-1; border-radius:14px; background:linear-gradient(180deg,#FFFFFF,#F1E8FF); }
+.brside{ isolation:isolate; }
+.brside.a{ box-shadow:none !important; filter:drop-shadow(0 0 18px rgba(46,143,216,.95)) drop-shadow(0 10px 14px rgba(0,0,0,.35)); }
+.brside.b{ box-shadow:none !important; filter:drop-shadow(0 0 18px rgba(255,120,60,.95)) drop-shadow(0 10px 14px rgba(0,0,0,.35)); }
+.brside b{ color:#3B1677 !important; }
+img.brvs{ width:clamp(110px,12vw,200px) !important; }
+.brtree{ background:rgba(42,10,92,.5) !important; box-shadow:inset 0 0 0 2px rgba(255,211,77,.55) !important; }
+.brm{ background:none !important; box-shadow:none !important; padding:0 !important; gap:3px !important; }
+.brm span{ border-style:solid; border-color:transparent; border-width:7px 16px; border-image:url(../assets/bracket/plaque.webp) 60 130 fill / 7px 16px / 0 stretch;
+  background:none !important; border-radius:0 !important; padding:1px 2px !important; color:#3B1677 !important; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.brm span.won{ filter:drop-shadow(0 0 6px rgba(255,211,77,1)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); color:#7A3A00 !important; }
+.brm.now span{ filter:drop-shadow(0 0 10px rgba(255,255,255,1)); animation:none; }
+.brm.now{ animation:brnow2 1.3s ease-in-out infinite; } @keyframes brnow2{ 50%{ transform:scale(1.05); } }
+.brwin .brcrest{ width:min(26vh,240px) !important; }
+.brwin b{ background:#fff !important; border:0 !important; box-shadow:0 0 0 6px #FFD34D, 0 0 0 9px #B07A10, 0 0 60px rgba(255,211,77,.95) !important; color:#3B1677 !important; }
+.brhost{ position:absolute; left:1.5vw; bottom:0; height:min(46vh,420px); width:auto; z-index:3; filter:drop-shadow(0 10px 16px rgba(0,0,0,.45)); animation:brhost 2.4s ease-in-out infinite; transform-origin:50% 100%; pointer-events:none; }
+.brhost.cheer{ left:auto; right:1.5vw; transform:scaleX(-1); animation:brcheer .9s ease-in-out infinite; }
+@keyframes brhost{ 50%{ transform:rotate(-2deg) translateY(-6px); } }
+@keyframes brcheer{ 0%,100%{ transform:scaleX(-1) translateY(0); } 50%{ transform:scaleX(-1) translateY(-14px); } }
+.brscreen:not(.brdone) .brcloud{ padding-left:min(22vw,320px); }
+/* students */
+.brvb{ background:#fff !important; border:0 !important; border-style:solid !important; border-color:transparent !important; border-width:18px !important; border-image:url(../assets/bracket/card-frame.webp) 95 fill / 18px / 0 stretch !important; box-shadow:none !important; filter:drop-shadow(0 0 10px rgba(46,143,216,.8)); border-radius:0 !important; }
+.brvb + .brvs + .brvb{ filter:drop-shadow(0 0 10px rgba(255,120,60,.8)); }
+.brvb.on{ filter:drop-shadow(0 0 16px rgba(255,211,77,1)) !important; background:#FFF6D0 !important; }
+.brm span{ border-width:4px 12px !important; border-image-width:4px 12px !important; padding:0 2px !important; line-height:1.25; font-size:clamp(10px,.9vw,14px) !important; }
+.brm{ gap:1px !important; } .brcol{ gap:.3vh !important; } .brtree{ padding:.6vh 1vw !important; }
+.brhost.cheer{ height:min(36vh,330px); }
+/* 🥪 Dec 2: Lunch Buddy assist in the Grinch-a-Duck Showdown */
+.gsbudbtn{ display:flex; align-items:center; gap:12px; width:100%; margin-top:10px; padding:10px 14px; border:0; border-radius:18px; cursor:pointer; text-align:left; font:inherit; color:#3A2410;
+  background:linear-gradient(180deg,#FFF3C4,#FFD34D); box-shadow:0 0 0 3px #B5651D, 0 6px 14px rgba(0,0,0,.35); animation:gsbudglow 1.8s ease-in-out infinite; }
+.gsbudbtn img{ width:64px; height:64px; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(0,0,0,.35)); animation:gsbudbob 1.4s ease-in-out infinite; }
+.gsbudbtn b{ display:block; font:900 18px Lora,Georgia,serif; } .gsbudbtn small{ display:block; font-size:13px; opacity:.85; }
+@keyframes gsbudglow{ 50%{ box-shadow:0 0 0 3px #B5651D, 0 0 22px rgba(255,211,77,.95); } }
+@keyframes gsbudbob{ 50%{ transform:translateY(-5px) rotate(-4deg); } }
+.gsbudsent, .gsbudnote{ display:flex; align-items:center; gap:12px; margin-top:10px; padding:10px 14px; border-radius:18px; color:#fff; background:rgba(46,125,50,.85); box-shadow:0 0 0 2px #A5E6A8; }
+.gsbudnote{ margin:0 0 12px; background:linear-gradient(90deg,rgba(46,125,50,.92),rgba(27,94,32,.92)); box-shadow:0 0 0 3px #FFD34D, 0 0 20px rgba(255,211,77,.6); }
+.gsbudsent img, .gsbudnote img{ width:56px; height:56px; object-fit:contain; } .gsbudnote img{ width:72px; height:72px; animation:gsbudbob 1.4s ease-in-out infinite; }
+.gsbudsent b, .gsbudnote b{ display:block; font:900 17px Lora,Georgia,serif; } .gsbudsent small, .gsbudnote small{ display:block; font-size:13px; opacity:.9; }
+.gsbphead{ display:flex; align-items:center; gap:14px; max-width:760px; margin:10px auto; padding:12px 16px; border-radius:18px; background:rgba(255,255,255,.12); color:#fff; }
+.gsbphead img{ width:110px; height:auto; animation:gsbudbob 1.4s ease-in-out infinite; } .gsbphead p{ margin:0; font-size:17px; }
+.gsbplist{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; max-width:900px; margin:0 auto; padding:0 12px 20px; overflow:auto; }
+.gsbpone{ display:flex; flex-direction:column; gap:5px; padding:10px 12px; border:0; border-radius:14px; cursor:pointer; text-align:left; font:inherit; background:#FFF8E6; color:#3A2410; box-shadow:0 0 0 2px #E6B23A, 0 4px 10px rgba(0,0,0,.3); }
+.gsbpone:hover{ background:#FFF0B8; transform:translateY(-2px); } .gsbpone b{ font:900 16px Lora,Georgia,serif; } .gsbpone small{ font-size:12px; opacity:.8; }
+.gsbphp{ display:block; height:10px; border-radius:99px; background:#EAD3A2; overflow:hidden; } .gsbphp i{ display:block; height:100%; background:linear-gradient(90deg,#E0392B,#FF8A65); }
+.gsbuddy{ position:absolute; left:3%; bottom:6%; width:min(26%,190px); z-index:4; pointer-events:none; text-align:center; animation:gsbudin .9s cubic-bezier(.2,1.5,.4,1); }
+.gsbuddy img{ width:100%; height:auto; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+.gsbuddy span{ display:inline-block; margin-top:-6px; padding:2px 10px; border-radius:99px; background:#FFD34D; color:#3A2410; font:900 12px Karla,sans-serif; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+.gsbuddy.smack img{ animation:gsbudsmack .45s ease-out; }
+@keyframes gsbudin{ from{ transform:translateX(-140%) rotate(-20deg); opacity:0; } to{ transform:none; opacity:1; } }
+@keyframes gsbudsmack{ 40%{ transform:translateX(28%) rotate(12deg) scale(1.12); } }
+.gsbudhit{ position:absolute; left:30%; top:52%; z-index:6; padding:4px 12px; border-radius:99px; background:#2E7D32; color:#fff; font:900 18px Karla,sans-serif; box-shadow:0 0 0 2px #FFD34D; white-space:nowrap; animation:gsbudpop .9s ease-out forwards; pointer-events:none; }
+@keyframes gsbudpop{ 0%{ transform:scale(.5); opacity:0; } 25%{ transform:scale(1.15); opacity:1; } 100%{ transform:translateY(-60px); opacity:0; } }
+.gsmgoal2{ flex-wrap:wrap; } .gsmfine{ flex-basis:100%; text-align:center; font-style:normal; font-weight:800; font-size:13px; color:#FFE38A; margin-top:2px; }
+/* 🗺️ Dec 2: Grade Level Quest prize pictures */
+.qppic{ display:flex; justify-content:center; margin:4px 0 8px; } .qppic img{ max-width:min(220px,70%); max-height:180px; border-radius:16px; background:#fff; padding:6px; box-shadow:0 0 0 3px #E6B23A, 0 6px 14px rgba(0,0,0,.25); object-fit:contain; }
+.qpcimg{ width:38px; height:38px; object-fit:contain; border-radius:8px; background:#fff; box-shadow:0 0 0 1px #E6B23A; }
+.qpc.needpic{ box-shadow:0 0 0 2px #F2A541; border-radius:8px; } .qpc label.btn{ cursor:pointer; }

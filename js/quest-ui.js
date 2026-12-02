@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261201y";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261201y";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261201y";
+import { esc } from "./game.js?v=20261202d";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261202d";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261202d";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261201y";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261202d";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -24,27 +24,47 @@ export function prizeOf(st, g) {
   if (t && (t.name || t.link) && r && String(r.at || "") > String(t.setAt || "2026-12-01T12:00:00Z")) return { name: r.name, link: r.link, by: "student", given: t.given };
   return t && (t.name || t.link) ? Object.assign({ by: "teacher" }, t) : r ? { name: r.name, link: r.link, by: "student", given: t && t.given } : t ? Object.assign({}, t) : null;
 }
+/* 🖼️ Dec 2 (Ms. Ariana): a picture for each grade's prize, like the Vault prize. Saved with the vault picture in rewards/<sid>
+   as q = { grade: { img, at } } (only that student + Ms. Ariana can read it). A student pick newer than the picture = "add a new picture".
+   📦 "Ordered ✔" checks a prize off (qPrize[g].given), and only THEN does the next grade's prize show for them. */
+export const qPicOf = (pics, sid, g) => (((pics || {})["q:" + sid] || {})[g]) || null;
+let myQPics = {};
+export const setMyQuestPics = q => { myQPics = q || {}; };
+export function questNeedPics(students, pics) {
+  const out = [];
+  (students || []).filter(s => s.companionId && !s.isTeacher).forEach(s => { const g = currentPrizeGrade(s); if (g == null) return; const P = prizeOf(s, g); if (!P || !(P.name || P.link) || P.given) return;
+    const pic = qPicOf(pics, s.id, g), r = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
+    if (!pic || (P.by === "student" && r && String(r.at || "") > String(pic.at || ""))) out.push({ s, g, P, changed: !!pic }); });
+  return out;
+}
+// the one grade prize that's showing now: the first one not checked off yet (a later grade waits until the earlier one is ordered)
+export function currentPrizeGrade(s) {
+  const cur = currentGrade(s);
+  for (let g = startOf(s); g < Math.min(9, cur + 1); g++) { const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (P && P.given) continue; if (g < cur && !un) continue; return g; }
+  return null;
+}
 const safeLink = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? String(u) : "";
 export let qpEdit = false; export const setQpEdit = v => { qpEdit = !!v; };
 function prizeCard(s) {
   const cur = currentGrade(s); let h = "";
-  for (let g = startOf(s); g < Math.min(9, cur + 1); g++) {
-    const P = prizeOf(s, g), un = prizeUnlocked(s, g);
-    if ((P && P.given) || (g < cur && !un)) continue;   // 🎁 Dec 1: once Ms. Ariana marks it given, the card goes away
+  { const g0 = currentPrizeGrade(s); if (g0 == null) return ""; for (let g = g0; g <= g0; g++) {
+    const P = prizeOf(s, g), un = prizeUnlocked(s, g), pic = myQPics[g];
     h += '<div class="card qprize' + (un ? " un" : "") + '"><div class="card-head"><h2>\u{1F381} ' + esc(GRADES[g].name) + " prize</h2><span class=\"qpbadge " + (un ? "un" : "lock") + "\">" + (un ? '<img src="' + G0 + 'p-1.webp" alt="">UNLOCKED!' : '<img src="assets/planet/dome/ic-lock.webp" alt="">Unlocks at the final battle') + "</span></div>";
     // 🎁 Dec 1 (Ms. Ariana): just the prize they have now, then the spot to pick a new one
     const has = P && (P.name || P.link);
+    const rq = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null, stale = pic && P && P.by === "student" && rq && String(rq.at || "") > String(pic.at || "");   // their new pick: hide the old picture
+    if (has && pic && pic.img && !stale) h += '<div class="qppic"><img src="' + esc(pic.img) + '" alt=""></div>';
     h += '<div class="qpnow">' + (has ? '<span class="qpnowl"><img class="qpic" src="' + G0 + 'p-1.webp" alt=""> Your prize:</span> <b>' + esc(P.name || "your prize") + "</b>" + (safeLink(P.link) ? ' <a href="' + esc(P.link) + '" target="_blank" rel="noopener">see it</a>' : "") +
-        ' <small>(' + (P.by === "student" ? "your pick" : "picked by Ms. Ariana") + ")</small>" + (P.given ? " ✅ Ms. Ariana gave it to you!" : un ? ' <b class="qpyay">Unlocked! Ms. Ariana will get it for you.</b>' : "")
+        ' <small>(' + (P.by === "student" ? "your pick" : "picked by Ms. Ariana") + ")</small>" + (P.given ? " ✅ Ms. Ariana ordered it!" : un ? ' <b class="qpyay">Unlocked! Ms. Ariana will order it for you.</b>' : "")
       : '<span class="qpnowl"><img class="qpic" src="' + G0 + 'p-1.webp" alt=""> No prize picked yet.</span>' + (un ? ' <b class="qpyay">It’s unlocked, so pick one!</b>' : "")) + "</div>";
-    if (!(P && P.given) && g === cur) {
+    if (!(P && P.given) && !(un && has)) {
       const r = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
       h += '<p class="small qp50">' + (has ? "Want something else? " : "") + "Pick any <b>one item up to $50</b>. Paste its link (Amazon, Target…)." + (un ? "" : " It unlocks when your <b>final</b> " + esc(GRADES[g].short) + " grade guardian battle is ready.") + "</p>" +
         '<input id="qpLink" type="url" maxlength="500" placeholder="\u{1F517} Paste the link to your prize" value=""><input id="qpName" type="text" maxlength="40" placeholder="What is it? (a few words)" value="">' +
         '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-qpsave="' + g + '">\u{1F4E8} ' + (has ? "Send my new pick" : "Send to Ms. Ariana") + "</button></div>";
     }
     h += "</div>";
-  }
+  } }
   return h;
 }
 /* ---------- student: the road ---------- */
@@ -244,13 +264,16 @@ async function claim(c) {
 }
 
 /* ---------- teacher: the tracker ---------- */
-function prizeCell(s) {
+function prizeCell(s, pics) {
   const cur = currentGrade(s); let out = [];
   for (let g = startOf(s); g < Math.min(9, cur + 1); g++) {
     const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (g < cur && (!un || (P && P.given))) continue;
-    out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + '"><small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : " <small>(yours \u00b7 they can change it)</small>") : '<i class="muted">no pick yet</i>') +
+    const pic = qPicOf(pics, s.id, g), need = questNeedPics([s], pics).some(x => x.g === g);
+    out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + (need ? " needpic" : "") + '">' + (pic && pic.img ? '<img class="qpcimg" src="' + esc(pic.img) + '" alt="">' : "") + '<small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : " <small>(yours \u00b7 they can change it)</small>") : '<i class="muted">no pick yet</i>') +
       " " + (P && P.given ? "\u2705" : un ? "\u{1F389}" : "\u{1F512}") +
-      ' <button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':set" title="Set or change the prize">\u270F\uFE0F</button>' + (un && !(P && P.given) ? '<button class="btn small" data-qprize="' + s.id + ":" + g + ':given">Given \u2714</button>' : P && P.given ? '<button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':undo" title="Not given yet">\u21A9</button>' : "") + "</div>");
+      ' <button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':set" title="Set or change the prize">\u270F\uFE0F</button>' +
+      '<label class="btn small ' + (need ? "gold" : "ghost") + '" title="' + (need ? (pic ? "They changed their pick: add the new picture" : "Add a picture") : "Change the picture") + '">\u{1F4F7}' + (need ? (pic ? " New pic!" : " Add pic") : "") + '<input type="file" accept="image/*" data-qpic="' + s.id + ":" + g + '" hidden></label>' +
+      (un && !(P && P.given) ? '<button class="btn small" data-qprize="' + s.id + ":" + g + ':given">Ordered \u2714</button>' : P && P.given ? '<button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':undo" title="Not given yet">\u21A9</button>' : "") + "</div>");
   }
   return "<td class=\"qprizecol\">" + (out.join("") || "\u2013") + "</td>";
 }
@@ -261,9 +284,9 @@ export async function questPrizeClick(el, ctx) {
     cur.setAt = new Date().toISOString(); cur.name = String(name).trim().slice(0, 60); cur.link = safeLink(String(link).trim()) || (String(link).trim() ? "https://" + String(link).trim().replace(/^https?:\/\//, "") : ""); }
   if (act === "given") { if (!cur.name && P.name) { cur.name = P.name; cur.link = safeLink(P.link); } cur.given = new Date().toISOString().slice(0, 10); }
   if (act === "undo") delete cur.given;
-  all[g] = cur; await ctx.patch(sid, { qPrize: all }); if (act === "given") ctx.flash("\u{1F381} Marked as given.", true);
+  all[g] = cur; await ctx.patch(sid, { qPrize: all }); if (act === "given") ctx.flash("\u{1F4E6} Checked off as ordered. Their next grade prize shows now.", true);
 }
-export function questTracker(students) {
+export function questTracker(students, pics) {
   const team = students.filter(x => x.companionId);
   let h = '<div class="card"><div class="card-head"><h2>\u{1F5FA}️ Grade Level Quest</h2><span class="fact">K – 8th</span></div>' +
     '<p class="lede" style="font-size:13px;">Set where each student <b>starts</b> (grades below it are done — they get those weapons, no other rewards). ' +
@@ -277,7 +300,7 @@ export function questTracker(students) {
     h += "<tr><td><b>" + esc(s.name) + '</b></td><td><select data-ugrade="' + s.id + '"><option value="0">\u2013</option>' + [4, 5].map(n => '<option value="' + n + '"' + (ug === n ? " selected" : "") + ">" + n + "th</option>").join("") + "</select></td>" +
       '<td title="Ultras they have' + (uEgg ? " + Ultra eggs to hatch" : "") + '">' + nU + (uEgg ? " <small>(+" + uEgg + " \u{1F95A})</small>" : "") + (s.ultraGoals && s.ultraGoals.q ? " \u2705" : "") + "</td>" +
       "<td><select data-qstart=\"" + s.id + '">' + GRADES.map((G, i) => '<option value="' + i + '"' + (i === start ? " selected" : "") + ">" + esc(G.short) + "</option>").join("") +
-      '<option value="9"' + (start === 9 ? " selected" : "") + ">done</option></select></td>" + prizeCell(s);
+      '<option value="9"' + (start === 9 ? " selected" : "") + ">done</option></select></td>" + prizeCell(s, pics);
     GRADES.forEach((G, g) => {
       h += '<td class="' + (g === cur ? "qcur" : "") + '">' + (g < start ? '<span class="qall">✅</span>' : SUBJECTS.map(([k, n]) => {
         const st = testState(s, g, k), mark = st === "done" ? "✅" : st === "battle" ? "⚔️" : st === "wait" ? "⏳" : n[0];

@@ -5,10 +5,10 @@
      · a potion brewed / a dish cooked → a big moment on screen: "✨ Ben brewed a Glow Potion!" / "🥧 Mia cooked Pumpkin Pie!"
      · a leaderboard (most potions / dishes this event), today's count, a class total with milestones, and the latest news.
    The other solo events (gingerbread, snowmen, chocolate, traps) use the same screen with their own icons. */
-import { esc } from "./game.js?v=20261201y";
-import { azToday } from "./collect.js?v=20261201y";
-import { soloCfg, soloOn, soloDay, soloTotal, soloOf, soloIngs, jpic, jingIng, jingBatch } from "./solobrew.js?v=20261201y";
-import { DISHES, effect, TEAM_EVENTS } from "./teams.js?v=20261201y";
+import { esc } from "./game.js?v=20261202d";
+import { azToday } from "./collect.js?v=20261202d";
+import { soloCfg, soloOn, soloDay, soloTotal, soloOf, soloIngs, jpic, jingIng, jingBatch } from "./solobrew.js?v=20261202d";
+import { DISHES, effect, TEAM_EVENTS } from "./teams.js?v=20261202d";
 
 const MILE = 25;                      // a class milestone every 25 potions / dishes
 let root = null, last = null, primed = "", snap = {}, feed = [], q = [], busy = false, open = false, cfgKey = "";

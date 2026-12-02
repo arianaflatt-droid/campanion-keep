@@ -1,0 +1,140 @@
+/* ---------- 🏆 Bracket Battle (Dec 2, Ms. Ariana): a Morning mode game she turns on and off, right after her slides ----------
+   1. ✍️ She types a prompt ("Best pizza topping?"). Students send an answer from their screen; answers pop onto the projector (no names).
+   2. ✅ On the console she picks 4, 8 or 16 answers (or taps Random) and starts the bracket.
+   3. ⚔️ One matchup at a time: two answers on the big screen, students vote on their own screen, live vote bars.
+      She taps "Next matchup" to lock in the winner (a tie: she picks). Winners move on until one is left.
+   4. 🏆 The champion answer fills the screen with confetti.
+   Saved: the class doc cls.mmx.br = { on, id, q, ph: "submit" | "vote" | "done", e: [{ i: student id, t: answer }], m: matchup #, w: { matchup #: entry # } }
+   Student: brs = { id, t } (their answer) and brv = { id, m, v } (their vote for matchup m). One small save per answer / vote.
+   No new reads: the class doc + students the screens already watch. Names are never shown on the projector or student screens. */
+import { esc } from "./game.js?v=20261202d";
+
+export const br = cls => ((cls && cls.mmx) || {}).br || {};
+export const brOn = cls => !!br(cls).on;
+const SIZES = [4, 8, 16];
+const clean = t => String(t || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 50);
+
+// every matchup in order: round 1 pairs, then the winners' pairs, ... { a, b } are entry numbers (null = not decided yet)
+export function matchups(B) {
+  const e = B.e || [], w = B.w || {}, out = []; let cur = e.map((_, i) => i), idx = 0, round = 0;
+  while (cur.length > 1) { const next = [];
+    for (let j = 0; j < cur.length; j += 2) { const m = { n: idx, r: round, a: cur[j], b: cur[j + 1] }; out.push(m); next.push(w[idx] != null ? Number(w[idx]) : null); idx++; }
+    cur = next; round++; }
+  return out;
+}
+const rounds = n => Math.round(Math.log2(n || 1));
+const roundName = (r, total) => { const left = total - r; return left === 1 ? "THE FINAL" : left === 2 ? "SEMIFINALS" : left === 3 ? "QUARTERFINALS" : "ROUND " + (r + 1); };
+export function answers(cls, students) {
+  const B = br(cls), hide = B.hide || {};
+  return (students || []).filter(s => !s.isTeacher && s.brs && s.brs.id === B.id && clean(s.brs.t)).map(s => ({ id: s.id, n: s.name || "", t: clean(s.brs.t), hid: !!hide[s.id] }));
+}
+export function votes(cls, students) {
+  const B = br(cls), n = { a: 0, b: 0 }, M = matchups(B)[B.m || 0]; if (!M) return n;
+  (students || []).forEach(s => { const v = s.brv; if (v && v.id === B.id && v.m === (B.m || 0)) { if (Number(v.v) === M.a) n.a++; else if (Number(v.v) === M.b) n.b++; } });
+  return n;
+}
+const txt = (B, i) => i == null ? "?" : esc(((B.e || [])[i] || {}).t || "?");
+
+/* ---------- 📺 the big screen ---------- */
+const confetti = () => '<div class="fsrconf" aria-hidden="true">' + Array.from({ length: 40 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + "%;animation-delay:" + ((i * 97) % 1800) + "ms;background:" + ["#FFD34D", "#FF7AD9", "#7AE7FF", "#8BF08B", "#B08CFF"][i % 5] + '"></i>').join("") + "</div>";
+function treeHTML(B, cur) {
+  const M = matchups(B), R = rounds((B.e || []).length);
+  let h = '<div class="brtree">';
+  for (let r = 0; r < R; r++) h += '<div class="brcol"><small>' + roundName(r, R) + "</small>" + M.filter(m => m.r === r).map(m => {
+    const w = (B.w || {})[m.n], slot = i => '<span class="' + (w != null && Number(w) === i ? "won" : w != null && i != null ? "lost" : "") + '">' + txt(B, i) + "</span>";
+    return '<div class="brm' + (m.n === cur ? " now" : "") + '">' + slot(m.a) + slot(m.b) + "</div>"; }).join("") + "</div>";
+  const champ = (B.w || {})[M.length - 1];
+  return h + '<div class="brcol champ"><small>CHAMPION</small><div class="brm"><span class="' + (champ != null ? "won" : "") + '">' + (champ != null ? "\u{1F3C6} " + txt(B, Number(champ)) : "\u{1F3C6}") + "</span></div></div></div>";
+}
+export function brScreen(cls, students) {
+  const B = br(cls), q = esc(B.q || "Bracket Battle!");
+  if (!B.ph || B.ph === "submit") { const A = answers(cls, students).filter(a => !a.hid);
+    return '<div class="mxscreen brscreen"><div class="brhead"><span class="mxwtag">\u{1F3C6} BRACKET BATTLE</span><h1><span class="brttl">' + q + "</span></h1><p>Send your answer from your screen! <b>" + A.length + "</b> so far</p></div>" + '<img class="brhost" src="assets/bracket/host.webp" alt="">' +
+      '<div class="brcloud">' + A.map((a, i) => '<span class="brbub c' + (i % 6) + '" style="--rot:' + (((i * 37) % 9) - 4) + 'deg">' + esc(a.t) + "</span>").join("") + "</div></div>"; }
+  const M = matchups(B), total = rounds((B.e || []).length);
+  if (B.ph === "done") { const w = (B.w || {})[M.length - 1];
+    return '<div class="mxscreen brscreen brdone">' + confetti() + '<div class="brhead"><span class="mxwtag">\u{1F3C6} BRACKET BATTLE</span><h1><span class="brttl">' + q + "</span></h1></div>" +
+      '<img class="brhost cheer" src="assets/bracket/host.webp" alt=""><div class="brwin"><img class="brburst" src="assets/battle/crit-burst.webp" alt=""><img class="brcrest" src="assets/bracket/trophy.webp" alt=""><small>THE CHAMPION</small><b>' + txt(B, w == null ? null : Number(w)) + "</b></div>" + treeHTML(B, -1) + "</div>"; }
+  const m = M[B.m || 0] || M[0], V = votes(cls, students), tot = V.a + V.b, pa = tot ? Math.round(V.a / tot * 100) : 50;
+  return '<div class="mxscreen brscreen"><div class="brhead"><span class="mxwtag">\u{1F3C6} BRACKET BATTLE · ' + roundName(m.r, total) + " · MATCHUP " + ((B.m || 0) + 1) + " OF " + M.length + '</span><h1><span class="brttl">' + q + "</span></h1></div>" +
+    '<div class="brduel"><div class="brside a"><b>' + txt(B, m.a) + "</b><em>" + V.a + " vote" + (V.a === 1 ? "" : "s") + '</em></div><img class="brvs" src="assets/bracket/vs.webp" alt="VS"><div class="brside b"><b>' + txt(B, m.b) + "</b><em>" + V.b + " vote" + (V.b === 1 ? "" : "s") + "</em></div></div>" +
+    '<div class="brbar"><i style="width:' + pa + '%"><b class="tshine"></b></i></div><p class="brhint">Vote on your screen! ' + tot + " voted</p>" + treeHTML(B, m.n) + "</div>";
+}
+
+/* ---------- 🧑‍🏫 the console card ---------- */
+let TC = null, picks = null;
+export function brConsole(c) { TC = c; }
+export function brCard(cls, students, live) {
+  const B = br(cls), A = answers(cls, students), on = !!B.on;
+  let h = '<div class="card mxcard brcard' + (live ? " live" : "") + '" id="brCard"><div class="card-head"><h2>\u{1F3C6} Bracket Battle</h2><span class="fact">' + (on ? "on · after your slides" : "off") + "</span></div>" +
+    '<p class="small muted" style="margin:0 0 8px;">A Morning mode game: you give a prompt, students send answers, you pick 4, 8 or 16 to go head to head, and the class votes until one wins.</p>' +
+    '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;"><button class="btn small' + (on ? " ghost" : "") + '" data-br="' + (on ? "off" : "on") + '">' + (on ? "⏸️ Turn off" : "▶️ Turn on (shows after your slides)") + "</button>" +
+    '<input id="brQ" class="mxin" maxlength="80" style="flex:1;min-width:220px" placeholder="Prompt, like: Best pizza topping?" value="' + esc(B.q || "") + '"><button class="btn small" data-br="q">' + (B.id ? "Save prompt" : "Save + start collecting answers") + "</button>" +
+    (B.id ? '<button class="btn small ghost" data-br="new">\u{1F504} New bracket</button>' : "") + "</div>";
+  if (!B.id) return h + "</div>";
+  if (!B.ph || B.ph === "submit") {
+    const ids = picks || A.filter(a => !a.hid).slice(0, 0).map(a => a.id), sel = new Set(ids);
+    h += '<p style="margin:10px 0 4px;"><b>' + A.length + " answer" + (A.length === 1 ? "" : "s") + "</b> · tap answers to pick them (" + sel.size + ' picked) · <span class="small muted">names are only shown here</span></p>' +
+      '<div class="brpicks">' + A.map(a => '<button class="brpick' + (sel.has(a.id) ? " on" : "") + (a.hid ? " hid" : "") + '" data-br="pick:' + a.id + '"><b>' + esc(a.t) + "</b><small>" + esc(a.n) + '</small></button><button class="linkbtn" data-br="' + (a.hid ? "show:" : "hide:") + a.id + '" title="' + (a.hid ? "Show it again" : "Hide this answer from the screen") + '">' + (a.hid ? "↩" : "✖") + "</button>").join("") + "</div>" +
+      '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;">' + SIZES.filter(n => A.filter(a => !a.hid).length >= n).map(n => '<button class="btn small ghost" data-br="rand:' + n + '">\u{1F3B2} Random ' + n + "</button>").join("") +
+      (SIZES.includes(sel.size) ? '<button class="btn small gold" data-br="start">⚔️ Start the bracket with these ' + sel.size + "</button>" : '<span class="small muted">Pick 4, 8 or 16 to start.</span>') + "</div>";
+  } else if (B.ph === "vote") {
+    const M = matchups(B), m = M[B.m || 0], V = votes(cls, students);
+    h += '<p style="margin:10px 0 4px;"><b>Matchup ' + ((B.m || 0) + 1) + " of " + M.length + ":</b> " + txt(B, m.a) + " <b>(" + V.a + ")</b> vs " + txt(B, m.b) + " <b>(" + V.b + ")</b></p>" +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;">' + (V.a !== V.b ? '<button class="btn small gold" data-br="next">✅ Lock it in: ' + txt(B, V.a > V.b ? m.a : m.b) + " wins" + ((B.m || 0) === M.length - 1 ? " the bracket!" : " → next matchup") + "</button>"
+        : '<span class="small muted">It’s a tie, you pick:</span><button class="btn small" data-br="win:' + m.a + '">' + txt(B, m.a) + '</button><button class="btn small" data-br="win:' + m.b + '">' + txt(B, m.b) + "</button>") +
+      ((B.m || 0) > 0 ? '<button class="btn small ghost" data-br="back">◀ Back a matchup</button>' : "") + "</div>";
+  } else h += '<p style="margin:10px 0 0;">\u{1F3C6} <b>Winner:</b> ' + txt(B, Number((B.w || {})[matchups(B).length - 1])) + ' <button class="btn small ghost" data-br="back">◀ Back</button></p>';
+  return h + "</div>";
+}
+if (typeof document !== "undefined") document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-br]"); if (!b || !TC) return;
+  const cls = TC.cls(), students = TC.students(), B = br(cls), [a, x] = b.dataset.br.split(":");
+  const A = answers(cls, students).filter(z => !z.hid), save = (d, msg) => TC.save(d, msg);
+  if (a === "on") return save({ "mmx.br.on": true }, "\u{1F3C6} Bracket Battle is on. It shows in Morning mode right after your slides.");
+  if (a === "off") return save({ "mmx.br.on": false }, "Bracket Battle is off.");
+  if (a === "q" || a === "new") { const q = clean((document.getElementById("brQ") || {}).value).slice(0, 80); if (!q) return TC.flash("Type a prompt first.");
+    picks = null; if (a === "q" && B.id) return save({ "mmx.br.q": q }, "Prompt saved.");
+    return save({ "mmx.br": { on: B.on !== false, id: "br" + Date.now().toString(36), q, ph: "submit", e: [], m: 0, w: {}, hide: {} } }, "✨ New bracket! Students can send answers when you reach it in Morning mode."); }
+  if (a === "pick") { const s = new Set(picks || []); s.has(x) ? s.delete(x) : (s.size < 16 && s.add(x)); picks = [...s]; return TC.rerender(); }
+  if (a === "hide" || a === "show") { picks = (picks || []).filter(i => i !== x); return save({ ["mmx.br.hide." + x]: a === "hide" }); }
+  if (a === "rand") { const n = Number(x), L = A.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } picks = L.slice(0, n).map(z => z.id); return TC.rerender(); }
+  if (a === "start") { const L = (picks || []).map(id => A.find(z => z.id === id)).filter(Boolean); if (!SIZES.includes(L.length)) return;
+    for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }   // shuffled, so friends aren't always paired up
+    picks = null; return save({ "mmx.br.e": L.map(z => ({ i: z.id, t: z.t })), "mmx.br.ph": "vote", "mmx.br.m": 0, "mmx.br.w": {} }, "⚔️ The bracket is on the big screen. Matchup 1!"); }
+  if (a === "next" || a === "win") { const M = matchups(B), m = M[B.m || 0], V = votes(cls, students); if (!m) return;
+    const w = a === "win" ? Number(x) : V.a > V.b ? m.a : m.b, last = (B.m || 0) >= M.length - 1;
+    return save({ ["mmx.br.w." + m.n]: w, "mmx.br.m": last ? B.m || 0 : (B.m || 0) + 1, "mmx.br.ph": last ? "done" : "vote" }, last ? "\u{1F3C6} We have a champion!" : ""); }
+  if (a === "back") { if (B.ph === "done") return save({ "mmx.br.ph": "vote" }); const m = Math.max(0, (B.m || 0) - 1); return save({ "mmx.br.m": m, ["mmx.br.w." + m]: null }); }
+});
+
+/* ---------- 🧑‍🎓 the student's screen (Morning mode on the Bracket step) ---------- */
+let sRoot = null, sSig = "", done = {}, draft = "";
+export function brStudentSync(o) {
+  const on = o && o.step && o.step.k === "bracket" && o.st && o.cls; if (!on) { if (sRoot) { sRoot.remove(); sRoot = null; sSig = ""; } return false; }
+  const B = br(o.cls), st = o.st, mine = st.brs && st.brs.id === B.id ? st.brs.t : "", M = matchups(B), m = M[B.m || 0], vote = st.brv && st.brv.id === B.id && st.brv.m === (B.m || 0) ? Number(st.brv.v) : null;
+  const key = B.id + "|" + B.ph + "|" + (B.m || 0); if (done[key]) { if (sRoot) { sRoot.remove(); sRoot = null; } return true; }
+  if (sRoot && document.activeElement && document.activeElement.id === "brIn") return true;   // don't redraw while typing
+  const sig = key + "|" + mine + "|" + vote + "|" + JSON.stringify(B.w || {}) + "|" + (B.q || ""); if (sRoot && sig === sSig) return true; sSig = sig;
+  if (!sRoot) { sRoot = document.createElement("div"); sRoot.id = "brroot"; document.body.appendChild(sRoot); }
+  const head = '<span class="mxwtag">\u{1F3C6} BRACKET BATTLE</span><h2>' + esc(B.q || "Bracket Battle!") + "</h2>";
+  let h;
+  if (!B.id) h = head + '<p class="mxthanks">Get ready, a bracket is coming!</p><button class="btn" data-brs="close">OK</button>';
+  else if (!B.ph || B.ph === "submit") h = head + (mine && !draft ? '<div class="mxsent"><i>' + esc(mine) + '</i></div><p class="mxthanks">✅ Sent! Watch the big screen.</p><div class="row" style="gap:8px;justify-content:center;"><button class="btn ghost" data-brs="edit">✏️ Change it</button><button class="btn" data-brs="close">Done</button></div>'
+    : '<input id="brIn" maxlength="50" placeholder="Type your answer" value="' + esc(draft || mine) + '" autocomplete="off"><div class="row" style="gap:8px;justify-content:center;margin-top:10px;"><button class="btn gold" data-brs="send">\u{1F4E8} Send it!</button><button class="btn ghost" data-brs="close">Later</button></div>');
+  else if (B.ph === "done") h = head + '<div class="brwin small"><small>\u{1F3C6} THE CHAMPION</small><b>' + txt(B, Number((B.w || {})[M.length - 1])) + '</b></div><button class="btn" data-brs="close">Yay!</button>';
+  else h = head + '<p class="mxthanks">Matchup ' + ((B.m || 0) + 1) + " of " + M.length + ": tap your favorite!</p>" + '<div class="brvote">' + [m.a, m.b].map(i => '<button class="brvb' + (vote === i ? " on" : "") + '" data-brs="v:' + i + '">' + txt(B, i) + (vote === i ? "<small>✅ your vote</small>" : "") + "</button>").join('<span class="brvs small">VS</span>') + "</div>" +
+    (vote != null ? '<p class="mxthanks">Vote in! You can change it until the next matchup.</p>' : "") + '<button class="btn ghost" data-brs="close">' + (vote != null ? "Done" : "Later") + "</button>";
+  sRoot.innerHTML = '<div class="mxsdim"></div><div class="mxsbox brsbox">' + h + "</div>"; sRoot._o = o; return true;
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("input", ev => { if (ev.target && ev.target.id === "brIn") draft = ev.target.value; });
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest("[data-brs]"); if (!b || !sRoot || !sRoot._o) return; const o = sRoot._o, B = br(o.cls), [a, x] = b.dataset.brs.split(":");
+    const key = B.id + "|" + B.ph + "|" + (B.m || 0);
+    if (a === "close") { done[key] = 1; sRoot.remove(); sRoot = null; return; }
+    if (a === "edit") { draft = (o.st.brs || {}).t || " "; sSig = ""; return brStudentSync(o); }
+    if (a === "send") { const t = clean(draft || (document.getElementById("brIn") || {}).value); if (!t) return; const brs = { id: B.id, t }; o.st.brs = brs; draft = ""; sSig = ""; if (o.patch) o.patch({ brs }); return brStudentSync(o); }
+    if (a === "v" && B.ph === "vote") { const brv = { id: B.id, m: B.m || 0, v: Number(x) }; o.st.brv = brv; sSig = ""; if (o.patch) o.patch({ brv }); return brStudentSync(o); }
+  });
+}

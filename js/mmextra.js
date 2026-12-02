@@ -11,10 +11,11 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261201y";
-import { wcOn, wcPage } from "./wcup.js?v=20261201y";
-import { esc } from "./game.js?v=20261201y";
-import { azToday } from "./collect.js?v=20261201y";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261202d";
+import { wcOn, wcPage } from "./wcup.js?v=20261202d";
+import { esc } from "./game.js?v=20261202d";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261202d";   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261202d";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -75,6 +76,7 @@ export function extraSteps(cls, k, base) {
   { const d = azToday(); if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") WC = ({ k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The Winter Class Cup on the big screen: our last match, today's match and the standings or bracket." }); }   // 🏆 Nov 30
   if (fsVoteDay(cls)) out.push({ k: "fsvote", ic: "\u{1F457}", t: "Fashion vote", tab: "daily", card: "fsSetupCard", tip: "Every look this week is on the student screen. Students pick their favorite, then keep the champ or switch." });   // 👗 Nov 30
   slidesOf(cls).forEach((s, i) => out.push({ k: "slide", si: i, sid: s.id, ic: "\u{1F5BC}\uFE0F", t: s.label || "Slide " + (i + 1), tab: "daily", card: "mxSlideCard", tip: s.link ? "Students get a \u201CGo to this link\u201D button." : "Full screen on the student screen." }));
+  if (brOn(cls)) out.push({ k: "bracket", ic: "\u{1F3C6}", t: "Bracket Battle", tab: "daily", card: "brCard", tip: "Students send answers, you pick 4, 8 or 16, then the class votes one matchup at a time." });   // 🏆 Dec 2: right after her slides
   base.forEach(st => { out.push(st); if (st.k === "news") { V.forEach(v => out.push(v)); if (WC) { out.push(WC); WC = null; } } });
   if (WC) out.splice(Math.min(out.length, 2), 0, WC);   // no Announcements step today: keep it near the start like before
   return out;
@@ -136,6 +138,7 @@ function musicSlide(cls, pics, extra) {
 
 /* ---------- 📺 the student screen (projector tab) for these steps; "" = not one of these steps ---------- */
 export function mxScreen(step, cls, students, pics) {
+  if (step && step.k === "bracket") return brScreen(cls, students);
   if (!step) return "";
   if (step.k === "music") {
     const V = musicVotes(cls, students), link = safeUrl(music(cls).link);
@@ -179,7 +182,7 @@ let open1 = "";
 export function mxCards(cls, students, pics, S) {
   if (!cls) return "";
   const on = k => S && S.step && S.step.k === k;
-  return musicCard(cls, students, pics, on("music")) + warmCard(cls, students, on("warm"), pics) + slideCard(cls, pics, S) + videoCard(cls, S);
+  return musicCard(cls, students, pics, on("music")) + warmCard(cls, students, on("warm"), pics) + slideCard(cls, pics, S) + brCard(cls, students, on("bracket")) + videoCard(cls, S);
 }
 
 /* ---------- 🎵 Nov 30: song requests ----------
@@ -422,8 +425,9 @@ function sClose() { if (sRoot) sRoot.remove(); sRoot = null; sKey = ""; }
 export function mxStudentSync(o) {
   S0 = o || {};
   const step = S0.step, st = S0.st, cls = S0.cls;
-  if (!step || !st || !cls) { fsVoteSync(null); return sClose(); }
+  if (!step || !st || !cls) { fsVoteSync(null); brStudentSync(null); return sClose(); }
   if (step.k === "fsvote") { sClose(); fsVoteSync(S0); return; } else fsVoteSync(null);
+  if (step.k === "bracket") { sClose(); brStudentSync(S0); return; } else brStudentSync(null);
   let key = step.k + ":" + (step.sid || step.vid || "") + ":" + (step.k === "music" ? (music(cls).id || "") + ":" + rateOpenAt(cls) : "");
   if (step.k === "slide") { const s = slidesOf(cls).find(x => x.id === step.sid); if (!s || !safeUrl(s.link)) return sClose(); key += s.link; }
   if (!["music", "warm", "slide", "video"].includes(step.k) || sDone[key]) return sClose();

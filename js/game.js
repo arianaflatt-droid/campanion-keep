@@ -1,10 +1,10 @@
-import { PARTY_SPOT } from "./party-spot.js?v=20261201y";
-import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261201y";
-import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261201y";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261201y";
-import { heldWeapon } from "./quest.js?v=20261201y";
-import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261201y";
-import { orbitImgOf } from "./shop-data.js?v=20261201y";
+import { PARTY_SPOT } from "./party-spot.js?v=20261202d";
+import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261202d";
+import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261202d";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261202d";
+import { heldWeapon } from "./quest.js?v=20261202d";
+import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261202d";
+import { orbitImgOf } from "./shop-data.js?v=20261202d";
 // Shared rules + drawing for the teacher console and the student page.
 // The code version. Bump it with every update (it matches the ?v= tags). The teacher console saves it on the class;
 // any page still running older code (a tab left open all day) reloads itself so everyone plays with the same rules.
@@ -316,7 +316,11 @@ export { BOSS2, BOSS2_LIST };
 // The Turducken reward: set once the class defeats the first Turducken. Stays after Gobble-Palooza ends.
 export function turkeyUnlocked(cls) { return !!(cls && cls.turkeyDefeated); }
 // The Grinch-a-Duck reward: set once the class defeats the first Grinch-a-Duck. Stays after Jingle Jam ends.
-export function grinchUnlocked(cls) { return !!(cls && cls.grinchDefeated); }
+// 🎄 Dec 2 (Ms. Ariana): during the Showdown, the Antlers, Hot Cocoa and Grinch-a-Duck sidekick need BOTH the class goal
+// (cls.grinchDefeated) AND the student beating their own Grinch-a-Duck. The student page tells us who is signed in.
+let GME = null; export const setGrinchMe = st => { GME = st || null; };
+export const grinchMineDone = (cls, st) => { st = st || GME; const id = cls && cls.gshow && cls.gshow.id; return !id || !st || !!(st.gs && st.gs.id === id && st.gs.beat); };
+export function grinchUnlocked(cls) { return !!(cls && cls.grinchDefeated) && grinchMineDone(cls); }
 // The Snowlotl reward: set once the class defeats the first Abominable Snowlotl. Stays after Frostbite Festival ends.
 export function yetiUnlocked(cls) { return !!(cls && cls.yetiDefeated); }
 // The Heartbreaker-otl reward: set once the class defeats the first Heartbreaker-otl. Stays after Sweetheart Showdown ends.
