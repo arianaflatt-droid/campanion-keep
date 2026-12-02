@@ -8,10 +8,10 @@
    Students enter their look, then vote on 2 pairs a day with the names hidden ("Which one fits the theme best?").
    The winner WAITS for Ms. Ariana: she approves it in "Get ready: Morning + Afternoon mode", then it's on Announcements.
    Saved on the student: fs = { look, e: { wk, look }, vt: { wk, w: [winner ids] }, vd: { d, n } } (one save per action). */
-import { esc } from "./game.js?v=20261201w";
-import { azToday } from "./collect.js?v=20261201w";
-import { mondayOf, addDays } from "./doors.js?v=20261201w";
-import { planetCtx } from "./safari.js?v=20261201w";
+import { esc } from "./game.js?v=20261201y";
+import { azToday } from "./collect.js?v=20261201y";
+import { mondayOf, addDays } from "./doors.js?v=20261201y";
+import { planetCtx } from "./safari.js?v=20261201y";
 
 const A = "assets/fashion/";
 export const THEMES = [
@@ -399,7 +399,17 @@ export function fsVoteScreen(cls, students) {
   const T = themeOf(cls), wk = wkOf(), E = entries(students, wk), d = azToday(), champ = champBefore(students, d), n = dayVotes(students, d);
   const voted = (students || []).filter(s => (fsOf(s).mvh || {})[d]).length;
   fsPaint();
-  return '<div class="mxscreen fsvscreen"><div class="fsvhead"><span class="mxwtag">\u{1F457} FASHION VOTE</span><h1>Which look fits <b>' + esc(T ? T.t : "the theme") + "</b> best?</h1><p>Vote on your own screen! " + voted + " voted so far" + (champ ? " · \u{1F451} = the champ" : "") + "</p></div>" +
+  // 👑 Dec 2 (Ms. Ariana): when there's a champ, the big screen shows the face-off too: the champ vs the look most students
+  // picked as their challenger, with how many are keeping the champ and how many are switching (looks only, no names)
+  let duel = "";
+  if (champ && E.length >= 2) { const pk = {}; let keep = 0, sw = 0;
+    (students || []).forEach(s => { const v = (fsOf(s).mvh || {})[d]; if (!v) return; if (v.p && v.p !== champ.id) pk[v.p] = (pk[v.p] || 0) + 1; if (v.f) { if (v.f === champ.id) keep++; else sw++; } });
+    const top = E.filter(s => s.id !== champ.id).sort((a, b) => (pk[b.id] || 0) - (pk[a.id] || 0))[0], num = s => E.findIndex(x => x.id === s.id) + 1;
+    duel = '<div class="fsduel"><div class="fsdside champ"><span class="fsvcrown">\u{1F451}</span>' + lookCv(fsOf(champ).e.look) + "<b>The champ \u00b7 #" + num(champ) + "</b><em>" + keep + " keeping it</em></div>" +
+      '<div class="fsdvs">VS</div>' +
+      (top && pk[top.id] ? '<div class="fsdside">' + lookCv(fsOf(top).e.look) + "<b>Top challenger \u00b7 #" + num(top) + "</b><em>" + sw + " switching</em></div>"
+        : '<div class="fsdside wait"><b>Who will challenge the champ?</b><em>Pick your favorite on your screen, then keep the champ or switch!</em></div>') + "</div>"; }
+  return '<div class="mxscreen fsvscreen' + (duel ? " hasduel" : "") + '">' + duel + '<div class="fsvhead"><span class="mxwtag">\u{1F457} FASHION VOTE</span><h1>Which look fits <b>' + esc(T ? T.t : "the theme") + "</b> best?</h1><p>Vote on your own screen! " + voted + " voted so far" + (champ ? " · \u{1F451} = the champ" : "") + "</p></div>" +
     (E.length < 2 ? '<p class="fsvnone">Not enough looks yet. Enter yours in the Fashion Studio on Planet JP!</p>' :
     '<div class="fsvgrid">' + E.map((s, i) => '<div class="fsvcard' + (champ && champ.id === s.id ? " champ" : "") + '">' + (champ && champ.id === s.id ? '<span class="fsvcrown">\u{1F451}</span>' : "") + lookCv(fsOf(s).e.look) + "<b>#" + (i + 1) + "</b></div>").join("") + "</div>") + "</div>";
 }

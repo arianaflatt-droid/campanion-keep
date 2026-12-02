@@ -3,10 +3,10 @@
    Star Gallery: each student's OWN wall of 6 frames (drawings + Duck Fashion Studio looks). Only the student and Ms. Ariana see it.
    Saved pieces live in their own docs (db.js gallery/{sid}_{slot}), read ONLY when the gallery opens: 1 read per saved piece,
    1 write per save. Nothing is added to the student's main record, so page loads cost nothing extra. */
-import { esc } from "./game.js?v=20261201w";
-import { planetCtx } from "./safari.js?v=20261201w";
-import { PREVIEW, GAL_SLOTS, galFor, galSave, galDel } from "./db.js?v=20261201w";
-import { drawLook } from "./fashion.js?v=20261201w";
+import { esc } from "./game.js?v=20261201y";
+import { planetCtx } from "./safari.js?v=20261201y";
+import { PREVIEW, GAL_SLOTS, galFor, galSave, galDel } from "./db.js?v=20261201y";
+import { drawLook } from "./fashion.js?v=20261201y";
 
 const A = "assets/planet/gallery/";
 const W = 800, H = 600;

@@ -5,10 +5,10 @@
      · a potion brewed / a dish cooked → a big moment on screen: "✨ Ben brewed a Glow Potion!" / "🥧 Mia cooked Pumpkin Pie!"
      · a leaderboard (most potions / dishes this event), today's count, a class total with milestones, and the latest news.
    The other solo events (gingerbread, snowmen, chocolate, traps) use the same screen with their own icons. */
-import { esc } from "./game.js?v=20261201w";
-import { azToday } from "./collect.js?v=20261201w";
-import { soloCfg, soloOn, soloDay, soloTotal, soloOf, soloIngs, jpic, jingIng, jingBatch } from "./solobrew.js?v=20261201w";
-import { DISHES, effect, TEAM_EVENTS } from "./teams.js?v=20261201w";
+import { esc } from "./game.js?v=20261201y";
+import { azToday } from "./collect.js?v=20261201y";
+import { soloCfg, soloOn, soloDay, soloTotal, soloOf, soloIngs, jpic, jingIng, jingBatch } from "./solobrew.js?v=20261201y";
+import { DISHES, effect, TEAM_EVENTS } from "./teams.js?v=20261201y";
 
 const MILE = 25;                      // a class milestone every 25 potions / dishes
 let root = null, last = null, primed = "", snap = {}, feed = [], q = [], busy = false, open = false, cfgKey = "";
@@ -60,7 +60,7 @@ const HOUSE_N = (TEAM_EVENTS.ginger && TEAM_EVENTS.ginger.steps.length) || 10;
    the oven (left), the mixing bowl (middle: every ingredient falls in), and a cookie tray (right: one cookie per batch, a fresh tray every 12).
    Art in assets/ginger/: bakery-bg, oven, bowl, tray, cookie (+ the ingredient pictures). Stand-ins show until they're uploaded. */
 const TRAY = 12;
-const TSPOT = Array.from({ length: TRAY }, (_, i) => [14 + (i % 4) * 24, 22 + Math.floor(i / 4) * 27]);   // [left %, top %] on the tray
+const TSPOT = Array.from({ length: TRAY }, (_, i) => [13 + (i % 6) * 14, 38 + Math.floor(i / 6) * 34]);   // [left %, top %] on Ms. Ariana's wide tray (2 rows of 6)
 const BAKERY = '<div class="ssbake"><div class="sboven" id="sboven">' + jpic("assets/ginger/oven.webp", "\u2668\uFE0F", "sbart") + '<i class="sbglow"></i></div>' +
   '<div class="sbbowl" id="sbbowl">' + jpic("assets/ginger/bowl.webp", "\u{1F963}", "sbart") + '</div>' +
   '<div class="sbtray"><img class="sbart sbtrayimg" src="assets/ginger/tray.webp" alt="" onerror="this.remove()"><div class="sbcookies" id="sbcookies"></div></div></div>';

@@ -7158,3 +7158,27 @@ span.emo{ display:inline-block; line-height:1; font-style:normal; }
 .glth{ border:0; background:none; font:inherit; font-weight:800; font-size:13px; cursor:pointer; padding:2px 8px; border-radius:8px; text-decoration:underline dotted; text-underline-offset:3px; }
 .glth:hover, .glth.on{ background:#EFE6FA; color:#5B3FD9; }
 .gltable.one table{ max-width:520px; } .gltable.one td b{ font-size:18px; }
+/* 🌟 Dec 2: Ms. Ariana's new Ultra frame with plain sides: the corners, crest and bottom stay their real shape and only the
+   plain side bars stretch when the card gets tall (slices 275 top · 140 sides · 250 bottom of the 1763 × 892 picture) */
+body.ck .card.ultracard::before{ border-width:calc(100cqw * 275 / 1763) calc(100cqw * 140 / 1763) calc(100cqw * 250 / 1763) !important;
+  border-image:url(../assets/ui/frame-ultra.webp) 275 140 250 / calc(100cqw * 275 / 1763) calc(100cqw * 140 / 1763) calc(100cqw * 250 / 1763) / 0 stretch !important; }
+/* 🍪 Dec 2: Ms. Ariana's bakery art is in: the kitchen, oven, bowl and wide cookie tray sit on the counter */
+.ss-jingle.ss-gobble .ssscene{ background:url(../assets/ginger/bakery-bg.webp) center bottom / cover no-repeat, #E8B77A !important; }
+.sboven{ left:4%; bottom:9%; width:27%; } .sbbowl{ left:35%; bottom:11%; width:25%; } .sbtray{ right:2%; bottom:10%; width:37%; aspect-ratio:900/444; }
+.sbtray .sbcookies{ inset:0; }
+.sbck{ width:13%; }
+.sbglow{ left:26%; right:26%; bottom:25%; height:38%; border-radius:50%; mix-blend-mode:screen; }
+/* ✏️ Dec 2: fill in the blank with 2+ blanks: one box per blank right inside the sentence; the big screen shows it filled in */
+.mxsentbox{ line-height:2.2; } .mxsentbox .mxwb{ display:inline-block; width:8.5em; max-width:40vw; margin:0 4px; padding:4px 8px; border:2px solid #E0B44C; border-radius:10px; font:inherit; font-weight:800; text-align:center; background:#FFF8E6; color:#3A2410; }
+.mxsentbox .mxwb:focus{ outline:none; border-color:#B0347E; box-shadow:0 0 0 3px rgba(176,52,126,.2); }
+.mxfill{ color:#B0347E; font-style:normal; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; }
+.mxbt .mxfill{ font-size:inherit; font-weight:900; color:#B0347E; }
+/* 👑 Dec 2: the champ vs top challenger face-off on the big screen during the fashion vote */
+.fsduel{ display:flex; align-items:center; justify-content:center; gap:3vw; width:100%; margin:1vh 0 1.5vh; }
+.fsdside{ position:relative; width:min(24vw,330px); background:rgba(255,255,255,.95); border-radius:26px; padding:10px 10px 12px; text-align:center; color:#5B2A86; box-shadow:0 10px 26px rgba(0,0,0,.3); }
+.fsdside.champ{ box-shadow:0 0 0 6px #FFD34D, 0 0 40px rgba(255,211,77,.85); }
+.fsdside .fscv{ max-height:34vh; width:auto; max-width:100%; display:block; margin:0 auto; }
+.fsdside b{ display:block; font:900 clamp(16px,1.6vw,24px) Karla,sans-serif; } .fsdside em{ display:block; font:800 clamp(14px,1.3vw,20px) Karla,sans-serif; font-style:normal; color:#B0347E; }
+.fsdside.wait{ min-height:28vh; display:flex; flex-direction:column; justify-content:center; gap:10px; background:rgba(255,255,255,.75); border:4px dashed #fff; }
+.fsdvs{ font:900 clamp(36px,5vw,80px) Lora,Georgia,serif; color:#FFD34D; text-shadow:0 4px 0 #7A2E9E, 0 0 20px rgba(255,211,77,.7); }
+.fsvscreen.hasduel .fsvgrid{ grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); } .fsvscreen.hasduel .fsvcard .fscv{ max-height:14vh; }

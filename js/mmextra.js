@@ -11,10 +11,10 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261201w";
-import { wcOn, wcPage } from "./wcup.js?v=20261201w";
-import { esc } from "./game.js?v=20261201w";
-import { azToday } from "./collect.js?v=20261201w";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261201y";
+import { wcOn, wcPage } from "./wcup.js?v=20261201y";
+import { esc } from "./game.js?v=20261201y";
+import { azToday } from "./collect.js?v=20261201y";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -49,8 +49,18 @@ export const warmPicI = cls => { const p = (mx(cls).warm || {}).pi; return p && 
 // ✏️ Nov 30: a sentence with a blank for fill-in-the-blank days, typed ahead for each weekday (cls.mmx.warm.s[1..5]); students see it on their screens
 export const warmSentence = (cls, d) => String((((mx(cls).warm || {}).s || {})[d || warmWd(cls)]) || "");
 const blankHTML = t => esc(t).replace(/_{2,}|\[blank\]/gi, '<span class="mxblank">______</span>');
-const warmBg = (cls, pics) => { if (warmKind(cls) === "guess") { const L = clueList(cls, pics); if (L.length) return L[Math.min(warmPicI(cls), L.length - 1)]; } return (pics && (pics["wk-q-" + warmWd(cls)] || pics["mx-warm"])) || ""; };
-const warmAns = (cls, pics) => (pics && (pics["wk-a-" + warmWd(cls)] || pics["mx-warmans"])) || "";
+// ✏️ Dec 2 (Ms. Ariana): a sentence can have 2 (or more) blanks: students get one box per blank, the answer is saved as
+// "word / word", and the big screen shows the sentence filled in with their words
+const BLANK_RE = /_{2,}|\[blank\]/gi;
+export const nBlanks = t => (String(t || "").match(BLANK_RE) || []).length;
+const filledHTML = (sent, t) => { const w = String(t || "").split(" / "); let i = 0; return esc(sent).replace(BLANK_RE, () => '<b class="mxfill">' + esc(w[i++] || "___") + "</b>"); };
+const boxesHTML = (sent, vals) => { let i = 0; const n = nBlanks(sent), max = Math.max(8, Math.floor(56 / Math.max(1, n)));
+  return esc(sent).replace(BLANK_RE, () => { const k = i++; return '<input class="mxwb" data-bi="' + k + '" maxlength="' + max + '" size="8" placeholder="blank ' + (k + 1) + '" value="' + esc((vals || [])[k] || "") + '" autocomplete="off">'; }); };
+const warmBg = (cls, pics) => { if (warmKind(cls) === "guess") { const L = clueList(cls, pics); if (L.length) return L[Math.min(warmPicI(cls), L.length - 1)]; } return (pics && pics["wk-q-" + warmWd(cls)]) || ""; };
+// 🖼️ Dec 2 (Ms. Ariana): students can't read the week's pictures (teacher-only), so the console copies the picture on the big
+// screen right now into news/mx-warm for their screens (one save when it changes). It used to show an old picture there.
+export const warmBgNow = (cls, pics) => warmBg(cls, pics);
+const warmAns = (cls, pics) => (pics && pics["wk-a-" + warmWd(cls)]) || "";
 const nm = s => String(s.name || s.fullName || "?");
 
 /* ---------- the guided steps (modes.js builds the list from this) ---------- */
@@ -141,10 +151,10 @@ export function mxScreen(step, cls, students, pics) {
     const ins = K === "zoom" ? "\u{1F4AC} Answer in our Zoom chat!" : K === "blank" ? "\u270F\uFE0F Fill in the blank on your screen!" : K === "guess" ? "\u{1F914} One guess each, on your screen!" : "\u{1F600} Send an emoji or a few words from your screen!";
     const nClue = K === "guess" ? clueList(cls, pics).length : 0;
     const top = '<div class="mxwins"><span class="mxwtag">\u{1F64B} WARM-UP \u00b7 ' + WD[warmWd(cls)] + "</span><b>" + ins + "</b>" + (nClue > 1 ? '<span class="mxwclue">Clue ' + (Math.min(warmPicI(cls), nClue - 1) + 1) + " of " + nClue + "</span>" : "") + (K === "zoom" ? "" : '<span class="mxwn">' + A.length + "</span>") + "</div>";
-    const main = '<div class="mxwmain">' + (wbg ? "" : q ? '<div class="mxwtop"><h1>' + esc(q) + "</h1></div>" : '<div class="mxwtop"><p>Add your warm-up background picture on the console.</p></div>') + "</div>";
+    const main = '<div class="mxwmain">' + (wbg ? "" : q ? '<div class="mxwtop"><h1>' + esc(q) + "</h1></div>" : '<div class="mxwtop"><p>' + WD[warmWd(cls)] + '\u2019s warm-up picture isn\u2019t uploaded yet (console \u2192 This week\u2019s warm-ups).</p></div>') + "</div>";
     if (K === "zoom") return '<div class="mxscreen mxwarmscr mxtopins' + (wbg ? " hasbg fit" : "") + '"' + (wbg ? ' style="background-image:url(' + wbg + ')"' : "") + ">" + top + main + "</div>";
     return '<div class="mxscreen mxwarmscr mxsidel mxtopins' + (wbg ? " hasbg fit" : "") + '"' + (wbg ? ' style="background-image:url(' + wbg + ')"' : "") + ">" + top + main +
-      '<div class="mxwside"><div class="mxbubbles">' + A.map((a, i) => '<div class="mxbub c' + (i % 6) + '" style="animation-delay:' + Math.min(i, 8) * 0.05 + 's">' + (K === "emoji" || a.e ? '<span class="mxbe">' + esc(a.e || "\u{1F4AC}") + "</span>" : "") + "<span class='mxbt'>" + (a.t ? "<i>" + esc(a.t) + "</i>" : "") + "<b>" + esc(a.n) + "</b></span></div>").join("") + "</div></div></div>";
+      '<div class="mxwside"><div class="mxbubbles">' + A.map((a, i) => '<div class="mxbub c' + (i % 6) + '" style="animation-delay:' + Math.min(i, 8) * 0.05 + 's">' + (K === "emoji" || a.e ? '<span class="mxbe">' + esc(a.e || "\u{1F4AC}") + "</span>" : "") + "<span class='mxbt'>" + (a.t ? "<i>" + (K === "blank" && nBlanks(warmSentence(cls)) > 1 ? filledHTML(warmSentence(cls), a.t) : esc(a.t)) + "</i>" : "") + "<b>" + esc(a.n) + "</b></span></div>").join("") + "</div></div></div>";
   }
   if (step.k === "fsvote") return fsVoteScreen(cls, students);
   if (step.k === "wcup") return '<div class="mxscreen wcscreen">' + wcPage(cls, students, { screen: true }) + "</div>";
@@ -418,10 +428,10 @@ export function mxStudentSync(o) {
   if (step.k === "slide") { const s = slidesOf(cls).find(x => x.id === step.sid); if (!s || !safeUrl(s.link)) return sClose(); key += s.link; }
   if (!["music", "warm", "slide", "video"].includes(step.k) || sDone[key]) return sClose();
   const mine = step.k === "music" ? (st.mv && st.mv.id === music(cls).id ? st.mv.s : 0) : step.k === "warm" ? (st.wa && st.wa.id === azToday() ? st.wa : null) : null;
-  const sig = key + "|" + JSON.stringify(mine) + "|" + (step.k === "music" ? !!(S0.pics || {})["mx-music"] : step.k === "warm" ? !!(S0.pics || {})["mx-warm"] + warmPrompt(cls) + warmKind(cls) : "");
+  const sig = key + "|" + JSON.stringify(mine) + "|" + (step.k === "music" ? !!(S0.pics || {})["mx-music"] : step.k === "warm" ? azToday() + ":" + String((S0.pics || {})["mx-warm"] || "").length + String((S0.pics || {})["mx-warm"] || "").slice(-24) + warmPrompt(cls) + warmKind(cls) + warmSentence(cls) : "");
   if (sRoot && sKey === sig) return;
-  const focus = document.activeElement && document.activeElement.id === "mxwt";
-  if (sRoot && step.k === "warm" && focus) return;   // don't redraw while they're typing
+  const focus = document.activeElement && document.activeElement.id === "mxwt", fbox = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("mxwb") ? document.activeElement.dataset.bi : null;
+  if (sRoot && step.k === "warm" && (focus || fbox != null)) return;   // don't redraw while they're typing
   sKey = sig;
   if (!sRoot) { sRoot = document.createElement("div"); sRoot.id = "mxroot"; document.body.appendChild(sRoot); }
   let h = "";
@@ -435,8 +445,11 @@ export function mxStudentSync(o) {
   } else if (step.k === "warm") {
     const K = warmKind(cls);
     if (K === "zoom") h = '<div class="mxsbox mxswarm">' + whead() + '<div class="mxzoom">\u{1F4AC}</div><h2 style="margin:4px 0;">Answer in our Zoom chat!</h2><p class="mxthanks">Type your answer in the Zoom chat today.</p><button class="btn" data-mxs="close">OK!</button></div>';
-    else if (mine && (!draft.edit || K === "guess")) h = '<div class="mxsbox mxswarm">' + whead() + '<div class="mxsent">' + (mine.e ? "<span>" + esc(mine.e) + "</span>" : "") + (mine.t ? "<i>" + esc(mine.t) + "</i>" : "") + '</div><p class="mxthanks">✅ ' + (K === "guess" ? "Your guess is in! (Just 1 guess.)" : "Sent! Look for it on the big screen.") + "</p>" +
+    else if (mine && (!draft.edit || K === "guess")) h = '<div class="mxsbox mxswarm">' + whead() + '<div class="mxsent">' + (mine.e ? "<span>" + esc(mine.e) + "</span>" : "") + (mine.t ? "<i>" + (K === "blank" && nBlanks(warmSentence(S0.cls)) > 1 ? filledHTML(warmSentence(S0.cls), mine.t) : esc(mine.t)) + "</i>" : "") + '</div><p class="mxthanks">✅ ' + (K === "guess" ? "Your guess is in! (Just 1 guess.)" : "Sent! Look for it on the big screen.") + "</p>" +
       '<div class="row" style="gap:8px;justify-content:center;">' + (K === "guess" ? "" : '<button class="btn ghost" data-mxs="wedit">✏️ Change it</button>') + '<button class="btn" data-mxs="close">Done</button></div></div>';
+    else if (K === "blank" && nBlanks(warmSentence(S0.cls)) > 1) { const n = nBlanks(warmSentence(S0.cls)), v = draft.b || String(draft.t || "").split(" / "), all = Array.from({ length: n }, (_, i) => String(v[i] || "").trim()).every(Boolean);
+      h = '<div class="mxsbox mxswarm">' + whead() + '<p class="mxthanks">\u270F\uFE0F Fill in the ' + n + ' blanks:</p><p class="mxsent mxsentbox">' + boxesHTML(warmSentence(S0.cls), v) + "</p>" +
+        '<div class="row" style="gap:8px;justify-content:center;margin-top:10px;"><button class="btn gold" data-mxs="wsend"' + (all ? "" : " disabled") + '>\u{1F4E8} Send it!</button><button class="btn ghost" data-mxs="close">Later</button></div></div>'; }
     else h = '<div class="mxsbox mxswarm">' + whead() + (K === "emoji" ? '<div class="mxemo">' + EMO.map(e => '<button class="' + (draft.e === e ? "on" : "") + '" data-mxe="' + e + '">' + e + "</button>").join("") + "</div>" : '<p class="mxthanks">' + (K === "blank" ? (warmSentence(S0.cls) ? "\u270F\uFE0F Fill in the blank:</p><p class=\"mxsent\">" + blankHTML(warmSentence(S0.cls)) : "\u270F\uFE0F Look at the big screen and fill in the blank!") : "\u{1F914} You get ONE guess. Make it count!") + "</p>") +
       '<input id="mxwt" maxlength="60" placeholder="' + (K === "emoji" ? "Pick an emoji, or type a few words" : K === "blank" ? "Type the missing word(s)" : "Type your guess") + '" value="' + esc(draft.t) + '" autocomplete="off"><div class="row" style="gap:8px;justify-content:center;margin-top:10px;"><button class="btn gold" data-mxs="wsend"' + (draft.e || draft.t ? "" : " disabled") + ">\u{1F4E8} " + (K === "guess" ? "Lock in my guess!" : "Send it!") + '</button><button class="btn ghost" data-mxs="close">Later</button></div></div>';
   } else if (step.k === "slide") {
@@ -449,15 +462,18 @@ export function mxStudentSync(o) {
   sRoot.dataset.k = step.k;
 }
 if (typeof document !== "undefined") {
-  document.addEventListener("input", ev => { if (ev.target && ev.target.id === "mxwt") { draft.t = ev.target.value; const b = document.querySelector('[data-mxs="wsend"]'); if (b) b.disabled = !(draft.e || draft.t.trim()); } });
+  document.addEventListener("input", ev => { if (ev.target && ev.target.classList && ev.target.classList.contains("mxwb")) {
+      const L = [...document.querySelectorAll(".mxwb")]; draft.b = L.map(x => x.value); draft.t = draft.b.map(x => x.trim().replace(/\//g, "-")).join(" / ");
+      const b = document.querySelector('[data-mxs="wsend"]'); if (b) b.disabled = !draft.b.every(x => x.trim()); return; }
+    if (ev.target && ev.target.id === "mxwt") { draft.t = ev.target.value; const b = document.querySelector('[data-mxs="wsend"]'); if (b) b.disabled = !(draft.e || draft.t.trim()); } });
   document.addEventListener("click", async ev => {
     const e = ev.target.closest && ev.target.closest("[data-mxe]"); if (e && S0) { draft.e = draft.e === e.dataset.mxe ? "" : e.dataset.mxe; sKey = ""; mxStudentSync(S0); return; }
     const b = ev.target.closest && ev.target.closest("[data-mxs]"); if (!b || !S0 || !S0.step) return;
     const a = b.dataset.mxs, cls = S0.cls;
     if (a === "close" || a === "went") { const k = Object.keys(sDone); sDone[sKey.split("|")[0]] = 1; sClose(); return; }
-    if (a === "wedit") { draft = { e: (S0.st.wa || {}).e || "", t: (S0.st.wa || {}).t || "", edit: true }; sKey = ""; mxStudentSync(S0); return; }
+    if (a === "wedit") { draft = { e: (S0.st.wa || {}).e || "", t: (S0.st.wa || {}).t || "", b: String((S0.st.wa || {}).t || "").split(" / "), edit: true }; sKey = ""; mxStudentSync(S0); return; }
     if (a === "wsend" && warmKind(cls) === "guess" && S0.st.wa && S0.st.wa.id === azToday()) return;   // one guess only
-    if (a === "wsend") { const t = String(draft.t || "").replace(/[<>]/g, "").trim().slice(0, 60), wa = { id: azToday(), e: draft.e, t, at: new Date().toISOString() };
+    if (a === "wsend") { const t = String(draft.t || "").replace(/[<>]/g, "").trim().slice(0, 80), wa = { id: azToday(), e: draft.e, t, at: new Date().toISOString() };
       if (!wa.e && !wa.t) return; S0.st.wa = wa; draft = { e: "", t: "" }; sKey = ""; mxStudentSync(S0); if (S0.patch) S0.patch({ wa }); return; }
     const n = Number(a); if (n >= 1 && n <= 5 && rateOpenAt(cls) > Date.now()) return;   // still listening
     if (n >= 1 && n <= 5) { const mv = { id: music(cls).id || "x", s: n }; S0.st.mv = mv; sKey = ""; mxStudentSync(S0); if (S0.patch) S0.patch({ mv }); }
