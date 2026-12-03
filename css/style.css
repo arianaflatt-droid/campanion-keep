@@ -7371,3 +7371,30 @@ body.ck .roomtab .card{ isolation:isolate; position:relative; background:#EAD3A2
 body.ck .roomtab .card::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px;
   border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; filter:drop-shadow(0 10px 16px rgba(0,0,0,.4)); background:none !important; }
 body.ck .roomtab .card::after{ display:none !important; }
+.brplan{ margin:4px 0 0; padding:10px 12px; border-radius:12px; background:rgba(91,63,217,.06); box-shadow:inset 0 0 0 1px rgba(91,63,217,.2); }
+.brpd{ display:grid; grid-template-columns:110px 1fr auto auto; gap:6px; align-items:center; margin-top:6px; } .brpd.on .brpdd{ color:#1D5E2E; } .brpdd{ font-weight:800; font-size:13px; }
+@media (max-width:640px){ .brpd{ grid-template-columns:1fr auto auto; } .brpdd{ grid-column:1 / -1; } }
+/* ❄️ Dec 2: Winter Cup "Beat yesterday's best" frosty ice tube */
+.wcchase{ position:relative; margin:12px 0; padding:14px 18px 12px; border-radius:22px; color:#0F3550;
+  background:linear-gradient(180deg,rgba(235,248,255,.96),rgba(200,232,250,.96)); box-shadow:0 0 0 3px #fff, 0 0 0 6px #7CC4EC, 0 10px 22px rgba(0,30,60,.35); }
+.wcch2{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font:900 18px Lora,Georgia,serif; letter-spacing:.03em; color:#0E4D7A; }
+.wcch2 small{ margin-left:auto; font:900 14px Karla,sans-serif; color:#B0347E; }
+.wcice{ position:relative; height:46px; margin:30px 4px 30px; border-radius:99px; background:linear-gradient(180deg,#0E3A5C,#1D5E8C); box-shadow:inset 0 4px 8px rgba(0,0,0,.45), 0 0 0 4px #fff, 0 0 0 7px #9AD7F5, 0 0 18px rgba(154,215,245,.9); }
+.wcicefill{ position:absolute; left:4px; top:4px; bottom:4px; max-width:calc(100% - 8px); border-radius:99px; overflow:hidden; transition:width 1s;
+  background:linear-gradient(180deg,#FFFFFF 0%,#D8F3FF 35%,#7FD3F7 70%,#3FA9E0 100%); box-shadow:inset 0 -4px 6px rgba(0,60,120,.3); }
+.wcshine{ position:absolute; left:10px; right:10px; top:4px; height:9px; border-radius:99px; background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,0)); }
+.wcsnow{ position:absolute; inset:0; background-image:radial-gradient(2.5px 2.5px at 12% 60%,#fff,transparent),radial-gradient(2px 2px at 30% 30%,#fff,transparent),radial-gradient(3px 3px at 52% 70%,#fff,transparent),radial-gradient(2px 2px at 74% 40%,#fff,transparent),radial-gradient(2.5px 2.5px at 90% 65%,#fff,transparent);
+  background-size:120px 100%; animation:wcsnowdrift 6s linear infinite; opacity:.9; }
+@keyframes wcsnowdrift{ to{ background-position:120px 0; } }
+.wcmark{ position:absolute; top:-26px; transform:translateX(-50%); white-space:nowrap; } .wcmark b{ display:inline-block; padding:1px 8px; border-radius:99px; font:900 12px Karla,sans-serif; }
+.wcmark::after{ content:""; position:absolute; left:50%; top:20px; width:3px; height:52px; margin-left:-1.5px; background:currentColor; opacity:.7; }
+.wcmark.goal{ left:auto; right:-6px; transform:none; color:#B07A10; } .wcmark.goal b{ background:#FFD34D; color:#5A3A00; box-shadow:0 0 0 2px #B07A10; } .wcmark.goal::after{ left:auto; right:6px; }
+.wcmark.mine{ color:#5B3FD9; } .wcmark.mine b{ background:#EEE8FF; color:#3B1677; box-shadow:0 0 0 2px #8E7BEF; }
+.wcnow{ position:absolute; left:50%; bottom:-26px; transform:translateX(-50%); font:900 15px Karla,sans-serif; color:#0E4D7A; white-space:nowrap; }
+.wcchrow{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; } .wcchrow span{ display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:99px; background:rgba(255,255,255,.8); font:800 13px Karla,sans-serif; }
+.wcchrow span.me{ background:#FFF3B0; box-shadow:0 0 0 2px #E6B23A; } .wcchmed{ width:20px; height:20px; object-fit:contain; }
+.wcchase.beat .wcice{ box-shadow:inset 0 4px 8px rgba(0,0,0,.45), 0 0 0 4px #fff, 0 0 0 7px #FFD34D, 0 0 26px rgba(255,211,77,1); }
+.wcpage.screen .wcchase{ transform:scale(1); } .wcpage.screen .wcch2{ font-size:24px; } .wcpage.screen .wcice{ height:58px; }
+.wcmark.mine{ top:auto; bottom:-26px; } .wcmark.mine::after{ top:auto; bottom:20px; }
+.wcnow{ bottom:auto; top:50%; left:50%; transform:translate(-50%,-50%); z-index:2; color:#fff; text-shadow:0 2px 3px rgba(0,30,60,.9), 0 0 6px rgba(0,30,60,.8); font-size:17px; }
+.wcmark.goal b{ display:inline-flex; align-items:center; gap:3px; }

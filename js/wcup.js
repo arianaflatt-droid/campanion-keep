@@ -7,8 +7,8 @@
    Data: the console reads the shared Google Sheet (gviz CSV, public link) and saves only the daily numbers on the class doc:
    cls.wcup = { at, d: { "2026-12-01": { Kennedy: [roster, fullAMPM, at120, schoolXP, weekendXP] } } }  (one write when they change).
    Everything else (scores, seeds, bracket, champion) is worked out on each screen from those numbers. */
-import { esc } from "./game.js?v=20261202e";
-import { azToday } from "./collect.js?v=20261202e";
+import { esc } from "./game.js?v=20261202f";
+import { azToday } from "./collect.js?v=20261202f";
 
 export const WC_SHEET = "1Nm8huiKnOxO85wgn6qhlim0jEWX6k_n3FqSMMVVEkaE";
 export const WC_CLASSES = ["Kennedy", "Kameryn", "Ariana", "Kristen", "Hasina", "Katy", "Erica", "Paola"];
@@ -174,6 +174,23 @@ function pathHTML(st) {   // our road through the bracket, in plain words
     return '<div class="wcstep ' + res + '"><small>' + nice(m.d) + " · " + BR_NAME[m.k] + "</small><b>vs " + esc(o || "…") + "</b><span>" + (res === "won" ? "✅ WON" : res === "lost" ? "❌ lost" : "⏳ coming up") + "</span></div>"; }).join("") + "</div>";
 }
 // the student's page (an overlay) and the Morning mode big screen share this
+/* ❄️ Dec 2 (Ms. Ariana): "Beat yesterday's best": our class XP so far today (live, from the students' own day totals)
+   filling a frosty ice tube toward the highest class XP from the last school day in the sheet (school XP, no weekend). */
+function chaseHTML(cls, students, d) {
+  const W = (cls && cls.wcup && cls.wcup.d) || {}, prev = Object.keys(W).filter(x => x < d).sort().pop(); if (!prev) return "";
+  const rows = Object.entries(W[prev]).map(([c, v]) => ({ c, xp: Number(v && v[3]) || 0 })).filter(r => r.xp > 0).sort((a, b) => b.xp - a.xp); if (!rows.length) return "";
+  const top = rows[0], mine = rows.find(r => r.c === WC_ME), kids = (students || []).filter(s => !s.isTeacher && s.companionId);
+  const now = Math.round(kids.reduce((n, s) => { const h = ((s.xpHist || {})[d]) || {}; return n + Math.max(Number(h.d) || 0, Number(h.l) || 0); }, 0));
+  const goal = top.c === WC_ME && rows[1] ? Math.max(top.xp, 1) : top.xp, pct = Math.min(100, now / goal * 100), beat = now > goal, minePct = mine ? Math.min(100, mine.xp / goal * 100) : 0;
+  const day = new Date(prev + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
+  return '<div class="wcchase' + (beat ? " beat" : "") + '"><div class="wcch2">' + pic("wc-ic-snowflake", "", "assets/wcup/ic-xp.webp", "wcic") + " BEAT " + esc(day.toUpperCase()) + "\u2019S BEST!" +
+    "<small>" + (beat ? "\u{1F389} We passed it! Keep going!" : (goal - now).toLocaleString() + " XP to go") + "</small></div>" +
+    '<div class="wcice"><span class="wcicefill" style="width:' + Math.max(2, pct).toFixed(1) + '%"><i class="wcshine"></i><i class="wcsnow"></i></span>' +
+    (mine && top.c !== WC_ME ? '<span class="wcmark mine" style="left:' + minePct.toFixed(1) + '%"><b>Us ' + esc(day.slice(0, 3)) + "</b></span>" : "") +
+    '<span class="wcmark goal"><b>' + pic("wc-trophy", "", "", "wcchmed") + " " + esc(top.c) + " " + top.xp.toLocaleString() + "</b></span>" +
+    '<span class="wcnow">' + now.toLocaleString() + " XP today</span></div>" +
+    '<div class="wcchrow">' + rows.slice(0, 3).map((r, i) => '<span class="' + (r.c === WC_ME ? "me" : "") + '">' + pic("wc-medal-" + (i + 1), "", ["\u{1F947}", "\u{1F948}", "\u{1F949}"][i], "wcchmed") + " " + esc(r.c) + " <b>" + r.xp.toLocaleString() + "</b></span>").join("") + "</div></div>";
+}
 export function wcPage(cls, students, opt) {
   opt = opt || {}; const W = cls && cls.wcup, st = wcState(W), d = azToday(), today = matchOn(st, d, WC_ME), last = lastPlayed(st, WC_ME, d);
   const seed = st.seeds ? st.seeds.indexOf(WC_ME) + 1 : st.table.some(t => t.n) ? st.table.findIndex(t => t.c === WC_ME) + 1 : 0;
@@ -184,7 +201,8 @@ export function wcPage(cls, students, opt) {
     '<div class="wctop">' + '<div class="wctitlebox">' + pic("wc-title", "", "", "wctitle") + '<div class="wctitletxt"><small>UNBOUND · DEC 1–16</small><h1>Winter Class Cup</h1></div></div>' +
     '<div class="wcseed">' + pic("wc-trophy", "", "\u{1F3C6}", "wctrophy") + "<span><small>" + (st.seeds ? "ARIANA’S SEED" : seed ? "ARIANA’S RANK" : "OUR CLASS") + "</small><b>" + (seed ? "#" + seed : "Ariana") + "</b></span></div></div>" +
     '<div class="wcjp">' + pic(cheer ? "jp-announcer-cheer" : "jp-announcer", "Commander JP", "assets/planet/dome/" + (cheer ? "jp-cheer" : "jp-battle") + ".webp", "wcjpimg") +
-    '<div class="wcbubble"><small>\u{1F399}️ COMMANDER JP</small>' + say.map((t, i) => "<p" + (i ? "" : ' class="lead"') + ">" + t + "</p>").join("") + "</div></div>";
+    '<div class="wcbubble"><small>\u{1F399}️ COMMANDER JP</small>' + say.map((t, i) => "<p" + (i ? "" : ' class="lead"') + ">" + t + "</p>").join("") + "</div></div>" +
+    (st.champ ? "" : chaseHTML(cls, students, d));
   if (st.champ) h += '<div class="wcpodium"><div class="p2">' + pic("wc-medal-2", "", "\u{1F948}", "wcmedal") + "<b>" + esc(st.second || "") + '</b></div><div class="p1">' + pic("wc-medal-1", "", "\u{1F947}", "wcmedal") + "<b>" + esc(st.champ) + '</b></div><div class="p3">' + pic("wc-medal-3", "", "\u{1F949}", "wcmedal") + "<b>" + esc(st.third || "") + "</b></div></div>";
   if (today && !st.champ) h += bigMatch(today, pic("wc-ic-match", "", "\u{1F3D2}", "wcic wch2ic") + " TODAY’S MATCH", opt.screen) +
     (di >= 0 ? '<div class="wclive"><b>' + pic("ic-120", "", "⭐", "wcic") + " Today so far: " + hit + " of " + kids.length + " in Ariana’s class at " + goal + ' XP</b><span><i style="width:' + (kids.length ? hit / kids.length * 100 : 0).toFixed(1) + '%"></i></span></div>' : "");

@@ -11,11 +11,11 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261202e";
-import { wcOn, wcPage } from "./wcup.js?v=20261202e";
-import { esc } from "./game.js?v=20261202e";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261202e";   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261202e";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261202f";
+import { wcOn, wcPage } from "./wcup.js?v=20261202f";
+import { esc } from "./game.js?v=20261202f";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261202f";   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261202f";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -75,8 +75,8 @@ export function extraSteps(cls, k, base) {
   let WC = null;
   { const d = azToday(); if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") WC = ({ k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The Winter Class Cup on the big screen: our last match, today's match and the standings or bracket." }); }   // 🏆 Nov 30
   if (fsVoteDay(cls)) out.push({ k: "fsvote", ic: "\u{1F457}", t: "Fashion vote", tab: "daily", card: "fsSetupCard", tip: "Every look this week is on the student screen. Students pick their favorite, then keep the champ or switch." });   // 👗 Nov 30
+  if (brOn(cls)) out.push({ k: "bracket", ic: "\u{1F3C6}", t: "Bracket Battle", tab: "daily", card: "brCard", tip: "Students send answers, you pick 4, 8 or 16, then the class votes one matchup at a time." });   // 🏆 Dec 2: before her slides, only on days she planned it
   slidesOf(cls).forEach((s, i) => out.push({ k: "slide", si: i, sid: s.id, ic: "\u{1F5BC}\uFE0F", t: s.label || "Slide " + (i + 1), tab: "daily", card: "mxSlideCard", tip: s.link ? "Students get a \u201CGo to this link\u201D button." : "Full screen on the student screen." }));
-  if (brOn(cls)) out.push({ k: "bracket", ic: "\u{1F3C6}", t: "Bracket Battle", tab: "daily", card: "brCard", tip: "Students send answers, you pick 4, 8 or 16, then the class votes one matchup at a time." });   // 🏆 Dec 2: right after her slides
   base.forEach(st => { out.push(st); if (st.k === "news") { V.forEach(v => out.push(v)); if (WC) { out.push(WC); WC = null; } } });
   if (WC) out.splice(Math.min(out.length, 2), 0, WC);   // no Announcements step today: keep it near the start like before
   return out;

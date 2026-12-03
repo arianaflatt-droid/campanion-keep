@@ -7,10 +7,24 @@
    Saved: the class doc cls.mmx.br = { on, id, q, ph: "submit" | "vote" | "done", e: [{ i: student id, t: answer }], m: matchup #, w: { matchup #: entry # } }
    Student: brs = { id, t } (their answer) and brv = { id, m, v } (their vote for matchup m). One small save per answer / vote.
    No new reads: the class doc + students the screens already watch. Names are never shown on the projector or student screens. */
-import { esc } from "./game.js?v=20261202e";
+import { esc } from "./game.js?v=20261202f";
+import { azToday } from "./collect.js?v=20261202f";
 
 export const br = cls => ((cls && cls.mmx) || {}).br || {};
-export const brOn = cls => !!br(cls).on;
+/* 🗓️ Dec 2 (Ms. Ariana): plan it ahead, day by day. cls.mmx.brp = { "YYYY-MM-DD": { q, on } } (set the afternoon before).
+   A day that's on gets a Bracket Battle step in Morning mode (before the slides); the console starts that day's bracket
+   with its prompt the first time it opens that day (one save). Days with nothing planned (or turned off) have no step. */
+export const brPlan = (cls, d) => ((((cls && cls.mmx) || {}).brp) || {})[d || azToday()] || null;
+export const brOn = cls => { const P = brPlan(cls); return !!(P && P.on && P.q); };
+const isoD = t => t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+function planDays(cls) { const off = (cls && cls.offDays) || {}, out = [], t = new Date(azToday() + "T12:00:00");
+  for (let i = 0; i < 21 && out.length < 6; i++) { const iso = isoD(t), w = t.getDay(); if (w && w < 6 && !off[iso]) out.push(iso); t.setDate(t.getDate() + 1); } return out; }
+let autoBusy = "";
+export function brSync(cls) {   // the console: today's planned bracket starts once (a new id + its prompt)
+  if (!TC || !cls) return; const d = azToday(), P = brPlan(cls, d), B = br(cls);
+  if (!P || !P.on || !P.q || B.d === d || autoBusy === d) return; autoBusy = d;
+  TC.save({ "mmx.br": { d, id: "br" + Date.now().toString(36), q: P.q, ph: "submit", e: [], m: 0, w: {}, hide: {} } }).catch(() => { autoBusy = ""; });
+}
 const SIZES = [4, 8, 16];
 const clean = t => String(t || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 50);
 
@@ -65,13 +79,15 @@ export function brScreen(cls, students) {
 let TC = null, picks = null;
 export function brConsole(c) { TC = c; }
 export function brCard(cls, students, live) {
-  const B = br(cls), A = answers(cls, students), on = !!B.on;
-  let h = '<div class="card mxcard brcard' + (live ? " live" : "") + '" id="brCard"><div class="card-head"><h2>\u{1F3C6} Bracket Battle</h2><span class="fact">' + (on ? "on · after your slides" : "off") + "</span></div>" +
+  const today = azToday(), on = brOn(cls), B0 = br(cls), B = B0.d === today ? B0 : {}, A = B.id ? answers(cls, students) : [];
+  const dl = d => d === today ? "Today" : new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const plan = '<div class="brplan"><b>\u{1F5D3}\uFE0F Plan by day</b> <span class="small muted">type a prompt and turn the day on (set tomorrow\u2019s the afternoon before). Shows in Morning mode before your slides.</span>' +
+    planDays(cls).map(d => { const P = brPlan(cls, d) || {}; return '<div class="brpd' + (P.on && P.q ? " on" : "") + '"><span class="brpdd">' + dl(d) + '</span><input class="mxin" maxlength="80" data-brpq="' + d + '" placeholder="Prompt, like: Best pizza topping?" value="' + esc(P.q || "") + '">' +
+      '<button class="btn small" data-br="pq:' + d + '">Save</button><button class="btn small ' + (P.on && P.q ? "gold" : "ghost") + '" data-br="pon:' + d + '">' + (P.on && P.q ? "\u2705 On" : "Off") + "</button></div>"; }).join("") + "</div>";
+  let h = '<div class="card mxcard brcard' + (live ? " live" : "") + '" id="brCard"><div class="card-head"><h2>\u{1F3C6} Bracket Battle</h2><span class="fact">' + (on ? "on today · before your slides" : "off today") + "</span></div>" +
     '<p class="small muted" style="margin:0 0 8px;">A Morning mode game: you give a prompt, students send answers, you pick 4, 8 or 16 to go head to head, and the class votes until one wins.</p>' +
-    '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;"><button class="btn small' + (on ? " ghost" : "") + '" data-br="' + (on ? "off" : "on") + '">' + (on ? "⏸️ Turn off" : "▶️ Turn on (shows after your slides)") + "</button>" +
-    '<input id="brQ" class="mxin" maxlength="80" style="flex:1;min-width:220px" placeholder="Prompt, like: Best pizza topping?" value="' + esc(B.q || "") + '"><button class="btn small" data-br="q">' + (B.id ? "Save prompt" : "Save + start collecting answers") + "</button>" +
-    (B.id ? '<button class="btn small ghost" data-br="new">\u{1F504} New bracket</button>' : "") + "</div>";
-  if (!B.id) return h + "</div>";
+    plan + (B.id ? '<div class="row" style="gap:8px;align-items:center;margin-top:10px;"><b>Today: ' + esc(B.q || "") + '</b><button class="btn small ghost" data-br="new">\u{1F504} Start today\u2019s over</button></div>' : "");
+  if (!B.id) return h + (on ? '<p class="small muted" style="margin:8px 0 0;">Today\u2019s bracket starts when the console opens.</p>' : "") + "</div>";
   if (!B.ph || B.ph === "submit") {
     const ids = picks || A.filter(a => !a.hid).slice(0, 0).map(a => a.id), sel = new Set(ids);
     h += '<p style="margin:10px 0 4px;"><b>' + A.length + " answer" + (A.length === 1 ? "" : "s") + "</b> · tap answers to pick them (" + sel.size + ' picked) · <span class="small muted">names are only shown here</span></p>' +
@@ -91,11 +107,13 @@ if (typeof document !== "undefined") document.addEventListener("click", async ev
   const b = ev.target.closest && ev.target.closest("[data-br]"); if (!b || !TC) return;
   const cls = TC.cls(), students = TC.students(), B = br(cls), [a, x] = b.dataset.br.split(":");
   const A = answers(cls, students).filter(z => !z.hid), save = (d, msg) => TC.save(d, msg);
-  if (a === "on") return save({ "mmx.br.on": true }, "\u{1F3C6} Bracket Battle is on. It shows in Morning mode right after your slides.");
-  if (a === "off") return save({ "mmx.br.on": false }, "Bracket Battle is off.");
-  if (a === "q" || a === "new") { const q = clean((document.getElementById("brQ") || {}).value).slice(0, 80); if (!q) return TC.flash("Type a prompt first.");
-    picks = null; if (a === "q" && B.id) return save({ "mmx.br.q": q }, "Prompt saved.");
-    return save({ "mmx.br": { on: B.on !== false, id: "br" + Date.now().toString(36), q, ph: "submit", e: [], m: 0, w: {}, hide: {} } }, "✨ New bracket! Students can send answers when you reach it in Morning mode."); }
+  if (a === "pq" || a === "pon") { const inp = document.querySelector('[data-brpq="' + x + '"]'), q = clean(inp ? inp.value : (brPlan(cls, x) || {}).q).slice(0, 80), P = brPlan(cls, x) || {};
+    if (!q) return TC.flash("Type a prompt for that day first.");
+    const on2 = a === "pon" ? !(P.on && P.q) : (P.q ? !!P.on : true), up = { ["mmx.brp." + x]: { q, on: on2 } };
+    if (x === azToday() && B.d === x && (!B.ph || B.ph === "submit")) up["mmx.br.q"] = q;   // today's prompt changed before the bracket started
+    return save(up, on2 ? "\u{1F3C6} Bracket Battle is on for " + (x === azToday() ? "today" : x) + "." : "Bracket Battle is off for that day."); }
+  if (a === "new") { const P = brPlan(cls); if (!P || !P.q) return; picks = null;
+    return save({ "mmx.br": { d: azToday(), id: "br" + Date.now().toString(36), q: P.q, ph: "submit", e: [], m: 0, w: {}, hide: {} } }, "\u2728 Today\u2019s bracket started over."); }
   if (a === "pick") { const s = new Set(picks || []); s.has(x) ? s.delete(x) : (s.size < 16 && s.add(x)); picks = [...s]; return TC.rerender(); }
   if (a === "hide" || a === "show") { picks = (picks || []).filter(i => i !== x); return save({ ["mmx.br.hide." + x]: a === "hide" }); }
   if (a === "rand") { const n = Number(x), L = A.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } picks = L.slice(0, n).map(z => z.id); return TC.rerender(); }
