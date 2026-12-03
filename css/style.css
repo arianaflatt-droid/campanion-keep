@@ -7331,3 +7331,43 @@ img.brvs{ width:clamp(110px,12vw,200px) !important; }
 .qppic{ display:flex; justify-content:center; margin:4px 0 8px; } .qppic img{ max-width:min(220px,70%); max-height:180px; border-radius:16px; background:#fff; padding:6px; box-shadow:0 0 0 3px #E6B23A, 0 6px 14px rgba(0,0,0,.25); object-fit:contain; }
 .qpcimg{ width:38px; height:38px; object-fit:contain; border-radius:8px; background:#fff; box-shadow:0 0 0 1px #E6B23A; }
 .qpc.needpic{ box-shadow:0 0 0 2px #F2A541; border-radius:8px; } .qpc label.btn{ cursor:pointer; }
+/* 🎄 Dec 2 (Ms. Ariana): Showdown hub boxes: parchment cards with a wood-sign heading, pictures instead of emojis,
+   the class bar is the Checklist's candy-red tube (no more moving stripes), a glossy candy-red FIGHT button */
+.gshsec{ position:relative; isolation:isolate; background:#EAD3A2 !important; color:#3A2410 !important; border:0 !important; backdrop-filter:none !important; border-radius:0 !important; padding:26px 28px 22px !important; }
+.gshsec::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px; border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; filter:drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
+.gshsec h3{ margin:-6px 0 12px !important; } .gshsec h3 b{ color:#8E1A24 !important; font-family:Lora,Georgia,serif; }
+.gshh{ display:inline-flex; align-items:center; gap:8px; padding:3px 18px 3px 10px; border:12px solid transparent; border-image:url(../assets/keep/wood-sign.webp) 80 fill / 12px / 0 stretch;
+  color:#FFF3D0; font:900 19px Lora,Georgia,serif; text-shadow:0 2px 2px rgba(0,0,0,.6); filter:drop-shadow(0 4px 5px rgba(0,0,0,.4)); }
+.gshhimg{ width:34px; height:34px; object-fit:contain; margin:-8px 0; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.gshsec p, .gshsec p b{ color:#3A2410 !important; opacity:1 !important; }
+.gshbar > .tube{ height:30px !important; } .gshbar{ margin:30px 26px 8px !important; }
+.gshrule{ background:rgba(120,70,20,.1) !important; border:2px dashed rgba(138,90,16,.55) !important; color:#3A2410; }
+/* power-up tiles: little gold-framed cards */
+.gshpw{ background:linear-gradient(180deg,#FFF8E6,#F3E2BE) !important; border:0 !important; border-radius:16px !important; color:#3A2410; padding:10px 6px 8px !important;
+  box-shadow:0 0 0 3px #E6B23A, 0 0 0 5px #8A5A10, 0 6px 12px rgba(0,0,0,.3); }
+.gshpw b{ color:#8E1A24 !important; } .gshpw em{ color:#3A2410; } .gshpw small{ color:#6B4A2A; opacity:1 !important; }
+.gshpw.en{ background:linear-gradient(180deg,#FFF3B0,#FFD34D) !important; }
+.gshpw.zero{ opacity:1 !important; filter:grayscale(.75); } .gshpw.zero .gshpwimg{ opacity:.55; }
+.gshpwimg{ width:56px; height:56px; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+/* how to play */
+.gshhow > div{ background:linear-gradient(180deg,#FFF8E6,#F3E2BE) !important; border-radius:16px !important; color:#3A2410; box-shadow:0 0 0 3px #E6B23A, 0 0 0 5px #8A5A10, 0 6px 12px rgba(0,0,0,.25); padding:12px 8px !important; gap:4px; }
+.gshhow b{ color:#8E1A24; font-family:Lora,Georgia,serif; } .gshhow small{ color:#5A3A1A; opacity:1 !important; }
+.gshhowimg{ width:72px; height:72px; object-fit:contain; filter:drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+/* the red panel: parchment-gold inner boxes */
+.gshmine{ background:rgba(255,240,200,.14) !important; box-shadow:inset 0 0 0 2px rgba(243,210,122,.5); }
+.gshwonimg{ width:70px; height:70px; object-fit:contain; }
+.gshstory button{ display:inline-flex; align-items:center; gap:6px; } .gshsimg{ width:26px; height:20px; object-fit:cover; border-radius:5px; box-shadow:0 0 0 1px #fff; }
+/* FIGHT button: glossy candy red with a gold rim */
+.gshgo{ position:relative; flex-direction:row !important; flex-wrap:wrap; justify-content:center; gap:4px 12px !important; padding:14px 16px !important; border-radius:22px !important;
+  color:#FFF6D8 !important; background:linear-gradient(180deg,#FF6A5C 0%,#E0392B 45%,#A8161C 100%) !important;
+  box-shadow:0 0 0 4px #FFD34D, 0 0 0 7px #8A5A10, 0 8px 0 7px #5A0810, 0 14px 22px rgba(0,0,0,.45) !important; text-shadow:0 3px 3px #5A0810; }
+.gshgo::before{ content:""; position:absolute; left:14px; right:14px; top:6px; height:38%; border-radius:16px; background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0)); pointer-events:none; }
+.gshgo span{ font:900 36px Lora,Georgia,serif !important; letter-spacing:.06em; } .gshgo small{ flex-basis:100%; text-align:center; color:#FFE38A; font-weight:900 !important; }
+.gshgoimg{ width:46px; height:46px; object-fit:contain; filter:drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.gshgo:active{ transform:translateY(4px); }
+.gshgo span{ font-size:clamp(24px,3vw,32px) !important; } .gshgo{ align-items:center !important; }
+/* 🛏️ Dec 2 (Ms. Ariana): My Room boards get the same torn parchment paper as the other boards */
+body.ck .roomtab .card{ isolation:isolate; position:relative; background:#EAD3A2 !important; padding:28px 30px !important; border:0 !important; box-shadow:none !important; border-image:none !important; }
+body.ck .roomtab .card::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px;
+  border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; filter:drop-shadow(0 10px 16px rgba(0,0,0,.4)); background:none !important; }
+body.ck .roomtab .card::after{ display:none !important; }

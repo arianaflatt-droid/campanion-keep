@@ -10,10 +10,10 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261202d";
-import { azToday } from "./collect.js?v=20261202d";
-import { subFor } from "./teams.js?v=20261202d";
-import { adventEarned } from "./advent.js?v=20261202d";
+import { esc, SEASON, companionOf } from "./game.js?v=20261202e";
+import { azToday } from "./collect.js?v=20261202e";
+import { subFor } from "./teams.js?v=20261202e";
+import { adventEarned } from "./advent.js?v=20261202e";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -154,6 +154,11 @@ function drawBuddyPick() {
     L.map(({ s, hp }) => { const pct = Math.max(1, (GS_HP - hp) / GS_HP * 100); return '<button class="gsbpone" data-gs="send:' + esc(s.id) + '"><b>' + esc(s.name) + '</b><span class="gsbphp"><i style="width:' + pct.toFixed(1) + '%"></i></span><small>' + (GS_HP - hp).toLocaleString() + " HP left</small></button>"; }).join("") + "</div></div>";
   rootEl().innerHTML = h;
 }
+// 🖼️ Dec 2 (Ms. Ariana): pictures instead of emojis on the hub (her new art in assets/gshow/, a stand-in shows until it's uploaded)
+const HP = (k, fb, cl) => '<img class="' + (cl || "gshpic") + '" src="' + G + k + '.webp" alt="" onerror="this.onerror=null;this.src=\'' + fb + '\'">';
+const PWP = { en: ["pw-rounds", "assets/battle/fx-electric.webp"], pie: ["pw-snowball", "assets/battle/fx-ice.webp"], shield: ["pw-shield", "assets/battle/st-shield.webp"],
+  cry: ["pw-bell", "assets/battle/crit-burst.webp"], rage: ["pw-spirit", "assets/jingle/mini-tree.webp"], coco: ["pw-cocoa", "assets/gear/hot-cocoa.webp"] };
+const pwPic = k => HP(PWP[k][0], PWP[k][1], "gshpwimg");
 function drawHub() {
   if (!C || !C.st) return;
   const st = C.st, cls = C.cls, r = gsOf(st, cls), k = gsStock(st, cls), d = done0(r), p = r.beat ? RESCUE : phaseAt(d), left = GS_HP - d;
@@ -166,20 +171,20 @@ function drawHub() {
   { const B = r.beat ? [] : buddiesFor(st, cls, C.students); if (B.length) h += '<div class="gsbudnote"><img src="' + BUDDY + '" alt=""><div><b>\u{1F96A} ' + esc(B[0].name) + " sent their Lunch Buddy to help you!</b><small>Your next round, the Lunch Buddy jumps in with Snack Smacks and every tap hits harder." + (B.length > 1 ? " (" + B.length + " buddies waiting: one per round)" : "") + "</small></div></div>"; }
   h += '<div class="gshhero"><div class="gshboss"><div class="gshbubble">“' + esc(p.say) + "”</div>" + boss + "</div>";
   h += '<div class="gshpanel">' + (r.beat
-    ? '<div class="gshwon"><span>\u{1F3C6}</span><div><b>You beat your Grinch-a-Duck!</b><small>Your \u{1F3F7}️ sticker is on its way from Ms. Ariana.</small></div></div>' +
+    ? '<div class="gshwon">' + HP("ic-trophy", A + "trophy-golden.webp", "gshwonimg") + '<div><b>You beat your Grinch-a-Duck!</b><small>Your sticker is on its way from Ms. Ariana.</small></div></div>' +
       '<div class="gshmine"><img src="assets/xmas/ic-present.webp" alt=""><div><b>' + (Number(r.pr) || 0) + '</b><small>presents YOU rescued</small></div></div><p class="gshtip">Keep going! Every round still rescues presents for the class.</p>' + buddyPanel(st, cls)
     : '<small class="gshlab">YOUR GRINCH-A-DUCK</small><div class="gshhp"><i style="width:' + Math.max(hpPct, 1).toFixed(1) + '%"></i><b>' + left.toLocaleString() + " HP</b></div>" +
-      '<div class="gshmine"><img src="assets/xmas/ic-present.webp" alt=""><div><b>' + (Number(r.pr) || 0) + '</b><small>presents you rescued</small></div></div><p class="gshtip">Your hits are saved after every round. Beat him for 100 ' + esc(cur()) + " + a real \u{1F3F7}️ sticker!</p>") +
-    (gsEnded(cls) ? '<p class="gshtip">The Showdown is over.</p>' : '<button class="gshgo' + (k.energy ? "" : " off") + '" data-gs="fight"' + (k.energy ? "" : " disabled") + "><span>" + (r.beat ? "\u{1F381} RESCUE PRESENTS!" : "⚔️ FIGHT!") + "</span><small>" + (k.energy ? k.energy + " \u26A1 round" + (k.energy === 1 ? "" : "s") + " ready" : "Hit 120 XP + all 3 rings for more rounds") + "</small></button>") +
-    '<div class="gshstory"><button data-gs="story:open">\u{1F3AC} Watch the story</button>' + (r.beat ? '<button data-gs="story:end">\u{1F3AC} Watch the ending</button>' : "") + "</div></div></div>";
-  h += '<div class="gshsec"><h3>\u{1F381} Class presents rescued <b>' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + '</b></h3><div class="gshbar"><span><i style="width:' + pct.toFixed(1) + '%"></i></span>' + ms + "</div>" +
+      '<div class="gshmine"><img src="assets/xmas/ic-present.webp" alt=""><div><b>' + (Number(r.pr) || 0) + '</b><small>presents you rescued</small></div></div><p class="gshtip">Your hits are saved after every round. Beat him for 100 ' + esc(cur()) + " + a real sticker!</p>") +
+    (gsEnded(cls) ? '<p class="gshtip">The Showdown is over.</p>' : '<button class="gshgo' + (k.energy ? "" : " off") + '" data-gs="fight"' + (k.energy ? "" : " disabled") + ">" + HP("btn-fight", "assets/quest/gear/5-sword.webp", "gshgoimg") + "<span>" + (r.beat ? "RESCUE PRESENTS!" : "FIGHT!") + "</span><small>" + (k.energy ? k.energy + " round" + (k.energy === 1 ? "" : "s") + " ready" : "Hit 120 XP + all 3 rings for more rounds") + "</small></button>") +
+    '<div class="gshstory"><button data-gs="story:open">' + HP("ic-film", G + "cs-open-1.webp", "gshsimg") + ' Watch the story</button>' + (r.beat ? '<button data-gs="story:end">' + HP("ic-film", G + "cs-end-1.webp", "gshsimg") + ' Watch the ending</button>' : "") + "</div></div></div>";
+  h += '<div class="gshsec"><h3><span class="gshh">' + HP("ic-presents", "assets/xmas/ic-present.webp", "gshhimg") + 'Class presents rescued</span> <b>' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + '</b></h3><div class="gshbar"><span class="tube gstube"><span class="tfill" style="width:' + Math.max(2, pct).toFixed(1) + '%"><i class="tshine"></i></span></span>' + ms + "</div>" +
     "<p>" + (c.done ? "\u{1F389} WE DID IT! The class beat the Grinch-a-Duck! A holiday outfit for our class Duck is on the way!" : "At " + c.goal.toLocaleString() + ": a holiday outfit for our class Duck + Reindeer Antlers, Hot Cocoa and the Grinch-a-Duck sidekick for everyone who beat their own Grinch-a-Duck!") + " · " + c.beat + " of " + c.n + " have beaten theirs.</p></div>";
-  h += '<div class="gshsec"><h3>\u{1F392} Your power-ups</h3><div class="gshpws">' +
-    tile("\u26A1", k.energy, "Rounds", "full day: 1 per 30 XP", "en") + tile("❄️", k.pie, "Snowball Bomb", "each 25 Math") + tile("☕", k.shield, "Cocoa Shield", "each 25 Reading") +
-    tile("\u{1F514}", k.cry, "Jingle Blast", "each 25 Language") + tile("\u{1F384}", k.rage, "Holiday Spirit", "each 120 XP day") + tile("\u2615", k.coco, "Hot Cocoa", "from the Jingle Shop") + "</div>" +
-    '<p class="gshrule">\u{1F4C5} <b>Rounds come from FULL days:</b> 120 XP <b>and</b> all 3 rings closed. Then every 30 XP that day = 1 round (120 XP = 4 rounds).' + (C.st.antlersHat ? " \u{1F98C} Your Reindeer Antlers add +" + ANTLER + " to every tap!" : " \u{1F6CD}\uFE0F Jingle Shop: Reindeer Antlers = +" + ANTLER + " every tap, Hot Cocoa = hot taps for 10 seconds, Attack = 1 extra round.") + "</p></div>";
-  h += '<div class="gshsec"><h3>\u{1F3AE} How to play</h3><div class="gshhow"><div><span>\u{1F446}</span><b>Tap him!</b><small>Every tap is a hit.</small></div><div><span>\u{1F525}</span><b>Fill the combo</b><small>Keep tapping for a SUPER SMACK.</small></div>' +
-    '<div><span>❗</span><b>DODGE!</b><small>When you see <b>!</b> tap DODGE for +50.</small></div><div><span>\u{1F381}</span><b>Rescue presents</b><small>1 present for every ' + PER_PRESENT + " damage.</small></div></div></div>";
+  h += '<div class="gshsec"><h3><span class="gshh">' + HP("ic-bag", J + "grinch-sack.webp", "gshhimg") + 'Your power-ups</span></h3><div class="gshpws">' +
+    tile(pwPic("en"), k.energy, "Rounds", "full day: 1 per 30 XP", "en") + tile(pwPic("pie"), k.pie, "Snowball Bomb", "each 25 Math") + tile(pwPic("shield"), k.shield, "Cocoa Shield", "each 25 Reading") +
+    tile(pwPic("cry"), k.cry, "Jingle Blast", "each 25 Language") + tile(pwPic("rage"), k.rage, "Holiday Spirit", "each 120 XP day") + tile(pwPic("coco"), k.coco, "Hot Cocoa", "from the Jingle Shop") + "</div>" +
+    '<p class="gshrule"><b>Rounds come from FULL days:</b> 120 XP <b>and</b> all 3 rings closed. Then every 30 XP that day = 1 round (120 XP = 4 rounds).' + (C.st.antlersHat ? " Your Reindeer Antlers add +" + ANTLER + " to every tap!" : " Jingle Shop: Reindeer Antlers = +" + ANTLER + " every tap, Hot Cocoa = hot taps for 10 seconds, Attack = 1 extra round.") + "</p></div>";
+  h += '<div class="gshsec"><h3><span class="gshh">' + HP("ic-howto", "assets/ui/ck/btn-paw.webp", "gshhimg") + 'How to play</span></h3><div class="gshhow"><div>' + HP("how-tap", A + "gd-angry.webp", "gshhowimg") + '<b>Tap him!</b><small>Every tap is a hit.</small></div><div>' + HP("how-combo", "assets/battle/crit-burst.webp", "gshhowimg") + '<b>Fill the combo</b><small>Keep tapping for a SUPER SMACK.</small></div>' +
+    '<div>' + HP("how-dodge", "assets/battle/miss.webp", "gshhowimg") + '<b>DODGE!</b><small>When you see <b>!</b> tap DODGE for +50.</small></div><div>' + HP("how-presents", "assets/xmas/ic-present.webp", "gshhowimg") + '<b>Rescue presents</b><small>1 present for every ' + PER_PRESENT + " damage.</small></div></div></div>";
   rootEl().innerHTML = h + "</div></div>";
 }
 const confetti = () => Array.from({ length: 24 }, (_, i) => '<i style="left:' + (i * 4.2) + "%;animation-delay:" + (i % 6) * 0.15 + "s;background:" + ["#FFC94A", "#E63946", "#7CD66B", "#4AA3FF", "#FFFFFF", "#2E9E5A"][i % 6] + '"></i>').join("");
