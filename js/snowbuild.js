@@ -53,9 +53,11 @@ export function snowView(p, xp, o) {
   const img = (src, x, b, w, cls, z, extra) => '<img class="' + (cls || "") + '" src="' + src + '" alt="" style="left:' + u(x) + ";bottom:" + u(b) + ";width:" + u(w) + ";z-index:" + z + ";" + (extra || "") + '" draggable="false">';
   let h = "";
   if (full(1)) h += img(SA + "arms.webp", (W - mid.d * 2.05) / 2, mid.b + mid.h * 0.30, mid.d * 2.05, "snarms", 2);   // twigs go behind the middle ball
-  balls.forEach(B => { h += img(SA + "ball.webp", (W - B.d) / 2, B.b, B.d, "snball" + (o.roll && B.f < 1 ? " rolling" : "") + (B.f >= 1 ? " done" : ""), 3 + B.i); });
+  balls.forEach(B => { h += img(SA + "ball.webp", (W - B.d) / 2, B.b, B.d, "snball" + (o.roll && B.f < 1 ? " rolling" : "") + (B.f >= 1 ? " done" : ""), 3 + 2 * B.i); });
   if (full(1)) { const bh = mid.h * 0.62, bw = bh * 387 / 1361; h += img(SA + "buttons.webp", (W - bw) / 2, mid.b + mid.h * 0.14, bw, "snbtns", 8); }
-  if (p.s && balls.length >= 2) { const below = balls[balls.length - 2], sw = Math.max(top.d * 0.88, below.d * 0.58), sh = sw * 620 / 600; h += img(SA + "scarf-" + p.s + ".webp", (W - sw) / 2, top.b + top.h * 0.10 - sh * 0.80, sw, "snscarf", 10); }   // the knot sits right at the neck
+  if (p.s && balls.length >= 2) { const below = balls[balls.length - 2], sw = Math.max(top.d * 0.88, below.d * 0.58), sh = sw * 620 / 600; const sx = (W - sw) / 2, sb = top.b + top.h * 0.10 - sh * 0.80;
+    // 🧣 Dec 3 (Ms. Ariana): the back of the scarf ring goes BEHIND the head, only the front of it (and the tail) in front
+    h += img(SA + "scarf-" + p.s + ".webp", sx, sb, sw, "snscarf back", 2 * balls.length) + img(SA + "scarf-" + p.s + "-front.webp", sx, sb, sw, "snscarf", 10); }   // the knot sits right at the neck
   if (p.f && top) { const fw = top.d * 0.62; h += img(SA + "face.webp", (W - fw) / 2 + top.d * 0.03, top.b + top.h * 0.24, fw, "snface", 11); }
   if (hat) h += img(SA + hat.f + ".webp", (W - top.d * hat.w) / 2, top.b + top.h * hat.b, top.d * hat.w, "snhat", 12);
   if (!balls.length) h += '<span class="snstart" style="left:' + u(W / 2) + ";bottom:" + u(2) + '">⛄</span>';

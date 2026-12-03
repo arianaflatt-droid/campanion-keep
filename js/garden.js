@@ -32,7 +32,8 @@ export function gardenView(p, xp, o) {
   if (L) h += '<img class="ggstem" src="' + GA + 'stem.webp" alt="" style="left:' + u(cx - STEM_W / 2) + ";bottom:" + u(base) + ";width:" + u(STEM_W) + ";height:" + u(L) + ';z-index:3" draggable="false">';
   for (let i = 0; i < nLeaf; i++) {   // leaves alternate sides, lower ones first
     const y = base + L * (0.10 + 0.13 * i), right = i % 2 === 0;
-    h += img(GA + "leaf.webp", right ? cx + 1 : cx - 1 - LEAF_W, y, LEAF_W, "ggleaf" + (right ? "" : " l"), 4, "transform:rotate(" + (right ? -22 : 22) + "deg)" + (right ? "" : " scaleX(-1)") + ";transform-origin:" + (right ? "0% 60%" : "100% 60%"));
+    // 🍃 Dec 3 (Ms. Ariana): the leaf's stem end touches the stem (left leaves use a mirrored picture, turned around that end)
+    h += img(GA + (right ? "leaf.webp" : "leaf-l.webp"), right ? cx - 2 : cx + 2 - LEAF_W, y, LEAF_W, "ggleaf" + (right ? "" : " l"), 2, "transform:rotate(" + (right ? -22 : 22) + "deg);transform-origin:" + (right ? "0% 71%" : "100% 71%"));
   }
   // 🌷 the 3 flowers: left branch, right branch, the big one on top
   const spot = [[-1, 0.40], [1, 0.62]];
