@@ -9,7 +9,9 @@ export const CHEST_ART = {
   neb: ["assets/planet/dome/dome-chest.webp", "assets/planet/dome/dome-chest-open.webp"],
   baby: ["assets/kingdom/quest-chest-closed.webp", "assets/kingdom/quest-chest-open.webp"],
   ice: ["assets/morning/mq-chest.webp", "assets/morning/mq-chest-open.webp"],
-  vol: ["assets/chest/volcano.webp", "assets/chest/volcano-open.webp"]
+  vol: ["assets/chest/volcano.webp", "assets/chest/volcano-open.webp"],
+  snow: ["assets/chest/snow.webp", "assets/chest/snow-open.webp"],
+  garden: ["assets/chest/garden.webp", "assets/chest/garden-open.webp"]
 };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pic = (src, fb, cl) => '<img class="' + cl + '" src="' + src + '" alt="" onerror="this.onerror=null;this.src=\'' + fb + '\'">';
