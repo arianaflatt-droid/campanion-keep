@@ -19,12 +19,12 @@
      · No Nebble yet on race day: the free starter picker opens and stays open until they pick one.
      · Beat it: 50 Stardust (Friday: 50 Pearls) and the NEXT school day your Nebble wears the Star Racer Crown everywhere
        and follows you around your Keep all day. First win: the Space Snack Jar for My Room. Finish after it: 20. */
-import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261202v";
-import { azToday, azNow } from "./collect.js?v=20261202v";
-import { portalDay, addDays } from "./doors.js?v=20261202v";
-import { chestHTML } from "./chest.js?v=20261202v";
-import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261202v";
-import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261202v";
+import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261202y";
+import { azToday, azNow } from "./collect.js?v=20261202y";
+import { portalDay, addDays } from "./doors.js?v=20261202y";
+import { chestHTML } from "./chest.js?v=20261202y";
+import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261202y";
+import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261202y";
 
 const CA = "assets/challenge/";
 export const CHALLENGES = {
@@ -458,7 +458,36 @@ function nebScene(st, mine, stage) {
 }
 
 /* ---------- 📺 the Morning mode step (projector) ---------- */
+/* 🎬 Dec 3 (Ms. Ariana): the announcement plays like a short movie first (about 8 seconds: two shots + the title slam), then the
+   rules board settles in. All CSS timing, so it plays once each time the step (or "Announce it now") opens on the big screen. */
 export function dcScreen(cls) {
+  const html = dcBoard(cls); if (!html) return "";
+  const k = dcToday(cls), i = html.indexOf(">") + 1;
+  return html.slice(0, i).replace("dcscreen", "dcscreen dcintro") + dcIntro(k) + html.slice(i);
+}
+function dcIntro(k) {
+  const im = (src, cl, st) => '<img class="' + cl + '" src="' + src + '" alt=""' + (st ? ' style="' + st + '"' : "") + ">";
+  const cap = (t, sub) => '<div class="dcicap"><b>' + t + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
+  const lines = '<div class="dcispeed">' + Array.from({ length: 12 }, (_, i) => '<i style="top:' + ((i * 37) % 92 + 4) + "%;animation-delay:-" + (i * 0.11).toFixed(2) + 's"></i>').join("") + "</div>";
+  const stars = '<div class="dciwarp">' + Array.from({ length: 30 }, (_, i) => '<i style="--a:' + (i * 137.5 % 360).toFixed(1) + "deg;animation-delay:-" + ((i * 0.07) % 0.9).toFixed(2) + 's"></i>').join("") + "</div>";
+  const T = { duck: ["dd-title", "DUCK DASH"], neb: ["nr-title", "NEBBLE RACE"], baby: ["bb-title", "BABY SWIM"], ice: ["../icecream/title", "ICE CREAM STACK"], vol: ["../volcano/title", "VOLCANO ERUPTION"] }[k] || ["dd-title", "CHALLENGE"];
+  const S = {
+    duck: ['<div class="dcibg" style="background-image:url(' + CA + 'dd-track.webp)"></div>' + lines + im(CA + "dd-duck-run.webp", "dcia run") + cap("A NEW RACER APPEARS…", "Can you beat our duck today?"),
+      '<div class="dcibg" style="background-image:url(' + CA + 'dd-track.webp)"></div>' + im(CA + "dd-peel.webp", "dcia peel") + im(CA + "dd-duck-run.webp", "dcia slipr") + im(CA + "dd-duck-slip.webp", "dcia slip") + '<b class="dcisay">WHOA!</b>' + cap("WATCH OUT FOR BANANA PEELS!", "Every ring you close drops one")],
+    neb: ['<div class="dcibg space"></div>' + stars + im(PA_NEB("sky"), "dcia flyin") + cap("OUT OF THE STARS…", "Race your very own Nebble!"),
+      '<div class="dcibg space"></div>' + stars + im(CA + "nr-snack.webp", "dcia snackin") + im(PA_NEB("sky", 1), "dcia munch") + '<b class="dcisay">NOM NOM!</b>' + cap("SPACE SNACKS!", "Every ring you close makes it stop to munch")],
+    baby: ['<div class="dcibg pan" style="background-image:url(' + CA + 'bb-track.webp)"></div>' + im("assets/axolotl/frame-1.webp", "dcia swim") + cap("DOWN IN THE REEF…", "Race your own baby axolotl!"),
+      '<div class="dcibg" style="background-image:url(' + CA + 'bb-track.webp)"></div>' + im("assets/axolotl/frame-10.webp", "dcia bubbled") + im(CA + "bb-bubble.webp", "dcia bubble") + '<b class="dcisay">BLUB?!</b>' + cap("BUBBLE TROUBLE!", "Every ring you close floats it back")],
+    ice: ['<div class="dcibg" style="background-image:url(assets/icecream/bg.webp)"></div><div class="dcistack">' + im("assets/icecream/cone.webp", "c") + im("assets/icecream/s-strawberry.webp", "s s1") + im("assets/icecream/s-mint.webp", "s s2") + im("assets/icecream/s-chocolate.webp", "s s3") + "</div>" + cap("SCOOP… SCOOP… SCOOP!", "Every 20 XP is a scoop, and YOU pick the flavor"),
+      '<div class="dcibg" style="background-image:url(assets/icecream/bg.webp)"></div><div class="dcistack big">' + im("assets/icecream/s-chocolate.webp", "s top") + im("assets/icecream/t-caramel.webp", "sauce") + im("assets/icecream/t-cream.webp", "cream") + im("assets/icecream/p-cherry.webp", "cherry") + '</div><b class="dcisay">SPLAT!</b>' + cap("PICK YOUR TOPPINGS!", "Every ring you close adds one")],
+    vol: ['<div class="dcibg" style="background-image:url(assets/volcano/bg.webp)"></div><div class="dcivol rumble">' + im("assets/volcano/volcano.webp", "v") + im("assets/volcano/smoke.webp", "puff p1") + im("assets/volcano/smoke.webp", "puff p2") + "</div>" + '<b class="dcisay">RUMBLE…</b>' + cap("THE ISLAND IS RUMBLING…", "Heat up your volcano with XP"),
+      '<div class="dcibg" style="background-image:url(assets/volcano/bg.webp)"></div><div class="dcivol close">' + im("assets/volcano/volcano.webp", "v") + [30.2, 50.2, 70.2].map((x, i) => im("assets/volcano/gem.webp", "gem g" + i, "left:" + x + "%")).join("") + im("assets/volcano/burst.webp", "burst") + "</div>" + cap("SET THE FIRE GEMS!", "Every ring lights one. Then… ERUPT!")]
+  }[k] || ["", ""];
+  return '<div class="dcishot sh1">' + S[0] + '</div><div class="dcishot sh2">' + S[1] + "</div>" +
+    '<div class="dcishot sh3"><i class="dcirays"></i><span class="dcislam"><img src="' + CA + T[0] + '.webp" alt=""><b' + (T[1].length > 11 ? ' class="long"' : "") + ">" + T[1] + '</b></span><em class="dcitoday">TODAY’S CHALLENGE</em><i class="dciflash"></i></div><i class="dcibars"></i>';
+}
+const PA_NEB = (k, happy) => "assets/pets/" + k + (happy ? "-happy" : "") + ".webp";
+function dcBoard(cls) {
   const k = dcToday(cls); if (!k) return ""; const fri = isFri(azToday()), c = CHALLENGES[k], rw = c.build ? "<li>Finish: <b>+" + c.win + (fri ? " Pearls" : " Stardust") + "</b></li>" : "<li>Win: <b>+" + c.win + (fri ? " Pearls" : " Stardust") + "</b> · Finish: <b>+" + c.fin + (fri ? " Pearls" : " Stardust") + "</b></li>";
   if (k === "vol") return '<div class="mxscreen dcscreen dc-vol"><div class="dcsboard">' + '<span class="dcsign"><img class="dcstitle" src="assets/volcano/title.webp" alt=""><b class="long">VOLCANO ERUPTION</b></span>' + '<h1>Today’s Challenge!</h1>' +
     '<div class="dcsrow"><div class="dcsvol">' + volView({ c: "orange" }, 0.6, 2, {}) + '</div><ul><li><b>Pick your lava color</b>, then heat up your volcano with your XP!</li><li>Every ring you close sets a <b>fire gem</b> in its base.</li>' +

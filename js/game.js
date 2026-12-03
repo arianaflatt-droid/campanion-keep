@@ -1,10 +1,10 @@
-import { PARTY_SPOT } from "./party-spot.js?v=20261202v";
-import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261202v";
-import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261202v";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261202v";
-import { heldWeapon } from "./quest.js?v=20261202v";
-import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261202v";
-import { orbitImgOf } from "./shop-data.js?v=20261202v";
+import { PARTY_SPOT } from "./party-spot.js?v=20261202y";
+import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261202y";
+import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261202y";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261202y";
+import { heldWeapon } from "./quest.js?v=20261202y";
+import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261202y";
+import { orbitImgOf } from "./shop-data.js?v=20261202y";
 // Shared rules + drawing for the teacher console and the student page.
 // The code version. Bump it with every update (it matches the ?v= tags). The teacher console saves it on the class;
 // any page still running older code (a tab left open all day) reloads itself so everyone plays with the same rules.
@@ -320,7 +320,14 @@ export function turkeyUnlocked(cls) { return !!(cls && cls.turkeyDefeated); }
 // (cls.grinchDefeated) AND the student beating their own Grinch-a-Duck. The student page tells us who is signed in.
 let GME = null; export const setGrinchMe = st => { GME = st || null; };
 export const grinchMineDone = (cls, st) => { st = st || GME; const id = cls && cls.gshow && cls.gshow.id; return !id || !st || !!(st.gs && st.gs.id === id && st.gs.beat); };
-export function grinchUnlocked(cls) { return !!(cls && cls.grinchDefeated) && grinchMineDone(cls); }
+// 🎁 Dec 3 (Ms. Ariana): the Present Meter's presents ARE these three: 25% = Reindeer Antlers, 50% = Hot Cocoa, 75% = the Grinch-a-Duck
+// sidekick (the console saves when the class reaches each one: cls.gshow.msAt[25|50|75]). Still only for students who beat their OWN.
+export const GS_MS_ITEM = { antlers: 25, cocoasnack: 50, grinch: 75 };
+export function grinchUnlocked(cls, id) {
+  const m = GS_MS_ITEM[id], g = cls && cls.gshow;
+  if (m && g && g.on && g.id) return !!(((g.msAt || {})[m]) || cls.grinchDefeated) && grinchMineDone(cls);
+  return !!(cls && cls.grinchDefeated) && grinchMineDone(cls);
+}
 // The Snowlotl reward: set once the class defeats the first Abominable Snowlotl. Stays after Frostbite Festival ends.
 export function yetiUnlocked(cls) { return !!(cls && cls.yetiDefeated); }
 // The Heartbreaker-otl reward: set once the class defeats the first Heartbreaker-otl. Stays after Sweetheart Showdown ends.
@@ -332,7 +339,7 @@ export function luckyUnlocked(cls) { return !!(cls && cls.luckyDefeated); }
 const AZ_MONTH = new Intl.DateTimeFormat("en-US", { timeZone: "America/Phoenix", month: "numeric" });
 export function azMonth(date) { return Number(AZ_MONTH.format(date || new Date())); }
 export function gearInSeason(g, date) { return !g.months || g.months.includes(azMonth(date)); }
-export function bossGearOk(g, cls) { return gearInSeason(g) && (!g.ghost || ghostUnlocked(cls)) && (!g.turkey || turkeyUnlocked(cls)) && (!g.jingle || grinchUnlocked(cls)) && (!g.frost || yetiUnlocked(cls)) && (!g.heart || heartUnlocked(cls)) && (!g.lucky || luckyUnlocked(cls)); }
+export function bossGearOk(g, cls) { return gearInSeason(g) && (!g.ghost || ghostUnlocked(cls)) && (!g.turkey || turkeyUnlocked(cls)) && (!g.jingle || grinchUnlocked(cls, g.id)) && (!g.frost || yetiUnlocked(cls)) && (!g.heart || heartUnlocked(cls)) && (!g.lucky || luckyUnlocked(cls)); }
 
 export function byId(list, id) { return list.find(x => x.id === id) || null; }
 export function esc(s) {

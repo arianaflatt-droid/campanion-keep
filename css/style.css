@@ -7863,3 +7863,69 @@ button.ckgoal.ckquest{ display:block; width:100%; text-align:left; font:inherit;
 .ch-vol .chtop h1, .ch-vol .chhint{ color:#B3420A; } .ch-vol .chitem{ background:#FFF6EC; box-shadow:0 0 0 3px #F0A060, 0 6px 12px rgba(0,0,0,.2); } .ch-vol .chitem b{ color:#B3420A; }
 .ch-vol .chglow{ background:radial-gradient(circle,rgba(255,170,80,.9),rgba(255,170,80,0) 65%); }
 .dcsign b.long{ font-size:clamp(18px,2.5vw,38px) !important; letter-spacing:.01em; }
+/* 🎬 Dec 3 (Ms. Ariana): the Daily Challenge announcement plays like a movie (sh1 0–3 s, sh2 3–6 s, title slam 6–8.6 s), then the board */
+.dcintro{ overflow:hidden; }
+.dcintro .dcsboard{ animation:dciboard .8s cubic-bezier(.2,1.4,.4,1) 8.4s both; } @keyframes dciboard{ from{ opacity:0; transform:translateY(40px) scale(.92); } }
+.dcishot{ position:absolute; inset:0; z-index:20; overflow:hidden; background:#000; opacity:0; pointer-events:none; }
+.dcishot.sh1{ animation:dcishow 3s linear 0s both; } .dcishot.sh2{ animation:dcishow 3s linear 3s both; } .dcishot.sh3{ animation:dcishow3 2.8s linear 6s both; background:transparent; }
+@keyframes dcishow{ 0%{ opacity:0; } 4%{ opacity:1; } 96%{ opacity:1; } 100%{ opacity:0; } }
+@keyframes dcishow3{ 0%{ opacity:0; } 4%{ opacity:1; } 85%{ opacity:1; } 100%{ opacity:0; } }
+.dcibars{ position:absolute; inset:0; z-index:30; pointer-events:none; animation:dcibarsout .6s ease 8.2s forwards; }
+.dcibars::before, .dcibars::after{ content:""; position:absolute; left:0; right:0; height:10vh; background:#000; } .dcibars::before{ top:0; } .dcibars::after{ bottom:0; }
+@keyframes dcibarsout{ to{ opacity:0; } }
+.dcibg{ position:absolute; inset:-6%; background-size:cover; background-position:center; animation:dcipush 3s ease-out both; } @keyframes dcipush{ from{ transform:scale(1); } to{ transform:scale(1.08); } }
+.sh2 .dcibg{ animation-delay:3s; } .dcibg.pan{ animation:dcipan 3s linear both; } @keyframes dcipan{ from{ background-position:50% 100%; } to{ background-position:50% 30%; } }
+.dcibg.space{ background:radial-gradient(circle at 50% 45%,#5C3BC7 0%,#2B1A6E 35%,#0E0830 75%); }
+.dcia{ position:absolute; height:auto; filter:drop-shadow(0 12px 14px rgba(0,0,0,.45)); }
+.dcicap{ position:absolute; left:0; bottom:13vh; z-index:5; padding:10px 34px 10px 5vw; background:linear-gradient(90deg,#8E1A24 0%,#C0283A 80%,transparent); color:#fff; clip-path:polygon(0 0,100% 0,94% 100%,0 100%); animation:fxl3 .45s cubic-bezier(.2,1.2,.4,1) .4s both; }
+.sh2 .dcicap{ animation-delay:3.4s; }
+.dcicap b{ display:block; font:900 clamp(24px,3.2vw,46px) Lora,Georgia,serif; letter-spacing:.06em; } .dcicap small{ display:block; font:800 clamp(14px,1.5vw,20px) Karla,sans-serif; }
+.dcisay{ position:absolute; z-index:5; right:14%; top:20%; padding:8px 22px; border-radius:22px; background:#fff; color:#C0283A; font:900 clamp(30px,4.5vw,60px) Lora,Georgia,serif; box-shadow:0 0 0 5px #222, 0 8px 0 5px #222; transform:rotate(6deg) scale(0); animation:fxpop .35s cubic-bezier(.2,1.8,.4,1) 4s forwards; }
+.dcispeed{ position:absolute; inset:0; z-index:2; } .dcispeed i{ position:absolute; right:-30vw; width:22vw; height:4px; border-radius:3px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.9)); animation:fxspd .5s linear infinite; }
+.dciwarp{ position:absolute; left:50%; top:45%; } .dciwarp i{ position:absolute; width:14vw; height:3px; border-radius:3px; transform-origin:0 50%; background:linear-gradient(90deg,transparent,#fff 70%,#BDEBFF); animation:fxwarp .9s ease-in infinite; }
+/* 🦆 duck */
+.dcia.run{ width:min(26vw,40vh); bottom:16%; left:-30%; animation:dcirun 3s linear both, fxbob .25s ease-in-out infinite; } @keyframes dcirun{ to{ left:110%; } }
+.dcia.peel{ width:min(12vw,18vh); left:46%; bottom:14%; } .dcia.slipr{ width:min(30vw,44vh); left:5%; bottom:16%; animation:dcislipr 3s linear 3s both; } @keyframes dcislipr{ 0%{ left:5%; opacity:1; } 30%{ left:34%; opacity:1; } 31%,100%{ opacity:0; left:34%; } }
+.dcia.slip{ width:min(30vw,44vh); left:34%; bottom:16%; opacity:0; animation:dcislip 3s ease-out 3s both; } @keyframes dcislip{ 0%,30%{ opacity:0; } 31%{ opacity:1; transform:rotate(0); } 60%{ transform:translate(10vw,-26vh) rotate(-300deg); } 100%{ opacity:1; transform:translate(16vw,0) rotate(-380deg); } }
+/* 🐾 Nebble */
+.dcia.flyin{ width:min(16vw,26vh); left:50%; top:40%; z-index:3; animation:dciflyin 3s ease-in both; } @keyframes dciflyin{ from{ transform:translate(-50%,-50%) scale(.1); } to{ transform:translate(-50%,-50%) scale(2.2); } }
+.dcia.snackin{ width:min(10vw,16vh); left:-12%; top:45%; z-index:3; animation:dcisnack 1s ease-out 3.2s both; } @keyframes dcisnack{ to{ left:40%; transform:rotate(540deg); opacity:0; } }
+.dcia.munch{ width:min(26vw,40vh); left:50%; top:50%; transform:translate(-50%,-50%); z-index:3; animation:nrmunch .3s ease-in-out 4.1s 6; }
+/* 🫧 baby */
+.dcia.swim{ width:min(28vw,42vh); top:44%; left:-30%; transform:rotate(-8deg); animation:dciswim 3s ease-in-out both; } @keyframes dciswim{ 50%{ top:36%; } to{ left:105%; top:42%; } }
+.dcia.bubbled{ width:min(22vw,34vh); left:50%; top:55%; transform:translate(-50%,-50%); animation:dcifloat 3s ease-out 3s both; } .dcia.bubble{ width:min(34vw,52vh); left:50%; top:55%; transform:translate(-50%,-50%); opacity:.8; animation:dcifloat 3s ease-out 3s both; }
+@keyframes dcifloat{ 0%{ top:110%; } 40%{ top:55%; } 100%{ top:30%; } }
+/* 🍦 ice cream */
+.dcistack{ position:absolute; left:50%; bottom:6%; width:min(24vw,36vh); transform:translateX(-50%); z-index:3; aspect-ratio:1/2.4; }
+.dcistack img{ position:absolute; left:50%; transform:translateX(-50%); }
+.dcistack .c{ bottom:0; width:72%; } .dcistack .s{ width:100%; opacity:0; } .dcistack .s1{ bottom:34%; animation:dcidrop .6s cubic-bezier(.3,1.5,.5,1) .5s both; } .dcistack .s2{ bottom:53%; animation:dcidrop .6s cubic-bezier(.3,1.5,.5,1) 1.3s both; } .dcistack .s3{ bottom:72%; animation:dcidrop .6s cubic-bezier(.3,1.5,.5,1) 2.1s both; }
+@keyframes dcidrop{ from{ opacity:0; transform:translate(-50%,-80vh); } to{ opacity:1; transform:translate(-50%,0); } }
+.dcistack.big{ width:min(36vw,54vh); bottom:-14%; } .dcistack.big .top{ bottom:0; opacity:1; } .dcistack.big .sauce{ bottom:24%; width:98%; animation:dcidrop .5s ease-out 3.4s both; }
+.dcistack.big .cream{ bottom:30%; width:66%; animation:dcidrop .5s ease-out 4s both; } .dcistack.big .cherry{ bottom:47%; width:22%; animation:dcidrop .5s cubic-bezier(.3,1.6,.5,1) 4.6s both; }
+/* 🌋 volcano */
+.dcivol{ position:absolute; left:50%; bottom:4%; width:min(64vw,96vh); transform:translateX(-50%); z-index:3; aspect-ratio:600/387; }
+.dcivol img{ position:absolute; } .dcivol .v{ inset:0; width:100%; } .dcivol.rumble .v{ animation:vorum .3s linear infinite; }
+.dcivol .puff{ left:50%; bottom:88%; width:24%; transform:translateX(-50%); opacity:0; animation:vopuff 1.8s ease-out .6s both; } .dcivol .puff.p2{ animation-delay:1.4s; margin-left:8%; }
+.dcivol.close{ width:min(110vw,150vh); bottom:-24%; } .dcivol .gem{ top:71%; width:15.5%; transform:translate(-50%,-50%) scale(0); animation:vogem .6s cubic-bezier(.2,1.6,.4,1) both; }
+.dcivol .g0{ animation-delay:3.4s; } .dcivol .g1{ animation-delay:3.9s; } .dcivol .g2{ animation-delay:4.4s; }
+.dcivol .burst{ left:50%; bottom:86%; width:60%; transform:translateX(-50%) scale(0); transform-origin:50% 100%; animation:dciburst .7s cubic-bezier(.2,1.5,.4,1) 5.1s forwards; } @keyframes dciburst{ to{ transform:translateX(-50%) scale(1); } }
+.dcintro .dcisay{ animation-delay:4s; }
+/* 🎬 title slam */
+.sh3{ display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(circle,rgba(0,0,0,.25),rgba(0,0,0,.7)) !important; }
+.dcirays{ position:absolute; left:50%; top:50%; width:200vmax; height:200vmax; margin:-100vmax 0 0 -100vmax; background:repeating-conic-gradient(rgba(255,226,120,.45) 0 7deg,rgba(255,255,255,0) 7deg 18deg); animation:fxspin 12s linear infinite; }
+.dcislam{ position:relative; display:block; width:min(70vw,900px); transform:scale(4); opacity:0; animation:dcislam .5s cubic-bezier(.3,1.4,.5,1) 6.2s forwards; }
+@keyframes dcislam{ to{ transform:scale(1) rotate(-3deg); opacity:1; } }
+.dcislam img{ display:block; width:100%; height:auto; filter:drop-shadow(0 14px 20px rgba(0,0,0,.6)); }
+.dcislam b{ position:absolute; left:0; right:0; top:50%; transform:translateY(-45%); text-align:center; font:900 clamp(34px,5.4vw,84px) Lora,Georgia,serif; color:#fff; text-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 20px rgba(0,0,0,.4); letter-spacing:.04em; }
+.dcislam b.long{ font-size:clamp(26px,4vw,62px); }
+.dc-duck .dcislam b{ color:#C21A22; text-shadow:0 3px 0 #fff; }
+.dcitoday{ position:relative; margin-top:3vh; padding:.5vh 2vw; border-radius:99px; background:#FFD34D; color:#5A1A08; font:900 clamp(18px,2.4vw,34px) Karla,sans-serif; letter-spacing:.18em; font-style:normal; opacity:0; animation:fxl3in .5s ease-out 6.8s forwards; }
+@keyframes fxl3in{ from{ opacity:0; transform:translateY(20px); } to{ opacity:1; transform:none; } }
+.dciflash{ position:absolute; inset:0; background:#fff; opacity:0; animation:fxflash .6s ease-out 6.25s; }
+@media (prefers-reduced-motion:reduce){ .dcishot{ display:none; } .dcintro .dcsboard{ animation:none; } .dcibars{ display:none; } }
+.gsmk[data-gsms]{ cursor:pointer; pointer-events:auto; }
+.gsmsopen{ position:relative; display:block; width:min(26vw,280px); aspect-ratio:1; } .gsmsopen img{ position:absolute; left:0; top:0; width:100%; height:100%; object-fit:contain; }
+.gsmsopen .gsmsgift{ animation:chshake .9s ease-in-out .3s, gsmsgone .4s ease-in 1.3s forwards; } @keyframes gsmsgone{ to{ transform:scale(1.6); opacity:0; } }
+.gsmsopen .gsmsitem{ transform:scale(0); animation:gsmsitem .7s cubic-bezier(.2,1.6,.4,1) 1.5s forwards; filter:drop-shadow(0 0 26px rgba(255,226,120,.95)); } @keyframes gsmsitem{ to{ transform:scale(1.05); } }
+.gsmsfine{ font:800 clamp(14px,1.6vw,22px) Karla,sans-serif; color:#fff; font-style:normal; text-shadow:0 2px 3px rgba(0,0,0,.6); animation:brpop .6s ease 1.6s both; }
+.gsmk.on .gsmgift img{ filter:drop-shadow(0 0 8px rgba(255,226,120,.9)); }
