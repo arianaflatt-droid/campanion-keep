@@ -8,9 +8,9 @@
    Saved on the student: doors = { "YYYY-MM-DD": { "0": { st: "wait"|"ok"|"no"|"open", at, r }, g: { st: "open", r } } }
    plus lastDoor = "YYYY-MM-DD/<door>" (which door the last save touched; the save rules check it).
    Class: doorsOn (on/off), doorList (default list), doorDays = { "YYYY-MM-DD": [..] } (one-day lists). */
-import { azToday } from "./collect.js?v=20261202n";
-import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal } from "./game.js?v=20261202n";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261202n";
+import { azToday } from "./collect.js?v=20261202o";
+import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal } from "./game.js?v=20261202o";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261202o";
 
 // A door that starts with "!" is always open (not locked behind the first doors). The "!" isn't shown.
 export const DOOR_DEFAULT = [
@@ -343,6 +343,16 @@ export function rewardFor(st, cls, wk) {
   if (!g || !(Number(g.xp) > 0) || !g.sub) return null;
   const cur = wk === weekKey(cls);
   return g.week === wk || (cur && g.week === mondayOf(azToday())) ? g : null;
+}
+/* 🩹 Dec 3 (Ms. Ariana): the PRIZE inside a week's vault (for the Prize winners list), even when the vault is opened late.
+   Each new week the console moves a student's prize on to the new week (carry / their new pick), so a vault from an earlier
+   week that was opened after that found no prize and never reached her list. Now: that week's prize (reward.hist[week], saved
+   when the prize moved on), else the prize they have now. (reward.hist is inside the private reward field.) Only used for the prize; the vault's GOAL still uses rewardFor. */
+export function vaultPrizeFor(st, cls, wk) {
+  wk = wk || weekKey(cls);
+  const g = rewardFor(st, cls, wk); if (g) return g;
+  const h = st && st.reward && st.reward.hist && st.reward.hist[wk]; if (h && (h.name || h.link || Number(h.xp) > 0)) return h;
+  const r = st && st.reward; return wk < weekKey(cls) && r && r.week > wk && (r.name || r.link) ? r : null;
 }
 // The class XP goal a week had: saved per week (weekGoals) when Ms. Ariana changes it, otherwise 600
 export function weekGoalAt(cls, wk) { const g = Number(((cls && cls.weekGoals) || {})[wk]); if (g > 0) return g; return wk === weekKey(cls) ? weekGoal(cls) : VAULT_XP; }
