@@ -15,11 +15,11 @@
      page-only (localStorage), no database writes.
    Saved in planet.pets = { o: { key: { n: name, p: personality, h: outfit id or "", at: date adopted } }, buddy: key, rel: releases }
    through safari.js planetSave, so the other Planet JP saves aren't overwritten. */
-import { esc, OUTFITS } from "./game.js?v=20261202m";
-import { azToday } from "./collect.js?v=20261202m";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261202m";
-import { lookHTML } from "./nebmakeup.js?v=20261202m";
-import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261202m";
+import { esc, OUTFITS } from "./game.js?v=20261202n";
+import { azToday } from "./collect.js?v=20261202n";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261202n";
+import { lookHTML } from "./nebmakeup.js?v=20261202n";
+import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261202n";
 
 export const PA = "assets/pets/", PP = PA + "place/";
 export const TIERS = [
@@ -87,11 +87,17 @@ export function cubbies(st, date) {
 
 // a Nebble picture, wearing its hat/outfit if it has one (hat = outfit id)
 const outfit = id => OUTFITS.find(o => o.id === id) || null;
+/* 🏁 Dec 2 (Ms. Ariana): the Nebble Race (dchal.js) tells this page two things:
+   crown = the Nebble that won yesterday's race wears the Star Racer Crown everywhere today (instead of its hat) and pops up all day;
+   force = today is a Nebble Race and this student has no Nebble yet: the free starter picker opens and can't be closed until they pick one. */
+let race = { crown: "", force: false };
+export const setNebRace = o => { race = Object.assign({ crown: "", force: false }, o || {}); };
+export const NEB_CROWN = "assets/challenge/nr-crown.webp";
 export function nebHTML(k, opt) {
-  opt = opt || {}; const o = opt.hat ? outfit(opt.hat) : null;
+  opt = opt || {}; const crown = race.crown === k && !opt.nocrown, o = opt.hat && !crown ? outfit(opt.hat) : null;
   return '<span class="neb' + (opt.cls ? " " + opt.cls : "") + '"><img class="nbimg" src="' + (opt.happy ? nebHappy(k) : nebImg(k)) + '" alt="' + esc((NEB[k] || {}).name || "") + '" draggable="false">' +
     (opt.look ? lookHTML(k, opt.look, opt.happy ? nebHappy(k) : nebImg(k)) : "") +
-    (o ? '<img class="nbhat' + (o.neck ? " neck" : "") + '" src="' + o.img + '" alt="">' : "") + "</span>";
+    (o ? '<img class="nbhat' + (o.neck ? " neck" : "") + '" src="' + o.img + '" alt="">' : "") + (crown ? '<img class="nbhat nbcrown" src="' + NEB_CROWN + '" alt="Star Racer Crown">' : "") + "</span>";
 }
 const wearable = st => OUTFITS.filter(o => ((st && st.outfits) || {})[o.id]);
 
@@ -244,6 +250,7 @@ const setSide = k => lsSet(LS_SIDE, JSON.stringify({ id: side.st && side.st.id, 
 export function sidekickOf(st, cls) {
   const own = ownedOf(st), p = lunchHeroToday(st, cls) ? sidePick(st) : "";
   if (p && own[p]) return p;
+  if (race.crown && own[race.crown]) return race.crown;   // 👑 yesterday's race winner is today's sidekick
   const b = petsOf(st).buddy; return b && own[b] ? b : "";
 }
 
@@ -280,7 +287,7 @@ function hideNow() { clearTimeout(hideT); if (root) root.innerHTML = ""; showing
 function schedule(ms) { clearTimeout(timer); timer = setTimeout(popUp, ms == null ? 8000 + Math.random() * 22000 : ms); }
 function popUp() {
   schedule();
-  const st = side.st; if (!st || !side.out || popOff() || side.busy || document.hidden) return;
+  const st = side.st; if (!st || !(side.out || race.crown) || popOff() || side.busy || document.hidden) return;
   if (document.querySelector(".pjover, .pgover, #safroot:not(:empty), .bookover, .modal, .overlay")) return;   // stay out of the way of full-screen things
   const k = sidekickOf(st, side.cls); if (!k) return;
   const o = ownedOf(st)[k], p = PERS[o.p] || PERSONALITIES[0], spot = SPOTS[Math.floor(Math.random() * SPOTS.length)];
@@ -299,7 +306,7 @@ function tapped(b) {
 export function nebbleSync(c) {
   const was = side.st && side.st.id; side = Object.assign({}, c, { st: c.st ? freshSt(c.st) : null });
   if (typeof document === "undefined") return;
-  if (!side.st || !side.out || popOff() || !sidekickOf(side.st, side.cls)) { clearTimeout(timer); timer = null; hideNow(); return; }
+  if (!side.st || !(side.out || race.crown) || popOff() || !sidekickOf(side.st, side.cls)) { clearTimeout(timer); timer = null; hideNow(); return; }
   if (showing && showing !== sidekickOf(side.st, side.cls)) hideNow();
   if (!timer || was !== side.st.id) schedule(was === side.st.id ? null : 4000);
 }
@@ -311,20 +318,21 @@ export function nebbleSync(c) {
    even after a release). "Later" hides the pop-up until the page is opened again; the checklist step brings it back. */
 let freeSel = "", freeHide = false, freeJust = "";
 export const freeOn = cls => !!(cls && cls.nebFree && cls.nebFree.on);
-export const freeReady = (st, cls) => freeOn(cls) && !!st && !petsOf(st).free && !Object.keys(ownedOf(st)).some(k => NEB[k]);
+export const freeReady = (st, cls) => (freeOn(cls) || race.force) && !!st && (race.force || !petsOf(st).free) && !Object.keys(ownedOf(st)).some(k => NEB[k]);
 export const showFree = () => { freeHide = false; };
 export function freeOverlay(st, cls) {
   st = st ? freshSt(st) : st;
   if (freeJust && ownedOf(st)[freeJust]) return '<div class="prizeover nbfreeover" role="dialog"><div class="prizebox nbfreebox">' + papersHTML(st, freeJust).replace(/data-nb="close"/g, 'data-nb="fyay"') + "</div></div>";   // 🎉 its adoption papers
-  if (!freeReady(st, cls) || freeHide) return "";
+  if (!freeReady(st, cls) || (freeHide && !race.force)) return "";
   const commons = NEBBLES.filter(n => n.t === "c"), k = freeSel && NEB[freeSel] ? freeSel : "";
   return '<div class="prizeover nbfreeover" role="dialog" aria-label="Pick your free Nebble"><div class="prizebox nbfreebox">' +
     '<img class="nbfreeduck" src="' + PP + (k ? "ad-hold" : "ad-wave") + '.webp" alt="">' +
-    "<h2>\u{1F381} A FREE Nebble for you!</h2><p class=\"lede\">Alien Duck brought a Nebble for everyone in class. Pick the color you like best!</p>" +
+    (race.force ? "<h2>\u{1F3C1} Today is the Nebble Race!</h2><p class=\"lede\">You need a Nebble to race. Alien Duck brought you one for FREE: pick the color you like best!</p>" :
+    "<h2>\u{1F381} A FREE Nebble for you!</h2><p class=\"lede\">Alien Duck brought a Nebble for everyone in class. Pick the color you like best!</p>") +
     '<div class="nbfreegrid">' + commons.map(n => '<button class="nbfreepick' + (k === n.k ? " on" : "") + '" data-nb="fpick:' + n.k + '">' + nebHTML(n.k, { cls: k === n.k ? "nbbob" : "" }) + "<small>" + esc(n.name) + "</small></button>").join("") + "</div>" +
     (k ? '<label class="nblabel" style="justify-content:center;">Name it: <input id="nbfreename" maxlength="' + NAME_MAX + '" value="' + esc(NEB[k].name) + '" autocomplete="off"></label>' +
       '<button class="attackbtn" data-nb="fgo:' + k + '">\u{1F43E} Adopt ' + esc(NEB[k].name) + " for FREE!</button>" : '<p class="small muted">Tap a Nebble to pick it.</p>') +
-    '<button class="btn ghost small" data-nb="flater" style="margin-top:8px;">Later</button></div></div>';
+    (race.force ? "" : '<button class="btn ghost small" data-nb="flater" style="margin-top:8px;">Later</button>') + "</div></div>";
 }
 function freeAdopt(k) {
   const c = planetCtx(); if (!c || !c.st || c.preview) return;

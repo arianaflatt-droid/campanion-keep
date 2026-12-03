@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261202m";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261202m";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261202m";
+import { esc } from "./game.js?v=20261202n";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261202n";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261202n";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261202m";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261202n";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -38,9 +38,12 @@ export function questNeedPics(students, pics) {
   return out;
 }
 // the one grade prize that's showing now: the first one not checked off yet (a later grade waits until the earlier one is ordered)
+// 🩹 Dec 3 (Ms. Ariana): once the prize for the grade they're on now is ordered, the NEXT grade's prize shows (so it can be set),
+// even while they're still finishing that grade's last battle
+const prizeTop = s => { const cur = currentGrade(s), P = prizeOf(s, cur); return Math.min(9, cur + 1 + (P && P.given ? 1 : 0)); };
 export function currentPrizeGrade(s) {
   const cur = currentGrade(s);
-  for (let g = startOf(s); g < Math.min(9, cur + 1); g++) { const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (P && P.given) continue; if (g < cur && !un) continue; return g; }
+  for (let g = startOf(s); g < prizeTop(s); g++) { const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (P && P.given) continue; if (g < cur && !un) continue; return g; }
   return null;
 }
 const safeLink = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? String(u) : "";
@@ -266,7 +269,7 @@ async function claim(c) {
 /* ---------- teacher: the tracker ---------- */
 function prizeCell(s, pics) {
   const cur = currentGrade(s); let out = [];
-  for (let g = startOf(s); g < Math.min(9, cur + 1); g++) {
+  for (let g = startOf(s); g < prizeTop(s); g++) {
     const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (g < cur && (!un || (P && P.given))) continue;
     const pic = qPicOf(pics, s.id, g), need = questNeedPics([s], pics).some(x => x.g === g);
     out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + (need ? " needpic" : "") + '">' + (pic && pic.img ? '<img class="qpcimg" src="' + esc(pic.img) + '" alt="">' : "") + '<small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : " <small>(yours \u00b7 they can change it)</small>") : '<i class="muted">no pick yet</i>') +

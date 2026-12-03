@@ -7459,3 +7459,99 @@ body.ck .roomtab .card::after{ display:none !important; }
 .dcsign{ position:relative; display:block; width:min(46vw,560px); margin:-10vh auto 1vh; } .dcsign .dcstitle{ width:100%; margin:0; }
 .dcsign b{ position:absolute; left:0; right:0; top:50%; transform:translateY(-42%); font:900 clamp(26px,3.6vw,54px) Lora,Georgia,serif; color:#C21A22; letter-spacing:.04em; }
 .phat.cos.dchead{ width:1.15em !important; }
+/* 🐾 Dec 2 (Ms. Ariana): Nebble Race: the moon path, your own Nebble, space snacks, the landing pad */
+.dctrack.nrtrack{ background:url(../assets/challenge/nr-track.webp) center / 100% 100% no-repeat, #5B3FA8 !important; box-shadow:0 0 0 3px #6E4BD8, 0 0 14px rgba(160,120,255,.6), 0 3px 6px rgba(0,0,0,.25) !important; }
+.dctitle.nrtitle{ position:relative; border:0; padding:0; background:none; } .nrtitleimg{ display:block; width:100%; height:auto; filter:drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.dctitle.nrtitle b{ position:absolute; left:0; right:0; top:50%; transform:translateY(-52%); font:900 16px Lora,Georgia,serif; color:#FFF6C9; text-shadow:0 2px 2px #2B1260; }
+.nrtrack .dcrun{ transition:bottom 1s ease, left 1s ease; } .nrtrack .dcrun img{ width:48px; height:48px; }
+.dcrun.nrneb img{ width:50px; height:50px; } .dcrun.nrneb small{ background:#E9DDFF; max-width:76px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dcrun.nrneb.giggle img{ animation:nrbounce .45s ease-out 2; } @keyframes nrbounce{ 40%{ transform:translateY(-16px) scale(1.08,.94); } 70%{ transform:translateY(0) scale(.94,1.06); } }
+.dcrun.nrneb.munch img{ animation:nrmunch .35s ease-in-out 6; } @keyframes nrmunch{ 50%{ transform:scale(1.08,.9); } }
+.nrmunch{ position:absolute; left:-10px; top:18px; } .nrmunch .nrsnackimg{ width:22px; height:22px; animation:nrmunch .35s ease-in-out 6; }
+.nrgig{ position:absolute; left:50%; top:-16px; transform:translateX(-50%); padding:1px 7px; border-radius:99px; background:#fff; color:#6E4BD8; font:900 10px Karla,sans-serif; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+.nrsnack{ position:absolute; transform:translate(-50%,50%); z-index:1; opacity:.55; } .nrsnackimg{ width:22px; height:22px; object-fit:contain; display:block; filter:drop-shadow(0 0 4px rgba(255,220,120,.9)); }
+.dcfin.nrpad{ top:30%; } .dcfin.nrpad b{ top:auto; bottom:6%; font-size:16px !important; text-shadow:0 2px 3px #2B1260 !important; }
+.dcboom.stars i{ width:auto; height:auto; background:none; font-size:26px; text-shadow:0 0 10px currentColor; }
+.dcw-neb .dcpill small{ color:#5B3FD9; }
+.dcscreen.dc-neb{ background:radial-gradient(ellipse at 50% 110%,rgba(160,120,255,.55),transparent 60%), url(../assets/challenge/nr-track.webp) center / cover, #2B1A5E !important; }
+.dc-neb .dcsign b{ color:#FFF6C9; text-shadow:0 3px 4px #2B1260; } .dc-neb .dcsboard h1{ color:#5B3FD9; }
+.neb .nbhat.nbcrown{ top:22%; width:62%; transform:translate(-50%,-78%); filter:drop-shadow(0 0 6px rgba(255,220,90,.9)); }
+/* 🎬 Dec 3 (Ms. Ariana): the big finish (full screen, before Planet JP's launch) */
+#dcfxroot:empty{ display:none; }
+.dcfx{ position:fixed; inset:0; z-index:9850; overflow:hidden; font-family:Karla,system-ui,sans-serif; color:#3A2410; --rs:min(15vw,22vh); }
+.dcfx .fxracer{ position:absolute; width:var(--rs); height:var(--rs); transform:translateX(-50%); z-index:3; }
+.dcfx .fxracer img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+.fxpanel{ position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); z-index:6; width:min(640px,90vw); padding:34px 30px 30px; text-align:center; isolation:isolate; background:#EAD3A2; animation:brpop .6s cubic-bezier(.2,1.5,.4,1); }
+.fxpanel::before{ content:""; position:absolute; inset:-8px; z-index:-1; border-style:solid; border-color:transparent; border-width:44px; border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; filter:drop-shadow(0 14px 24px rgba(0,0,0,.5)); }
+.fxpanel h1{ margin:6px 0 6px; font:900 clamp(28px,4vw,48px)/1.1 Lora,Georgia,serif; color:#8E1A24; }
+.fxpanel p{ margin:0 0 18px; font:700 clamp(16px,1.7vw,22px)/1.35 Karla,sans-serif; }
+.fxtag{ display:inline-block; padding:4px 16px; border-radius:99px; background:#8E1A24; color:#FFE9A8; font:900 14px Karla,sans-serif; letter-spacing:.14em; }
+.fxgo{ position:relative; display:inline-block; padding:18px 38px; border:0; border-radius:22px; cursor:pointer; font:900 clamp(20px,2.4vw,30px) Lora,Georgia,serif; color:#fff; letter-spacing:.02em;
+  background:linear-gradient(180deg,#FF6B5B 0%,#D6202F 55%,#9E1020 100%); box-shadow:0 0 0 5px #FFD34D, 0 0 0 9px #7A3A00, 0 10px 0 9px #4A1E00, 0 18px 30px rgba(0,0,0,.45); text-shadow:0 3px 0 #6A0A12; animation:fxgo 1.1s ease-in-out infinite; }
+.fxgo::after{ content:""; position:absolute; left:10%; right:10%; top:6px; height:38%; border-radius:16px; background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0)); pointer-events:none; }
+.fxgo:active{ transform:translateY(6px); } @keyframes fxgo{ 50%{ transform:scale(1.05); } }
+.fxskip{ position:absolute; right:18px; bottom:18px; z-index:7; padding:8px 16px; border:0; border-radius:99px; background:rgba(0,0,0,.45); color:#fff; font:800 15px Karla,sans-serif; cursor:pointer; }
+.fxword{ position:absolute; left:50%; top:22%; z-index:6; transform:translate(-50%,-50%) scale(0); font:900 clamp(50px,9vw,120px) Lora,Georgia,serif; color:#FFE04D; -webkit-text-stroke:3px #7A1A00; text-shadow:0 8px 0 #7A1A00, 0 0 40px rgba(255,220,80,.9); animation:fxword .7s cubic-bezier(.2,1.6,.4,1) forwards; }
+.dcfx-duck .fxword{ animation-delay:3.1s; } .dcfx-neb .fxword{ animation-delay:2.6s; }
+@keyframes fxword{ to{ transform:translate(-50%,-50%) scale(1) rotate(-4deg); } }
+.fxprize h1{ font-size:clamp(30px,4.4vw,54px); }
+.fxchips{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:0 0 22px; }
+.fxchip{ width:150px; padding:12px 8px 10px; border-radius:18px; background:#FFF6DD; box-shadow:0 0 0 3px #D9A441, 0 6px 12px rgba(0,0,0,.2); animation:brpop .6s cubic-bezier(.2,1.5,.4,1) both; }
+.fxchip:nth-child(2){ animation-delay:.25s; } .fxchip:nth-child(3){ animation-delay:.5s; }
+.fxchip img{ display:block; width:76px; height:76px; margin:0 auto 6px; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.fxchip b{ display:block; font:900 20px Lora,Georgia,serif; color:#8E1A24; } .fxchip.wear b, .fxchip.room b{ font-size:16px; } .fxchip small{ display:block; margin-top:3px; font:700 12.5px/1.25 Karla,sans-serif; }
+/* 🦆 the duck scene */
+.dcfx-duck{ background:linear-gradient(180deg,#7FD3FF 0%,#BDEBFF 55%,#E6F8FF 66%); }
+.fxcloud{ position:absolute; width:22vw; height:7vw; border-radius:99px; background:#fff; opacity:.9; box-shadow:6vw -2vw 0 1vw #fff, -5vw -1vw 0 .2vw #fff; animation:fxcloud 40s linear infinite; }
+.fxcloud.c1{ top:9%; left:8%; } .fxcloud.c2{ top:20%; left:58%; transform:scale(.7); animation-duration:55s; } .fxcloud.c3{ top:4%; left:84%; transform:scale(.5); }
+@keyframes fxcloud{ to{ margin-left:-30vw; } }
+.fxground{ position:absolute; left:0; right:0; bottom:0; height:36vh; background:linear-gradient(180deg,#8FDB63,#4FA83A); }
+.fxlane{ position:absolute; left:0; right:0; bottom:7vh; height:17vh; background:linear-gradient(180deg,#F2A65A,#D9793A); box-shadow:inset 0 5px 0 #fff, inset 0 -5px 0 #fff; }
+.fxline{ position:absolute; left:84%; bottom:7vh; width:3.2vw; height:17vh; background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/1.6vw 1.6vw; }
+.fxbanner{ position:absolute; left:85.5%; bottom:25vh; width:min(30vw,420px); transform:translateX(-50%); z-index:2; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+.fxpeel{ position:absolute; left:46%; bottom:10vh; width:6vw; transform:translateX(-50%); z-index:2; } .fxpeel img{ width:100%; height:auto; }
+.dcfx-duck .fxracer{ bottom:11vh; } .dcfx-duck .fxme{ left:10%; } .dcfx-duck .fxduck{ left:22%; bottom:12vh; }
+.dcfx-duck.lost .fxduck{ left:36%; }
+.dcfx-duck .fxduck .slip{ opacity:0; }
+.dcfx-duck.s-play .fxme{ animation:fxrun 3.1s cubic-bezier(.45,0,.6,1) forwards; } .dcfx-duck.s-play .fxme img, .dcfx-duck.s-ready .fxme img{ animation:fxbob .32s ease-in-out infinite; }
+@keyframes fxrun{ to{ left:90%; } } @keyframes fxbob{ 50%{ transform:translateY(-12%) rotate(-4deg); } }
+.dcfx-duck.won.s-play .fxduck{ animation:fxslip 3.1s ease-out forwards; } .dcfx-duck.won.s-play .fxduck .run{ animation:fxoff 3.1s steps(1) forwards; } .dcfx-duck.won.s-play .fxduck .slip{ animation:fxon 3.1s steps(1) forwards; }
+@keyframes fxslip{ 0%{ left:22%; } 45%{ left:44%; transform:translateX(-50%); } 60%{ left:47%; transform:translateX(-50%) translateY(-40%) rotate(-30deg); } 80%{ left:44%; transform:translateX(-50%) rotate(-300deg); } 100%{ left:42%; transform:translateX(-50%) rotate(-360deg); } }
+@keyframes fxoff{ 45%{ opacity:0; } } @keyframes fxon{ 0%{ opacity:0; } 45%{ opacity:1; } 100%{ opacity:1; } }
+.dcfx-duck.lost.s-play .fxduck{ animation:fxduckwin 2.2s cubic-bezier(.45,0,.6,1) forwards; } .dcfx-duck.lost.s-play .fxduck img{ animation:fxbob .3s ease-in-out infinite; }
+@keyframes fxduckwin{ to{ left:95%; } }
+.dcfx-duck.s-prize .fxme{ left:90%; } .dcfx-duck.won.s-prize .fxduck{ left:42%; } .dcfx-duck.won.s-prize .fxduck .run{ opacity:0; } .dcfx-duck.won.s-prize .fxduck .slip{ opacity:1; } .dcfx-duck.lost.s-prize .fxduck{ left:95%; }
+.dcfx.s-prize .fxpanel{ top:44%; }
+/* 🐾 the Nebble scene */
+.dcfx-neb{ color:#2B1260; --pw:min(46vw,64vh); --land:calc(5vh + var(--pw) * .34); }
+.fxspace{ position:absolute; inset:0; background:radial-gradient(ellipse at 50% 100%,rgba(170,120,255,.6),transparent 60%), url(../assets/challenge/nr-track.webp) center / cover; filter:blur(3px) brightness(.75); transform:scale(1.05); }
+.fxstarfield{ position:absolute; inset:0; background-image:radial-gradient(2px 2px at 10% 20%,#fff,transparent),radial-gradient(2px 2px at 30% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 30%,#fff,transparent),radial-gradient(2px 2px at 80% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 15%,#fff,transparent),radial-gradient(2px 2px at 45% 50%,#fff,transparent); background-size:300px 300px; animation:fxtw 3s ease-in-out infinite; }
+.fxstarfield.far{ background-size:180px 180px; opacity:.6; animation-delay:1.5s; } @keyframes fxtw{ 50%{ opacity:.35; } }
+.fxpadwrap{ position:absolute; left:50%; bottom:3vh; width:var(--pw); transform:translateX(-50%); z-index:2; } .fxpad{ display:block; width:100%; height:auto; filter:drop-shadow(0 0 30px rgba(120,230,255,.6)); }
+.fxbeam{ position:absolute; left:22%; right:22%; bottom:42%; height:70vh; border-radius:50% 50% 0 0; background:linear-gradient(0deg,rgba(130,235,255,.65),rgba(130,235,255,0)); opacity:0; pointer-events:none; }
+.dcfx-neb.s-play .fxbeam{ animation:fxbeam 1.6s ease-out 2.3s forwards; } .dcfx-neb.s-prize .fxbeam{ opacity:.5; } @keyframes fxbeam{ 30%{ opacity:1; } 100%{ opacity:.5; } }
+.dcfx-neb .fxme{ left:46%; bottom:var(--land); } .dcfx-neb .fxneb{ left:62%; bottom:calc(var(--land) - 1vh); width:calc(var(--rs) * .8); height:calc(var(--rs) * .8); }
+.dcfx-neb.s-ready .fxme{ left:14%; bottom:62vh; transform:translateX(-50%) scale(.7) rotate(-12deg); } .dcfx-neb.s-ready .fxneb{ left:88%; bottom:58vh; transform:translateX(-50%) scale(.7); }
+.dcfx-neb.s-ready .fxme img, .dcfx-neb.s-ready .fxneb img.n0{ animation:fxfloat 2s ease-in-out infinite; } @keyframes fxfloat{ 50%{ transform:translateY(-10%); } }
+.fxneb .n1{ opacity:0; } .fxneb .fxsnack{ position:absolute; left:-30%; bottom:4%; width:30%; height:auto; opacity:0; z-index:2; }
+.fxneb .fxcrown{ position:absolute; left:50%; top:-10%; width:72%; height:auto; transform:translate(-50%,-60vh); opacity:0; z-index:3; filter:drop-shadow(0 0 12px rgba(255,220,90,.95)); }
+.dcfx-neb.won.s-play .fxme{ animation:fxdrop 2.4s cubic-bezier(.3,.1,.3,1) forwards; } .dcfx-neb.lost.s-play .fxme{ animation:fxdrop 2.6s cubic-bezier(.3,.1,.3,1) .4s backwards; }
+@keyframes fxdrop{ 0%{ left:14%; bottom:70vh; transform:translateX(-50%) scale(.6) rotate(-20deg); } 70%{ left:44%; bottom:calc(var(--land) + 14vh); transform:translateX(-50%) scale(1.05) rotate(6deg); } 85%{ bottom:var(--land); transform:translateX(-50%) scale(1.1,.88); } 100%{ left:46%; bottom:var(--land); transform:translateX(-50%) scale(1); } }
+.dcfx-neb.won.s-play .fxneb{ animation:fxhopin 1.6s ease-out 2.4s backwards; } .dcfx-neb.lost.s-play .fxneb{ animation:fxhopin 1.6s ease-out backwards; }
+@keyframes fxhopin{ 0%{ left:104%; bottom:calc(var(--land) + 4vh); } 25%{ bottom:calc(var(--land) + 16vh); } 50%{ left:78%; bottom:calc(var(--land) - 1vh); } 75%{ bottom:calc(var(--land) + 9vh); } 100%{ left:62%; bottom:calc(var(--land) - 1vh); } }
+.dcfx-neb.won.s-play .fxneb .fxsnack{ animation:fxon 1s steps(1) 3.6s forwards, nrmunch .35s ease-in-out 3.6s 5; } .dcfx-neb.s-play .fxneb .n0{ animation:fxoff2 .1s 3.6s forwards; } .dcfx-neb.s-play .fxneb .n1{ animation:fxon2 .1s 3.6s forwards; }
+@keyframes fxoff2{ to{ opacity:0; } } @keyframes fxon2{ to{ opacity:1; } }
+.dcfx-neb.won.s-play .fxcrown{ animation:fxcrown 1.1s cubic-bezier(.3,1.4,.5,1) 4.4s forwards; } @keyframes fxcrown{ to{ transform:translate(-50%,0); opacity:1; } }
+.dcfx-neb.s-prize .fxneb .n0{ opacity:0; } .dcfx-neb.s-prize .fxneb .n1{ opacity:1; } .dcfx-neb.won.s-prize .fxcrown{ transform:translate(-50%,0); opacity:1; }
+.dcfx-neb .fxword{ color:#FFF6C9; -webkit-text-stroke:3px #3B1A8A; text-shadow:0 8px 0 #3B1A8A, 0 0 40px rgba(160,120,255,.95); }
+.dcfx-neb .fxpanel{ background:#E9DDFF; } .dcfx-neb .fxpanel::before{ filter:hue-rotate(230deg) saturate(.6) brightness(1.05) drop-shadow(0 14px 24px rgba(0,0,0,.5)); }
+.dcfx-neb .fxpanel h1{ color:#4B2BB8; } .dcfx-neb .fxtag{ background:#4B2BB8; } .dcfx-neb .fxchip{ background:#F6F0FF; box-shadow:0 0 0 3px #9C7BFF, 0 6px 12px rgba(0,0,0,.2); } .dcfx-neb .fxchip b{ color:#4B2BB8; }
+.fxsign{ position:relative; display:block; width:min(420px,80%); margin:-80px auto 6px; } .fxsign img{ width:100%; height:auto; display:block; filter:drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+.fxsign b{ position:absolute; left:0; right:0; top:50%; transform:translateY(-52%); font:900 clamp(22px,3vw,36px) Lora,Georgia,serif; color:#FFF6C9; text-shadow:0 3px 3px #2B1260; }
+.dcfx-neb .fxgo{ background:linear-gradient(180deg,#B48CFF 0%,#6E3FE6 55%,#3E1C9E 100%); box-shadow:0 0 0 5px #FFD34D, 0 0 0 9px #2B1260, 0 10px 0 9px #160838, 0 0 40px 10px rgba(130,235,255,.5); text-shadow:0 3px 0 #22086A; }
+.dcfx.s-ready .fxpanel, .dcfx.s-prize .fxpanel{ top:40%; }
+.dcfx-neb.s-ready .fxpanel{ margin-top:30px; }
+@media (max-height:700px){ .fxpanel{ padding:22px 20px 20px; } .fxchip img{ width:56px; height:56px; } }
+/* centre the finish boards without transform (the pop-in animation uses transform) */
+.dcfx .fxpanel, .dcfx.s-ready .fxpanel, .dcfx.s-prize .fxpanel{ left:0; right:0; top:9vh; margin:0 auto; transform:none; }
+.dcfx-neb.s-ready .fxpanel{ top:14vh; margin-top:0; }
