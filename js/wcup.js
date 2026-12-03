@@ -7,8 +7,9 @@
    Data: the console reads the shared Google Sheet (gviz CSV, public link) and saves only the daily numbers on the class doc:
    cls.wcup = { at, d: { "2026-12-01": { Kennedy: [roster, fullAMPM, at120, schoolXP, weekendXP] } } }  (one write when they change).
    Everything else (scores, seeds, bracket, champion) is worked out on each screen from those numbers. */
-import { esc } from "./game.js?v=20261202f";
-import { azToday } from "./collect.js?v=20261202f";
+import { esc } from "./game.js?v=20261202g";
+import { azToday } from "./collect.js?v=20261202g";
+import { realDay } from "./doors.js?v=20261202g";   // Dec 2: a teacher-marked "Full day" counts its REAL XP here
 
 export const WC_SHEET = "1Nm8huiKnOxO85wgn6qhlim0jEWX6k_n3FqSMMVVEkaE";
 export const WC_CLASSES = ["Kennedy", "Kameryn", "Ariana", "Kristen", "Hasina", "Katy", "Erica", "Paola"];
@@ -180,7 +181,7 @@ function chaseHTML(cls, students, d) {
   const W = (cls && cls.wcup && cls.wcup.d) || {}, prev = Object.keys(W).filter(x => x < d).sort().pop(); if (!prev) return "";
   const rows = Object.entries(W[prev]).map(([c, v]) => ({ c, xp: Number(v && v[3]) || 0 })).filter(r => r.xp > 0).sort((a, b) => b.xp - a.xp); if (!rows.length) return "";
   const top = rows[0], mine = rows.find(r => r.c === WC_ME), kids = (students || []).filter(s => !s.isTeacher && s.companionId);
-  const now = Math.round(kids.reduce((n, s) => { const h = ((s.xpHist || {})[d]) || {}; return n + Math.max(Number(h.d) || 0, Number(h.l) || 0); }, 0));
+  const now = Math.round(kids.reduce((n, s) => { const h = realDay(((s.xpHist || {})[d]) || {}) || {}; return n + Math.max(Number(h.d) || 0, Number(h.l) || 0); }, 0));   // 🩹 Dec 2: "Full day" marks don't add XP to the class total
   const goal = top.c === WC_ME && rows[1] ? Math.max(top.xp, 1) : top.xp, pct = Math.min(100, now / goal * 100), beat = now > goal, minePct = mine ? Math.min(100, mine.xp / goal * 100) : 0;
   const day = new Date(prev + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
   return '<div class="wcchase' + (beat ? " beat" : "") + '"><div class="wcch2">' + pic("wc-ic-snowflake", "", "assets/wcup/ic-xp.webp", "wcic") + " BEAT " + esc(day.toUpperCase()) + "\u2019S BEST!" +
@@ -195,7 +196,7 @@ export function wcPage(cls, students, opt) {
   opt = opt || {}; const W = cls && cls.wcup, st = wcState(W), d = azToday(), today = matchOn(st, d, WC_ME), last = lastPlayed(st, WC_ME, d);
   const seed = st.seeds ? st.seeds.indexOf(WC_ME) + 1 : st.table.some(t => t.n) ? st.table.findIndex(t => t.c === WC_ME) + 1 : 0;
   const goal = (cls && Number(cls.goal)) || 120, wd = new Date(d + "T12:00:00").getDay(), di = wd >= 1 && wd <= 5 ? wd - 1 : -1;
-  const kids = (students || []).filter(s => !s.isTeacher && s.companionId), hit = di < 0 ? 0 : kids.filter(s => Number(((s.xp || [])[di])) >= goal).length;
+  const kids = (students || []).filter(s => !s.isTeacher && s.companionId), hit = di < 0 ? 0 : kids.filter(s => { const h = (s.xpHist || {})[d]; return h ? Math.max(Number((realDay(h) || {}).d) || 0, Number((realDay(h) || {}).l) || 0) >= goal : Number(((s.xp || [])[di])) >= goal; }).length;   // real XP, not a Full-day mark
   const say = jpSays(st, d, today, last), cheer = (last && winnerOf(last) === WC_ME) || st.champ === WC_ME;
   let h = '<div class="wcpage' + (opt.screen ? " screen" : "") + '">' + snow(opt.screen ? 46 : 30) +
     '<div class="wctop">' + '<div class="wctitlebox">' + pic("wc-title", "", "", "wctitle") + '<div class="wctitletxt"><small>UNBOUND · DEC 1–16</small><h1>Winter Class Cup</h1></div></div>' +
