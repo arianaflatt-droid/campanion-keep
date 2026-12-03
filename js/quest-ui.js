@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261203e";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261203e";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261203e";
+import { esc } from "./game.js?v=20261203i";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261203i";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261203i";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261203e";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261203i";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -57,6 +57,12 @@ export function questBarInfo(s) {
 }
 const safeLink = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? String(u) : "";
 export let qpEdit = false; export const setQpEdit = v => { qpEdit = !!v; };
+/* 💵 Dec 3 (Ms. Ariana): grade prizes up to the student's OWN grade (getting to grade level) are up to $50; once they're at grade
+   level, prizes for the grades above it are up to $15. Their own grade is the 🌈 Grade set on the Quest tab (4th or 5th). */
+export const prizeCap = (s, g) => { const own = Number(s && s.grade) || 0; return own && g > own ? 15 : 50; };
+// 🎯 which subjects they've passed AT their own grade (or above): { m: true, r: false, l: true }, null when no grade is set
+export function atGradeLevel(s) { const own = Number(s && s.grade) || 0; if (!own) return null; const o = {};
+  SUBJECTS.forEach(([k]) => { o[k] = startOf(s) > own || [...Array(9 - own).keys()].some(i => !!testState(s, own + i, k)); }); return o; }
 function prizeCard(s) {
   const cur = currentGrade(s); let h = "";
   { const g0 = currentPrizeGrade(s); if (g0 == null) return ""; for (let g = g0; g <= g0; g++) {
@@ -71,7 +77,7 @@ function prizeCard(s) {
       : '<span class="qpnowl"><img class="qpic" src="' + G0 + 'p-1.webp" alt=""> No prize picked yet.</span>' + (un ? ' <b class="qpyay">It’s unlocked, so pick one!</b>' : "")) + "</div>";
     if (!(P && P.given) && !(un && has)) {
       const r = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
-      h += '<p class="small qp50">' + (has ? "Want something else? " : "") + "Pick any <b>one item up to $50</b>. Paste its link (Amazon, Target…)." + (un ? "" : " It unlocks when your <b>final</b> " + esc(GRADES[g].short) + " grade guardian battle is ready.") + "</p>" +
+      h += '<p class="small qp50">' + (has ? "Want something else? " : "") + "Pick any <b>one item up to $" + prizeCap(s, g) + "</b>. Paste its link (Amazon, Target…)." + (un ? "" : " It unlocks when your <b>final</b> " + esc(GRADES[g].short) + " grade guardian battle is ready.") + "</p>" +
         '<input id="qpLink" type="url" maxlength="500" placeholder="\u{1F517} Paste the link to your prize" value=""><input id="qpName" type="text" maxlength="40" placeholder="What is it? (a few words)" value="">' +
         '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-qpsave="' + g + '">\u{1F4E8} ' + (has ? "Send my new pick" : "Send to Ms. Ariana") + "</button></div>";
     }
@@ -281,7 +287,7 @@ function prizeCell(s, pics) {
   for (let g = startOf(s); g < prizeTop(s); g++) {
     const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (P && P.given) continue; if (g < cur && !un) continue;   // 📦 Dec 3 (Ms. Ariana): once it's ordered, it comes off the list
     const pic = qPicOf(pics, s.id, g), need = questNeedPics([s], pics).some(x => x.g === g);
-    out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + (need ? " needpic" : "") + '">' + (pic && pic.img ? '<img class="qpcimg" src="' + esc(pic.img) + '" alt="">' : "") + '<small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : " <small>(yours \u00b7 they can change it)</small>") : '<i class="muted">no pick yet</i>') +
+    out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + (need ? " needpic" : "") + '">' + (pic && pic.img ? '<img class="qpcimg" src="' + esc(pic.img) + '" alt="">' : "") + '<small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : " <small>(yours \u00b7 they can change it)</small>") : '<i class="muted">no pick yet</i>') + ' <small class="qpcap' + (prizeCap(s, g) === 15 ? " low" : "") + '">up to $' + prizeCap(s, g) + "</small>" +
       " " + (P && P.given ? "\u2705" : un ? "\u{1F389}" : "\u{1F512}") +
       ' <button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':set" title="Set or change the prize">\u270F\uFE0F</button>' +
       '<label class="btn small ' + (need ? "gold" : "ghost") + '" title="' + (need ? (pic ? "They changed their pick: add the new picture" : "Add a picture") : "Change the picture") + '">\u{1F4F7}' + (need ? (pic ? " New pic!" : " Add pic") : "") + '<input type="file" accept="image/*" data-qpic="' + s.id + ":" + g + '" hidden></label>' +
@@ -305,16 +311,17 @@ export function questTracker(students, pics) {
     "Then click <b>M</b>, <b>R</b> or <b>L</b> when a student passes a test: they get a guardian battle on their page. " +
     "⚔️ = passed, waiting for them to battle · ✅ = won · ⏳ = passed early, saved until the grades below are finished.</p>" +
     '<p class="lede" style="font-size:13px;">\u{1F308} <b>Grade</b> = the student\u2019s own grade (4th or 5th). Finishing all 3 tests at that grade gives them an <b>Ultra Legendary egg</b> (once). The \u{1F308} column shows the Ultras they have.</p>' +
-    '<div class="scroll-x"><table class="tbl qtrack"><thead><tr><th>Student</th><th>\u{1F308} Grade</th><th>\u{1F308}</th><th>Starts at</th><th>\u{1F381} Grade prize</th>' + GRADES.map(G => "<th>" + esc(G.short) + "</th>").join("") + "</tr></thead><tbody>";
+    '<div class="scroll-x"><table class="tbl qtrack"><thead><tr><th>Student</th><th>\u{1F308} Grade</th><th>\u{1F3AF} At grade level</th><th>\u{1F308}</th><th>Starts at</th><th>\u{1F381} Grade prize</th>' + GRADES.map(G => "<th>" + esc(G.short) + "</th>").join("") + "</tr></thead><tbody>";
   team.forEach(s => {
     const start = startOf(s), cur = currentGrade(s);
     const ug = Number(s.grade) || 0, nU = Object.keys(s.coll || {}).filter(f => /^L-(4[6-9]|5\d|6[0-2])$/.test(f)).length, uEgg = Math.max(0, (Number(s.ultraEggs) || 0) - (Number(s.ultraUsed) || 0));
     h += "<tr><td><b>" + esc(s.name) + '</b></td><td><select data-ugrade="' + s.id + '"><option value="0">\u2013</option>' + [4, 5].map(n => '<option value="' + n + '"' + (ug === n ? " selected" : "") + ">" + n + "th</option>").join("") + "</select></td>" +
+      (A => '<td class="qgl" title="Passed a test at their own grade (or higher) in each subject">' + (A ? SUBJECTS.map(([k, n]) => '<span class="qglb' + (A[k] ? " on" : "") + '">' + (A[k] ? "\u2705 " : "") + n[0] + "</span>").join("") + (SUBJECTS.every(([k]) => A[k]) ? '<b class="qglall">\u{1F3AF} AT GRADE LEVEL</b>' : "") : '<small class="muted">set Grade</small>') + "</td>")(atGradeLevel(s)) +
       '<td title="Ultras they have' + (uEgg ? " + Ultra eggs to hatch" : "") + '">' + nU + (uEgg ? " <small>(+" + uEgg + " \u{1F95A})</small>" : "") + (s.ultraGoals && s.ultraGoals.q ? " \u2705" : "") + "</td>" +
       "<td><select data-qstart=\"" + s.id + '">' + GRADES.map((G, i) => '<option value="' + i + '"' + (i === start ? " selected" : "") + ">" + esc(G.short) + "</option>").join("") +
       '<option value="9"' + (start === 9 ? " selected" : "") + ">done</option></select></td>" + prizeCell(s, pics);
     GRADES.forEach((G, g) => {
-      h += '<td class="' + (g === cur ? "qcur" : "") + '">' + (g < start ? '<span class="qall">✅</span>' : SUBJECTS.map(([k, n]) => {
+      h += '<td class="' + (g === cur ? "qcur" : "") + (g === ug ? " qown" : "") + '">' + (g < start ? '<span class="qall">✅</span>' : SUBJECTS.map(([k, n]) => {
         const st = testState(s, g, k), mark = st === "done" ? "✅" : st === "battle" ? "⚔️" : st === "wait" ? "⏳" : n[0];
         return '<button class="qb ' + (st || "todo") + '" data-qpass="' + s.id + ":" + g + ":" + k + '" title="' + esc(G.short + " " + n + (st === "done" ? " — won" : st ? " — passed" : " — click when passed")) + '">' + mark + "</button>";
       }).join("")) + "</td>";

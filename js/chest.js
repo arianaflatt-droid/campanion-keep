@@ -13,7 +13,11 @@ export const CHEST_ART = {
   snow: ["assets/chest/snow.webp", "assets/chest/snow-open.webp"],
   garden: ["assets/chest/garden.webp", "assets/chest/garden-open.webp"],
   balloon: ["assets/chest/balloon.webp", "assets/chest/balloon-open.webp"],
-  mountain: ["assets/chest/mountain.webp", "assets/chest/mountain-open.webp"]
+  mountain: ["assets/chest/mountain.webp", "assets/chest/mountain-open.webp"],
+  bean: ["assets/chest/beanstalk.webp", "assets/chest/beanstalk-open.webp"],
+  rocket: ["assets/chest/rocket.webp", "assets/chest/rocket-open.webp"],
+  pizza: ["assets/chest/pizza.webp", "assets/chest/pizza-open.webp"],
+  bot: ["assets/chest/bot.webp", "assets/chest/bot-open.webp"]
 };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pic = (src, fb, cl) => '<img class="' + cl + '" src="' + src + '" alt="" onerror="this.onerror=null;this.src=\'' + fb + '\'">';
