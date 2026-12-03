@@ -10,10 +10,10 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261202o";
-import { azToday } from "./collect.js?v=20261202o";
-import { subFor } from "./teams.js?v=20261202o";
-import { adventEarned } from "./advent.js?v=20261202o";
+import { esc, SEASON, companionOf } from "./game.js?v=20261202t";
+import { azToday } from "./collect.js?v=20261202t";
+import { subFor } from "./teams.js?v=20261202t";
+import { adventEarned } from "./advent.js?v=20261202t";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -166,7 +166,8 @@ function drawHub() {
   const pic = (src, fb, cl) => '<img class="' + (cl || "") + '" src="' + src + '" alt="" onerror="this.onerror=null;this.src=\'' + fb + '\'">';
   const boss = r.beat ? pic(G + "gd-defeated.webp", A + "gd-base.webp", "gshgd") : left < GS_HP / 2 ? pic(G + "gd-nervous.webp", A + "gd-peek.webp", "gshgd") : pic(A + "gd-angry.webp", A + "gd-base.webp", "gshgd");
   const tile = (ic, n, name, how, cl) => '<div class="gshpw' + (n ? "" : " zero") + (cl ? " " + cl : "") + '"><span class="gshic">' + ic + "</span><b>" + n + "</b><em>" + name + "</em><small>" + how + "</small></div>";
-  const ms = [25, 50, 75, 100].map(m => '<i class="' + (pct >= m ? "on" : "") + '" style="left:' + m + '%">' + (m === 100 ? pic(G + "ms-outfit.webp", "assets/xmas/outfit-holly.webp") : pic(G + "p-" + (m / 25) + ".webp", "assets/xmas/ic-present.webp")) + "</i>").join("");
+  const ms = [25, 50, 75, 100].map(m => '<i class="' + (pct >= m ? "on" : "") + '" style="left:' + m + '%">' + (m === 100 ? pic(G + "ms-outfit.webp", "assets/xmas/outfit-holly.webp") : pic(G + "p-" + (m / 25) + ".webp", "assets/xmas/ic-present.webp")) +
+    (m < 100 && gsMsPrize(cls, m) ? '<small class="gshmsl">' + (pct >= m ? esc(gsMsPrize(cls, m)) : "?") + "</small>" : "") + "</i>").join("");   // 🎁 Dec 3: the milestone's prize shows once it's reached
   let h = '<div class="rvover gshub" style="background-image:linear-gradient(180deg,rgba(6,20,40,.55),rgba(6,16,30,.92) 70%),url(' + BG + "),url(" + BG_FB + ')"><div class="rvtop"><b>\u{1F384} Grinch-a-Duck Showdown</b><button class="btn ghost small" data-gs="close">✕</button></div><div class="gshwrap">';
   { const B = r.beat ? [] : buddiesFor(st, cls, C.students); if (B.length) h += '<div class="gsbudnote"><img src="' + BUDDY + '" alt=""><div><b>\u{1F96A} ' + esc(B[0].name) + " sent their Lunch Buddy to help you!</b><small>Your next round, the Lunch Buddy jumps in with Snack Smacks and every tap hits harder." + (B.length > 1 ? " (" + B.length + " buddies waiting: one per round)" : "") + "</small></div></div>"; }
   h += '<div class="gshhero"><div class="gshboss"><div class="gshbubble">“' + esc(p.say) + "”</div>" + boss + "</div>";
@@ -426,7 +427,8 @@ export function gshowAdmin(students, cls) {
     '<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap;margin:6px 0;"><div class="field"><label for="gsFrom">First day</label><input id="gsFrom" type="date" value="' + esc(w.from) + '"></div>' +
     '<div class="field"><label for="gsTo">Last day</label><input id="gsTo" type="date" value="' + esc(w.to) + '"></div>' +
     '<div class="field"><label for="gsGoalIn">Class goal (presents)</label><input id="gsGoalIn" type="number" min="1" step="50" value="' + gsGoal(cls) + '" style="width:110px"></div>' +
-    '<button class="btn' + (on ? " ghost" : "") + '" data-act="gsToggle">' + (on ? "Turn off" : "\u{1F384} Turn on") + "</button>" + (on ? '<button class="btn ghost small" data-act="gsDates">Save dates + goal</button><button class="btn ghost small" data-act="gsLook">Present Meter look: ' + ((cls.gshow && cls.gshow.look) === "pile" ? "\u{1F381} Pile of presents" : "\u{1F36C} Candy cane") + " (tap to switch)</button>" : "") + "</div>";
+    [25, 50, 75].map(m => '<div class="field"><label for="gsMs' + m + '">\u{1F381} ' + m + "% prize (" + Math.round(gsGoal(cls) * m / 100).toLocaleString() + ')</label><input id="gsMs' + m + '" type="text" maxlength="40" placeholder="like Pajama Day" value="' + esc(gsMsPrize(cls, m)) + '" style="width:150px"></div>').join("") +
+    '<button class="btn' + (on ? " ghost" : "") + '" data-act="gsToggle">' + (on ? "Turn off" : "\u{1F384} Turn on") + "</button>" + (on ? '<button class="btn ghost small" data-act="gsDates">Save dates, goal + prizes</button><button class="btn ghost small" data-act="gsLook">Present Meter look: ' + ((cls.gshow && cls.gshow.look) === "pile" ? "\u{1F381} Pile of presents" : "\u{1F36C} Candy cane") + " (tap to switch)</button>" : "") + "</div>";
   if (on) {
     h += '<p><b>\u{1F381} Class: ' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + " presents</b> · " + c.beat + " of " + c.n + " beat their Grinch-a-Duck" + (c.done ? " · \u{1F389} <b>Goal reached!</b>" : "") + "</p>";
     h += '<div style="overflow-x:auto;"><table class="mini"><thead><tr><th>Student</th><th>⚡ left</th><th>HP left</th><th>Beaten</th><th>\u{1F381} rescued</th><th>Rounds</th><th></th></tr></thead><tbody>' +
@@ -436,11 +438,15 @@ export function gshowAdmin(students, cls) {
   }
   return h + "</div>";
 }
+/* 🎁 Dec 3 (Ms. Ariana): what each milestone present on the Present Meter unlocks (she types them on the console):
+   cls.gshow.ms = { 25: "Pajama Day", 50: "...", 75: "..." }. A present shows "?" until the class reaches it, then it opens and shows its prize. */
+export const gsMsPrize = (cls, m) => String((((cls && cls.gshow) || {}).ms || {})[m] || "").slice(0, 40);
 export function gshowAction(act, el, cls) {
   const from = (document.getElementById("gsFrom") || {}).value || win(cls).from, to = (document.getElementById("gsTo") || {}).value || win(cls).to, goal = Math.max(1, Number((document.getElementById("gsGoalIn") || {}).value) || gsGoal(cls));
   if (act === "gsToggle") return { cls: gsOn(cls) ? { "gshow.on": false } : { gshow: Object.assign({}, cls.gshow || {}, { on: true, id: (cls.gshow && cls.gshow.id) || "gs-" + Date.now(), from, to, goal }) } };
   if (act === "gsLook") return { cls: { "gshow.look": (cls.gshow && cls.gshow.look) === "pile" ? "cane" : "pile" } };
-  if (act === "gsDates") return { cls: { "gshow.from": from, "gshow.to": to, "gshow.goal": goal } };
+  if (act === "gsDates") { const ms = {}; [25, 50, 75].forEach(m => { const v = String((document.getElementById("gsMs" + m) || {}).value || "").trim().slice(0, 40); if (v) ms[m] = v; });
+    return { cls: { "gshow.from": from, "gshow.to": to, "gshow.goal": goal, "gshow.ms": ms } }; }
   if (act === "gsReset") return { student: [el.dataset.id, { gs: { id: cls.gshow && cls.gshow.id } }] };
   return null;
 }
@@ -457,7 +463,8 @@ export function gsScreen(cls, students) {
   const say = c.done ? "Okay, okay! You found them ALL! …Can I still come to the party?" : pct >= 75 ? "NO NO NO! You're finding them too fast!" : pct >= 50 ? "Hey! Those were MY presents!" : pct >= 25 ? "You'll never find them all! …Will you?" : "Ha! Every present in Companion Keep is MINE now!";
   const marks = [25, 50, 75, 100].map(m => '<i class="gsmk' + (pct >= m ? " on" : "") + '" style="bottom:' + m + '%">' +
     '<span class="gsmgift">' + (m === 100 ? pic(G + "ms-outfit.webp", "assets/xmas/outfit-holly.webp", "") : '<img src="' + G + "p-" + (m / 25) + '.webp" alt="" onerror="this.onerror=null;this.src=\'assets/xmas/ic-present.webp\';this.classList.add(\'fb\',\'gsmp' + (m / 25 + 1) + '\')">') + "</span>" +
-    "<small>" + Math.round(c.goal * m / 100).toLocaleString() + (pct >= m ? "<u>" + (m === 100 ? "Outfit!" : "Unlocked!") + "</u>" : "") + "</small></i>").join("");
+    "<small>" + Math.round(c.goal * m / 100).toLocaleString() + (pct >= m ? "<u>" + (m === 100 ? "Outfit!" : gsMsPrize(cls, m) ? esc(gsMsPrize(cls, m)) + "!" : "Unlocked!") + "</u>" : m < 100 && gsMsPrize(cls, m) ? '<u class="q">? ? ?</u>' : "") + "</small></i>").join("");
+  const reveal = msReveal(cls, pct);   // 🎁 Dec 3: a present opens on the big screen the first time the class reaches it
   const look = (cls && cls.gshow && cls.gshow.look) === "pile" ? "pile" : "cane";   // 🍬 candy-cane tube (default) or 🎁 pile of presents
   // 🎁 the tube fills with a pile of presents (4 kinds, assets/gshow/p-1..4.webp; stand-in: the present icon in 4 colors)
   const stack = Array.from({ length: 30 }, (_, i) => '<img class="gsmp gsmp' + (i % 4 + 1) + '" src="' + G + "p-" + (i % 4 + 1) + '.webp" alt="" onerror="this.onerror=null;this.src=\'assets/xmas/ic-present.webp\';this.classList.add(\'fb\')" style="--r:' + ((i * 37) % 24 - 12) + 'deg">').join("");
@@ -480,6 +487,23 @@ export function gsScreen(cls, students) {
       Array.from({ length: Math.max(0, 5 - top.length) }, (_, j) => '<li class="open">' + medal(top.length + j) + '<span class="gsmpet">\u{1F381}</span><b>Could be YOU!</b><span class="gsmmini"></span><em>\u2014</em></li>').join("") + "</ol>" + "</div>" +
     '<div class="gsmbox"><h3>Beat their Grinch-a-Duck <small>' + beat.length + " of " + kids.length + "</small></h3>" + ('<p class="gsmwallnote">' + (beat.length ? "\u2B50 " + beat.length + " beaten \u00b7 " + Math.max(0, kids.length - beat.length) + " frozen presents still waiting!" : "\u2744\uFE0F Every frozen present is a classmate still battling. Who will be first?") + "</p>" + '<div class="gsmwall">' + beat.map(s => '<span class="w on">' + face(s) + "<b>" + esc(s.name) + "</b></span>").join("") +
       Array.from({ length: Math.max(0, kids.length - beat.length) }, (_, j) => '<span class="w"><img src="' + G + "p-" + (j % 3 + 1) + '.webp" alt="" onerror="this.remove()"></span>').join("") + "</div>") + "</div></div>" +
-    '<p class="gsmfoot">\u26A1 Full days (120 XP + 3 rings): 1 round per 30 XP \u00b7 \u{1F381} 1 present for every 250 damage</p></div></div></div>';
+    '<p class="gsmfoot">\u26A1 Full days (120 XP + 3 rings): 1 round per 30 XP \u00b7 \u{1F381} 1 present for every 250 damage</p></div></div>' + reveal + "</div>";
+}
+// 🎁 the big-screen reveal: once per milestone per projector (localStorage), shown for 7 seconds
+let msShow = null;
+function msReveal(cls, pct) {
+  if (typeof document === "undefined") return "";
+  const id = (cls && cls.gshow && cls.gshow.id) || "gs", key = "ck-gsms-" + id;
+  if (msShow && msShow.until > Date.now()) return msHTML(cls, msShow.m);
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) {}
+  const m = [75, 50, 25].find(x => pct >= x && !seen[x]); if (!m) return "";   // the highest new one
+  [25, 50, 75].forEach(x => { if (pct >= x) seen[x] = 1; }); try { localStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
+  msShow = { m, until: Date.now() + 7000 }; setTimeout(() => { const el = document.getElementById("gsmsReveal"); if (el) el.remove(); }, 7100);
+  return msHTML(cls, m);
+}
+function msHTML(cls, m) {
+  const p = gsMsPrize(cls, m);
+  return '<div class="gsmsrev" id="gsmsReveal"><div class="gsmsbox"><i class="gsmsrays"></i><img class="gsmsgift" src="' + G + "p-" + (m / 25) + '.webp" alt="" onerror="this.onerror=null;this.src=\'assets/xmas/ic-present.webp\'">' +
+    "<small>" + m + "% OF THE PRESENTS RESCUED!</small><b>" + (p ? "\u{1F381} " + esc(p) + "!" : "\u{1F381} A present is unlocked!") + "</b></div></div>";
 }
 export const GS_OUTFIT = "\u{1F986} Holiday outfit for our class Duck";

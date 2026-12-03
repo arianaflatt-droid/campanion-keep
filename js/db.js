@@ -7,7 +7,7 @@ import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInAnonymously
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
-import { firebaseConfig, CLASS_ID, TEACHER_EMAILS, ADMIN_EMAILS, switchClass } from "./firebase-config.js?v=20261202o";
+import { firebaseConfig, CLASS_ID, TEACHER_EMAILS, ADMIN_EMAILS, switchClass } from "./firebase-config.js?v=20261202t";
 export { CLASS_ID, switchClass };
 
 // Teacher preview (student.html?s=ID&preview=1): the page shows a student's view, but nothing is ever written.
@@ -35,7 +35,7 @@ export const liveRef = db ? doc(db, "classes", CLASS_ID, "live", "xp") : null;
 // Weekly Reward pictures: one small doc per student (teacher writes, everyone signed in reads)
 export const rewardPicRef = id => doc(db, "classes", CLASS_ID, "rewards", id);
 export function watchRewardPic(id, cb) { return onSnapshot(rewardPicRef(id), snap => cb(snap.exists() ? snap.data() : null), () => {}); }
-export function watchRewardPics(cb) { return onSnapshot(collection(db, "classes", CLASS_ID, "rewards"), snap => { const m = {}; snap.docs.forEach(d => { const x = d.data(); if (x && x.img) m[d.id] = x.img; if (x && x.q) m["q:" + d.id] = x.q; }); cb(m); }, () => {}); }   // 🗺️ Dec 2: "q:<id>" = the Grade Level Quest prize pictures { grade: { img, at } }
+export function watchRewardPics(cb) { return onSnapshot(collection(db, "classes", CLASS_ID, "rewards"), snap => { const m = {}; snap.docs.forEach(d => { const x = d.data(); if (x && x.img) m[d.id] = x.img; if (x && x.q) m["q:" + d.id] = x.q; if (x && x.w) m["w:" + d.id] = x.w; }); cb(m); }, () => {}); }   // 🗺️ Dec 2: "q:<id>" = the Grade Level Quest prize pictures { grade: { img, at } }
 // The announcement picture (Ms. Ariana's top-of-page news, like who's winning the duck race). Everyone can read it.
 export const newsPicRef = db ? doc(db, "classes", CLASS_ID, "news", "pic") : null;
 export function watchNewsPic(cb) { return onSnapshot(newsPicRef, snap => cb(snap.exists() ? snap.data() : null), () => {}); }

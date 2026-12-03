@@ -11,12 +11,12 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261202o";
-import { wcOn, wcPage } from "./wcup.js?v=20261202o";
-import { esc } from "./game.js?v=20261202o";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261202o";
-import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261202o";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261202o";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261202t";
+import { wcOn, wcPage } from "./wcup.js?v=20261202t";
+import { esc } from "./game.js?v=20261202t";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261202t";
+import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261202t";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261202t";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -69,7 +69,11 @@ const nm = s => String(s.name || s.fullName || "?");
 export function extraSteps(cls, k, base) {
   // 🎬 Nov 30: as many videos as she adds, each its own step, in her order (none = no video steps)
   const V = videosOf(cls, k).map((v, i) => ({ k: "video", vid: v.id, vi: i, ic: "\u{1F3AC}", t: v.t || "Video " + (i + 1), tab: "daily", card: "mxVideoCard", tip: "Playing on the student screen (the projector tab). Students see \u201CLook at the teacher\u2019s screen!\u201D" }));
-  if (k === "pm") return V.concat(base);
+  // 🏆 Dec 3 (Ms. Ariana): Afternoon mode shows the updated Winter Cup right after the Duck Showdown
+  if (k === "pm") { const out = V.concat(base), d = azToday();
+    if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") { const i = out.findIndex(x => x.k === "sd"), W = { k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The updated Winter Class Cup on the big screen: how today's match is going and the standings." };
+      out.splice(i >= 0 ? i + 1 : out.length, 0, W); }
+    return out; }
   const out = [{ k: "music", ic: "\u{1F3B5}", t: "Music", tab: "daily", card: "mxMusicCard", tip: "Tap \u25B6 Play the song. Students rate it out of 5 stars on their screens." },
     { k: "warm", ic: "\u{1F64B}", t: "Warm-up", tab: "daily", card: "mxWarmCard", tip: "Students answer on their screens. Answers pop onto the student screen as they come in." }];
   if (dcToday(cls)) out.push({ k: "dchal", ic: "\u{1F3C1}", t: "Daily Challenge", tab: "daily", card: "dcCard", tip: "Announce today\u2019s challenge: " + CHALLENGES[dcToday(cls)].name + ". Students see their progress on the left side of their page all day." });   // 🏁 Dec 2

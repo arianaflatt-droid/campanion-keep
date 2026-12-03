@@ -7558,3 +7558,220 @@ body.ck .roomtab .card::after{ display:none !important; }
 /* 🩹 Dec 3: vault prizes that didn't reach the Prize winners list */
 .banner.vmiss{ flex-direction:column; align-items:stretch; gap:6px; } .vmlist{ display:flex; flex-direction:column; gap:6px; }
 .vmrow{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.55); }
+/* 🎬 Dec 3 (Ms. Ariana): the finish cutscene as a "video": shots, movie bars, cuts, slow motion */
+.dcfx .fxreel{ position:absolute; inset:0; overflow:hidden; background:#000; }
+.dcfx .shot{ position:absolute; inset:0; overflow:hidden; animation:shotin .18s ease-out; } @keyframes shotin{ from{ opacity:.2; filter:brightness(2); } }
+.dcfx .cam{ position:absolute; inset:-4%; transform-origin:50% 60%; }
+.cam.push{ animation:campush 2.4s ease-out forwards; } @keyframes campush{ from{ transform:scale(1); } to{ transform:scale(1.1); } }
+.cam.shake{ animation:camshake .5s ease-out; } @keyframes camshake{ 15%{ transform:translate(-1.2%,.8%) rotate(-.6deg); } 30%{ transform:translate(1%,-.8%) rotate(.5deg); } 50%{ transform:translate(-.6%,.4%); } 70%{ transform:translate(.3%,-.2%); } }
+.fxbars{ position:absolute; inset:0; z-index:8; pointer-events:none; } .fxbars::before, .fxbars::after{ content:""; position:absolute; left:0; right:0; height:10vh; background:#000; animation:fxbar .5s ease-out both; }
+.fxbars::before{ top:0; } .fxbars::after{ bottom:0; --d:1; } @keyframes fxbar{ from{ height:0; } }
+.fxvig{ position:absolute; inset:0; z-index:7; pointer-events:none; background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%); }
+.fxcut{ position:absolute; inset:0; z-index:9; background:#fff; pointer-events:none; animation:fxcut .22s ease-out forwards; } @keyframes fxcut{ to{ opacity:0; } }
+.dcfx .act{ position:absolute; width:calc(var(--rs) * 1.35); height:calc(var(--rs) * 1.35); transform:translateX(-50%); z-index:4; }
+.dcfx .act > img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 10px 12px rgba(0,0,0,.45)); }
+.dcfx .act .slip, .dcfx .act .n1{ opacity:0; }
+.fxl3{ position:absolute; left:0; bottom:13vh; z-index:6; padding:10px 34px 10px 5vw; background:linear-gradient(90deg,#8E1A24 0%,#C0283A 80%,transparent); color:#fff; clip-path:polygon(0 0,100% 0,94% 100%,0 100%); animation:fxl3 .45s cubic-bezier(.2,1.2,.4,1) .25s both; }
+.fxl3 b{ display:block; font:900 clamp(22px,3vw,40px) Lora,Georgia,serif; letter-spacing:.06em; text-shadow:0 3px 0 rgba(0,0,0,.35); } .fxl3 small{ display:block; font:800 clamp(13px,1.4vw,18px) Karla,sans-serif; opacity:.95; }
+@keyframes fxl3{ from{ transform:translateX(-105%); } }
+.dcfx-neb .fxl3{ background:linear-gradient(90deg,#3B1A8A 0%,#6E3FE6 80%,transparent); }
+.fxsay{ position:absolute; z-index:6; left:60%; top:22%; padding:8px 20px; border-radius:22px; background:#fff; color:#C0283A; font:900 clamp(26px,4vw,54px) Lora,Georgia,serif; box-shadow:0 0 0 5px #222, 0 8px 0 5px #222; transform:rotate(6deg) scale(0); animation:fxpop .35s cubic-bezier(.2,1.8,.4,1) .55s forwards; }
+.dcfx-neb .fxsay{ color:#6E3FE6; } @keyframes fxpop{ to{ transform:rotate(6deg) scale(1); } }
+.fxrays{ position:absolute; left:50%; top:52%; width:200vmax; height:200vmax; margin:-100vmax 0 0 -100vmax; z-index:1; background:repeating-conic-gradient(rgba(255,236,150,.75) 0 7deg,rgba(255,255,255,0) 7deg 18deg); animation:fxspin 12s linear infinite; mix-blend-mode:screen; }
+.fxrays.purple{ background:repeating-conic-gradient(rgba(190,160,255,.55) 0 7deg,rgba(255,255,255,0) 7deg 18deg); } @keyframes fxspin{ to{ transform:rotate(360deg); } }
+.fxstamp{ position:absolute; left:50%; top:24%; z-index:6; transform:translate(-50%,-50%) scale(3) rotate(-8deg); opacity:0; text-align:center; font:900 clamp(44px,7.5vw,104px)/.95 Lora,Georgia,serif; color:#FFE04D; -webkit-text-stroke:3px #7A1A00; text-shadow:0 8px 0 #7A1A00, 0 0 40px rgba(255,220,80,.9); animation:fxstamp .45s cubic-bezier(.3,1.4,.5,1) .35s forwards; }
+.dcfx-neb .fxstamp{ color:#FFF6C9; -webkit-text-stroke:3px #3B1A8A; text-shadow:0 8px 0 #3B1A8A, 0 0 40px rgba(160,120,255,.95); }
+@keyframes fxstamp{ to{ transform:translate(-50%,-50%) scale(1) rotate(-5deg); opacity:1; } }
+.shot.still .fxstamp, .shot.still .fxl3{ display:none; } .shot.still .cam{ animation:none; filter:brightness(.8) saturate(1.1); }
+.fxspeed{ position:absolute; inset:0; z-index:5; pointer-events:none; } .fxspeed i{ position:absolute; right:-30vw; height:3px; border-radius:3px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.9)); animation:fxspd .6s linear infinite; }
+@keyframes fxspd{ to{ transform:translateX(-170vw); } }
+/* duck shots */
+.fxdsky{ position:absolute; inset:0; background:linear-gradient(180deg,#5CC4FF 0%,#A9E4FF 50%,#E6F8FF 62%); }
+.fxhills{ position:absolute; left:0; right:0; bottom:33%; height:20%; background:radial-gradient(ellipse at 50% 100%,#7CCB5C 62%,transparent 63%) 0 100% / 36vw 100% repeat-x; }
+.fxhills.near{ bottom:28%; height:14%; background:radial-gradient(ellipse at 50% 100%,#5DB244 62%,transparent 63%) 0 100% / 22vw 100% repeat-x; }
+.fxgrass{ position:absolute; left:0; right:0; bottom:0; height:30%; background:linear-gradient(180deg,#8FDB63,#4FA83A); }
+.fxlane2{ position:absolute; left:0; right:0; bottom:8%; height:20%; background:linear-gradient(180deg,#F2A65A,#D9793A); box-shadow:inset 0 6px 0 #fff, inset 0 -6px 0 #fff; overflow:hidden; }
+.fxdash{ position:absolute; left:0; right:-40vw; top:47%; height:6%; background:repeating-linear-gradient(90deg,#fff 0 5vw,transparent 5vw 11vw); }
+.pan .fxdash, .fxlane2.pan .fxdash{ animation:fxdash .35s linear infinite; } .fxlane2.pan.slow .fxdash{ animation-duration:1.4s; } .fxlane2.pan.fast .fxdash{ animation-duration:.18s; }
+@keyframes fxdash{ to{ transform:translateX(-11vw); } }
+.fxhills.pan{ animation:fxhill 4s linear infinite; } .fxhills.near.pan{ animation-duration:1.6s; } .fxhills.pan.slow{ animation-duration:14s; } .fxhills.pan.fast{ animation-duration:1.2s; }
+@keyframes fxhill{ to{ background-position-x:-36vw; } }
+.a-me{ left:36%; bottom:14%; } .a-duck{ left:60%; bottom:15%; width:var(--rs); height:var(--rs); } .a-duck.ahead{ left:66%; }
+.act.run img{ animation:fxbob .28s ease-in-out infinite; } .a-duck.run img{ animation-duration:.24s; }
+.cam.zoomduck{ animation:zoomduck 1.9s ease-out forwards; transform-origin:50% 70%; } @keyframes zoomduck{ from{ transform:scale(1.5); } to{ transform:scale(1.75); } }
+.peel2{ position:absolute; left:52%; bottom:15%; width:7vw; z-index:3; transform:translateX(-50%); } .peel2 img{ width:100%; height:auto; }
+.a-duck2{ left:30%; bottom:15%; } .a-duck2.slipping{ animation:fxdslip 1.9s cubic-bezier(.3,0,.4,1) forwards; }
+.a-duck2.slipping .run{ animation:fxoff 1.9s steps(1) forwards; } .a-duck2.slipping .slip{ animation:fxon 1.9s steps(1) forwards; }
+@keyframes fxdslip{ 0%{ left:30%; } 40%{ left:50%; transform:translateX(-50%); bottom:15%; } 75%{ left:56%; bottom:44%; transform:translateX(-50%) rotate(-280deg); } 100%{ left:60%; bottom:18%; transform:translateX(-50%) rotate(-420deg); } }
+.a-duckfly{ left:-20%; bottom:16%; width:calc(var(--rs) * 1.9); height:calc(var(--rs) * 1.9); animation:fxfly 1.5s cubic-bezier(.5,0,.6,1) forwards; } .a-duckfly img{ animation:fxbob .2s ease-in-out infinite; }
+@keyframes fxfly{ to{ left:125%; } }
+.fxtape{ position:absolute; left:66%; bottom:8%; height:32%; width:3vw; z-index:3; }
+.fxtape .p1, .fxtape .p2{ position:absolute; bottom:0; width:10px; height:100%; border-radius:5px; background:repeating-linear-gradient(#fff 0 14px,#C0283A 14px 28px); }
+.fxtape .p1{ left:-6vw; bottom:44%; height:70%; } .fxtape .p2{ left:6vw; height:56%; }
+.fxtape .rib{ position:absolute; top:28%; height:8px; width:6vw; background:#E8203A; box-shadow:0 2px 0 #8E1A24; transform-origin:0 50%; }
+.fxtape .rib.l{ left:-6vw; transform-origin:0 50%; } .fxtape .rib.r{ left:0; transform-origin:100% 50%; }
+.finishcam{ animation:finzoom 2.1s cubic-bezier(.2,0,.2,1) forwards; } @keyframes finzoom{ 0%{ transform:scale(1); } 55%{ transform:scale(1.25) translateX(-6%); } 100%{ transform:scale(1.32) translateX(-8%); } }
+.fxbanner2{ position:absolute; left:66%; bottom:40%; width:min(30vw,420px); transform:translateX(-50%); z-index:2; }
+.a-mefin{ left:8%; bottom:12%; animation:fxmefin 2.1s cubic-bezier(.25,.6,.3,1) forwards; } .a-mefin img{ animation:fxbob .3s ease-in-out infinite; }
+@keyframes fxmefin{ 0%{ left:8%; } 50%{ left:56%; } 80%{ left:66%; } 100%{ left:74%; } }
+.won .fxtape .rib.l, .s-play .fxtape .rib.l{ animation:ribL 1s ease-out 1.25s forwards; } .s-play .fxtape .rib.r{ animation:ribR 1s ease-out 1.25s forwards; }
+@keyframes ribL{ to{ transform:rotate(-140deg) scaleX(.8); opacity:.8; } } @keyframes ribR{ to{ transform:rotate(130deg) scaleX(.8); opacity:.8; } }
+.a-duckdone{ left:86%; bottom:14%; width:var(--rs); height:var(--rs); }
+.fxflash{ position:absolute; inset:0; z-index:6; background:#fff; opacity:0; pointer-events:none; animation:fxflash .5s ease-out 1.25s; } @keyframes fxflash{ 10%{ opacity:.9; } }
+.a-hero{ left:50%; bottom:14%; width:calc(var(--rs) * 2.1); height:calc(var(--rs) * 2.1); z-index:4; } .shot:not(.still) .a-hero img{ animation:fxjump .7s cubic-bezier(.3,1.5,.5,1) .2s 2; }
+@keyframes fxjump{ 50%{ transform:translateY(-22%) rotate(-5deg) scale(1.05); } }
+.a-duckend{ left:76%; bottom:13%; width:calc(var(--rs) * 1.1); height:calc(var(--rs) * 1.1); } .a-duckend.dizzy .run{ opacity:0; } .a-duckend.dizzy .slip{ opacity:1; transform:rotate(-25deg); }
+.a-duckend.wave img{ animation:dcquack .5s ease-in-out infinite; }
+.fxdizzy{ position:absolute; left:50%; top:-14%; transform:translateX(-50%); font-size:clamp(16px,2vw,26px); color:#FFD34D; text-shadow:0 0 6px #fff; letter-spacing:.3em; animation:fxspinz 1.2s linear infinite; white-space:nowrap; } @keyframes fxspinz{ 50%{ transform:translateX(-50%) scaleX(-1); } }
+/* Nebble shots */
+.fxdeep{ position:absolute; inset:0; background:radial-gradient(circle at 50% 45%,#5C3BC7 0%,#2B1A6E 35%,#0E0830 75%); }
+.fxwarp{ position:absolute; left:50%; top:45%; width:0; height:0; z-index:1; } .fxwarp i{ position:absolute; left:0; top:0; width:14vw; height:3px; border-radius:3px; transform-origin:0 50%; background:linear-gradient(90deg,transparent,#fff 70%,#BDEBFF); transform:rotate(var(--a)) translateX(2vw) scaleX(.2); animation:fxwarp .9s ease-in infinite; }
+@keyframes fxwarp{ 0%{ transform:rotate(var(--a)) translateX(3vw) scaleX(.1); opacity:0; } 30%{ opacity:1; } 100%{ transform:rotate(var(--a)) translateX(75vw) scaleX(1.6); opacity:1; } }
+.a-mefly{ left:42%; top:40%; bottom:auto; animation:fxappr 2.3s ease-in forwards; } .a-nebfly{ left:62%; top:30%; width:var(--rs); height:var(--rs); animation:fxappr2 2.3s ease-in forwards; }
+.a-mefly img, .a-nebfly img{ animation:fxfloat 1s ease-in-out infinite; }
+.act .trail{ position:absolute; left:50%; top:60%; width:30%; height:120%; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at 50% 0%,rgba(130,235,255,.9),transparent 70%); filter:blur(6px); z-index:-1; }
+@keyframes fxappr{ from{ transform:translateX(-50%) scale(.35); top:30%; } to{ transform:translateX(-50%) scale(1.25); top:42%; } }
+@keyframes fxappr2{ from{ transform:translateX(-50%) scale(.3); top:24%; } to{ transform:translateX(-50%) scale(1.05); top:30%; } }
+.a-nebclose{ left:52%; top:30%; width:calc(var(--rs) * 2); height:calc(var(--rs) * 2); animation:fxdrift 1.9s ease-in forwards; } .a-nebclose .n0{ animation:fxoff2 .1s .7s forwards; } .a-nebclose .n1{ animation:fxon2 .1s .7s forwards, nrmunch .3s ease-in-out .7s 4; }
+@keyframes fxdrift{ 0%,45%{ transform:translateX(-50%) scale(1); } 100%{ transform:translateX(-50%) scale(.45) translate(60%,-20%); opacity:.85; } }
+.snack2{ position:absolute; left:6%; top:36%; width:min(12vw,150px); z-index:5; animation:fxsnack .8s ease-out forwards; filter:drop-shadow(0 0 14px rgba(255,220,120,.9)); }
+@keyframes fxsnack{ from{ transform:rotate(-200deg) scale(.5); left:-10%; } to{ transform:rotate(0) scale(1); left:38%; opacity:0; } }
+.a-nebzoom{ left:30%; top:56%; width:var(--rs); height:var(--rs); animation:fxzoom 1.5s cubic-bezier(.5,0,.7,1) forwards; }
+@keyframes fxzoom{ 0%{ transform:translateX(-50%) scale(.6); } 60%{ transform:translateX(-50%) scale(2.2); left:46%; top:30%; } 100%{ transform:translateX(-50%) scale(.2); left:70%; top:-10%; } }
+.fxmoon{ position:absolute; inset:0; background:radial-gradient(ellipse at 50% 100%,rgba(170,120,255,.6),transparent 60%), url(../assets/challenge/nr-track.webp) center 80% / cover; filter:brightness(.8); }
+.fxpad2{ position:absolute; left:50%; bottom:6%; width:min(56vw,78vh); transform:translateX(-50%); z-index:2; } .fxpad2 > img{ display:block; width:100%; height:auto; filter:drop-shadow(0 0 30px rgba(120,230,255,.7)); }
+.fxbeam2{ position:absolute; left:24%; right:24%; bottom:44%; height:90vh; border-radius:50% 50% 0 0; background:linear-gradient(0deg,rgba(130,235,255,.75),rgba(130,235,255,0)); opacity:0; animation:fxbeam 1s ease-out .2s forwards; } .fxbeam2.on{ opacity:.55; animation:none; }
+.fxring{ position:absolute; left:50%; bottom:40%; width:30%; height:12%; border:6px solid #9FF3FF; border-radius:50%; transform:translate(-50%,0) scale(.2); opacity:0; animation:fxring .9s ease-out 1.7s forwards; } @keyframes fxring{ 20%{ opacity:1; } to{ transform:translate(-50%,0) scale(3.2); opacity:0; } }
+.landcam{ animation:landcam 2.3s ease-out forwards; } @keyframes landcam{ from{ transform:scale(1.25) translateY(6%); } to{ transform:scale(1.05); } }
+.a-meland{ left:50%; bottom:calc(6% + min(56vw,78vh) * .33); animation:fxland 1.8s cubic-bezier(.2,.6,.3,1) forwards; } .a-meland img{ filter:drop-shadow(0 0 18px rgba(130,235,255,.9)); }
+@keyframes fxland{ 0%{ bottom:95%; transform:translateX(-50%) scale(.7); } 85%{ transform:translateX(-50%) scale(1.04,.92); } 100%{ transform:translateX(-50%) scale(1); } }
+.landcam .fxflash{ animation-delay:1.7s; }
+.a-nebpad{ left:68%; bottom:calc(6% + min(56vw,78vh) * .30); width:var(--rs); height:var(--rs); } .a-nebpad .n1{ opacity:1; } .a-nebpad .n0{ opacity:0; }
+.a-herop{ left:46%; bottom:calc(6% + min(56vw,78vh) * .33); width:calc(var(--rs) * 1.6); height:calc(var(--rs) * 1.6); z-index:4; } .shot:not(.still) .a-herop img{ animation:fxjump .7s cubic-bezier(.3,1.5,.5,1) .2s 2; }
+.a-nebhero{ left:64%; bottom:calc(6% + min(56vw,78vh) * .31); width:calc(var(--rs) * 1.1); height:calc(var(--rs) * 1.1); z-index:4; } .a-nebhero .n1{ opacity:1; }
+.a-nebhero .crown2{ position:absolute; left:50%; top:-22%; width:78%; height:auto; transform:translate(-50%,0); z-index:5; filter:drop-shadow(0 0 14px rgba(255,220,90,.95)); }
+.shot:not(.still) .a-nebhero .crown2{ animation:fxcrown2 1s cubic-bezier(.3,1.4,.5,1) .9s both; } @keyframes fxcrown2{ from{ transform:translate(-50%,-70vh) rotate(-30deg); } to{ transform:translate(-50%,0); } }
+.dcfx .a-nebhero .n1, .dcfx .a-nebpad .n1{ opacity:1; } .dcfx .a-nebpad .n0{ opacity:0; }
+.dcfx .a-duckend.dizzy .slip{ opacity:1; } .dcfx .a-duckend.dizzy .run{ opacity:0; }
+.dcfx .act > img.crown2{ inset:auto; left:50%; top:-30%; width:70%; height:auto; }
+/* 🫧 Dec 3 (Ms. Ariana): Bubble's Baby Swim */
+.dctrack.bbtrack{ background:url(../assets/challenge/bb-track.webp) center / 100% 100% no-repeat, #3FC6D6 !important; box-shadow:0 0 0 3px #1FA3B5, 0 0 14px rgba(80,220,240,.6), 0 3px 6px rgba(0,0,0,.25) !important; }
+.bbtitle b{ color:#fff !important; text-shadow:0 2px 2px #0B6E7A !important; }
+.bbclam{ position:absolute; left:50%; top:2%; width:46%; transform:translateX(-50%); z-index:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.bbtrack .dcrun{ transition:bottom 1s ease, left 1s ease; } .bbtrack .dcrun.me img{ width:46px; height:46px; }
+.dcrun.bbbaby img{ width:58px; height:40px; transform:rotate(-70deg); } .dcrun.bbbaby small{ background:#D9FBFF; max-width:76px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dcrun.bbbaby.wiggle img{ animation:bbwig .3s ease-in-out 3; } @keyframes bbwig{ 25%{ transform:rotate(-82deg); } 75%{ transform:rotate(-58deg); } }
+.dcrun.bbbaby .bbcatch{ position:absolute; left:50%; top:46%; width:64px !important; height:64px !important; transform:translate(-50%,-50%) !important; opacity:.9; animation:bbbob 1s ease-in-out infinite; }
+@keyframes bbbob{ 50%{ margin-top:-8px; } } .dcrun.bbbaby.caught img:first-child{ animation:bbbob 1s ease-in-out infinite; }
+.bbmark{ position:absolute; transform:translate(-50%,50%); opacity:.55; z-index:1; } .bbmarkimg{ width:22px; height:22px; display:block; }
+.bbpop{ position:absolute; bottom:-12%; width:20px; height:20px; padding:0; border:0; background:none; cursor:pointer; z-index:1; opacity:.8; animation:bbrise 8.5s linear infinite; }
+.bbpop img{ width:100%; height:100%; display:block; } .bbpop.popped img{ animation:bbpopit .5s ease-out forwards; } @keyframes bbpopit{ 40%{ transform:scale(1.7); opacity:1; } 100%{ transform:scale(2.2); opacity:0; } }
+@keyframes bbrise{ 0%{ transform:translateY(0) translateX(0); } 50%{ transform:translateX(8px); } 100%{ transform:translateY(-1500%) translateX(-4px); } }
+.dcw-baby .dcpill small{ color:#0B7E8C; }
+.dcboom.bubbles i{ width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#fff 0 18%,rgba(150,240,255,.5) 40%,rgba(120,200,255,.25) 70%) !important; box-shadow:inset 0 0 0 2px rgba(255,255,255,.8); animation-name:bbup; top:auto; bottom:-5%; }
+@keyframes bbup{ to{ transform:translateY(-115vh) scale(1.4); } }
+.dcscreen.dc-baby{ background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,40,60,.3)), url(../assets/challenge/bb-track.webp) center / cover, #3FC6D6 !important; }
+.dc-baby .dcsign b{ color:#fff; text-shadow:0 3px 4px #0B6E7A; } .dc-baby .dcsboard h1{ color:#0B7E8C; } .dc-baby .dcsduck{ filter:none; }
+/* the baby's finish scenes (underwater) */
+.dcfx-baby{ color:#0B3D46; }
+.fxreef{ position:absolute; inset:0; background:linear-gradient(180deg,rgba(120,230,255,.25),rgba(0,60,90,.35)), url(../assets/challenge/bb-track.webp) center 60% / cover; filter:saturate(1.1); }
+.fxreef.pan{ animation:reefpan 2.4s linear infinite; background-size:auto, 120% auto; } .fxreef.pan.slow{ animation-duration:9s; } .fxreef.pan.fast{ animation-duration:.9s; }
+@keyframes reefpan{ from{ background-position:center, 50% 0%; } to{ background-position:center, 50% 100%; } }
+.fxrise{ position:absolute; inset:0; z-index:5; pointer-events:none; } .fxrise i{ position:absolute; bottom:-6%; border-radius:50%; background:radial-gradient(circle at 30% 30%,#fff 0 15%,rgba(170,245,255,.35) 45%,rgba(255,255,255,.1) 70%); box-shadow:inset 0 0 0 2px rgba(255,255,255,.7); animation:fxrise 4s linear infinite; }
+@keyframes fxrise{ to{ transform:translateY(-115vh) translateX(20px); } }
+.fxrays.aqua{ background:repeating-conic-gradient(rgba(190,250,255,.55) 0 7deg,rgba(255,255,255,0) 7deg 18deg); }
+.dcfx-baby .fxl3{ background:linear-gradient(90deg,#0B6E7A 0%,#1FA3B5 80%,transparent); }
+.dcfx-baby .fxsay{ color:#0B7E8C; }
+.dcfx-baby .fxstamp{ color:#FFF6C9; -webkit-text-stroke:3px #0B5E6A; text-shadow:0 8px 0 #0B5E6A, 0 0 40px rgba(120,240,255,.95); }
+.dcfx-baby .fxpanel{ background:#DDF8FB; } .dcfx-baby .fxpanel::before{ filter:hue-rotate(150deg) saturate(.7) brightness(1.05) drop-shadow(0 14px 24px rgba(0,0,0,.5)); }
+.dcfx-baby .fxpanel h1{ color:#0B7E8C; } .dcfx-baby .fxtag{ background:#0B7E8C; } .dcfx-baby .fxchip{ background:#F0FDFF; box-shadow:0 0 0 3px #5FD3E0, 0 6px 12px rgba(0,0,0,.2); } .dcfx-baby .fxchip b{ color:#0B7E8C; }
+.dcfx-baby .fxsign b{ color:#fff; text-shadow:0 3px 3px #0B5E6A; }
+.dcfx-baby .fxgo{ background:linear-gradient(180deg,#7FF0FF 0%,#1FB5CC 55%,#0B6E8A 100%); box-shadow:0 0 0 5px #FFD34D, 0 0 0 9px #0B4E5E, 0 10px 0 9px #062E38, 0 0 40px 10px rgba(130,240,255,.5); text-shadow:0 3px 0 #064A5A; }
+.dcfx .act > img.axo, .dcfx-baby .act > img{ object-fit:contain; }
+.a-bbclam{ left:50%; bottom:58%; width:calc(var(--rs) * 1.6); height:calc(var(--rs) * 1.2); }
+.a-bbme{ left:36%; bottom:8%; } .a-bbbaby{ left:62%; bottom:8%; } .a-bbbaby img, .a-bbswim2 img, .a-bbdart img, .a-bbbabyfin img{ transform:rotate(-20deg); }
+.s-ready .a-bbme img, .s-ready .a-bbbaby img{ animation:fxfloat 2s ease-in-out infinite; }
+.a-bbswim1{ left:38%; bottom:30%; animation:bbswim 2.3s ease-in-out forwards; } .a-bbswim2{ left:60%; bottom:34%; animation:bbswim 2.3s ease-in-out .2s forwards; }
+.a-bbswim1 img, .a-bbswim2 img{ animation:fxfloat .8s ease-in-out infinite; } @keyframes bbswim{ 50%{ transform:translateX(-50%) translateY(-6%); } 100%{ transform:translateX(-50%) translateY(-14%) scale(1.08); } }
+.a-bbcaught{ left:50%; bottom:22%; width:calc(var(--rs) * 1.7); height:calc(var(--rs) * 1.7); animation:bbfloat 1.9s ease-out forwards; } .a-bbcaught .bbwrap{ position:absolute; inset:-18%; width:136% !important; height:136% !important; opacity:.85; }
+@keyframes bbfloat{ 0%{ bottom:-30%; } 45%{ bottom:24%; } 100%{ bottom:52%; transform:translateX(-50%) rotate(12deg); } }
+.a-bbdart{ left:-20%; bottom:30%; width:calc(var(--rs) * 1.8); height:calc(var(--rs) * 1.3); animation:fxfly 1.5s cubic-bezier(.5,0,.6,1) forwards; }
+.a-bbclam.big{ left:62%; bottom:20%; width:calc(var(--rs) * 2.4); height:calc(var(--rs) * 1.9); } .a-bbclam.big .c1{ opacity:0; animation:fxon2 .1s 1.25s forwards; } .a-bbclam.big .c0{ animation:fxoff2 .1s 1.25s forwards; }
+.a-bbtouch{ left:8%; bottom:18%; animation:bbtouch 2.1s cubic-bezier(.25,.6,.3,1) forwards; } @keyframes bbtouch{ 0%{ left:8%; } 60%{ left:44%; } 100%{ left:48%; transform:translateX(-50%) rotate(-6deg); } }
+.a-bbbabyfin{ left:80%; bottom:18%; width:var(--rs); height:calc(var(--rs) * .8); }
+.a-bbclamhero{ left:50%; bottom:24%; width:calc(var(--rs) * 2.6); height:calc(var(--rs) * 2.2); z-index:2; }
+.a-bbhero{ left:34%; bottom:10%; width:calc(var(--rs) * 1.6); height:calc(var(--rs) * 1.6); z-index:4; } .shot:not(.still) .a-bbhero img{ animation:fxjump .7s cubic-bezier(.3,1.5,.5,1) .2s 2; }
+.a-bbbabyhero{ left:68%; bottom:12%; width:calc(var(--rs) * 1.2); height:var(--rs); z-index:4; } .a-bbbabyhero img{ animation:fxfloat 1.4s ease-in-out infinite; }
+.fxpearls{ position:absolute; left:50%; bottom:40%; z-index:3; } .fxpearls i{ position:absolute; width:min(3.4vw,40px); height:min(3.4vw,40px); border-radius:50%; background:radial-gradient(circle at 32% 30%,#fff 0 20%,#FCE9F6 45%,#D9C8F0 80%); box-shadow:0 0 12px rgba(255,255,255,.9); opacity:0; animation:fxpearl 1.3s cubic-bezier(.2,.8,.4,1) calc(var(--d) + .3s) forwards; }
+@keyframes fxpearl{ 0%{ opacity:1; transform:translate(0,0) scale(.3); } 60%{ opacity:1; transform:translate(var(--x),-30vh) scale(1); } 100%{ opacity:1; transform:translate(calc(var(--x) * 1.3),-18vh) scale(1); } }
+.shot.still .fxpearls i{ opacity:1; animation:none; transform:translate(calc(var(--x) * 1.3),-18vh); }
+.dcfx .act > img.bbwrap{ inset:-14%; width:128%; height:128%; opacity:.6; filter:none; }
+/* 🎁 Dec 3 (Ms. Ariana): the themed reward chest (js/chest.js), for every challenge and later events */
+.fxpanel.fxchest{ width:min(700px,94vw); padding:26px 24px 22px; }
+.chestwrap{ position:relative; text-align:center; }
+.chtop h1{ margin:6px 0 4px; font:900 clamp(28px,4vw,48px)/1.1 Lora,Georgia,serif; color:#8E1A24; } .chtop p{ margin:0 0 6px; font:700 clamp(15px,1.6vw,20px)/1.3 Karla,sans-serif; }
+.chbox{ position:relative; display:block; width:min(300px,52vw); height:min(240px,30vh); margin:4px auto 0; padding:0; border:0; background:none; cursor:pointer; animation:chin .7s cubic-bezier(.2,1.6,.4,1) both, chbob 1.6s ease-in-out .7s infinite; }
+@keyframes chin{ from{ transform:translateY(-60vh) scale(.6); } } @keyframes chbob{ 50%{ transform:translateY(-8px) rotate(-1.5deg); } }
+.chbox img{ position:absolute; left:0; right:0; bottom:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 12px 14px rgba(0,0,0,.4)); transition:transform .3s; }
+.chbox .cho{ opacity:0; }
+.chglow{ position:absolute; left:50%; top:55%; width:120%; height:120%; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle,rgba(255,236,150,.85),rgba(255,236,150,0) 65%); opacity:.35; animation:chpulse 1.2s ease-in-out infinite; }
+@keyframes chpulse{ 50%{ opacity:.7; transform:translate(-50%,-50%) scale(1.08); } }
+.chrays{ position:absolute; left:50%; top:42%; width:220%; height:220%; margin:-110% 0 0 -110%; background:repeating-conic-gradient(rgba(255,240,170,.75) 0 8deg,rgba(255,255,255,0) 8deg 20deg); border-radius:50%; -webkit-mask:radial-gradient(circle,#000 20%,transparent 68%); mask:radial-gradient(circle,#000 20%,transparent 68%); opacity:0; transform:scale(.3); }
+.chspark{ position:absolute; left:50%; top:38%; } .chspark i{ position:absolute; width:10px; height:10px; border-radius:50%; background:#FFF6C9; box-shadow:0 0 10px #FFD34D; opacity:0; transform:rotate(var(--a)) translateX(0); }
+.chhint{ margin:4px 0 0; font:900 clamp(16px,1.8vw,22px) Karla,sans-serif; color:#8E1A24; animation:chhint 1s ease-in-out infinite; } @keyframes chhint{ 50%{ transform:scale(1.07); } }
+.chitems{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; min-height:0; margin:0; }
+.chitem{ width:150px; padding:12px 8px 10px; border-radius:18px; background:#FFF6DD; box-shadow:0 0 0 3px #D9A441, 0 6px 12px rgba(0,0,0,.2); opacity:0; transform:translateY(-120px) scale(.2); display:none; }
+.chitem img{ display:block; width:76px; height:76px; margin:0 auto 6px; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.chitem b{ display:block; font:900 18px Lora,Georgia,serif; color:#8E1A24; } .chitem.wear b, .chitem.room b{ font-size:15px; } .chitem small{ display:block; margin-top:3px; font:700 12.5px/1.25 Karla,sans-serif; }
+.chbtn{ display:none; margin-top:18px; }
+/* shake, then open */
+.chestwrap.shaking .chbox{ animation:chshake .9s ease-in-out; } @keyframes chshake{ 10%,30%,50%,70%{ transform:rotate(-7deg) scale(1.04); } 20%,40%,60%,80%{ transform:rotate(7deg) scale(1.06); } 90%{ transform:scale(1.12,.9); } }
+.chestwrap.shaking .chglow{ opacity:.9; animation:none; transform:translate(-50%,-50%) scale(1.25); }
+.chestwrap.opened .chbox{ animation:chpop .5s cubic-bezier(.2,1.6,.4,1); height:min(170px,22vh); width:min(220px,40vw); transition:height .5s .9s, width .5s .9s; } @keyframes chpop{ 40%{ transform:scale(1.18,.86); } }
+.chestwrap.opened .chc{ opacity:0; } .chestwrap.opened .cho{ opacity:1; }
+.chestwrap.opened .chrays{ animation:chrays 2.4s ease-out forwards, fxspin 10s linear infinite; } @keyframes chrays{ 0%{ opacity:0; transform:scale(.3); } 20%{ opacity:1; transform:scale(1); } 100%{ opacity:.55; transform:scale(1); } }
+.chestwrap.opened .chspark i{ animation:chsp .9s ease-out forwards; } @keyframes chsp{ 0%{ opacity:1; transform:rotate(var(--a)) translateX(0) scale(1.2); } 100%{ opacity:0; transform:rotate(var(--a)) translateX(min(22vw,220px)) scale(.4); } }
+.chestwrap.opened .chhint{ display:none; }
+.chestwrap.opened .chitems{ margin-top:10px; } .chestwrap.opened .chitem{ display:block; animation:chfly .7s cubic-bezier(.2,1.5,.4,1) calc(.35s + var(--i) * .45s) forwards; }
+@keyframes chfly{ 0%{ opacity:0; transform:translateY(-130px) scale(.2) rotate(-20deg); } 60%{ opacity:1; } 100%{ opacity:1; transform:none; } }
+.chestwrap.opened .chbtn{ display:block; animation:brpop .5s cubic-bezier(.2,1.5,.4,1) calc(.6s + var(--n, 3) * .45s) both; }
+/* themes */
+.ch-neb .chtop h1, .ch-neb .chhint{ color:#4B2BB8; } .ch-neb .chitem{ background:#F6F0FF; box-shadow:0 0 0 3px #9C7BFF, 0 6px 12px rgba(0,0,0,.2); } .ch-neb .chitem b{ color:#4B2BB8; }
+.ch-neb .chglow{ background:radial-gradient(circle,rgba(170,140,255,.9),rgba(170,140,255,0) 65%); } .ch-neb .chrays{ background:repeating-conic-gradient(rgba(200,180,255,.8) 0 8deg,rgba(255,255,255,0) 8deg 20deg); }
+.ch-baby .chtop h1, .ch-baby .chhint{ color:#0B7E8C; } .ch-baby .chitem{ background:#F0FDFF; box-shadow:0 0 0 3px #5FD3E0, 0 6px 12px rgba(0,0,0,.2); } .ch-baby .chitem b{ color:#0B7E8C; }
+.ch-baby .chglow{ background:radial-gradient(circle,rgba(130,240,255,.9),rgba(130,240,255,0) 65%); } .ch-baby .chrays{ background:repeating-conic-gradient(rgba(190,250,255,.85) 0 8deg,rgba(255,255,255,0) 8deg 20deg); }
+@media (max-height:760px){ .chbox{ height:min(200px,26vh); } .chitem img{ width:58px; height:58px; } .fxpanel.fxchest{ padding:18px 18px 16px; } }
+/* 🩹 Dec 3 (Ms. Ariana): no plain box behind the paper on the Grade Level Quest cards */
+body.ck .card.questintro, body.ck .card.qprize{ background:none !important; }
+body.ck .card.qprize .qpnow, body.ck .card.qprize .qpnote, body.ck .card.qprize input{ background-color:rgba(255,249,236,.75); }
+/* 🗺️ Dec 3 (Ms. Ariana): Grade Level Quest bar at the bottom of the Checklist (3 test sections + the prize chest) */
+button.ckgoal.ckquest{ display:block; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; border:0; }
+.cqbar{ position:relative; display:flex; align-items:stretch; gap:6px; margin:10px 0 4px; padding-right:min(96px,22%); }
+.cqseg{ position:relative; flex:1; min-height:52px; padding:6px 8px 5px; border-radius:14px; overflow:hidden; background:linear-gradient(180deg,#5A3A1E,#3A2410); box-shadow:inset 0 3px 6px rgba(0,0,0,.5), 0 0 0 2px #C9A46A; color:#FFF3D0; }
+.cqseg:first-child{ border-radius:20px 8px 8px 20px; } .cqseg:nth-child(3){ border-radius:8px 14px 14px 8px; }
+.cqfill{ position:absolute; inset:0; width:0; background:linear-gradient(180deg,#FFE58A,#F2B530 55%,#D98A12); box-shadow:inset 0 3px 0 rgba(255,255,255,.55); transition:width .6s; }
+.cqfill::after{ content:""; position:absolute; left:8%; right:8%; top:4px; height:30%; border-radius:99px; background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0)); }
+.cqseg.st-done .cqfill{ width:100%; } .cqseg.st-battle .cqfill, .cqseg.st-wait .cqfill{ width:100%; background:linear-gradient(180deg,#B9F0A0,#5CC24A 55%,#2F8A2A); }
+.cqseg.st-battle{ animation:cqpulse 1.2s ease-in-out infinite; } @keyframes cqpulse{ 50%{ box-shadow:inset 0 3px 6px rgba(0,0,0,.2), 0 0 0 2px #FFD34D, 0 0 14px rgba(255,211,77,.9); } }
+.cqlab{ position:relative; display:flex; align-items:center; gap:6px; } .cqlab .subic{ width:22px; height:22px; } .cqlab b{ font:900 14px Lora,Georgia,serif; text-shadow:0 1px 2px rgba(0,0,0,.6); }
+.cqseg small{ position:relative; display:block; margin-top:2px; font:800 11.5px Karla,sans-serif; text-shadow:0 1px 2px rgba(0,0,0,.6); }
+.cqseg.st-done, .cqseg.st-battle, .cqseg.st-wait{ color:#3A2410; } .cqseg.st-done .cqlab b, .cqseg.st-done small, .cqseg.st-battle .cqlab b, .cqseg.st-battle small, .cqseg.st-wait b, .cqseg.st-wait small{ text-shadow:0 1px 0 rgba(255,255,255,.6); }
+.cqprize{ position:absolute; right:0; top:50%; width:min(104px,24%); aspect-ratio:1; transform:translateY(-50%); }
+.cqchest{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)); z-index:2; }
+.cqpic{ position:absolute; left:50%; top:-26%; width:62%; height:62%; transform:translateX(-50%); object-fit:cover; border-radius:50%; background:#fff; border:3px solid #FFD34D; box-shadow:0 3px 8px rgba(0,0,0,.35); z-index:3; animation:fxfloat 2s ease-in-out infinite; }
+.cqglow{ position:absolute; inset:-20%; border-radius:50%; background:radial-gradient(circle,rgba(255,226,120,.8),rgba(255,226,120,0) 65%); opacity:.4; animation:chpulse 1.6s ease-in-out infinite; }
+.ckquest.open .cqglow{ opacity:.9; }
+@media (max-width:640px){ .cqseg small{ display:none; } .cqlab b{ font-size:12px; } }
+.chestwrap .chhint{ position:relative; z-index:2; margin-top:12px; }
+.mxscreen.mxwarmscr.mxtopins{ position:fixed; }   /* 🩹 Dec 3: stays full screen (a Zoom-chat day has no answers column, so it used to shrink to just the banner) */
+/* 🎁 Dec 3 (Ms. Ariana): Present Meter milestone prizes */
+.gsmk small u.q{ background:#3B1677 !important; color:#FFE58A !important; letter-spacing:.2em; }
+.gshbar i .gshmsl{ position:absolute; left:50%; top:100%; transform:translateX(-50%); margin-top:4px; padding:1px 8px; border-radius:99px; background:#FFF3D0; color:#8E1A24; font:900 11px Karla,sans-serif; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+.gsmsrev{ position:fixed; inset:0; z-index:9500; display:flex; align-items:center; justify-content:center; background:rgba(6,16,30,.55); pointer-events:none; animation:gsmsfade 7s ease forwards; }
+@keyframes gsmsfade{ 0%{ opacity:0; } 6%{ opacity:1; } 88%{ opacity:1; } 100%{ opacity:0; } }
+.gsmsbox{ position:relative; display:flex; flex-direction:column; align-items:center; gap:1vh; padding:4vh 5vw; text-align:center; animation:brpop .7s cubic-bezier(.2,1.5,.4,1); }
+.gsmsrays{ position:absolute; left:50%; top:38%; width:90vmin; height:90vmin; margin:-45vmin 0 0 -45vmin; border-radius:50%; background:repeating-conic-gradient(rgba(255,226,120,.55) 0 8deg,rgba(255,255,255,0) 8deg 20deg); -webkit-mask:radial-gradient(circle,#000 25%,transparent 68%); mask:radial-gradient(circle,#000 25%,transparent 68%); animation:fxspin 12s linear infinite; z-index:-1; }
+.gsmsgift{ width:min(26vw,280px); height:auto; filter:drop-shadow(0 10px 20px rgba(0,0,0,.5)); animation:chshake .9s ease-in-out .3s, gsmsup .6s cubic-bezier(.2,1.6,.4,1) 1.2s both; }
+@keyframes gsmsup{ from{ transform:scale(1); } 50%{ transform:scale(1.25) rotate(-6deg); } to{ transform:scale(1.1); } }
+.gsmsbox small{ font:900 clamp(16px,2vw,28px) Karla,sans-serif; letter-spacing:.12em; color:#FFE58A; text-shadow:0 2px 4px rgba(0,0,0,.6); }
+.gsmsbox b{ padding:1vh 3vw; border-radius:24px; background:#fff; color:#C0283A; font:900 clamp(32px,5vw,72px) Lora,Georgia,serif; box-shadow:0 0 0 6px #FFD34D, 0 0 60px rgba(255,211,77,.9); animation:brpop .6s cubic-bezier(.2,1.5,.4,1) 1.3s both; }

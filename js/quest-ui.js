@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261202o";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261202o";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261202o";
+import { esc } from "./game.js?v=20261202t";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261202t";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261202t";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261202o";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261202t";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -45,6 +45,15 @@ export function currentPrizeGrade(s) {
   const cur = currentGrade(s);
   for (let g = startOf(s); g < prizeTop(s); g++) { const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (P && P.given) continue; if (g < cur && !un) continue; return g; }
   return null;
+}
+// 🎁 Dec 3 (Ms. Ariana): what the Checklist's Grade Level Quest bar needs: the grade prize showing now, its picture and the 3 tests
+export function questBarInfo(s) {
+  if (!s || s.questStart == null) return null;
+  const g = currentPrizeGrade(s); if (g == null || !GRADES[g]) return null;
+  const P = prizeOf(s, g), un = prizeUnlocked(s, g), pic = myQPics[g], rq = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
+  const stale = pic && P && P.by === "student" && rq && String(rq.at || "") > String(pic.at || "");
+  const tests = SUBJECTS.map(([k, name, ic]) => ({ k, name, ic, st: testState(s, g, k) }));
+  return { g, grade: GRADES[g].name, P, un, given: !!(P && P.given), img: pic && pic.img && !stale ? pic.img : "", tests };
 }
 const safeLink = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? String(u) : "";
 export let qpEdit = false; export const setQpEdit = v => { qpEdit = !!v; };

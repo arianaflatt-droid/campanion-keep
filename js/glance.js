@@ -2,11 +2,11 @@
    1. 🚀 Who is ready for Planet JP right now (and who already launched / is still filling up).
    2. 📊 Each student's XP for one day in Math, Reading and Language, or the subject that replaces it on their own plan.
    Reads nothing new: it uses the student saves the console already has (xpHist) and the Planet JP fuel check. */
-import { esc } from "./game.js?v=20261202o";
-import { azToday } from "./collect.js?v=20261202o";
-import { portalDay, hasSwap, addDays, ringDay } from "./doors.js?v=20261202o";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261202o";
-import { planetOn, phase, fuel } from "./planet.js?v=20261202o";
+import { esc } from "./game.js?v=20261202t";
+import { azToday } from "./collect.js?v=20261202t";
+import { portalDay, hasSwap, addDays, ringDay } from "./doors.js?v=20261202t";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261202t";
+import { planetOn, phase, fuel } from "./planet.js?v=20261202t";
 
 const nm = x => esc(x.fullName || x.name);
 const kidsOf = students => (students || []).filter(x => x.companionId && !x.isTeacher).slice().sort((a, b) => String(a.fullName || a.name).localeCompare(String(b.fullName || b.name)));
