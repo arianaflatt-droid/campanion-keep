@@ -7,14 +7,14 @@
    She can untick anyone, then "Show on every screen": a big, slow, read-aloud scrolling list takes over every student's
    screen until she closes it. Saved on the class doc (cls.shout = { id, open, title, groups: [{ ic, t, names: [{ n, w }] }] }),
    which every screen already watches: no new reads. Names shown are display names only (first name + last initial). */
-import { esc, simulate, weekKey } from "./game.js?v=20261202t";
-import { azToday } from "./collect.js?v=20261202t";
-import { addDays, mondayOf } from "./doors.js?v=20261202t";
-import { dailyPool } from "./wheel.js?v=20261202t";
-import { phase } from "./planet.js?v=20261202t";
-import { kdOn, kdUnlocked } from "./kingdom.js?v=20261202t";
-import { artConfetti } from "./confetti.js?v=20261202t";
-import { dcShoutGroups } from "./dchal.js?v=20261202t";
+import { esc, simulate, weekKey } from "./game.js?v=20261202v";
+import { azToday } from "./collect.js?v=20261202v";
+import { addDays, mondayOf } from "./doors.js?v=20261202v";
+import { dailyPool } from "./wheel.js?v=20261202v";
+import { phase } from "./planet.js?v=20261202v";
+import { kdOn, kdUnlocked } from "./kingdom.js?v=20261202v";
+import { artConfetti } from "./confetti.js?v=20261202v";
+import { dcShoutGroups } from "./dchal.js?v=20261202v";
 
 const DUCK = "assets/planet/cafe/chef-duck-cheer.webp", DUCK2 = "assets/planet/moon/mb-duck-cheer.webp", K = "assets/keep/";
 // Nov 29b: each group's picture (the payload only carries the emoji, so map it)
