@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261203c";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261203c";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261203c";
+import { esc } from "./game.js?v=20261203e";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261203e";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261203e";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261203c";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261203e";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -279,7 +279,7 @@ async function claim(c) {
 function prizeCell(s, pics) {
   const cur = currentGrade(s); let out = [];
   for (let g = startOf(s); g < prizeTop(s); g++) {
-    const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (g < cur && (!un || (P && P.given))) continue;
+    const P = prizeOf(s, g), un = prizeUnlocked(s, g); if (P && P.given) continue; if (g < cur && !un) continue;   // 📦 Dec 3 (Ms. Ariana): once it's ordered, it comes off the list
     const pic = qPicOf(pics, s.id, g), need = questNeedPics([s], pics).some(x => x.g === g);
     out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + (need ? " needpic" : "") + '">' + (pic && pic.img ? '<img class="qpcimg" src="' + esc(pic.img) + '" alt="">' : "") + '<small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : " <small>(yours \u00b7 they can change it)</small>") : '<i class="muted">no pick yet</i>') +
       " " + (P && P.given ? "\u2705" : un ? "\u{1F389}" : "\u{1F512}") +
