@@ -1,10 +1,10 @@
-import { PARTY_SPOT } from "./party-spot.js?v=20261202g";
-import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261202g";
-import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261202g";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261202g";
-import { heldWeapon } from "./quest.js?v=20261202g";
-import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261202g";
-import { orbitImgOf } from "./shop-data.js?v=20261202g";
+import { PARTY_SPOT } from "./party-spot.js?v=20261202m";
+import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261202m";
+import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261202m";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261202m";
+import { heldWeapon } from "./quest.js?v=20261202m";
+import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261202m";
+import { orbitImgOf } from "./shop-data.js?v=20261202m";
 // Shared rules + drawing for the teacher console and the student page.
 // The code version. Bump it with every update (it matches the ?v= tags). The teacher console saves it on the class;
 // any page still running older code (a tab left open all day) reloads itself so everyone plays with the same rules.
@@ -745,6 +745,7 @@ export const OUTFITS = [].concat(
   OF("lib", "lib", [["candles", "Candle Crown"], ["nightcap", "Starry Nightcap"], ["wizard", "Wizard Reading Cap"], ["bookhat", "Book Hat"], ["bun", "Ghost Librarian Bun"], ["scholar", "Moonlight Scholar Cap"], ["owl", "Owl Ear Headband"], ["bookworm", "Bookworm Antennae"]]));
 export const outfitOf = id => OUTFITS.find(o => o.id === id) || null;
 export const headImg = (c, img) => { const o = outfitByImg(img);
+  if (/dd-headband\.webp$/.test(img)) return '<span class="phat cos sal sal-tiara dchead" style="' + (c ? salonStyle(c, "tiara") : "") + '"><img src="' + img + '" alt=""></span>';   // 🏎️ Dec 2: Duck Dash headband sits on the forehead like a tiara
   if (o && SALON_KIND[o.id]) { const k = SALON_KIND[o.id], nk = k === "necklace" || k === "scarf" || k === "wand";
     const im2 = k === "scarf" ? img.replace("outfit-seaweed-scarf.webp", "outfit-seaweed-scarf-front.webp") : img;   // Nov 17: the back of the scarf goes behind the neck
     return '<span class="phat cos sal sal-' + k + (nk ? " neck" : "") + '" style="' + (c ? salonStyle(c, k) : "") + '"><img src="' + im2 + '" alt=""></span>'; }

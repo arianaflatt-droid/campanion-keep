@@ -11,11 +11,12 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261202g";
-import { wcOn, wcPage } from "./wcup.js?v=20261202g";
-import { esc } from "./game.js?v=20261202g";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261202g";   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261202g";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261202m";
+import { wcOn, wcPage } from "./wcup.js?v=20261202m";
+import { esc } from "./game.js?v=20261202m";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261202m";
+import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261202m";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261202m";
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -71,6 +72,7 @@ export function extraSteps(cls, k, base) {
   if (k === "pm") return V.concat(base);
   const out = [{ k: "music", ic: "\u{1F3B5}", t: "Music", tab: "daily", card: "mxMusicCard", tip: "Tap \u25B6 Play the song. Students rate it out of 5 stars on their screens." },
     { k: "warm", ic: "\u{1F64B}", t: "Warm-up", tab: "daily", card: "mxWarmCard", tip: "Students answer on their screens. Answers pop onto the student screen as they come in." }];
+  if (dcToday(cls)) out.push({ k: "dchal", ic: "\u{1F3C1}", t: "Daily Challenge", tab: "daily", card: "dcCard", tip: "Announce today\u2019s challenge: " + CHALLENGES[dcToday(cls)].name + ". Students see their progress on the left side of their page all day." });   // 🏁 Dec 2
   // 🏆 Dec 2: the Winter Cup comes right after the videos (after the Announcements when there are no videos)
   let WC = null;
   { const d = azToday(); if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") WC = ({ k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The Winter Class Cup on the big screen: our last match, today's match and the standings or bracket." }); }   // 🏆 Nov 30
@@ -139,6 +141,7 @@ function musicSlide(cls, pics, extra) {
 /* ---------- 📺 the student screen (projector tab) for these steps; "" = not one of these steps ---------- */
 export function mxScreen(step, cls, students, pics) {
   if (step && step.k === "bracket") return brScreen(cls, students);
+  if (step && step.k === "dchal") return dcScreen(cls);
   if (!step) return "";
   if (step.k === "music") {
     const V = musicVotes(cls, students), link = safeUrl(music(cls).link);
@@ -182,7 +185,7 @@ let open1 = "";
 export function mxCards(cls, students, pics, S) {
   if (!cls) return "";
   const on = k => S && S.step && S.step.k === k;
-  return musicCard(cls, students, pics, on("music")) + warmCard(cls, students, on("warm"), pics) + slideCard(cls, pics, S) + brCard(cls, students, on("bracket")) + videoCard(cls, S);
+  return musicCard(cls, students, pics, on("music")) + warmCard(cls, students, on("warm"), pics) + slideCard(cls, pics, S) + dcCard(cls, students, on("dchal")) + brCard(cls, students, on("bracket")) + videoCard(cls, S);
 }
 
 /* ---------- 🎵 Nov 30: song requests ----------

@@ -7,13 +7,14 @@
    She can untick anyone, then "Show on every screen": a big, slow, read-aloud scrolling list takes over every student's
    screen until she closes it. Saved on the class doc (cls.shout = { id, open, title, groups: [{ ic, t, names: [{ n, w }] }] }),
    which every screen already watches: no new reads. Names shown are display names only (first name + last initial). */
-import { esc, simulate, weekKey } from "./game.js?v=20261202g";
-import { azToday } from "./collect.js?v=20261202g";
-import { addDays, mondayOf } from "./doors.js?v=20261202g";
-import { dailyPool } from "./wheel.js?v=20261202g";
-import { phase } from "./planet.js?v=20261202g";
-import { kdOn, kdUnlocked } from "./kingdom.js?v=20261202g";
-import { artConfetti } from "./confetti.js?v=20261202g";
+import { esc, simulate, weekKey } from "./game.js?v=20261202m";
+import { azToday } from "./collect.js?v=20261202m";
+import { addDays, mondayOf } from "./doors.js?v=20261202m";
+import { dailyPool } from "./wheel.js?v=20261202m";
+import { phase } from "./planet.js?v=20261202m";
+import { kdOn, kdUnlocked } from "./kingdom.js?v=20261202m";
+import { artConfetti } from "./confetti.js?v=20261202m";
+import { dcShoutGroups } from "./dchal.js?v=20261202m";
 
 const DUCK = "assets/planet/cafe/chef-duck-cheer.webp", DUCK2 = "assets/planet/moon/mb-duck-cheer.webp", K = "assets/keep/";
 // Nov 29b: each group's picture (the payload only carries the emoji, so map it)
@@ -42,6 +43,7 @@ export function shoutGroups(students, cls, when) {
     add("mq", "\u{1F305}", "Morning Quest heroes", kids.map(s => { const done = Number((s.mqDays || {})[today]) || 0, mo = Number((((s.xpHist || {})[today]) || {}).mo) || 0, open = Math.min(12, Math.floor(mo / 10)); return { s, done, open }; })
       .filter(o => o.done >= 1 || o.open >= 1).map(({ s, done, open }) => ({ id: s.id, n: dn(s), w: done >= 12 ? "finished the whole board!" : open >= 12 ? "unlocked the whole board!" : done >= open ? done + " quest" + (done === 1 ? "" : "s") + " this morning" : "unlocked " + open + " quest" + (open === 1 ? "" : "s") + " this morning" })));
     const d = lastSchoolDay(cls);
+    dcShoutGroups(kids, cls, d).forEach(g => add(g.key, g.ic, g.t, g.names));   // 🏁 Dec 2: yesterday's Daily Challenge
     add("120", "\u{1F4AF}", "120 XP + all rings closed (" + new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" }) + ")", dailyPool(kids, cls, d).map(r => ({ id: r.x.id, n: dn(r.x), w: r.xp + " XP" })));
   } else {
     // Nov 17 (Ms. Ariana): the afternoon shoutout is only who's heading to Planet JP (no 120 XP list)
@@ -98,7 +100,7 @@ function build(S) {
       (x.w && !/^\d+\s*XP$/i.test(String(x.w)) ? "<i>" + esc(x.w) + "</i>" : "") + (isMe(x) ? "<small>\u{1F31F} That’s YOU!</small>" : "") + "</div>").join("") + "</div>");
     lines += 1.4 + Math.ceil(g.names.length / 3);
   });
-  const secs = Math.max(10, lines * 1.9);
+  const secs = Math.max(14, lines * 2.9);   // 🐢 Dec 3 (Ms. Ariana): about a second slower per row (was 1.9 s)
   root.innerHTML = '<div class="shconf">' + artConfetti(46, true) + '</div><div class="sh-sun" style="background-image:url(' + K + 'bar-shout-bg.webp)"></div>' +
     '<div class="sh-top"><img class="sh-duck" src="' + DUCK + '" alt=""><div class="sh-titlewrap"><img class="sh-crest" src="' + K + 'bar-shout-crest.webp" alt=""><h1>SHOUTOUTS!</h1></div><img class="sh-duck r" src="' + DUCK2 + '" alt=""></div>' +
     '<div class="sh-win"><div class="sh-roll" style="animation-duration:' + secs.toFixed(0) + 's">' + rows.join("") + '<div class="sh-end">\u{1F44F} Great job, everyone! \u{1F44F}</div></div></div>' +
