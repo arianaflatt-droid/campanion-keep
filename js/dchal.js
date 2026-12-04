@@ -19,20 +19,22 @@
      · No Nebble yet on race day: the free starter picker opens and stays open until they pick one.
      · Beat it: 50 Stardust (Friday: 50 Pearls) and the NEXT school day your Nebble wears the Star Racer Crown everywhere
        and follows you around your Keep all day. First win: the Space Snack Jar for My Room. Finish after it: 20. */
-import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261204c";
-import { azToday, azNow } from "./collect.js?v=20261204c";
-import { portalDay, addDays } from "./doors.js?v=20261204c";
-import { chestHTML } from "./chest.js?v=20261204c";
-import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261204c";
-import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261204c";
-import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261204c";
-import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261204c";
-import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261204c";
+import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261204h";
+import { azToday, azNow } from "./collect.js?v=20261204h";
+import { portalDay, addDays } from "./doors.js?v=20261204h";
+import { chestHTML } from "./chest.js?v=20261204h";
+import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261204h";
+import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261204h";
+import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261204h";
+import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261204h";
+import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261204h";
 
 const CA = "assets/challenge/";
 export const CHALLENGES = {
   duck: { name: "Duck Dash", short: "Race our class duck to 120 XP + all 3 rings!", win: 50, fin: 20, beat: "beat the duck", room: "shelf_ddflag", roomName: "Checkered Flag", pill: "dd-duck-run" },
   vol: { name: "Volcano Eruption", short: "Heat up your volcano with XP, set 3 fire gems with your rings, then ERUPT!", win: 40, fin: 40, beat: "made their volcano erupt", room: "shelf_volamp", roomName: "Lava Lamp", build: true, pillImg: "assets/volcano/gem.webp" },
+  dragon: { name: "Dragon Egg", short: "Pick your dragon egg, keep it warm with XP and crack it with your rings: 120 XP + all 3 rings = it HATCHES!", win: 40, fin: 40, beat: "hatched a dragon", room: "shelf_dragon", roomName: "Dragon Plush", build: true, pillImg: "assets/dragon/egg-red.webp" },
+  potion: { name: "Potion Lab", short: "Pick your potion color, heat the cauldron with XP and add 3 magic ingredients with your rings: 120 XP + all 3 rings!", win: 40, fin: 40, beat: "brewed a potion", room: "shelf_potion", roomName: "Potion Bottle", build: true, pillImg: "assets/potion/cauldron-purple.webp" },
   pizza: { name: "Pizza Party", short: "Heat the oven with XP and build your pizza with your rings (sauce, cheese, YOUR topping): 120 XP + all 3 rings!", win: 40, fin: 40, beat: "baked a pizza", room: "shelf_pizza", roomName: "Pizza Box", build: true, pillImg: "assets/pizza/pep.webp" },
   bot: { name: "Build-a-Bot", short: "Pick your robot’s color, charge its battery with XP and build it with your rings: 120 XP + all 3 rings = POWER ON!", win: 40, fin: 40, beat: "powered on their robot", room: "shelf_bot", roomName: "Mini Robot", build: true, pillImg: "assets/bot/head-teal.webp" },
   rocket: { name: "Rocket Launch", short: "Pick your rocket’s color, fill the fuel with XP and build it with your rings: 120 XP + all 3 rings = BLAST OFF!", win: 40, fin: 40, beat: "blasted off", room: "shelf_rocket", roomName: "Toy Rocket", build: true, pillImg: "assets/rocket/nose-red.webp" },
@@ -49,7 +51,7 @@ const GOAL = 120, PEEL = 12;
 /* 🏎️ Dec 2 (Ms. Ariana): beat the duck and your companion wears the red Racing Headband all of the NEXT school day
    (only from winning Duck Dash). Saved with the win: dcWear = { d: next school day, k: "duck" }.
    👑 Win the Nebble Race: dcWear = { d, k: "neb", nb: that Nebble } and pets.js puts the Star Racer Crown on it. */
-export const WEAR = { duck: { img: CA + "dd-headband.webp", name: "Racing Headband" }, baby: { img: CA + "bb-goggles.webp", name: "Swim Goggles" }, ice: { img: "assets/icecream/hat.webp", name: "Sprinkle Scoop Hat" }, vol: { img: "assets/volcano/hat.webp", name: "Volcano Explorer Hat" }, snow: { img: "assets/snowbuild/hat.webp", name: "Snowflake Beanie" }, garden: { img: "assets/garden/hat.webp", name: "Flower Crown" }, balloon: { img: "assets/balloon/hat.webp", name: "Aviator Cap" }, mountain: { img: "assets/mountain/hat.webp", name: "Explorer Beanie" }, bean: { img: "assets/beanstalk/hat.webp", name: "Leafy Sprout Cap" }, rocket: { img: "assets/rocket/hat.webp", name: "Rocket Cone Hat" }, pizza: { img: "assets/pizza/hat.webp", name: "Chef Hat" }, bot: { img: "assets/bot/hat.webp", name: "Robot Antenna Headband" } };
+export const WEAR = { duck: { img: CA + "dd-headband.webp", name: "Racing Headband" }, baby: { img: CA + "bb-goggles.webp", name: "Swim Goggles" }, ice: { img: "assets/icecream/hat.webp", name: "Sprinkle Scoop Hat" }, vol: { img: "assets/volcano/hat.webp", name: "Volcano Explorer Hat" }, snow: { img: "assets/snowbuild/hat.webp", name: "Snowflake Beanie" }, garden: { img: "assets/garden/hat.webp", name: "Flower Crown" }, balloon: { img: "assets/balloon/hat.webp", name: "Aviator Cap" }, mountain: { img: "assets/mountain/hat.webp", name: "Explorer Beanie" }, bean: { img: "assets/beanstalk/hat.webp", name: "Leafy Sprout Cap" }, rocket: { img: "assets/rocket/hat.webp", name: "Rocket Cone Hat" }, pizza: { img: "assets/pizza/hat.webp", name: "Chef Hat" }, bot: { img: "assets/bot/hat.webp", name: "Robot Antenna Headband" }, dragon: { img: "assets/dragon/hat.webp", name: "Dragon Horns Headband" }, potion: { img: "assets/potion/hat.webp", name: "Wizard Hat" } };
 const nextSchool = (cls, d) => { const off = (cls && cls.offDays) || {}, t = new Date(d + "T12:00:00"); for (let i = 0; i < 14; i++) { t.setDate(t.getDate() + 1); const iso = isoD(t), w = t.getDay(); if (w && w < 6 && !off[iso]) return iso; } return d; };
 export const dcWearing = st => { if (!DC_ON()) return null; const w = st && st.dcWear; return w && w.d === azToday() && WEAR[w.k] ? WEAR[w.k] : null; };
 HEAD_FNS.unshift(st => { const w = dcWearing(st); return w ? w.img : ""; });
@@ -108,11 +110,11 @@ export function dcSync(o) {   // o = { st, cls, patch, preview }
   finaleSync(mine && !mine.cel && !o.preview ? mine : null);
   if (lastRings >= 0 && R.rings > lastRings) { if (k === "balloon") { hbDrop = R.rings - 1; setTimeout(() => { hbDrop = -1; sig = ""; dcSync(C); }, 1600); } slipUntil = Date.now() + 2500; setTimeout(() => { sig = ""; dcSync(C); }, 2600); } lastRings = R.rings;
   const nb = k === "neb" ? nebOf(st) : "";
-  const ip = k === "ice" ? JSON.stringify(icePicks(st.id, R.d)) : k === "vol" ? JSON.stringify(volPick(st.id, R.d)) : k === "snow" ? JSON.stringify(snPicks(st.id, R.d)) : k === "garden" ? JSON.stringify(ggPicks(st.id, R.d)) : k === "balloon" ? JSON.stringify(hbPick(st.id, R.d)) : k === "bean" ? JSON.stringify(bsPick(st.id, R.d)) : k === "rocket" ? JSON.stringify(rkPick(st.id, R.d)) : k === "pizza" ? JSON.stringify(pzPick(st.id, R.d)) : k === "bot" ? JSON.stringify(btPick(st.id, R.d)) : "";
+  const ip = k === "ice" ? JSON.stringify(icePicks(st.id, R.d)) : k === "vol" ? JSON.stringify(volPick(st.id, R.d)) : k === "snow" ? JSON.stringify(snPicks(st.id, R.d)) : k === "garden" ? JSON.stringify(ggPicks(st.id, R.d)) : k === "balloon" ? JSON.stringify(hbPick(st.id, R.d)) : k === "bean" ? JSON.stringify(bsPick(st.id, R.d)) : k === "rocket" ? JSON.stringify(rkPick(st.id, R.d)) : k === "pizza" ? JSON.stringify(pzPick(st.id, R.d)) : k === "bot" ? JSON.stringify(btPick(st.id, R.d)) : k === "dragon" ? JSON.stringify(dgPick(st.id, R.d)) : k === "potion" ? JSON.stringify(ptPick(st.id, R.d)) : "";
   const key = [slipUntil > Date.now(), k, nb, ip, R.d, R.xpAll, Math.round(R.me * 200), Math.round(R.duck * 200), R.rings, mine ? mine.won + ":" + mine.cel : "", open, cheer].join("|");
   if (key === sig) return; sig = key;
   root.className = "dcwrap dcw-" + k + (open ? " open" : "") + (pend ? " pickme" : "");
-  root.innerHTML = (k === "neb" ? nebCard(st, R, mine, nb) : k === "baby" ? babyCard(st, R, mine) : k === "ice" ? iceCard(st, R, mine) : k === "vol" ? volCard(st, R, mine) : k === "snow" ? snowCard(st, R, mine) : k === "garden" ? ggCard(st, R, mine) : k === "balloon" ? hbCard(st, R, mine) : k === "mountain" ? mcCard(st, R, mine) : k === "bean" ? bsCard(st, R, mine) : k === "rocket" ? rkCard(st, R, mine) : k === "pizza" ? pzCard(st, R, mine) : k === "bot" ? btCard(st, R, mine) : duckCard(st, R, mine)) + '<button class="dcpill" data-dc="toggle">' + (k === "neb" && nb ? '<img class="dcpillimg" src="' + nebImg(nb) + '" alt="">' : CHALLENGES[k].pillImg ? '<img class="dcpillimg" src="' + CHALLENGES[k].pillImg + '" alt="">' : art(CHALLENGES[k].pill, "assets/bracket/host.webp", "dcpillimg")) + "<b>" + esc(CHALLENGES[k].name)  + "</b><small>" + (pend ? "\u{1F449} Pick!" : mine ? (mine.won ? "You won!" : "Finished!") : Math.round(R.me * 100) + "%") + "</small></button>";
+  root.innerHTML = (k === "neb" ? nebCard(st, R, mine, nb) : k === "baby" ? babyCard(st, R, mine) : k === "ice" ? iceCard(st, R, mine) : k === "vol" ? volCard(st, R, mine) : k === "snow" ? snowCard(st, R, mine) : k === "garden" ? ggCard(st, R, mine) : k === "balloon" ? hbCard(st, R, mine) : k === "mountain" ? mcCard(st, R, mine) : k === "bean" ? bsCard(st, R, mine) : k === "rocket" ? rkCard(st, R, mine) : k === "pizza" ? pzCard(st, R, mine) : k === "bot" ? btCard(st, R, mine) : k === "dragon" ? dgCard(st, R, mine) : k === "potion" ? ptCard(st, R, mine) : duckCard(st, R, mine)) + '<button class="dcpill" data-dc="toggle">' + (k === "neb" && nb ? '<img class="dcpillimg" src="' + nebImg(nb) + '" alt="">' : CHALLENGES[k].pillImg ? '<img class="dcpillimg" src="' + CHALLENGES[k].pillImg + '" alt="">' : art(CHALLENGES[k].pill, "assets/bracket/host.webp", "dcpillimg")) + "<b>" + esc(CHALLENGES[k].name)  + "</b><small>" + (pend ? "\u{1F449} Pick!" : mine ? (mine.won ? "You won!" : "Finished!") : Math.round(R.me * 100) + "%") + "</small></button>";
 }
 const tubeHTML = R => '<span class="tube s-ss dctube"><span class="tfill" style="width:' + Math.max(3, R.xp / GOAL * 100).toFixed(1) + '%"><i class="tshine"></i></span><span class="tlabel">' + Math.round(R.xp) + "/" + GOAL + " XP · " + R.rings + "/" + R.nR + " rings</span></span>";
 const roomLine = (st, k) => st.roomOwned && st.roomOwned.includes(CHALLENGES[k].room) ? " The <b>" + CHALLENGES[k].roomName + "</b> is in My Room (shelf spot)." : "";
@@ -199,6 +201,8 @@ function pickNeed(k, st, R) {
   if (k === "rocket") return rkPick(st.id, R.d).c ? "" : "c";
   if (k === "pizza") return R.rings >= 3 && !pzPick(st.id, R.d).t ? "t" : "";
   if (k === "bot") return btPick(st.id, R.d).c ? "" : "c";
+  if (k === "dragon") return dgPick(st.id, R.d).c ? "" : "c";
+  if (k === "potion") return ptPick(st.id, R.d).c ? "" : "c";
   if (k === "garden") { const n = ggPending(ggPicks(st.id, R.d), R.rings); return n ? "c" + n : ""; }
   return "";
 }
@@ -626,6 +630,103 @@ function btHero(st, mine) {
   const ri = esc(racerImg(st) || "assets/bracket/host.webp"), p = mine.bt || {};
   return '<div class="cam fxhero shake">' + btBg("") + rays("aqua") + '<div class="bttall bthero">' + botView(p, 3, { fitH: innerHeight * 0.62, fitW: innerWidth * 0.3, on: 1, cls: "dance" }) + '</div><div class="act a-bthero"><img src="' + ri + '" alt=""></div><div class="fxstamp">ROBOT<br>BUDDY!</div></div>';
 }
+/* 🥚 Dragon Egg (Dec 4, Ms. Ariana): pick an egg color; XP keeps it warm in its nest (it glows brighter and wiggles more); each ring
+   makes a crack; at 120 XP + 3 rings it HATCHES into a baby dragon in their color. dc.dg = {c} */
+const DGA = "assets/dragon/";
+const DGC = { red: "Ruby Red", green: "Forest Green", blue: "Sky Blue", purple: "Royal Purple", gold: "Golden", pink: "Pink" };
+const DGH = { red: "#FF6A3A", green: "#7CFF6A", blue: "#6AC8FF", purple: "#C08AFF", gold: "#FFD34D", pink: "#FF8AD0" };
+const pickKey = (k, sid, d) => "ck-" + k + ":" + sid + ":" + d;
+const pickGet = (k, sid, d) => { try { return JSON.parse(localStorage.getItem(pickKey(k, sid, d)) || "{}") || {}; } catch (e) { return {}; } };
+const pickSet = (k, sid, d, p) => { try { localStorage.setItem(pickKey(k, sid, d), JSON.stringify(p)); } catch (e) {} };
+const dgPick = (sid, d) => pickGet("dragon", sid, d), ptPick = (sid, d) => pickGet("potion", sid, d);
+// the nest + egg (or the hatched baby). f = warmth 0–1, n = cracks, o = { hatched, cls, pop }
+function dragonView(p, f, n, o) {
+  o = o || {}; const c = p.c || "red", w = Math.max(0, Math.min(1, f));
+  /* 🥚 Dec 4 (Ms. Ariana): the cracks SPREAD as XP comes in. A first hairline crack starts at 10 XP; every ring adds another crack;
+     each crack opens out from its middle as the XP grows (about a quarter long at the start, all the way across at 120 XP). */
+  // 🥚 Dec 4 (Ms. Ariana): "spread out more": cracks all over the egg. XP opens one at 10, 45 and 85 XP; each ring adds one more.
+  // Every crack keeps growing longer with the XP (full length at 120). They're masked to the egg's shape so they never stick out.
+  const xpN = (w * 120 >= 10 ? 1 : 0) + (w * 120 >= 45 ? 1 : 0) + (w * 120 >= 85 ? 1 : 0);
+  const C6 = [[50, 50, 8, 1.15], [45, 26, -24, 1.0], [56, 74, 18, 1.0], [30, 40, 62, 0.8], [70, 58, -58, 0.8], [50, 14, 4, 0.75]];
+  const grow = i => o.hatched ? 1 : Math.max(0.25, Math.min(1, w * 1.15 - i * 0.05)), open = v => (50 - 50 * v).toFixed(1) + "%";
+  const cracks = '<div class="dgcracks" style="-webkit-mask-image:url(' + DGA + "egg-" + c + '.webp);mask-image:url(' + DGA + "egg-" + c + '.webp)">' + C6.slice(0, Math.min(6, xpN + n)).map(([x, y, r, s2], i) => '<img class="dgcrack' + (o.pop === n - 1 && i === xpN + n - 1 ? " pop" : "") + '" src="' + DGA + 'crack2.webp" alt="" style="left:' + x + "%;top:" + y + "%;width:" + (s2 * 100) + "%;transform:translate(-50%,-50%) rotate(" + r + "deg);clip-path:inset(0 " + open(grow(i)) + " 0 " + open(grow(i)) + ')">').join("") + "</div>";
+  return '<div class="dgview' + (o.cls ? " " + o.cls : "") + (o.hatched ? " hatched" : "") + '" style="--glow:' + DGH[c] + ";--w:" + w.toFixed(2) + '"><i class="dgglow"></i><img class="dgnest" src="' + DGA + 'nest.webp" alt="">' +
+    (o.hatched ? '<img class="dgshell" src="' + DGA + "shell-" + c + '.webp" alt=""><img class="dgbaby" src="' + DGA + "baby-" + c + '.webp" alt="">'
+      : '<div class="dgegg' + (w >= 0.34 ? " w1" : "") + (w >= 0.67 ? " w2" : "") + (w >= 1 ? " w3" : "") + '"><img src="' + DGA + "egg-" + c + '.webp" alt="">' + cracks + "</div>") + "</div>";
+}
+function dgCard(st, R, mine) {
+  const ri = racerImg(st), p = mine && mine.dg ? mine.dg : dgPick(st.id, R.d), f = mine ? 1 : R.xp / GOAL, n = mine ? 3 : R.rings, left = Math.max(0, GOAL - R.xp);
+  const msg = !mine && !p.c ? "\u{1F449} Pick your dragon egg above!" : mine ? "\u{1F409} <b>It hatched!</b> Say hi to your baby dragon! +" + cur(R.d, mine.n || CHALLENGES.dragon.win) + ". Tomorrow your companion wears the <b>Dragon Horns Headband</b>!" + roomLine(st, "dragon")
+    : R.xp >= GOAL ? "Your egg is toasty warm! Close " + (R.nR - R.rings) + " more ring" + (R.nR - R.rings === 1 ? "" : "s") + " to crack it open!"
+    : "\u{1F525} " + Math.round(f * 100) + "% warm · " + left + " XP to go" + (n < 3 ? " · " + (3 - n) + " more ring" + (3 - n === 1 ? "" : "s") + " for a new crack" : "") + " · the cracks spread with every XP" + ".";
+  const picker = !mine && !p.c ? '<div class="icpicker dgpicker"><b>\u{1F95A} Pick your dragon egg!</b><div class="icgrid g3">' + Object.entries(DGC).map(([k, nm]) => '<button class="icpick" data-dc="dg:' + k + '"><img src="' + DGA + "egg-" + k + '.webp" alt=""><small>' + nm + "</small></button>").join("") + "</div></div>" : "";
+  return '<div class="dccard dc-dragon' + (mine ? " fin" : "") + '"><span class="dctag">TODAY’S CHALLENGE</span><span class="dctitle nrtitle dgtitle"><img class="nrtitleimg" src="' + DGA + 'title.webp" alt="" onerror="this.remove()"><b>Dragon Egg!</b></span>' +
+    '<div class="dctrack dgtrack"><button class="dgbtn" data-dc="wobble" aria-label="Pat your egg">' + dragonView(p.c ? p : { c: "red" }, p.c ? f : 0, n, { hatched: !!mine, pop: slipUntil > Date.now() ? n - 1 : -1 }) + "</button>" +
+    '<button class="dcrun me dgme' + (cheer === 1 ? " hop" : "") + '" data-dc="cheer:me">' + (ri ? '<img src="' + esc(ri) + '" alt="">' : "<span>\u{1F43E}</span>") + "<small>YOU</small></button>" +
+    '<span class="icrings">' + [0, 1, 2].map(i => '<i class="' + (R.rings > i ? "on" : "") + '"></i>').join("") + "</span></div>" + picker + tubeHTML(R) + '<p class="dcmsg">' + msg + "</p></div>";
+}
+const dgBg = cl => '<div class="fxdg ' + (cl || "") + '"></div>';
+function dgScene(st, mine) {
+  const ri = esc(racerImg(st) || "assets/bracket/host.webp"), p = mine.dg || {};
+  return '<div class="dcfx dcfx-dragon s-ready">' + dgBg() + '<div class="dgtall">' + dragonView(p, 1, 3, { cls: "shake" }) + '</div><div class="act a-dgme"><img src="' + ri + '" alt=""></div>' +
+    '<div class="fxpanel"><span class="fxsign"><img src="' + DGA + 'title.webp" alt=""><b>Dragon Egg!</b></span><h1>Something is moving inside…</h1><p>Warm and cracked all over. It’s about to hatch!</p><button class="fxgo" data-dcf="go"><span>\u{1F95A} HATCH IT!</span></button></div></div>';
+}
+function dgShots(st, mine) {
+  const ri = esc(racerImg(st) || "assets/bracket/host.webp"), p = mine.dg || {};
+  return [
+    ['<div class="cam push">' + dgBg("") + '<div class="dgtall close">' + dragonView(p, 1, 3, { cls: "shake" }) + '</div><b class="fxsay">CRACK!</b></div>' + l3("CRACK… CRACK…", String(DGC[p.c] || "Ruby Red").toUpperCase() + " EGG"), 2300],
+    ['<div class="cam">' + dgBg("") + '<div class="dgtall">' + dragonView(p, 1, 3, { cls: "burst" }) + '</div><i class="fxflash"></i><b class="fxsay">POP!</b></div>' + l3("HERE IT COMES!", ""), 1800],
+    ['<div class="cam">' + dgBg("") + '<div class="dgtall hatch">' + dragonView(p, 1, 3, { hatched: 1 }) + '</div><div class="act a-dgwave"><img src="' + ri + '" alt=""></div><b class="fxsay">RAWR!</b></div>' + l3("A BABY DRAGON!", "Say hello!"), 2500],
+    [dgHero(st, mine), 2700, true]
+  ];
+}
+function dgHero(st, mine) {
+  const ri = esc(racerImg(st) || "assets/bracket/host.webp"), p = mine.dg || {};
+  return '<div class="cam fxhero shake">' + dgBg("") + rays("lava") + '<div class="dgtall dghero">' + dragonView(p, 1, 3, { hatched: 1 }) + '</div><div class="act a-dghero"><img src="' + ri + '" alt=""></div><div class="fxstamp">IT<br>HATCHED!</div></div>';
+}
+/* 🧪 Potion Lab (Dec 4, Ms. Ariana): pick a potion color; XP heats the cauldron (the fire grows, bubbles rise); ring 1 = a glowing
+   mushroom, ring 2 = a crystal, ring 3 = a star flower, each dropping in with a splash; at 120 XP + 3 rings it swirls up. dc.pt = {c} */
+const PTA = "assets/potion/";
+const PTC = { purple: "Purple", pink: "Pink", green: "Green", blue: "Blue", gold: "Gold", red: "Red" };
+const PTI = ["mushroom", "crystal", "flower"];
+function potionView(p, f, n, o) {
+  o = o || {}; const c = p.c || "purple", w = Math.max(0, Math.min(1, f));
+  const ing = PTI.slice(0, n).map((k, i) => '<img class="ptin i' + i + (o.pop === i ? " drop" : "") + '" src="' + PTA + k + '.webp" alt="">').join("");
+  const bub = Array.from({ length: Math.round(2 + w * 6) }, (_, i) => '<i style="left:' + (22 + (i * 23) % 56) + "%;animation-delay:-" + ((i * 0.37) % 1.6).toFixed(2) + 's"></i>').join("");
+  return '<div class="ptview' + (o.cls ? " " + o.cls : "") + (o.done ? " done" : "") + '" style="--fw:' + (0.45 + w * 0.6).toFixed(2) + '"><img class="ptfire" src="' + PTA + 'fire.webp" alt=""><img class="ptpot" src="' + PTA + "cauldron-" + c + '.webp" alt=""><div class="ptbub">' + bub + "</div><div class=\"ptins\">" + ing + "</div>" +
+    (o.pop >= 0 ? '<img class="ptsplash" src="' + PTA + "splash-" + c + '.webp" alt="">' : "") + (o.done ? '<img class="ptswirl" src="' + PTA + "swirl-" + c + '.webp" alt="">' : "") + "</div>";
+}
+function ptCard(st, R, mine) {
+  const ri = racerImg(st), p = mine && mine.pt ? mine.pt : ptPick(st.id, R.d), f = mine ? 1 : R.xp / GOAL, n = mine ? 3 : R.rings, left = Math.max(0, GOAL - R.xp);
+  const nx = ["glowing mushroom", "crystal", "star flower"][Math.min(2, n)];
+  const msg = !mine && !p.c ? "\u{1F449} Pick your potion color above!" : mine ? "\u{1F9EA} <b>Your potion is ready!</b> Pure magic! +" + cur(R.d, mine.n || CHALLENGES.potion.win) + ". Tomorrow your companion wears the <b>Wizard Hat</b>!" + roomLine(st, "potion")
+    : R.xp >= GOAL ? "The cauldron is bubbling! Close " + (R.nR - R.rings) + " more ring" + (R.nR - R.rings === 1 ? "" : "s") + " to add the " + nx + "!"
+    : "\u{1F525} " + Math.round(f * 100) + "% hot · " + left + " XP to go" + (n < 3 ? " · next ring adds the <b>" + nx + "</b>" : "") + ".";
+  const picker = !mine && !p.c ? '<div class="icpicker ptpicker"><b>\u{1F9EA} Pick your potion color!</b><div class="icgrid g3">' + Object.entries(PTC).map(([k, nm]) => '<button class="icpick" data-dc="pt:' + k + '"><img src="' + PTA + "cauldron-" + k + '.webp" alt=""><small>' + nm + "</small></button>").join("") + "</div></div>" : "";
+  return '<div class="dccard dc-potion' + (mine ? " fin" : "") + '"><span class="dctag">TODAY’S CHALLENGE</span><span class="dctitle nrtitle pttitle"><img class="nrtitleimg" src="' + PTA + 'title.webp" alt="" onerror="this.remove()"><b>Potion Lab!</b></span>' +
+    '<div class="dctrack pttrack"><button class="ptbtn" data-dc="wobble" aria-label="Stir your potion">' + potionView(p.c ? p : { c: "purple" }, p.c ? f : 0, n, { done: !!mine, pop: slipUntil > Date.now() ? n - 1 : -1 }) + "</button>" +
+    '<button class="dcrun me ptme' + (cheer === 1 ? " hop" : "") + '" data-dc="cheer:me">' + (ri ? '<img src="' + esc(ri) + '" alt="">' : "<span>\u{1F43E}</span>") + "<small>YOU</small></button>" +
+    '<span class="icrings">' + [0, 1, 2].map(i => '<i class="' + (R.rings > i ? "on" : "") + '"></i>').join("") + "</span></div>" + picker + tubeHTML(R) + '<p class="dcmsg">' + msg + "</p></div>";
+}
+const ptBg = cl => '<div class="fxpt ' + (cl || "") + '"></div>';
+function ptScene(st, mine) {
+  const ri = esc(racerImg(st) || "assets/bracket/host.webp"), p = mine.pt || {};
+  return '<div class="dcfx dcfx-potion s-ready">' + ptBg() + '<div class="pttall">' + potionView(p, 1, 3, {}) + '</div><div class="act a-ptme"><img src="' + ri + '" alt=""></div>' +
+    '<div class="fxpanel"><span class="fxsign"><img src="' + PTA + 'title.webp" alt=""><b>Potion Lab!</b></span><h1>All 3 ingredients are in!</h1><p>The cauldron is bubbling. Give it one big stir!</p><button class="fxgo" data-dcf="go"><span>\u{1FA84} STIR THE POTION!</span></button></div></div>';
+}
+function ptShots(st, mine) {
+  const ri = esc(racerImg(st) || "assets/bracket/host.webp"), p = mine.pt || {};
+  return [
+    ['<div class="cam push">' + ptBg("") + '<div class="pttall drops">' + potionView(p, 1, 3, { cls: "dropall" }) + '</div><b class="fxsay">PLOP!</b></div>' + l3("MUSHROOM… CRYSTAL… STAR FLOWER!", ""), 2600],
+    ['<div class="cam shake">' + ptBg("") + '<div class="pttall">' + potionView(p, 1, 3, { pop: 2, cls: "boil" }) + '</div><b class="fxsay">BLUB BLUB!</b></div>' + l3("IT’S BUBBLING…", ""), 1900],
+    ['<div class="cam">' + ptBg("") + '<div class="pttall">' + potionView(p, 1, 3, { done: 1 }) + '</div><i class="fxflash"></i><div class="act a-ptwow"><img src="' + ri + '" alt=""></div><b class="fxsay">WHOOSH!</b></div>' + l3("MAGIC!", String(PTC[p.c] || "Purple").toUpperCase() + " POTION"), 2400],
+    [ptHero(st, mine), 2700, true]
+  ];
+}
+function ptHero(st, mine) {
+  const ri = esc(racerImg(st) || "assets/bracket/host.webp"), p = mine.pt || {};
+  return '<div class="cam fxhero shake">' + ptBg("") + rays("purple") + '<div class="pttall pthero">' + potionView(p, 1, 0, { done: 1 }) + '</div><div class="act a-pthero"><img src="' + ri + '" alt=""></div><div class="fxstamp">PURE<br>MAGIC!</div></div>';
+}
 function babyCard(st, R, mine) {
   const ri = racerImg(st), b = babyOf(st), nm = esc(b.name), caught = slipUntil > Date.now(), happy = cheer === 2;
   const bubs = Array.from({ length: R.peels }, (_, i) => '<span class="bbmark" style="' + bAt([0.22, 0.5, 0.78][i] || 0.9, 9) + '">' + art("bb-bubble", "assets/battle/st-stun.webp", "bbmarkimg") + "</span>").join("");
@@ -663,6 +764,8 @@ async function claim(R, k) {
   const sc = k === "ice" ? iceScoops(R) : 0, extra = Math.max(0, sc - ICE_NEED), n = (won ? c.win : c.fin) + extra * 5;
   const dc = { d: R.d, k, fin: new Date().toISOString(), won, n, cur: fri ? "pearls" : "dust" }, data = { dc };
   if (k === "vol") dc.vo = { c: volPick(st.id, R.d).c || "orange" };
+  if (k === "dragon") dc.dg = { c: dgPick(st.id, R.d).c || "red" };
+  if (k === "potion") dc.pt = { c: ptPick(st.id, R.d).c || "purple" };
   if (k === "pizza") dc.pz = { t: pzPick(st.id, R.d).t || "pep" };
   if (k === "bot") dc.bt = { c: btPick(st.id, R.d).c || "teal" };
   if (k === "rocket") dc.rk = { c: rkPick(st.id, R.d).c || "red" };
@@ -672,7 +775,7 @@ async function claim(R, k) {
   if (k === "snow") { const pk = snFill(snPicks(st.id, R.d), R.rings); snSave(st.id, R.d, pk); dc.sn = { h: pk.h, s: pk.s, f: 1 }; }
   if (k === "ice") { const pk = iceFill(icePicks(st.id, R.d), sc, R.rings); iceSave(st.id, R.d, pk); dc.ice = { f: pk.f, s: pk.s, t: pk.t, c: !!pk.c, p: pk.p }; dc.sc = sc; }
   if (nb) dc.nb = nb;
-  if (won && (k === "duck" || k === "baby" || k === "ice" || k === "vol" || k === "snow" || k === "garden" || k === "balloon" || k === "mountain" || k === "bean" || k === "rocket" || k === "pizza" || k === "bot")) data.dcWear = { d: nextSchool(C.cls, R.d), k };   // 🏎️ the Racing Headband / 🥽 Swim Goggles tomorrow   // 🏎️ the Racing Headband tomorrow
+  if (won && (k === "duck" || k === "baby" || k === "ice" || k === "vol" || k === "snow" || k === "garden" || k === "balloon" || k === "mountain" || k === "bean" || k === "rocket" || k === "pizza" || k === "bot" || k === "dragon" || k === "potion")) data.dcWear = { d: nextSchool(C.cls, R.d), k };   // 🏎️ the Racing Headband / 🥽 Swim Goggles tomorrow   // 🏎️ the Racing Headband tomorrow
   if (won && k === "neb" && nb) data.dcWear = { d: nextSchool(C.cls, R.d), k: "neb", nb };   // 👑 the Star Racer Crown tomorrow
   if (won && !(st.roomOwned || []).includes(c.room)) { data.roomOwned = (st.roomOwned || []).concat([c.room]); dc.first = 1; }   // 🏁 first win: a shelf decoration for My Room
   if (fri) { const kd = JSON.parse(JSON.stringify(st.kd || {})); kd.p = (Number(kd.p) || 0) + n; data.kd = kd; }
@@ -691,6 +794,8 @@ function onClick(ev) {
     else if (t === "c") p.c = v === "1"; else p[t] = v;
     iceSave(st.id, d, p); sig = ""; return dcSync(C);
   }
+  if (a.startsWith("dg:")) { pickSet("dragon", C.st.id, azToday(), { c: a.slice(3) }); sig = ""; return dcSync(C); }
+  if (a.startsWith("pt:")) { pickSet("potion", C.st.id, azToday(), { c: a.slice(3) }); sig = ""; return dcSync(C); }
   if (a.startsWith("pz:")) { const st = C.st, d = azToday(); pzSave(st.id, d, { t: a.slice(3) }); sig = ""; return dcSync(C); }
   if (a.startsWith("bt:")) { const st = C.st, d = azToday(); btSave(st.id, d, { c: a.slice(3) }); sig = ""; return dcSync(C); }
   if (a === "btzap") { if (btZap > Date.now()) return; btZap = Date.now() + 700; sig = ""; dcSync(C); setTimeout(() => { sig = ""; dcSync(C); }, 750); return; }
@@ -743,14 +848,14 @@ function fxDraw(stage) {
   fxClear(); fxStage = stage;
   if (!fx) { fx = document.createElement("div"); fx.id = "dcfxroot"; document.body.appendChild(fx); fx.addEventListener("click", fxClick); fx.addEventListener("chest-open", () => fxBurst((C && C.st && C.st.dc && C.st.dc.k) || "duck")); }
   const st = C.st, mine = st.dc || {}, k = mine.k || "duck";
-  if (stage === "ready") fx.innerHTML = k === "neb" ? nebScene(st, mine, stage) : k === "baby" ? babyScene(st, mine) : k === "ice" ? iceScene(st, mine) : k === "vol" ? volScene(st, mine) : k === "snow" ? snowScene(st, mine) : k === "garden" ? ggScene(st, mine) : k === "balloon" ? hbScene(st, mine) : k === "mountain" ? mcScene(st, mine) : k === "bean" ? bsScene(st, mine) : k === "rocket" ? rkScene(st, mine) : k === "pizza" ? pzScene(st, mine) : k === "bot" ? btScene(st, mine) : duckScene(st, mine, stage);
+  if (stage === "ready") fx.innerHTML = k === "neb" ? nebScene(st, mine, stage) : k === "baby" ? babyScene(st, mine) : k === "ice" ? iceScene(st, mine) : k === "vol" ? volScene(st, mine) : k === "snow" ? snowScene(st, mine) : k === "garden" ? ggScene(st, mine) : k === "balloon" ? hbScene(st, mine) : k === "mountain" ? mcScene(st, mine) : k === "bean" ? bsScene(st, mine) : k === "rocket" ? rkScene(st, mine) : k === "pizza" ? pzScene(st, mine) : k === "dragon" ? dgScene(st, mine) : k === "potion" ? ptScene(st, mine) : k === "bot" ? btScene(st, mine) : duckScene(st, mine, stage);
   // 🎬 Dec 3 (Ms. Ariana): "more like a video": a reel of camera shots with movie bars, quick cuts, slow motion and shakes
-  if (stage === "play") { const shots = k === "neb" ? nebShots(st, mine) : k === "baby" ? babyShots(st, mine) : k === "ice" ? iceShots(st, mine) : k === "vol" ? volShots(st, mine) : k === "snow" ? snowShots(st, mine) : k === "garden" ? ggShots(st, mine) : k === "balloon" ? hbShots(st, mine) : k === "mountain" ? mcShots(st, mine) : k === "bean" ? bsShots(st, mine) : k === "rocket" ? rkShots(st, mine) : k === "pizza" ? pzShots(st, mine) : k === "bot" ? btShots(st, mine) : duckShots(st, mine);
+  if (stage === "play") { const shots = k === "neb" ? nebShots(st, mine) : k === "baby" ? babyShots(st, mine) : k === "ice" ? iceShots(st, mine) : k === "vol" ? volShots(st, mine) : k === "snow" ? snowShots(st, mine) : k === "garden" ? ggShots(st, mine) : k === "balloon" ? hbShots(st, mine) : k === "mountain" ? mcShots(st, mine) : k === "bean" ? bsShots(st, mine) : k === "rocket" ? rkShots(st, mine) : k === "pizza" ? pzShots(st, mine) : k === "dragon" ? dgShots(st, mine) : k === "potion" ? ptShots(st, mine) : k === "bot" ? btShots(st, mine) : duckShots(st, mine);
     fx.innerHTML = '<div class="dcfx dcfx-' + k + ' s-play"><div class="fxreel"></div><i class="fxbars"></i><i class="fxvig"></i><button class="fxskip" data-dcf="skip">Skip ⏭</button></div>';
     let t = 0; shots.forEach(([html, ms, burst], i) => { fxT.push(setTimeout(() => { const r = fx.querySelector(".fxreel"); if (!r) return;
       r.innerHTML = '<div class="shot sh' + i + '">' + html + "</div>" + (i ? '<i class="fxcut"></i>' : ""); if (burst) fxBurst(k); }, t)); t += ms; });
     fxT.push(setTimeout(() => fxDraw("prize"), t)); }
-  if (stage === "prize") { fx.innerHTML = '<div class="dcfx dcfx-' + k + ' s-prize"><div class="fxreel"><div class="shot still">' + (k === "neb" ? nebHero(st, mine) : k === "baby" ? babyHero(st, mine) : k === "ice" ? iceHero(st, mine) : k === "vol" ? volHero(st, mine) : k === "snow" ? snowHero(st, mine) : k === "garden" ? ggHero(st, mine) : k === "balloon" ? hbHero(st, mine) : k === "mountain" ? mcHero(st, mine) : k === "bean" ? bsHero(st, mine) : k === "rocket" ? rkHero(st, mine) : k === "pizza" ? pzHero(st, mine) : k === "bot" ? btHero(st, mine) : duckHero(st, mine)) + "</div></div><i class=\"fxvig\"></i>" + prizeHTML(st, mine, k) + "</div>"; }
+  if (stage === "prize") { fx.innerHTML = '<div class="dcfx dcfx-' + k + ' s-prize"><div class="fxreel"><div class="shot still">' + (k === "neb" ? nebHero(st, mine) : k === "baby" ? babyHero(st, mine) : k === "ice" ? iceHero(st, mine) : k === "vol" ? volHero(st, mine) : k === "snow" ? snowHero(st, mine) : k === "garden" ? ggHero(st, mine) : k === "balloon" ? hbHero(st, mine) : k === "mountain" ? mcHero(st, mine) : k === "bean" ? bsHero(st, mine) : k === "rocket" ? rkHero(st, mine) : k === "pizza" ? pzHero(st, mine) : k === "dragon" ? dgHero(st, mine) : k === "potion" ? ptHero(st, mine) : k === "bot" ? btHero(st, mine) : duckHero(st, mine)) + "</div></div><i class=\"fxvig\"></i>" + prizeHTML(st, mine, k) + "</div>"; }
 }
 /* ---------- 🎬 the shots ---------- */
 const speed = n => '<div class="fxspeed">' + Array.from({ length: n }, (_, i) => '<i style="top:' + ((i * 37) % 96 + 2) + "%;animation-delay:-" + ((i * 0.13) % 0.6).toFixed(2) + "s;width:" + (12 + (i * 7) % 22) + 'vw"></i>').join("") + "</div>";
@@ -831,7 +936,7 @@ function nebHero(st, mine) {
     '<div class="fxstamp">' + (won ? "YOU BEAT<br>" + nm + "!" : "TOUCHDOWN!") + "</div></div>";
 }
 function fxBurst(k) {
-  const L = document.createElement("div"); L.className = "dcboom" + (k === "neb" ? " stars" : k === "baby" ? " bubbles" : k === "ice" ? " sprinkly" : k === "vol" ? " embers" : k === "snow" ? " snowy" : k === "garden" ? " petals" : k === "balloon" ? " stars" : k === "mountain" ? " snowy" : k === "bean" ? " petals" : k === "rocket" ? " stars" : k === "pizza" ? " sprinkly" : k === "bot" ? " stars" : "");
+  const L = document.createElement("div"); L.className = "dcboom" + (k === "neb" ? " stars" : k === "baby" ? " bubbles" : k === "ice" ? " sprinkly" : k === "vol" ? " embers" : k === "snow" ? " snowy" : k === "garden" ? " petals" : k === "balloon" ? " stars" : k === "mountain" ? " snowy" : k === "bean" ? " petals" : k === "rocket" ? " stars" : k === "pizza" ? " sprinkly" : k === "dragon" ? " embers" : k === "potion" ? " stars" : k === "bot" ? " stars" : "");
   L.innerHTML = Array.from({ length: 44 }, (_, i) => '<i style="left:' + ((i * 29) % 100) + "%;animation-delay:" + ((i * 53) % 700) + "ms;" + (k === "neb" ? "color:" : "background:") + ["#FFD34D", "#FF7AD9", "#7AE7FF", "#8BF08B", "#C69CFF"][i % 5] + '">' + (k === "neb" ? "★" : "") + "</i>").join("");
   document.body.appendChild(L); setTimeout(() => L.remove(), 3200);
 }
@@ -851,6 +956,8 @@ function prizeHTML(st, mine, k) {
   const chips = [chip(pearls ? "assets/kingdom/pearl.webp" : "assets/planet/stardust.webp", "+" + (mine.n || (mine.won ? c.win : c.fin)), pearls ? "Pearls" : "Stardust")];
   if (mine.won && k === "duck") chips.push(chip(WEAR.duck.img, "Racing Headband", "Your companion wears it tomorrow!", "wear"));
   if (k === "vol") chips.push(chip(WEAR.vol.img, "Volcano Explorer Hat", "Your companion wears it tomorrow!", "wear"));
+  if (k === "dragon") chips.push(chip(WEAR.dragon.img, "Dragon Horns Headband", "Your companion wears it tomorrow!", "wear"));
+  if (k === "potion") chips.push(chip(WEAR.potion.img, "Wizard Hat", "Your companion wears it tomorrow!", "wear"));
   if (k === "pizza") chips.push(chip(WEAR.pizza.img, "Chef Hat", "Your companion wears it tomorrow!", "wear"));
   if (k === "bot") chips.push(chip(WEAR.bot.img, "Robot Antenna Headband", "Your companion wears it tomorrow!", "wear"));
   if (k === "rocket") chips.push(chip(WEAR.rocket.img, "Rocket Cone Hat", "Your companion wears it tomorrow!", "wear"));
@@ -865,8 +972,8 @@ function prizeHTML(st, mine, k) {
   if (mine.won && k === "neb") chips.push(chip(NEB_CROWN, "Star Racer Crown", nm + " wears it tomorrow and follows you all day!", "wear"));
   if (mine.won && mine.first) chips.push(chip("assets/room/" + c.room + ".webp", c.roomName, "New for My Room (shelf spot)!", "room"));
   const bn = esc(babyOf(st).name);
-  const t = k === "pizza" ? "PIZZA PARTY!" : k === "bot" ? "BEEP BOOP!" : k === "rocket" ? "TO THE STARS!" : k === "bean" ? "ABOVE THE CLOUDS!" : k === "mountain" ? "TOP OF THE WORLD!" : k === "balloon" ? "SKY HIGH!" : k === "garden" ? "IN FULL BLOOM!" : k === "snow" ? "SNOW-TASTIC!" : k === "vol" ? "KA-BOOM!" : k === "ice" ? "SUPER SCOOPER!" : k === "neb" ? (mine.won ? "YOU BEAT " + nm.toUpperCase() + "!" : "YOU LANDED!") : k === "baby" ? (mine.won ? "YOU BEAT " + bn.toUpperCase() + "!" : "YOU MADE IT!") : (mine.won ? "YOU BEAT THE DUCK!" : "YOU FINISHED!");
-  const sub = k === "pizza" ? "120 XP and all 3 rings. Your pizza is hot and ready!" : k === "bot" ? "120 XP of charge and all 3 parts built. Your robot is ALIVE!" : k === "rocket" ? "120 XP of fuel and all 3 parts built. BLAST OFF!" : k === "bean" ? "120 XP and all 3 leaves. You reached the castle in the clouds!" : k === "mountain" ? "120 XP and all 3 base camps. You planted your flag on the summit!" : k === "balloon" ? "120 XP and all 3 sandbags dropped. Your balloon took off!" : k === "garden" ? "120 XP and all 3 rings. All 3 flowers bloomed!" : k === "snow" ? "3 snowballs and all 3 rings. Your snowman is done!" : k === "vol" ? "120 XP and all 3 fire gems. Your volcano ERUPTED!" : k === "ice" ? (mine.sc || ICE_NEED) + " scoops and all 3 toppings. What a tower!" : mine.won ? "120 XP and all 3 rings, and you got there first!" : k === "neb" ? nm + " got to the pad first this time. Race again soon!" : k === "baby" ? bn + " got to the clam first this time. Race again soon!" : "The duck got there first this time. Beat him next time!";
+  const t = k === "dragon" ? "IT HATCHED!" : k === "potion" ? "PURE MAGIC!" : k === "pizza" ? "PIZZA PARTY!" : k === "bot" ? "BEEP BOOP!" : k === "rocket" ? "TO THE STARS!" : k === "bean" ? "ABOVE THE CLOUDS!" : k === "mountain" ? "TOP OF THE WORLD!" : k === "balloon" ? "SKY HIGH!" : k === "garden" ? "IN FULL BLOOM!" : k === "snow" ? "SNOW-TASTIC!" : k === "vol" ? "KA-BOOM!" : k === "ice" ? "SUPER SCOOPER!" : k === "neb" ? (mine.won ? "YOU BEAT " + nm.toUpperCase() + "!" : "YOU LANDED!") : k === "baby" ? (mine.won ? "YOU BEAT " + bn.toUpperCase() + "!" : "YOU MADE IT!") : (mine.won ? "YOU BEAT THE DUCK!" : "YOU FINISHED!");
+  const sub = k === "dragon" ? "120 XP of warmth and all 3 cracks. Meet your baby dragon!" : k === "potion" ? "120 XP of heat and all 3 ingredients. Your potion is ready!" : k === "pizza" ? "120 XP and all 3 rings. Your pizza is hot and ready!" : k === "bot" ? "120 XP of charge and all 3 parts built. Your robot is ALIVE!" : k === "rocket" ? "120 XP of fuel and all 3 parts built. BLAST OFF!" : k === "bean" ? "120 XP and all 3 leaves. You reached the castle in the clouds!" : k === "mountain" ? "120 XP and all 3 base camps. You planted your flag on the summit!" : k === "balloon" ? "120 XP and all 3 sandbags dropped. Your balloon took off!" : k === "garden" ? "120 XP and all 3 rings. All 3 flowers bloomed!" : k === "snow" ? "3 snowballs and all 3 rings. Your snowman is done!" : k === "vol" ? "120 XP and all 3 fire gems. Your volcano ERUPTED!" : k === "ice" ? (mine.sc || ICE_NEED) + " scoops and all 3 toppings. What a tower!" : mine.won ? "120 XP and all 3 rings, and you got there first!" : k === "neb" ? nm + " got to the pad first this time. Race again soon!" : k === "baby" ? bn + " got to the clam first this time. Race again soon!" : "The duck got there first this time. Beat him next time!";
   return '<div class="fxpanel fxprize fxchest">' + chestHTML({ theme: k, tag: c.name.toUpperCase(), title: t, sub, items: chips, button: '<button class="fxgo" data-dcf="done"><span>\u{1F381} Collect my prize!</span></button>' }) + "</div>";
 }
 function duckScene(st, mine, stage) {
@@ -905,7 +1012,7 @@ function dcIntro(k) {
   const cap = (t, sub) => '<div class="dcicap"><b>' + t + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
   const lines = '<div class="dcispeed">' + Array.from({ length: 12 }, (_, i) => '<i style="top:' + ((i * 37) % 92 + 4) + "%;animation-delay:-" + (i * 0.11).toFixed(2) + 's"></i>').join("") + "</div>";
   const stars = '<div class="dciwarp">' + Array.from({ length: 30 }, (_, i) => '<i style="--a:' + (i * 137.5 % 360).toFixed(1) + "deg;animation-delay:-" + ((i * 0.07) % 0.9).toFixed(2) + 's"></i>').join("") + "</div>";
-  const T = { duck: ["dd-title", "DUCK DASH"], neb: ["nr-title", "NEBBLE RACE"], baby: ["bb-title", "BABY SWIM"], ice: ["../icecream/title", "ICE CREAM STACK"], vol: ["../volcano/title", "VOLCANO ERUPTION"], snow: ["../snowbuild/title", "SNOWMAN BUILD"], garden: ["../garden/title", "GARDEN GROW"], balloon: ["../balloon/title", "HOT AIR BALLOON"], mountain: ["../mountain/title", "MOUNTAIN CLIMB"], bean: ["../beanstalk/title", "BEANSTALK"], rocket: ["../rocket/title", "ROCKET LAUNCH"], pizza: ["../pizza/title", "PIZZA PARTY"], bot: ["../bot/title", "BUILD-A-BOT"] }[k] || ["dd-title", "CHALLENGE"];
+  const T = { duck: ["dd-title", "DUCK DASH"], neb: ["nr-title", "NEBBLE RACE"], baby: ["bb-title", "BABY SWIM"], ice: ["../icecream/title", "ICE CREAM STACK"], vol: ["../volcano/title", "VOLCANO ERUPTION"], snow: ["../snowbuild/title", "SNOWMAN BUILD"], garden: ["../garden/title", "GARDEN GROW"], balloon: ["../balloon/title", "HOT AIR BALLOON"], mountain: ["../mountain/title", "MOUNTAIN CLIMB"], bean: ["../beanstalk/title", "BEANSTALK"], rocket: ["../rocket/title", "ROCKET LAUNCH"], pizza: ["../pizza/title", "PIZZA PARTY"], dragon: ["../dragon/title", "DRAGON EGG"], potion: ["../potion/title", "POTION LAB"], bot: ["../bot/title", "BUILD-A-BOT"] }[k] || ["dd-title", "CHALLENGE"];
   const S = {
     duck: ['<div class="dcibg" style="background-image:url(' + CA + 'dd-track.webp)"></div>' + lines + im(CA + "dd-duck-run.webp", "dcia run") + cap("A NEW RACER APPEARS…", "Can you beat our duck today?"),
       '<div class="dcibg" style="background-image:url(' + CA + 'dd-track.webp)"></div>' + im(CA + "dd-peel.webp", "dcia peel") + im(CA + "dd-duck-run.webp", "dcia slipr") + im(CA + "dd-duck-slip.webp", "dcia slip") + '<b class="dcisay">WHOA!</b>' + cap("WATCH OUT FOR BANANA PEELS!", "Every ring you close drops one")],
@@ -915,6 +1022,10 @@ function dcIntro(k) {
       '<div class="dcibg" style="background-image:url(' + CA + 'bb-track.webp)"></div>' + im("assets/axolotl/frame-10.webp", "dcia bubbled") + im(CA + "bb-bubble.webp", "dcia bubble") + '<b class="dcisay">BLUB?!</b>' + cap("BUBBLE TROUBLE!", "Every ring you close floats it back")],
     ice: ['<div class="dcibg" style="background-image:url(assets/icecream/bg.webp)"></div><div class="dcistack">' + im("assets/icecream/cone.webp", "c") + im("assets/icecream/s-strawberry.webp", "s s1") + im("assets/icecream/s-mint.webp", "s s2") + im("assets/icecream/s-chocolate.webp", "s s3") + "</div>" + cap("SCOOP… SCOOP… SCOOP!", "Every 20 XP is a scoop, and YOU pick the flavor"),
       '<div class="dcibg" style="background-image:url(assets/icecream/bg.webp)"></div><div class="dcistack big">' + im("assets/icecream/s-chocolate.webp", "s top") + im("assets/icecream/t-caramel.webp", "sauce") + im("assets/icecream/t-cream.webp", "cream") + im("assets/icecream/p-cherry.webp", "cherry") + '</div><b class="dcisay">SPLAT!</b>' + cap("PICK YOUR TOPPINGS!", "Every ring you close adds one")],
+    dragon: ['<div class="dcibg" style="background-image:url(assets/dragon/bg.webp)"></div><div class="dcidg">' + dragonView({ c: "red" }, 0.8, 2, { cls: "shake" }) + "</div>" + cap("A MYSTERY EGG…", "Your XP keeps it warm"),
+      '<div class="dcibg" style="background-image:url(assets/dragon/bg.webp)"></div><div class="dcidg">' + dragonView({ c: "green" }, 1, 3, { hatched: 1, cls: "pophatch" }) + '</div><b class="dcisay">RAWR!</b>' + cap("CRACK IT OPEN!", "Every ring makes a crack. Then… IT HATCHES!")],
+    potion: ['<div class="dcibg" style="background-image:url(assets/potion/bg.webp)"></div><div class="dcipt">' + potionView({ c: "purple" }, 0.6, 3, { cls: "dropall" }) + "</div>" + cap("ADD THE INGREDIENTS!", "Every ring drops one in"),
+      '<div class="dcibg" style="background-image:url(assets/potion/bg.webp)"></div><div class="dcipt">' + potionView({ c: "pink" }, 1, 3, { done: 1 }) + '</div><b class="dcisay">WHOOSH!</b>' + cap("HEAT THE CAULDRON!", "Your XP is the fire. Then… MAGIC!")],
     pizza: ['<div class="dcibg" style="background-image:url(assets/pizza/bg.webp)"></div><div class="dcipz">' + pizzaView({ t: "pep" }, 3, { cls: "build" }) + "</div>" + cap("SAUCE… CHEESE… TOPPINGS!", "Every ring adds a layer"),
       '<div class="dcibg" style="background-image:url(assets/pizza/bg.webp)"></div><div class="dcipz out">' + pizzaView({ t: "pep" }, 3, { baked: 1, sliced: 1, cls: "slicing" }) + '</div><b class="dcisay">YUM!</b>' + cap("HEAT UP THE OVEN!", "Your XP heats the oven. Then… BAKE!")],
     bot: ['<div class="dcibg" style="background-image:url(assets/bot/bg.webp)"></div><div class="dcibt">' + botView({ c: "teal" }, 3, { fitH: VH(0.6), fitW: 600, cls: "stack" }) + "</div>" + cap("BUILD YOUR ROBOT!", "Every ring builds a part"),
@@ -945,6 +1056,12 @@ function dcBoard(cls) {
   if (k === "vol") return '<div class="mxscreen dcscreen dc-vol"><div class="dcsboard">' + '<span class="dcsign"><img class="dcstitle" src="assets/volcano/title.webp" alt=""><b class="long">VOLCANO ERUPTION</b></span>' + '<h1>Today’s Challenge!</h1>' +
     '<div class="dcsrow"><div class="dcsvol">' + volView({ c: "orange" }, 0.6, 2, {}) + '</div><ul><li><b>Pick your lava color</b>, then heat up your volcano with your XP!</li><li>Every ring you close sets a <b>fire gem</b> in its base.</li>' +
     "<li>120 XP + all 3 gems = press the big <b>ERUPT</b> button!</li><li>Finish and tomorrow your companion wears the <b>Volcano Explorer Hat</b>!</li>" + rw + "</ul></div><p>Watch the left side of your page all day!</p></div></div>";
+  if (k === "dragon") return '<div class="mxscreen dcscreen dc-dragon"><div class="dcsboard">' + '<span class="dcsign"><img class="dcstitle" src="assets/dragon/title.webp" alt=""><b>DRAGON EGG</b></span>' + '<h1>Today’s Challenge!</h1>' +
+    '<div class="dcsrow"><div class="dcsdg">' + dragonView({ c: "red" }, 0.7, 2, {}) + '</div><ul><li><b>Pick your dragon egg</b>, then keep it warm with your XP!</li>' +
+    "<li>Every ring you close makes a <b>crack</b>.</li><li>120 XP + all 3 cracks = it <b>HATCHES</b> into a baby dragon!</li><li>Finish and tomorrow your companion wears the <b>Dragon Horns Headband</b>!</li>" + rw + "</ul></div><p>Watch the left side of your page all day!</p></div></div>";
+  if (k === "potion") return '<div class="mxscreen dcscreen dc-potion"><div class="dcsboard">' + '<span class="dcsign"><img class="dcstitle" src="assets/potion/title.webp" alt=""><b>POTION LAB</b></span>' + '<h1>Today’s Challenge!</h1>' +
+    '<div class="dcsrow"><div class="dcspt">' + potionView({ c: "purple" }, 0.7, 2, {}) + '</div><ul><li><b>Pick your potion color</b>, then heat the cauldron with your XP!</li>' +
+    "<li>Every ring you close adds an ingredient: a <b>glowing mushroom</b>, a <b>crystal</b>, then a <b>star flower</b>.</li><li>120 XP + all 3 = a magic swirl!</li><li>Finish and tomorrow your companion wears the <b>Wizard Hat</b>!</li>" + rw + "</ul></div><p>Watch the left side of your page all day!</p></div></div>";
   if (k === "pizza") return '<div class="mxscreen dcscreen dc-pizza"><div class="dcsboard">' + '<span class="dcsign"><img class="dcstitle" src="assets/pizza/title.webp" alt=""><b>PIZZA PARTY</b></span>' + '<h1>Today’s Challenge!</h1>' +
     '<div class="dcsrow"><div class="dcspz">' + pizzaView({ t: "pep" }, 3, {}) + '</div><ul><li><b>Make your own pizza!</b> Your XP heats up the brick oven.</li>' +
     "<li>Every ring you close adds a layer: <b>sauce</b>, <b>cheese</b>, then the <b>topping YOU pick</b>.</li><li>120 XP + all 3 rings = into the oven it goes!</li><li>Finish and tomorrow your companion wears the <b>Chef Hat</b>!</li>" + rw + "</ul></div><p>Watch the left side of your page all day!</p></div></div>";
@@ -991,6 +1108,8 @@ export function dcShoutGroups(kids, cls, d) {
   const k = dcPlan(cls, d); if (!DC_ON() || !CHALLENGES[k]) return [];
   const L = (kids || []).filter(s => s.dc && s.dc.d === d && s.dc.fin), dn = s => s.name;
   const won = L.filter(s => s.dc.won), fin = L.filter(s => !s.dc.won);
+  if (k === "dragon") return L.length ? [{ key: "dcwin", ic: "\u{1F409}", t: "Hatched a baby dragon!", names: L.map(s => ({ id: s.id, n: dn(s), w: (DGC[(s.dc.dg || {}).c] || "Ruby Red").toLowerCase() + " dragon" })) }] : [];
+  if (k === "potion") return L.length ? [{ key: "dcwin", ic: "\u{1F9EA}", t: "Brewed a potion in Potion Lab!", names: L.map(s => ({ id: s.id, n: dn(s), w: (PTC[(s.dc.pt || {}).c] || "Purple").toLowerCase() + " potion" })) }] : [];
   if (k === "pizza") return L.length ? [{ key: "dcwin", ic: "\u{1F355}", t: "Baked a pizza in Pizza Party!", names: L.map(s => ({ id: s.id, n: dn(s), w: (PZT[(s.dc.pz || {}).t] || "Pepperoni").toLowerCase() + " pizza" })) }] : [];
   if (k === "bot") return L.length ? [{ key: "dcwin", ic: "\u{1F916}", t: "Powered on their robot in Build-a-Bot!", names: L.map(s => ({ id: s.id, n: dn(s), w: (BTC[(s.dc.bt || {}).c] || "Teal").toLowerCase() + " robot" })) }] : [];
   if (k === "rocket") return L.length ? [{ key: "dcwin", ic: "\u{1F680}", t: "Blasted off in Rocket Launch!", names: L.map(s => ({ id: s.id, n: dn(s), w: (RKC[(s.dc.rk || {}).c] || "Red").toLowerCase() + " rocket" })) }] : [];
@@ -1066,3 +1185,4 @@ if (typeof document !== "undefined") document.addEventListener("change", ev => {
   const s = ev.target && ev.target.dataset && ev.target.dataset.dcplan; if (!s || !TC) return;
   const v = ev.target.value; TC.save({ ["dcp." + s]: v || null }, v ? "\u{1F3C1} " + CHALLENGES[v].name + " is set for " + (s === azToday() ? "today" : s) + "." : "No challenge that day.");
 });
+export const __dragonView = (...a) => dragonView(...a);   // for the demo pictures

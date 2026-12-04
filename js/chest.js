@@ -17,7 +17,9 @@ export const CHEST_ART = {
   bean: ["assets/chest/beanstalk.webp", "assets/chest/beanstalk-open.webp"],
   rocket: ["assets/chest/rocket.webp", "assets/chest/rocket-open.webp"],
   pizza: ["assets/chest/pizza.webp", "assets/chest/pizza-open.webp"],
-  bot: ["assets/chest/bot.webp", "assets/chest/bot-open.webp"]
+  bot: ["assets/chest/bot.webp", "assets/chest/bot-open.webp"],
+  dragon: ["assets/chest/dragon.webp", "assets/chest/dragon-open.webp"],
+  potion: ["assets/chest/potion.webp", "assets/chest/potion-open.webp"]
 };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pic = (src, fb, cl) => '<img class="' + cl + '" src="' + src + '" alt="" onerror="this.onerror=null;this.src=\'' + fb + '\'">';

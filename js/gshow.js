@@ -10,11 +10,11 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261204c";
-import { azToday } from "./collect.js?v=20261204c";
-import { subFor } from "./teams.js?v=20261204c";
-import { adventEarned } from "./advent.js?v=20261204c";
-import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261204c";
+import { esc, SEASON, companionOf } from "./game.js?v=20261204h";
+import { azToday } from "./collect.js?v=20261204h";
+import { subFor } from "./teams.js?v=20261204h";
+import { adventEarned } from "./advent.js?v=20261204h";
+import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261204h";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -358,7 +358,8 @@ function usePw(k) {
 async function finish() {
   F.over = true; cancelAnimationFrame(raf);
   const st = C.st, cls = C.cls, r = JSON.parse(JSON.stringify(gsOf(st, cls))), today = azToday(), got = roundPresents();
-  r.id = cls.gshow.id; r.op = 1; r.used = (Number(r.used) || 0) + 1; r.rounds = (Number(r.rounds) || 0) + 1; r.last = new Date().toISOString();   // 🕒 Dec 4: when they last played a round (shown on the console) r.pr = (Number(r.pr) || 0) + got;
+  r.id = cls.gshow.id; r.op = 1; r.used = (Number(r.used) || 0) + 1; r.rounds = (Number(r.rounds) || 0) + 1; r.last = new Date().toISOString();   // 🕒 Dec 4: when they last played a round (shown on the console)
+  r.pr = (Number(r.pr) || 0) + got;   // 🩹 Dec 4: this line had been swallowed by the comment above in dec04c–g, so presents weren't saved
   if (F.buddy) r.hu = (r.hu || []).concat([F.buddy.key]).slice(-40);   // 🥪 this buddy has helped
   r.pw = Object.assign({ pie: 0, shield: 0, cry: 0, rage: 0, coco: 0 }, r.pw || {}); Object.keys(F.used).forEach(k => { r.pw[k] = (Number(r.pw[k]) || 0) + F.used[k]; });
   const data = {}, won = [];
@@ -459,7 +460,7 @@ export function gshowAdmin(students, cls) {
         return "<tr><td><b>" + esc(s.name) + "</b></td><td>" + k.energy + "</td><td>" + (r.beat ? "—" : (GS_HP - done0(r)).toLocaleString()) + "</td><td>" + (r.beat ? "\u{1F3C6} " + esc(r.beat.slice(5)) : "") + "</td><td>" + (Number(r.pr) || 0) + "</td><td>" + (Number(r.rounds) || 0) + "</td>" +
           '<td class="gsdays">' + eventDays(cls).filter(d => { const w = new Date(d + "T12:00:00").getDay(); return w && w < 6 && !((cls.offDays || {})[d]); }).map(d => { const y = gsDayWhy(s, cls, d); return '<span class="gsday' + (y.ok ? " ok" : "") + '" title="' + esc(d + ": " + y.t) + '"><b>' + esc(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d + "T12:00:00").getDay()] + " " + Number(d.slice(5, 7)) + "/" + Number(d.slice(8))) + "</b> " + (y.ok ? "✅ " : "✖ ") + esc(y.t) + "</span>"; }).join("") + "</td>" +
           '<td style="white-space:nowrap;">' + (r.last ? esc(new Date(r.last).toLocaleString("en-US", { timeZone: "America/Phoenix", weekday: "short", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })) : Number(r.rounds) ? '<small class="muted">before Dec 4</small>' : '<small class="muted">not yet</small>') + "</td>" +
-          '<td style="white-space:nowrap;">' + (gsEnded(cls) ? "" : '<button class="btn small gold" data-act="gsGift" data-id="' + esc(s.id) + '" data-n="1" title="Give 1 free round (20 seconds)">+1 ⚡</button> <button class="btn small gold" data-act="gsGift" data-id="' + esc(s.id) + '" data-n="4" title="Give a full day of rounds">+4 ⚡</button>') + (Number(r.bonus) ? ' <small class="muted">(' + Number(r.bonus) + " given)</small>" : "") + "</td>" +
+          '<td style="white-space:nowrap;">' + (gsEnded(cls) ? "" : '<button class="btn small gold" data-act="gsGift" data-id="' + esc(s.id) + '" data-n="1" title="Give 1 free round (20 seconds)">+1 ⚡</button> <button class="btn small gold" data-act="gsGift" data-id="' + esc(s.id) + '" data-n="4" title="Give a full day of rounds">+4 ⚡</button>') + (Number(r.bonus) ? ' <small class="muted">(' + Number(r.bonus) + " given)</small>" : "") + (gsEnded(cls) ? "" : ' <button class="btn small ghost" data-act="gsGift" data-id="' + esc(s.id) + '" data-pr="1" title="Add presents to what they rescued (they count for the class)">+ \u{1F381}</button>') + "</td>" +
           '<td><button class="btn ghost small" data-act="gsReset" data-id="' + esc(s.id) + '">Reset</button></td></tr>'; }).join("") + "</tbody></table></div>";
   }
   return h + "</div>";
@@ -477,7 +478,9 @@ export function gshowAction(act, el, cls) {
   if (act === "gsDates") return { cls: { "gshow.from": from, "gshow.to": to, "gshow.goal": goal } };
   // 🎁 Dec 4 (Ms. Ariana): give a student free rounds (gs.bonus adds to their ⚡; Free Attacks from the Present Wheel use it too)
   if (act === "gsGift") { const st = (el._students || []).find(x => x.id === el.dataset.id), id = cls.gshow && cls.gshow.id, n = Math.max(1, Number(el.dataset.n) || 1);
-    const r = st && st.gs && st.gs.id === id ? st.gs : { id }; return { student: [el.dataset.id, { gs: Object.assign({}, r, { bonus: (Number(r.bonus) || 0) + n }) }], n }; }
+    const r = st && st.gs && st.gs.id === id ? st.gs : { id };
+    if (el.dataset.pr) { const v = Math.round(Number(prompt("How many presents should " + ((st && st.name) || "this student") + " get back? (They count for the class total.)", "25")) || 0); if (v <= 0) return null;
+      return { student: [el.dataset.id, { gs: Object.assign({}, r, { pr: (Number(r.pr) || 0) + v, prGiven: (Number(r.prGiven) || 0) + v }) }], n: v, pres: true }; } return { student: [el.dataset.id, { gs: Object.assign({}, r, { bonus: (Number(r.bonus) || 0) + n }) }], n }; }
   if (act === "gsReset") return { student: [el.dataset.id, { gs: { id: cls.gshow && cls.gshow.id } }] };
   return null;
 }
