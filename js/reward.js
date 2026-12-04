@@ -4,11 +4,11 @@
    an exciting "REWARD TIME!" pop-up shows what they earned, each with a GO button that takes them right there.
    It only pops when something NEW shows up (a new reward, or more of one), once per change, per student, per day
    (remembered on this computer: localStorage). Page-only: no saves, no extra reads. */
-import { gshowTodo, gsBeaten } from "./gshow.js?v=20261203i";
-import { esc, battleOn, nextAttack, bossState, seasonOf } from "./game.js?v=20261203i";
-import { azToday } from "./collect.js?v=20261203i";
-import { steps } from "./checklist.js?v=20261203i";
-import { artConfetti } from "./confetti.js?v=20261203i";
+import { gshowTodo, gsBeaten } from "./gshow.js?v=20261204a";
+import { esc, battleOn, nextAttack, bossState, seasonOf } from "./game.js?v=20261204a";
+import { azToday } from "./collect.js?v=20261204a";
+import { steps } from "./checklist.js?v=20261204a";
+import { artConfetti } from "./confetti.js?v=20261204a";
 
 // the Checklist steps that are rewards (not chores), and the words for each
 const KINDS = {

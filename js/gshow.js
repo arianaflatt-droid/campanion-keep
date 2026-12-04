@@ -10,10 +10,11 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261203i";
-import { azToday } from "./collect.js?v=20261203i";
-import { subFor } from "./teams.js?v=20261203i";
-import { adventEarned } from "./advent.js?v=20261203i";
+import { esc, SEASON, companionOf } from "./game.js?v=20261204a";
+import { azToday } from "./collect.js?v=20261204a";
+import { subFor } from "./teams.js?v=20261204a";
+import { adventEarned } from "./advent.js?v=20261204a";
+import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261204a";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -57,7 +58,18 @@ export function gsStock(st, cls) {
     cry: Math.max(0, cry - (Number(pw.cry) || 0)), rage: Math.max(0, rage - (Number(pw.rage) || 0)), coco: Math.max(0, (Number(st && st.brews) || 0) - (Number(pw.coco) || 0)) };
 }
 // 📅 Dec 1: a round-earning day = 120 XP AND all 3 rings closed (same check as the Advent Calendar)
-const fullDay = (st, cls, d) => adventEarned(st, cls, d);
+/* 🩹 Dec 4 (Ms. Ariana): "some can't fight even after 120 + rings". A full day now also counts when the Checklist/Vault check says
+   so (their own ring rows), when she skipped their rings that week (💎 Skip rings), or when she marked it a Full day. */
+const fullDay = (st, cls, d) => { const h = ((st && st.xpHist) || {})[d]; if (!h) return false; if (h.full || h.h) return true;
+  if (adventEarned(st, cls, d)) return true; const P = portalDay(st, cls, d); if (P.ok) return true;
+  return P.total >= P.goal && ringPass(st, cls, mondayOf(d)); };
+// 🔍 why a day did / didn't give rounds (for the console table)
+export function gsDayWhy(st, cls, d) {
+  const h = ((st && st.xpHist) || {})[d]; if (!h) return { ok: false, t: d === azToday() ? "today: not yet" : "no XP saved" };
+  if (fullDay(st, cls, d)) return { ok: true, t: Math.floor(dayXP(st, d) / PER_ENERGY) + " ⚡" };
+  const P = portalDay(st, cls, d), short = P.rings.filter(r => r.have < r.need).map(r => r.name + " " + r.have + "/" + r.need);
+  return { ok: false, t: (P.total < P.goal ? P.total + " XP" : "") + (P.total < P.goal && short.length ? " · " : "") + short.join(", ") };
+}
 const ANTLER = 3;   // 🦌 wearing the Reindeer Antlers: +3 damage on every tap
 const done0 = r => Math.min(GS_HP, Number(r.hp) || 0);
 export const gsBeaten = (st, cls) => !!gsOf(st, cls).beat;
@@ -430,9 +442,10 @@ export function gshowAdmin(students, cls) {
     '<button class="btn' + (on ? " ghost" : "") + '" data-act="gsToggle">' + (on ? "Turn off" : "\u{1F384} Turn on") + "</button>" + (on ? '<button class="btn ghost small" data-act="gsDates">Save dates + goal</button><button class="btn ghost small" data-act="gsLook">Present Meter look: ' + ((cls.gshow && cls.gshow.look) === "pile" ? "\u{1F381} Pile of presents" : "\u{1F36C} Candy cane") + " (tap to switch)</button>" : "") + "</div>";
   if (on) {
     h += '<p><b>\u{1F381} Class: ' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + " presents</b> · " + c.beat + " of " + c.n + " beat their Grinch-a-Duck" + (c.done ? " · \u{1F389} <b>Goal reached!</b>" : "") + "</p>";
-    h += '<div style="overflow-x:auto;"><table class="mini"><thead><tr><th>Student</th><th>⚡ left</th><th>HP left</th><th>Beaten</th><th>\u{1F381} rescued</th><th>Rounds</th><th></th></tr></thead><tbody>' +
+    h += '<div style="overflow-x:auto;"><table class="mini"><thead><tr><th>Student</th><th>⚡ left</th><th>HP left</th><th>Beaten</th><th>\u{1F381} rescued</th><th>Rounds</th><th>Days (✅ = rounds earned)</th><th></th></tr></thead><tbody>' +
       kids.map(s => { const r = gsOf(s, cls), k = gsStock(s, cls);
         return "<tr><td><b>" + esc(s.name) + "</b></td><td>" + k.energy + "</td><td>" + (r.beat ? "—" : (GS_HP - done0(r)).toLocaleString()) + "</td><td>" + (r.beat ? "\u{1F3C6} " + esc(r.beat.slice(5)) : "") + "</td><td>" + (Number(r.pr) || 0) + "</td><td>" + (Number(r.rounds) || 0) + "</td>" +
+          '<td class="gsdays">' + eventDays(cls).filter(d => { const w = new Date(d + "T12:00:00").getDay(); return w && w < 6 && !((cls.offDays || {})[d]); }).map(d => { const y = gsDayWhy(s, cls, d); return '<span class="gsday' + (y.ok ? " ok" : "") + '" title="' + esc(d + ": " + y.t) + '"><b>' + esc(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d + "T12:00:00").getDay()] + " " + Number(d.slice(5, 7)) + "/" + Number(d.slice(8))) + "</b> " + (y.ok ? "✅ " : "✖ ") + esc(y.t) + "</span>"; }).join("") + "</td>" +
           '<td><button class="btn ghost small" data-act="gsReset" data-id="' + esc(s.id) + '">Reset</button></td></tr>'; }).join("") + "</tbody></table></div>";
   }
   return h + "</div>";
