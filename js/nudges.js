@@ -1,14 +1,14 @@
 // Nudge messages: short, friendly "you're close!" notes at the top of a student's page.
 // Each rule returns a nudge or null; the most useful few are shown (lower pri = shown first).
-import { seasonOf, dayXP, simulate, GEAR, goalXP, arr5, esc, isHaunt, battleOn, nextAttack, companionOf, bossState } from "./game.js?v=20261204a";
-import { azToday, brewLegLeft, feastLegLeft, gingerLegLeft, snowLegLeft, candyLegLeft, ghostEggLeft, BOSS2_LIST, boss2EggLeft, vaultLegLeft, pickleLeft, birthdayLeft, EVENTS, eventOpen, eventUnlocked, hasEvent, eventStreak, creature, family, azNow, pullsLeft, legendaryLeft, bankXP, LEVEL_XP, PULL_XP, hasStarter, owned, MAX_LEVEL } from "./collect.js?v=20261204a";
-import { badgeState } from "./badges.js?v=20261204a";
-import { mqReady } from "./morning.js?v=20261204a";
-import { unthanked } from "./kindness.js?v=20261204a";
-import { pettedToday } from "./bond.js?v=20261204a";
-import { mealsReady } from "./meals.js?v=20261204a";
-import { passReady } from "./pass.js?v=20261204a";
-import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261204a";
+import { seasonOf, dayXP, simulate, GEAR, goalXP, arr5, esc, isHaunt, battleOn, nextAttack, companionOf, bossState } from "./game.js?v=20261204b";
+import { azToday, brewLegLeft, feastLegLeft, gingerLegLeft, snowLegLeft, candyLegLeft, ghostEggLeft, BOSS2_LIST, boss2EggLeft, vaultLegLeft, pickleLeft, birthdayLeft, EVENTS, eventOpen, eventUnlocked, hasEvent, eventStreak, creature, family, azNow, pullsLeft, legendaryLeft, bankXP, LEVEL_XP, PULL_XP, hasStarter, owned, MAX_LEVEL } from "./collect.js?v=20261204b";
+import { badgeState } from "./badges.js?v=20261204b";
+import { mqReady } from "./morning.js?v=20261204b";
+import { unthanked } from "./kindness.js?v=20261204b";
+import { pettedToday } from "./bond.js?v=20261204b";
+import { mealsReady } from "./meals.js?v=20261204b";
+import { passReady } from "./pass.js?v=20261204b";
+import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261204b";
 
 const MAX_SHOWN = 3;
 const WEEKDAY = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4 };
