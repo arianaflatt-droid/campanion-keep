@@ -7,8 +7,8 @@
    Saved: the class doc cls.mmx.br = { on, id, q, ph: "submit" | "vote" | "done", e: [{ i: student id, t: answer }], m: matchup #, w: { matchup #: entry # } }
    Student: brs = { id, t } (their answer) and brv = { id, m, v } (their vote for matchup m). One small save per answer / vote.
    No new reads: the class doc + students the screens already watch. Names are never shown on the projector or student screens. */
-import { esc } from "./game.js?v=20261204h";
-import { azToday } from "./collect.js?v=20261204h";
+import { esc } from "./game.js?v=20261204j";
+import { azToday } from "./collect.js?v=20261204j";
 
 export const br = cls => ((cls && cls.mmx) || {}).br || {};
 /* 🗓️ Dec 2 (Ms. Ariana): plan it ahead, day by day. cls.mmx.brp = { "YYYY-MM-DD": { q, on } } (set the afternoon before).
@@ -51,15 +51,31 @@ const txt = (B, i) => i == null ? "?" : esc(((B.e || [])[i] || {}).t || "?");
 
 /* ---------- 📺 the big screen ---------- */
 const confetti = () => '<div class="fsrconf" aria-hidden="true">' + Array.from({ length: 40 }, (_, i) => '<i style="left:' + ((i * 37) % 100) + "%;animation-delay:" + ((i * 97) % 1800) + "ms;background:" + ["#FFD34D", "#FF7AD9", "#7AE7FF", "#8BF08B", "#B08CFF"][i % 5] + '"></i>').join("") + "</div>";
-function treeHTML(B, cur) {
-  const M = matchups(B), R = rounds((B.e || []).length);
-  let h = '<div class="brtree">';
-  for (let r = 0; r < R; r++) h += '<div class="brcol"><small>' + roundName(r, R) + "</small>" + M.filter(m => m.r === r).map(m => {
-    const w = (B.w || {})[m.n], slot = i => '<span class="' + (w != null && Number(w) === i ? "won" : w != null && i != null ? "lost" : "") + '">' + txt(B, i) + "</span>";
-    return '<div class="brm' + (m.n === cur ? " now" : "") + '">' + slot(m.a) + slot(m.b) + "</div>"; }).join("") + "</div>";
-  const champ = (B.w || {})[M.length - 1];
-  return h + '<div class="brcol champ"><small>CHAMPION</small><div class="brm"><span class="' + (champ != null ? "won" : "") + '">' + (champ != null ? "\u{1F3C6} " + txt(B, Number(champ)) : "\u{1F3C6}") + "</span></div></div></div>";
+/* 🏆 Dec 4 (Ms. Ariana): a real bracket. Every round is a column; each matchup sits exactly halfway between the two it came from,
+   joined by gold elbow lines (lit up along the winners' path). The matchup being voted on glows; losers fade; the champion gets the trophy. */
+function treeHTML(B, cur, just) {   // just = { r, i, n }: the answer that just moved on (it pops) and the matchup it came from (its line draws)
+  const M = matchups(B), R = rounds((B.e || []).length), cols = R + 1, cw = 100 / cols, pad = cw * 0.07, w = B.w || {};
+  const cy = (r, j) => { const cnt = Math.pow(2, R - r - 1); return (j + 0.5) / cnt * 100; };   // match centre (% of the tree height)
+  let h = '<div class="brtree2" style="--n1:' + Math.pow(2, R - 1) + '">', lines = "";
+  for (let r = 0; r < R; r++) {
+    h += '<small class="brrt" style="left:' + (r * cw + cw / 2).toFixed(2) + '%">' + roundName(r, R) + "</small>";
+    M.filter(m => m.r === r).forEach((m, j) => {
+      const win = w[m.n] != null ? Number(w[m.n]) : null, y = cy(r, j), x0 = r * cw + pad, x1 = (r + 1) * cw - pad;
+      const slot = i => '<span class="' + (win != null && win === i ? "won" : win != null && i != null ? "lost" : i == null ? "tbd" : "") + (just && just.r === r && just.i === i ? " just" : "") + '">' + (win != null && win === i ? "⭐ " : "") + txt(B, i) + "</span>";
+      h += '<div class="brm2' + (m.n === cur ? " now" : "") + (win != null ? " decided" : "") + '" style="left:' + x0.toFixed(2) + "%;width:" + (x1 - x0).toFixed(2) + "%;--y:" + (y / 100).toFixed(4) + '">' + slot(m.a) + slot(m.b) + "</div>";
+      // elbow to the next round (or to the champion box)
+      const nx = (r + 1) * cw + pad, ny = r + 1 < R ? cy(r + 1, Math.floor(j / 2)) : 50, mid = (x1 + nx) / 2;
+      lines += '<path class="' + (win != null ? "lit" : "") + (just && just.n === m.n ? " fresh" : "") + '" d="M' + x1.toFixed(2) + " " + y.toFixed(2) + " H" + mid.toFixed(2) + " V" + ny.toFixed(2) + " H" + nx.toFixed(2) + '"/>';
+    });
+  }
+  const champ = w[M.length - 1], cx0 = R * cw + pad, cx1 = cols * cw - pad;
+  h += '<small class="brrt" style="left:' + (R * cw + cw / 2).toFixed(2) + '%">CHAMPION</small>';
+  h += '<div class="brchamp2' + (champ != null ? " won" : "") + (just && just.r === R ? " just" : "") + '" style="left:' + cx0.toFixed(2) + "%;width:" + (cx1 - cx0).toFixed(2) + '%"><img src="assets/bracket/trophy.webp" alt=""><b>' + (champ != null ? txt(B, Number(champ)) : "?") + "</b></div>";
+  return h + '<svg class="brlines" viewBox="0 0 100 100" preserveAspectRatio="none">' + lines + "</svg></div>";
 }
+/* 🎚️ the vote bar: two sparkly fills (like the Checklist tubes) pushing against each other from both ends, a glowing star where they meet */
+const voteBar = (pa, tot) => '<div class="brbar2"><span class="brfa" style="width:' + pa + '%"><i class="tshine"></i></span><span class="brfb" style="width:' + (100 - pa) + '%"><i class="tshine"></i></span>' +
+  '<img class="brmeet" src="assets/ui/ck/twinkle.webp" alt="" style="left:' + pa + '%"><b class="brpa">' + (tot ? pa + "%" : "") + '</b><b class="brpb">' + (tot ? 100 - pa + "%" : "") + "</b></div>";
 export function brScreen(cls, students) {
   const B = br(cls), q = esc(B.q || "Bracket Battle!");
   if (!B.ph || B.ph === "submit") { const A = answers(cls, students).filter(a => !a.hid);
@@ -69,10 +85,16 @@ export function brScreen(cls, students) {
   if (B.ph === "done") { const w = (B.w || {})[M.length - 1];
     return '<div class="mxscreen brscreen brdone">' + confetti() + '<div class="brhead"><span class="mxwtag">\u{1F3C6} BRACKET BATTLE</span><h1><span class="brttl">' + q + "</span></h1></div>" +
       '<img class="brhost cheer" src="assets/bracket/host.webp" alt=""><div class="brwin"><img class="brburst" src="assets/battle/crit-burst.webp" alt=""><img class="brcrest" src="assets/bracket/trophy.webp" alt=""><small>THE CHAMPION</small><b>' + txt(B, w == null ? null : Number(w)) + "</b></div>" + treeHTML(B, -1) + "</div>"; }
+  /* 📊 Dec 4 (Ms. Ariana): the bracket gets its own screen BETWEEN matchups. After she locks in a winner it fills the screen:
+     the winner pops into its next spot, its gold line draws in, and "Up next" shows the coming matchup. She taps Start on the console. */
+  if (B.ph === "tree") { const lw = B.lw != null ? Number(B.lw) : (B.m || 1) - 1, L = M[lw] || {}, wi = (B.w || {})[lw] != null ? Number((B.w || {})[lw]) : null, nx = M[B.m || 0];
+    return '<div class="mxscreen brscreen brtreeph"><div class="brhead"><span class="mxwtag">\u{1F3C6} BRACKET BATTLE · THE BRACKET SO FAR</span><h1><span class="brttl">' + q + "</span></h1></div>" +
+      '<div class="brmoves"><img src="assets/ui/ck/twinkle.webp" alt=""><b>' + txt(B, wi) + "</b> moves on!" + (nx ? '<small>Up next: ' + txt(B, nx.a) + " vs " + txt(B, nx.b) + " · " + roundName(nx.r, total) + "</small>" : "") + "</div>" +
+      treeHTML(B, nx ? nx.n : -1, wi == null ? null : { r: (L.r || 0) + 1, i: wi, n: lw }) + "</div>"; }
   const m = M[B.m || 0] || M[0], V = votes(cls, students), tot = V.a + V.b, pa = tot ? Math.round(V.a / tot * 100) : 50;
   return '<div class="mxscreen brscreen"><div class="brhead"><span class="mxwtag">\u{1F3C6} BRACKET BATTLE · ' + roundName(m.r, total) + " · MATCHUP " + ((B.m || 0) + 1) + " OF " + M.length + '</span><h1><span class="brttl">' + q + "</span></h1></div>" +
     '<div class="brduel"><div class="brside a"><b>' + txt(B, m.a) + "</b><em>" + V.a + " vote" + (V.a === 1 ? "" : "s") + '</em></div><img class="brvs" src="assets/bracket/vs.webp" alt="VS"><div class="brside b"><b>' + txt(B, m.b) + "</b><em>" + V.b + " vote" + (V.b === 1 ? "" : "s") + "</em></div></div>" +
-    '<div class="brbar"><i style="width:' + pa + '%"><b class="tshine"></b></i></div><p class="brhint">Vote on your screen! ' + tot + " voted</p>" + treeHTML(B, m.n) + "</div>";
+    voteBar(pa, tot) + '<p class="brhint">Vote on your screen! ' + tot + " voted</p></div>";
 }
 
 /* ---------- 🧑‍🏫 the console card ---------- */
@@ -94,6 +116,9 @@ export function brCard(cls, students, live) {
       '<div class="brpicks">' + A.map(a => '<button class="brpick' + (sel.has(a.id) ? " on" : "") + (a.hid ? " hid" : "") + '" data-br="pick:' + a.id + '"><b>' + esc(a.t) + "</b><small>" + esc(a.n) + '</small></button><button class="linkbtn" data-br="' + (a.hid ? "show:" : "hide:") + a.id + '" title="' + (a.hid ? "Show it again" : "Hide this answer from the screen") + '">' + (a.hid ? "↩" : "✖") + "</button>").join("") + "</div>" +
       '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;">' + SIZES.filter(n => A.filter(a => !a.hid).length >= n).map(n => '<button class="btn small ghost" data-br="rand:' + n + '">\u{1F3B2} Random ' + n + "</button>").join("") +
       (SIZES.includes(sel.size) ? '<button class="btn small gold" data-br="start">⚔️ Start the bracket with these ' + sel.size + "</button>" : '<span class="small muted">Pick 4, 8 or 16 to start.</span>') + "</div>";
+  } else if (B.ph === "tree") { const M = matchups(B), m = M[B.m || 0];
+    h += '<p style="margin:10px 0 4px;">\u{1F4CA} <b>The bracket is on the big screen.</b> Up next: matchup ' + ((B.m || 0) + 1) + " of " + M.length + ": " + txt(B, m.a) + " vs " + txt(B, m.b) + "</p>" +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;"><button class="btn small gold" data-br="go">▶ Start matchup ' + ((B.m || 0) + 1) + '</button><button class="btn small ghost" data-br="back">◀ Back a matchup</button></div>';
   } else if (B.ph === "vote") {
     const M = matchups(B), m = M[B.m || 0], V = votes(cls, students);
     h += '<p style="margin:10px 0 4px;"><b>Matchup ' + ((B.m || 0) + 1) + " of " + M.length + ":</b> " + txt(B, m.a) + " <b>(" + V.a + ")</b> vs " + txt(B, m.b) + " <b>(" + V.b + ")</b></p>" +
@@ -122,8 +147,10 @@ if (typeof document !== "undefined") document.addEventListener("click", async ev
     picks = null; return save({ "mmx.br.e": L.map(z => ({ i: z.id, t: z.t })), "mmx.br.ph": "vote", "mmx.br.m": 0, "mmx.br.w": {} }, "⚔️ The bracket is on the big screen. Matchup 1!"); }
   if (a === "next" || a === "win") { const M = matchups(B), m = M[B.m || 0], V = votes(cls, students); if (!m) return;
     const w = a === "win" ? Number(x) : V.a > V.b ? m.a : m.b, last = (B.m || 0) >= M.length - 1;
-    return save({ ["mmx.br.w." + m.n]: w, "mmx.br.m": last ? B.m || 0 : (B.m || 0) + 1, "mmx.br.ph": last ? "done" : "vote" }, last ? "\u{1F3C6} We have a champion!" : ""); }
-  if (a === "back") { if (B.ph === "done") return save({ "mmx.br.ph": "vote" }); const m = Math.max(0, (B.m || 0) - 1); return save({ "mmx.br.m": m, ["mmx.br.w." + m]: null }); }
+    return save({ ["mmx.br.w." + m.n]: w, "mmx.br.lw": m.n, "mmx.br.m": last ? B.m || 0 : (B.m || 0) + 1, "mmx.br.ph": last ? "done" : "tree" }, last ? "\u{1F3C6} We have a champion!" : "\u{1F4CA} The bracket is on the big screen. Tap Start when you\u2019re ready."); }
+  if (a === "go") return save({ "mmx.br.ph": "vote" }, "⚔️ Matchup " + ((B.m || 0) + 1) + " is on!");
+  if (a === "back") { if (B.ph === "done") return save({ "mmx.br.ph": "vote" });
+    if (B.ph === "tree") { const m = Math.max(0, (B.m || 0) - 1); return save({ "mmx.br.m": m, ["mmx.br.w." + m]: null, "mmx.br.ph": "vote" }); } const m = Math.max(0, (B.m || 0) - 1); return save({ "mmx.br.m": m, ["mmx.br.w." + m]: null }); }
 });
 
 /* ---------- 🧑‍🎓 the student's screen (Morning mode on the Bracket step) ---------- */
@@ -140,9 +167,11 @@ export function brStudentSync(o) {
   if (!B.id) h = head + '<p class="mxthanks">Get ready, a bracket is coming!</p><button class="btn" data-brs="close">OK</button>';
   else if (!B.ph || B.ph === "submit") h = head + (mine && !draft ? '<div class="mxsent"><i>' + esc(mine) + '</i></div><p class="mxthanks">✅ Sent! Watch the big screen.</p><div class="row" style="gap:8px;justify-content:center;"><button class="btn ghost" data-brs="edit">✏️ Change it</button><button class="btn" data-brs="close">Done</button></div>'
     : '<input id="brIn" maxlength="50" placeholder="Type your answer" value="' + esc(draft || mine) + '" autocomplete="off"><div class="row" style="gap:8px;justify-content:center;margin-top:10px;"><button class="btn gold" data-brs="send">\u{1F4E8} Send it!</button><button class="btn ghost" data-brs="close">Later</button></div>');
+  else if (B.ph === "tree") { const lw = B.lw != null ? Number(B.lw) : (B.m || 1) - 1, wi = (B.w || {})[lw];
+    h = head + '<div class="brwin small"><small>⭐ MOVES ON</small><b>' + txt(B, wi == null ? null : Number(wi)) + '</b></div><p class="mxthanks">\u{1F4CA} Look at the big screen to see the bracket! The next matchup is coming.</p><button class="btn" data-brs="close">OK</button>'; }
   else if (B.ph === "done") h = head + '<div class="brwin small"><small>\u{1F3C6} THE CHAMPION</small><b>' + txt(B, Number((B.w || {})[M.length - 1])) + '</b></div><button class="btn" data-brs="close">Yay!</button>';
-  else h = head + '<p class="mxthanks">Matchup ' + ((B.m || 0) + 1) + " of " + M.length + ": tap your favorite!</p>" + '<div class="brvote">' + [m.a, m.b].map(i => '<button class="brvb' + (vote === i ? " on" : "") + '" data-brs="v:' + i + '">' + txt(B, i) + (vote === i ? "<small>✅ your vote</small>" : "") + "</button>").join('<span class="brvs small">VS</span>') + "</div>" +
-    (vote != null ? '<p class="mxthanks">Vote in! You can change it until the next matchup.</p>' : "") + '<button class="btn ghost" data-brs="close">' + (vote != null ? "Done" : "Later") + "</button>";
+  else h = head + '<p class="mxthanks">Matchup ' + ((B.m || 0) + 1) + " of " + M.length + ": tap your favorite!</p>" + '<div class="brvote">' + [m.a, m.b].map(i => '<button class="brvb' + (vote === i ? " on" : vote != null ? " off" : "") + '" data-brs="v:' + i + '"' + (vote != null ? " disabled" : "") + ">" + txt(B, i) + (vote === i ? "<small>✅ your vote</small>" : "") + "</button>").join('<span class="brvs small">VS</span>') + "</div>" +
+    (vote != null ? '<p class="mxthanks">\u{1F512} Your vote is locked in! Watch the big screen.</p>' : '<p class="mxthanks small">Choose carefully: once you vote, it\u2019s locked in!</p>') + '<button class="btn ghost" data-brs="close">' + (vote != null ? "Done" : "Later") + "</button>";
   sRoot.innerHTML = '<div class="mxsdim"></div><div class="mxsbox brsbox">' + h + "</div>"; sRoot._o = o; return true;
 }
 if (typeof document !== "undefined") {
@@ -153,6 +182,7 @@ if (typeof document !== "undefined") {
     if (a === "close") { done[key] = 1; sRoot.remove(); sRoot = null; return; }
     if (a === "edit") { draft = (o.st.brs || {}).t || " "; sSig = ""; return brStudentSync(o); }
     if (a === "send") { const t = clean(draft || (document.getElementById("brIn") || {}).value); if (!t) return; const brs = { id: B.id, t }; o.st.brs = brs; draft = ""; sSig = ""; if (o.patch) o.patch({ brs }); return brStudentSync(o); }
+    if (a === "v" && B.ph === "vote" && o.st.brv && o.st.brv.id === B.id && o.st.brv.m === (B.m || 0)) return;   // 🔒 Dec 4: one vote per matchup, no switching
     if (a === "v" && B.ph === "vote") { const brv = { id: B.id, m: B.m || 0, v: Number(x) }; o.st.brv = brv; sSig = ""; if (o.patch) o.patch({ brv }); return brStudentSync(o); }
   });
 }
