@@ -13,10 +13,10 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261207b";
-import { azToday, azNow } from "./collect.js?v=20261207b";
-import { dailyPool } from "./wheel.js?v=20261207b";
-import { shownNews } from "./news.js?v=20261207b";
+import { esc } from "./game.js?v=20261207c";
+import { azToday, azNow } from "./collect.js?v=20261207c";
+import { dailyPool } from "./wheel.js?v=20261207c";
+import { shownNews } from "./news.js?v=20261207c";
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -57,7 +57,7 @@ export function pjNow(cls) {
     else if (P.pz != null) { state = "pause"; left = Math.max(0, Number(P.pz)); }
     else { left = Math.min(dur, Math.max(0, Number(P.s) + dur - Date.now())); state = left <= 0 ? "up" : "run"; }
   }
-  return { d, day, B, i, b, w, state, left, dur, today, P, rk: today && P.rk ? { t: String(P.rk) } : rkBase(cls, day), ev: today ? P.ev || "" : "" };
+  return { d, day, B, i, b, w, state, left, dur, today, P, rk: today && P.rk ? { t: String(P.rk) } : rkBase(cls, day), ev: cls && cls.pjev != null ? String(cls.pjev) : today ? P.ev || "" : "" };   // 🩹 Dec 7: the event stays until she changes it (it used to clear with a new day's first Go)
 }
 // 🚀 the Rocketship button is live: a running (or paused) Rocketship block, before 2:00 pm, with a link
 export function pjRkLive(cls) {
@@ -87,9 +87,10 @@ export function pjScreenSync(c) {
   if (!c.show) { if (R) { R.remove(); R = null; sig = {}; } clearInterval(T); T = null; clearInterval(rotT); rotT = null; document.body.classList.remove("pjscreenon"); return; }
   if (!R) { R = document.createElement("div"); R.id = "pjscreen";
     R.innerHTML = '<div class="pjtop"><div class="pjmain" id="pjMain"></div><div class="pjtimer" id="pjTimer"><div class="in"><span class="lb" id="pjLb"></span><b id="pjT"></b><small id="pjTs"></small></div></div></div>' +
-      '<div class="pjrk" id="pjRk"></div><div class="pjev" id="pjEv"></div><div class="pjxside" id="pjSide"></div><div class="pjwh" id="pjWh"></div><button class="pjsound" id="pjSound" hidden>\u{1F50A} Tap once to turn on the chime</button>';
+      '<div class="pjrk" id="pjRk"></div><div class="pjev" id="pjEv"></div><div class="pjxside" id="pjSide"></div><div class="pjwh" id="pjWh"></div><button class="pjsound" id="pjSound" hidden>\u{1F514} Tap here once to turn on the DING</button>';
     document.body.appendChild(R);
-    R.addEventListener("click", () => { try { audio().resume(); } catch (e) {} const b = document.getElementById("pjSound"); if (b) b.hidden = true; });
+    R.addEventListener("click", ev => { const a = audio(); try { a.resume(); } catch (e) {} const b = document.getElementById("pjSound"); if (b && !b.hidden) { b.hidden = true; if (ev.target === b && a) setTimeout(() => bell(a, a.currentTime + .05, .5), 80); } });
+    setTimeout(() => { const a = audio(), b = document.getElementById("pjSound"); if (a && b && a.state !== "running") b.hidden = false; }, 1500);
   }
   document.body.classList.add("pjscreenon");
   draw();
@@ -115,7 +116,7 @@ function draw() {
     tm.className = "pjtimer" + (hurry ? " hurry" : "") + (N.state === "up" ? " up" : "") + (N.state === "pause" ? " pause" : "") + (N.state === "wait" ? " wait" : "");
     tm.style.setProperty("--p", (N.state === "up" ? 100 : pct * 100).toFixed(1) + "%");
     const set = (id, t) => { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
-    set("pjLb", N.state === "up" ? "NICE WORK!" : N.state === "pause" ? "⏸ PAUSED" : N.state === "wait" ? "READY" : hurry ? "HURRY!" : "TIME LEFT");
+    set("pjLb", N.state === "up" ? "NICE WORK!" : N.state === "pause" ? "⏸ PAUSED" : N.state === "wait" ? "READY" : "TIME LEFT");
     set("pjT", N.state === "up" ? "TIME!" : fmt(N.left)); set("pjTs", (b.ic || "") + " " + b.t);
   }
   // ⏰ the chime, once per block run
@@ -143,11 +144,15 @@ function draw() {
     const hk = "p:" + h.length + ":" + h.slice(0, 200) + rot + ":" + n; if (sig.ev !== hk) { sig.ev = hk; document.getElementById("pjEv").innerHTML = h; } }
 }
 function audio() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; actx = A ? new A() : null; } return actx; }
+// 🔔 Dec 7 (Ms. Ariana): a real "DING!": a bright bell struck 3 times (a bell's tone + its overtones, ringing out)
+function bell(a, at, vol) {
+  [[1, 1], [2.76, .5], [5.4, .25], [8.9, .12]].forEach(([m, v]) => { try { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = 880 * m; o.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol * v, at + .005); g.gain.exponentialRampToValueAtTime(.0008, at + 2.4 / Math.sqrt(m)); o.start(at); o.stop(at + 2.6); } catch (e) {} });
+}
 function chime() {
   const a = audio(); if (!a) return;
   if (a.state === "suspended") { const b = document.getElementById("pjSound"); if (b) b.hidden = false; a.resume().catch(() => {}); }
-  [[784, 0], [988, .18], [1175, .36], [1568, .6]].forEach(([f, t]) => { try { const o = a.createOscillator(), g = a.createGain(); o.type = "triangle"; o.frequency.value = f; o.connect(g); g.connect(a.destination);
-    const s = a.currentTime + t; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.35, s + .02); g.gain.exponentialRampToValueAtTime(.001, s + .9); o.start(s); o.stop(s + 1); } catch (e) {} });
+  const t = a.currentTime + .05; [0, .55, 1.1].forEach(d => bell(a, t + d, .6));
 }
 
 /* ---------- 🧑‍🏫 the console card ---------- */
@@ -236,7 +241,7 @@ if (typeof document !== "undefined") {
     if (a === "wordsReset") return up({ ["pj.w." + N.i]: null });
     if (a === "rk") { const t = (document.getElementById("pjRkIn") || {}).value; return up({ "pj.rk": String(t || "").slice(0, 120) }); }
     if (a === "rkReset") return up({ "pj.rk": null });
-    if (a === "ev") return up({ "pj.ev": x || "" });
+    if (a === "ev") return TC.save({ pjev: x || "" });
     if (a === "pic") { const L = (cls.pjp || []).map(p => p.id === x ? Object.assign({}, p, { on: !p.on }) : p); return TC.save({ pjp: L }); }
     if (a === "news") { const L = Array.isArray(cls.pjn) ? cls.pjn.slice() : [], k = L.indexOf(x); if (k >= 0) L.splice(k, 1); else L.push(x);
       return TC.save({ pjn: L }, k < 0 ? (N.ev ? "\u{1F4E3} It\u2019s on the projector, on the side next to the event." : "\u{1F4E3} It\u2019s on the projector.") : "Taken off the projector."); }
