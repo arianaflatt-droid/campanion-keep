@@ -13,10 +13,10 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261207d";
-import { azToday, azNow } from "./collect.js?v=20261207d";
-import { dailyPool } from "./wheel.js?v=20261207d";
-import { shownNews } from "./news.js?v=20261207d";
+import { esc } from "./game.js?v=20261207e";
+import { azToday, azNow } from "./collect.js?v=20261207e";
+import { dailyPool } from "./wheel.js?v=20261207e";
+import { shownNews } from "./news.js?v=20261207e";
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -89,10 +89,11 @@ export function pjScreenSync(c) {
   if (!c.show) { if (R) { R.remove(); R = null; sig = {}; } clearInterval(T); T = null; clearInterval(rotT); rotT = null; document.body.classList.remove("pjscreenon"); return; }
   if (!R) { R = document.createElement("div"); R.id = "pjscreen";
     R.innerHTML = '<div class="pjtop"><div class="pjmain" id="pjMain"></div><div class="pjtimer" id="pjTimer"><div class="in"><span class="lb" id="pjLb"></span><b id="pjT"></b><small id="pjTs"></small></div></div></div>' +
-      '<div class="pjrk" id="pjRk"></div><div class="pjev" id="pjEv"></div><div class="pjxside" id="pjSide"></div><div class="pjwh" id="pjWh"></div><button class="pjsound" id="pjSound" hidden>\u{1F514} Tap here once to turn on the DING</button>';
+      '<div class="pjrk" id="pjRk"></div><div class="pjev" id="pjEv"></div><div class="pjxside" id="pjSide"></div><div class="pjwh" id="pjWh"></div>';
     document.body.appendChild(R);
-    R.addEventListener("click", ev => { const a = audio(); try { a.resume(); } catch (e) {} const b = document.getElementById("pjSound"); if (b && !b.hidden) { b.hidden = true; if (ev.target === b && a) setTimeout(() => bell(a, a.currentTime + .05, .5), 80); } });
-    setTimeout(() => { const a = audio(), b = document.getElementById("pjSound"); if (a && b && a.state !== "running") b.hidden = false; }, 1500);
+    // 🔔 Dec 7 (Ms. Ariana): the ding is always on. Any tap or key on the projector tab wakes the sound up quietly (no button),
+    // and the console plays the ding too when the projector tab can't (see dingCheck below), so it's never silent.
+    ["pointerdown", "keydown", "touchstart"].forEach(t => window.addEventListener(t, () => { try { const a = audio(); if (a && a.state !== "running") a.resume(); } catch (e) {} }, { passive: true }));
   }
   document.body.classList.add("pjscreenon");
   draw();
@@ -145,6 +146,9 @@ function draw() {
       : '<div class="pjboard none"><div class="pjhi"><b>⭐ Get to 120 XP today!</b><small>' + esc(N.rk.t || "") + "</small></div></div>";
     const hk = "p:" + h.length + ":" + h.slice(0, 200) + rot + ":" + n; if (sig.ev !== hk) { sig.ev = hk; document.getElementById("pjEv").innerHTML = h; } }
 }
+const BC = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("ck-pj-ding") : null;
+let heard = {};
+if (BC) BC.onmessage = e => { if (e.data && e.data.dinged) heard[e.data.dinged] = 1; };
 function audio() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; actx = A ? new A() : null; } return actx; }
 // 🔔 Dec 7 (Ms. Ariana): a real "DING!": a bright bell struck 3 times (a bell's tone + its overtones, ringing out)
 function bell(a, at, vol) {
@@ -153,8 +157,9 @@ function bell(a, at, vol) {
 }
 function chime() {
   const a = audio(); if (!a) return;
-  if (a.state === "suspended") { const b = document.getElementById("pjSound"); if (b) b.hidden = false; a.resume().catch(() => {}); }
+  if (a.state !== "running") { a.resume().catch(() => {}); return; }   // the browser hasn't allowed sound here yet: the console tab dings instead
   const t = a.currentTime + .05; [0, .55, 1.1].forEach(d => bell(a, t + d, .6));
+  try { BC && BC.postMessage({ dinged: chimed }); } catch (e) {}
 }
 
 /* ---------- 🧑‍🏫 the console card ---------- */
@@ -267,7 +272,14 @@ if (typeof document !== "undefined") {
   // the console's countdown text ticks without redrawing the page
   setInterval(() => { if (!TC) return; const cls = TC.cls(); if (!pjOn(cls)) return; const N = pjNow(cls), t = N.state === "run" ? fmt(N.left) : N.state === "pause" ? "⏸ " + fmt(N.left) : N.state === "up" ? "TIME!" : "Ready";
     document.querySelectorAll("[data-pjlive],#pjLive").forEach(e => { if (e.textContent !== t) e.textContent = t; });
-    const k = N.state + N.i; if (TC._k != null && TC._k !== k && TC.rerender) TC.rerender(); TC._k = k; }, 500);
+    const k = N.state + N.i; if (TC._k != null && TC._k !== k && TC.rerender) TC.rerender(); TC._k = k;
+    // 🔔 the timer just ended: if the projector tab on this computer didn't ding within a moment, the console dings
+    const ck = N.d + ":" + N.i + ":" + (N.P.s || 0);
+    if (N.state === "up" && N.P.s && TC._ding !== ck) { const fresh = TC._ding != null || Date.now() - (Number(N.P.s) + N.dur) < 5000; TC._ding = ck;
+      if (fresh) setTimeout(() => { if (heard[ck]) return; const a = audio(); if (!a) return; const go = () => { const t = a.currentTime + .05; [0, .55, 1.1].forEach(d => bell(a, t + d, .6)); };
+        if (a.state === "running") go(); else a.resume().then(go).catch(() => {}); }, 700); } }, 500);
+  // the console tab gets taps all the time, so its sound is always allowed
+  ["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { if (!TC) return; try { const a = audio(); if (a && a.state !== "running") a.resume(); } catch (e) {} }, { passive: true }));
 }
 
 /* ---------- 👀 At a glance: the Rocketship link + who went ---------- */
