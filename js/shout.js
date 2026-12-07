@@ -7,19 +7,19 @@
    She can untick anyone, then "Show on every screen": a big, slow, read-aloud scrolling list takes over every student's
    screen until she closes it. Saved on the class doc (cls.shout = { id, open, title, groups: [{ ic, t, names: [{ n, w }] }] }),
    which every screen already watches: no new reads. Names shown are display names only (first name + last initial). */
-import { esc, simulate, weekKey } from "./game.js?v=20261207a";
-import { azToday } from "./collect.js?v=20261207a";
-import { addDays, mondayOf } from "./doors.js?v=20261207a";
-import { dailyPool } from "./wheel.js?v=20261207a";
-import { phase } from "./planet.js?v=20261207a";
-import { kdOn, kdUnlocked } from "./kingdom.js?v=20261207a";
-import { artConfetti } from "./confetti.js?v=20261207a";
-import { dcShoutGroups } from "./dchal.js?v=20261207a";
+import { esc, simulate, weekKey } from "./game.js?v=20261207b";
+import { azToday } from "./collect.js?v=20261207b";
+import { addDays, mondayOf } from "./doors.js?v=20261207b";
+import { dailyPool } from "./wheel.js?v=20261207b";
+import { phase } from "./planet.js?v=20261207b";
+import { kdOn, kdUnlocked } from "./kingdom.js?v=20261207b";
+import { artConfetti } from "./confetti.js?v=20261207b";
+import { dcShoutGroups } from "./dchal.js?v=20261207b";
 
 const DUCK = "assets/planet/cafe/chef-duck-cheer.webp", DUCK2 = "assets/planet/moon/mb-duck-cheer.webp", K = "assets/keep/";
 // Nov 29b: each group's picture (the payload only carries the emoji, so map it)
 const GPIC = { "\u{1F305}": "assets/morning/mq-chest.webp", "\u{1F4AF}": "assets/ui/ck/day-hit.webp", "\u{1F680}": "assets/planet/ss-duck.webp", "\u{1F30A}": "assets/kingdom/queen-cheer.webp",
-  "\u{1F48E}": "assets/vault/vault-open.webp", "\u{1F525}": "assets/ui/ck/streak-flame.webp", "\u{1F3C6}": "assets/ui/ck/lv-star.webp", "\u2B50": "assets/ui/ck/shoutout.webp" };
+  "\u{1F48E}": "assets/vault/vault-open.webp", "\u{1F525}": "assets/ui/ck/streak-flame.webp", "\u{1F3C6}": "assets/ui/ck/lv-star.webp", "\u2B50": "assets/ui/ck/shoutout.webp", "\u{1F3E1}": "assets/ui/ck/streak-flame.webp" };
 const gpic = ic => GPIC[ic] ? '<img src="' + GPIC[ic] + '" alt="">' : ic;
 let ctx = {}, root = null, shownId = "", mode = null, off = {}, mDraft = { n: "", w: "" };
 const dn = s => String(s.name || s.fullName || "?");
@@ -45,6 +45,12 @@ export function shoutGroups(students, cls, when) {
     const d = lastSchoolDay(cls);
     dcShoutGroups(kids, cls, d).forEach(g => add(g.key, g.ic, g.t, g.names));   // 🏁 Dec 2: yesterday's Daily Challenge
     add("120", "\u{1F4AF}", "120 XP + all rings closed (" + new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" }) + ")", dailyPool(kids, cls, d).map(r => ({ id: r.x.id, n: dn(r.x), w: r.xp + " XP" })));
+    // 🏡 Dec 7 (Ms. Ariana): on Mondays (or after any days off) everyone who did work on the days off in between gets a shoutout too
+    { const gap = []; for (let x = addDays(d, 1); x < today && gap.length < 10; x = addDays(x, 1)) gap.push(x);
+      if (gap.length) { const wd = x => new Date(x + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }), wkend = gap.every(x => [0, 6].includes(new Date(x + "T12:00:00").getDay()));
+        add("wkend", "\u{1F3E1}", (wkend ? "Did work over the weekend" : "Did work on our days off") + "!", kids.map(st => ({ st, by: gap.map(x => [x, Math.round(dayTot(st, x))]).filter(([, v]) => v > 0) })).filter(o => o.by.length)
+          .sort((a2, b2) => b2.by.reduce((t, [, v]) => t + v, 0) - a2.by.reduce((t, [, v]) => t + v, 0))
+          .map(({ st, by }) => ({ id: st.id, n: dn(st), w: by.map(([x, v]) => v + " XP " + wd(x)).join(" · ") }))); } }
   } else {
     // Nov 17 (Ms. Ariana): the afternoon shoutout is only who's heading to Planet JP (no 120 XP list)
     add("pj", "\u{1F680}", "Ready for Planet JP or exploring it now", kids.map(s => { let p = "off"; try { p = phase(s, cls); } catch (e) {} return [s, p]; })

@@ -13,10 +13,10 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261207a";
-import { azToday, azNow } from "./collect.js?v=20261207a";
-import { dailyPool } from "./wheel.js?v=20261207a";
-import { shownNews } from "./news.js?v=20261207a";
+import { esc } from "./game.js?v=20261207b";
+import { azToday, azNow } from "./collect.js?v=20261207b";
+import { dailyPool } from "./wheel.js?v=20261207b";
+import { shownNews } from "./news.js?v=20261207b";
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -87,7 +87,7 @@ export function pjScreenSync(c) {
   if (!c.show) { if (R) { R.remove(); R = null; sig = {}; } clearInterval(T); T = null; clearInterval(rotT); rotT = null; document.body.classList.remove("pjscreenon"); return; }
   if (!R) { R = document.createElement("div"); R.id = "pjscreen";
     R.innerHTML = '<div class="pjtop"><div class="pjmain" id="pjMain"></div><div class="pjtimer" id="pjTimer"><div class="in"><span class="lb" id="pjLb"></span><b id="pjT"></b><small id="pjTs"></small></div></div></div>' +
-      '<div class="pjrk" id="pjRk"></div><div class="pjev" id="pjEv"></div><div class="pjwh" id="pjWh"></div><button class="pjsound" id="pjSound" hidden>\u{1F50A} Tap once to turn on the chime</button>';
+      '<div class="pjrk" id="pjRk"></div><div class="pjev" id="pjEv"></div><div class="pjxside" id="pjSide"></div><div class="pjwh" id="pjWh"></div><button class="pjsound" id="pjSound" hidden>\u{1F50A} Tap once to turn on the chime</button>';
     document.body.appendChild(R);
     R.addEventListener("click", () => { try { audio().resume(); } catch (e) {} const b = document.getElementById("pjSound"); if (b) b.hidden = true; });
   }
@@ -131,6 +131,11 @@ function draw() {
   else { setHTML("pjWh", "wh", ""); R.classList.remove("haswh"); }
   // the big bottom: an event, or the pictures
   const ev = N.ev && C.evUrl ? C.evUrl(N.ev) : "";
+  // 📣 Dec 7 (Ms. Ariana): with an event up, her announcements + pictures stand in a column on the right side (2 at a time, taking turns)
+  { const S = ev ? boardItems() : [], sn = S.length, pair = sn > 2 ? [S[(rot * 2) % sn], S[(rot * 2 + 1) % sn]] : S;
+    R.classList.toggle("hasside", !!(ev && sn));
+    setHTML("pjSide", "side", ev && sn ? pair.map(x => '<div class="pjxsi">' + (x.news ? newsCard(x.news) : '<img src="' + x.img + '" alt="">') + "</div>").join("") +
+      (sn > 2 ? '<span class="pjdots">' + Array.from({ length: Math.ceil(sn / 2) }, (_, k) => k === rot % Math.ceil(sn / 2) ? "●" : "○").join(" ") + "</span>" : "") : ""); }
   if (ev) { if (sig.ev !== "ev:" + ev) { sig.ev = "ev:" + ev; const e = document.getElementById("pjEv"); e.innerHTML = '<iframe class="pjevframe" src="' + esc(ev) + '" title="Event" onload="var f=this;setTimeout(function(){f.classList.add(\'on\')},900)"></iframe>'; } }
   else { const L = boardItems(), n = L.length, two = n >= 2 ? [L[(rot * 2) % n], L[(rot * 2 + 1) % n]] : L;
     const h = n ? '<div class="pjboard n' + Math.min(2, n) + '">' + two.map(x => x.news ? newsCard(x.news) : '<img src="' + x.img + '" alt="">').join("") + "</div>" + (n > 2 ? '<span class="pjdots">' + Array.from({ length: Math.ceil(n / 2) }, (_, k) => k === rot % Math.ceil(n / 2) ? "●" : "○").join(" ") + "</span>" : "")
@@ -172,7 +177,7 @@ export function pjCard(cls, evs) {
   // 🖼️ pictures
   const L = cls.pjp || [], free = PJ_PIC_IDS.filter(id => !L.some(p => p.id === id));
   { const NL = shownNews(cls), on = Array.isArray(cls.pjn) ? cls.pjn : [];
-    h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F4E3} Announcements on the projector</b> <span class="muted">(tap one to show it on the big screen · from your Announcements list, the ones showing right now)</span></p>' +
+    h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F4E3} Announcements on the projector</b> <span class="muted">(tap as many as you like · with an event up they stand on the right side, 2 at a time · from your Announcements list, the ones showing right now)</span></p>' +
       (NL.length ? '<div class="row" style="gap:6px;flex-wrap:wrap;">' + NL.map(n => btn("news:" + n.id, (on.includes(n.id) ? "✅ " : "") + esc(String(n.title || n.text || "Announcement").slice(0, 40)), on.includes(n.id) ? "gold" : "ghost")).join("") + "</div>"
         : '<p class="small muted" style="margin:0;">No announcements are showing right now. Turn one on in \u{1F4E3} Announcements.</p>'); }
   h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F5BC}️ Announcement pictures</b> <span class="muted">(tap one to turn it on or off · up to 6 · 2 show at a time)</span></p><div class="pjthumbs">' +
@@ -234,7 +239,7 @@ if (typeof document !== "undefined") {
     if (a === "ev") return up({ "pj.ev": x || "" });
     if (a === "pic") { const L = (cls.pjp || []).map(p => p.id === x ? Object.assign({}, p, { on: !p.on }) : p); return TC.save({ pjp: L }); }
     if (a === "news") { const L = Array.isArray(cls.pjn) ? cls.pjn.slice() : [], k = L.indexOf(x); if (k >= 0) L.splice(k, 1); else L.push(x);
-      return TC.save(Object.assign({ pjn: L }, N.ev && k < 0 && N.today ? { "pj.ev": "" } : {}), k < 0 ? "\u{1F4E3} It\u2019s on the projector." : "Taken off the projector."); }
+      return TC.save({ pjn: L }, k < 0 ? (N.ev ? "\u{1F4E3} It\u2019s on the projector, on the side next to the event." : "\u{1F4E3} It\u2019s on the projector.") : "Taken off the projector."); }
     if (a === "picDel") { if (!confirm("Remove this picture?")) return; const L = (cls.pjp || []).filter(p => p.id !== x); await TC.save({ pjp: L }); return TC.remove(x); }
     if (a === "edtog") { ev.preventDefault(); open = !open; return TC.rerender(); }
     if (a === "eday") { readDraft(); edDay = x; draft = null; return TC.rerender(); }
