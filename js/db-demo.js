@@ -3,12 +3,14 @@
    it saves lives only in this browser (localStorage "ck-demo-db"). Nothing touches Firebase or the class.
    The console's 🎮 Student demo button saves a copy of the class settings ("ck-demo-class") and opens demo.html;
    this file then makes a demo student who has hit every goal, plus a few pretend classmates. */
-import { BADGES } from "./badges.js?v=20261204j";
-import { ROSTER } from "./game.js?v=20261204j";
+import { BADGES } from "./badges.js?v=20261204l";
+import { ROSTER } from "./game.js?v=20261204l";
 const K = "ck-demo-db";
 let MEM = null;   // works even if the browser blocks storage
 const read = () => { if (!MEM) { try { MEM = JSON.parse(localStorage.getItem(K)) || null; } catch (e) {} if (!MEM) MEM = seed(); } return JSON.parse(JSON.stringify(MEM)); };
 const subs = [];
+// 📺 Dec 4: another demo tab (like the student screen tab) saved something: redraw from it
+if (typeof window !== "undefined") window.addEventListener("storage", e => { if (e.key !== K) return; MEM = null; subs.forEach(f => { try { f(); } catch (x) { console.error(x); } }); });
 const write = s => { MEM = s; try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} setTimeout(() => subs.forEach(f => { try { f(); } catch (e) { console.error(e); } }), 0); };
 const list = pre => Object.entries(read()).filter(([k]) => k.startsWith(pre + "/") && k.split("/").length === 2).map(([k, v]) => Object.assign({ id: k.split("/")[1] }, v));
 const TEACHER = false;
@@ -77,7 +79,7 @@ export const teacherSignIn = async () => {}, anonSignIn = async () => {};
 // the server (Cloud Function) runs the real functions/actions.js against the mock data
 export async function ck(op, input) {
   if (PREVIEW) throw new Error("This is a teacher preview — nothing is saved.");
-  const A = await import("./server-actions.js?v=20261204j");   // the real server code, run here in the browser
+  const A = await import("./server-actions.js?v=20261204l");   // the real server code, run here in the browser
   const s = read(), sid = "demo";
   if (!sid || !s["students/" + sid]) throw new Error("Open Companion Keep from your personal link first.");
   const cls = s["class"] || {}, st = Object.assign({ id: sid }, JSON.parse(JSON.stringify(s["students/" + sid])));
