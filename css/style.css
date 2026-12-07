@@ -8547,3 +8547,8 @@ html.pjframe .topbar, html.pjframe .mmchip, html.pjframe #rulesCard{ display:non
 /* 🖼️ Dec 7: announcement pictures on their own (no paper backing) */
 .pjnimg{ flex:1; min-width:0; width:100%; height:100%; object-fit:contain; border-radius:1.2vh; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
 .pjxsi.pic{ background:#120B3A; padding:.6vh; } .pjxsi.pic .pjnimg{ filter:none; border-radius:1vh; }
+/* 🎁 Dec 7: the next vault prize question */
+.nxpbox{ max-width:min(560px,94vw); text-align:center; } .nxpbox h2{ margin-bottom:10px; }
+.nxpsame{ display:inline-block; padding:10px 18px; border-radius:14px; background:#FFF3C4; box-shadow:0 0 0 2px #F2B93A; font-size:18px; color:#4A2A00; } .nxpsame b{ color:#4A2A00; }
+.nxpbox .prizepick{ margin-top:6px; }
+.nxpbox .btn.ghost{ color:#fff; border-color:rgba(255,255,255,.7); }

@@ -13,10 +13,10 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261207e";
-import { azToday, azNow } from "./collect.js?v=20261207e";
-import { dailyPool } from "./wheel.js?v=20261207e";
-import { shownNews } from "./news.js?v=20261207e";
+import { esc } from "./game.js?v=20261207g";
+import { azToday, azNow } from "./collect.js?v=20261207g";
+import { dailyPool } from "./wheel.js?v=20261207g";
+import { shownNews } from "./news.js?v=20261207g";
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -124,7 +124,9 @@ function draw() {
   }
   // ⏰ the chime, once per block run
   const ck = N.d + ":" + N.i + ":" + (N.P.s || 0);
-  if (N.state === "up" && N.today && N.P.s && chimed !== ck) { chimed = ck; chime(); }
+  if (N.state === "up" && N.today && N.P.s && chimed !== ck) { chimed = ck; if (!bookedFor(ck)) chime(); }
+  if (!actx) audio(); if (actx && actx.state !== "running" && navigator.userActivation && navigator.userActivation.hasBeenActive && Date.now() - (draw._r || 0) > 2000) { draw._r = Date.now(); actx.resume().catch(() => {}); }
+  const ok = !!(actx && actx.state === "running"); bookDing(N, ok); if (ok && BC && Date.now() - pjAlive > 1500) { pjAlive = Date.now(); try { BC.postMessage({ alive: 1 }); } catch (e) {} }
   // 🚀 the ribbon
   const tag = rkTag(N.rk);
   setHTML("pjRk", "rk", '<i class="tr"></i><img class="ship" src="assets/planet/ss-duck.webp" alt=""><img class="tw" src="assets/ui/ck/twinkle.webp" style="left:38%;top:6px" alt=""><img class="tw b" src="assets/ui/ck/twinkle.webp" style="left:70%;top:30px" alt="">' +
@@ -148,13 +150,32 @@ function draw() {
 }
 const BC = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("ck-pj-ding") : null;
 let heard = {};
-if (BC) BC.onmessage = e => { if (e.data && e.data.dinged) heard[e.data.dinged] = 1; };
+let heardAlive = 0;   // the projector tab (with sound allowed) said hello this long ago
+if (BC) BC.onmessage = e => { if (e.data && e.data.dinged) heard[e.data.dinged] = 1; if (e.data && e.data.alive) heardAlive = Date.now(); };
 function audio() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; actx = A ? new A() : null; } return actx; }
 // 🔔 Dec 7 (Ms. Ariana): a real "DING!": a bright bell struck 3 times (a bell's tone + its overtones, ringing out)
 function bell(a, at, vol) {
+  const out = [];
   [[1, 1], [2.76, .5], [5.4, .25], [8.9, .12]].forEach(([m, v]) => { try { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = 880 * m; o.connect(g); g.connect(a.destination);
-    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol * v, at + .005); g.gain.exponentialRampToValueAtTime(.0008, at + 2.4 / Math.sqrt(m)); o.start(at); o.stop(at + 2.6); } catch (e) {} });
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol * v, at + .005); g.gain.exponentialRampToValueAtTime(.0008, at + 2.4 / Math.sqrt(m)); o.start(at); o.stop(at + 2.6); out.push(o); } catch (e) {} });
+  return out;
 }
+/* 🔔 Dec 7 (Ms. Ariana): "the timer isn't making a noise". Browsers slow down a tab's timers when it's in the background (to about once a
+   minute), so the ding came late or not at all. Now the ding is booked on the sound card's own clock the moment the timer starts
+   (that clock never slows down), and it's moved or cancelled whenever she pauses, adds time or changes the block.
+   Only ONE tab books it: the projector tab when its sound is allowed, otherwise the console tab (they tell each other on a channel). */
+let booked = { key: "", at: 0, nodes: [] }, pjAlive = 0;
+function bookDing(N, mine) {
+  const a = actx, key = mine && N.state === "run" && a && a.state === "running" ? N.d + ":" + N.i + ":" + N.P.s + ":" + N.dur : "";
+  if (key === booked.key) return;
+  if (!key && N.state === "up" && booked.key && Math.abs(Date.now() - booked.at) < 4000) return;   // it's ringing right now: let it ring
+  booked.nodes.forEach(o => { try { o.stop(); } catch (e) {} }); booked = { key, at: 0, nodes: [] };
+  if (!key) return;
+  const t = a.currentTime + Math.max(0, N.left) / 1000; booked.at = Date.now() + N.left;
+  [0, .55, 1.1].forEach(d => { booked.nodes = booked.nodes.concat(bell(a, t + d, .6)); });
+}
+// a booked ding for this run already rang (or is about to): don't ring a second one
+const bookedFor = ck => booked.key.startsWith(ck + ":") && Math.abs(Date.now() - booked.at) < 4000;
 function chime() {
   const a = audio(); if (!a) return;
   if (a.state !== "running") { a.resume().catch(() => {}); return; }   // the browser hasn't allowed sound here yet: the console tab dings instead
@@ -275,8 +296,9 @@ if (typeof document !== "undefined") {
     const k = N.state + N.i; if (TC._k != null && TC._k !== k && TC.rerender) TC.rerender(); TC._k = k;
     // 🔔 the timer just ended: if the projector tab on this computer didn't ding within a moment, the console dings
     const ck = N.d + ":" + N.i + ":" + (N.P.s || 0);
+    const proj = Date.now() - heardAlive < 5000; bookDing(N, !proj);
     if (N.state === "up" && N.P.s && TC._ding !== ck) { const fresh = TC._ding != null || Date.now() - (Number(N.P.s) + N.dur) < 5000; TC._ding = ck;
-      if (fresh) setTimeout(() => { if (heard[ck]) return; const a = audio(); if (!a) return; const go = () => { const t = a.currentTime + .05; [0, .55, 1.1].forEach(d => bell(a, t + d, .6)); };
+      if (fresh && !bookedFor(ck) && !proj) setTimeout(() => { if (heard[ck]) return; const a = audio(); if (!a) return; const go = () => { const t = a.currentTime + .05; [0, .55, 1.1].forEach(d => bell(a, t + d, .6)); };
         if (a.state === "running") go(); else a.resume().then(go).catch(() => {}); }, 700); } }, 500);
   // the console tab gets taps all the time, so its sound is always allowed
   ["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { if (!TC) return; try { const a = audio(); if (a && a.state !== "running") a.resume(); } catch (e) {} }, { passive: true }));
