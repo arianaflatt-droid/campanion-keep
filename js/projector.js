@@ -13,9 +13,10 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261204l";
-import { azToday, azNow } from "./collect.js?v=20261204l";
-import { dailyPool } from "./wheel.js?v=20261204l";
+import { esc } from "./game.js?v=20261207a";
+import { azToday, azNow } from "./collect.js?v=20261207a";
+import { dailyPool } from "./wheel.js?v=20261207a";
+import { shownNews } from "./news.js?v=20261207a";
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -76,6 +77,11 @@ function wheelInfo(students, cls) {
 /* ---------- 📺 the projector page (its own layer over the student screen tab) ---------- */
 let R = null, C = null, T = null, sig = {}, chimed = "", rot = 0, rotT = null, actx = null;
 const pics = () => ((C.cls && C.cls.pjp) || []).filter(p => p.on && C.pics && C.pics[p.id]);
+// 📣 Dec 7 (Ms. Ariana): announcements she picks from her Announcements list show on the board too (only while they're showing)
+const pjNews = cls => { const L = Array.isArray(cls && cls.pjn) ? cls.pjn : []; return shownNews(cls).filter(n => L.includes(n.id)); };
+const boardItems = () => pjNews(C.cls).map(n => ({ news: n })).concat(pics().map(p => ({ img: C.pics[p.id] })));
+const newsCard = n => { const img = n.pic && C.news ? C.news[n.pic] : "";
+  return '<div class="pjnews' + (img ? " pic" : "") + '"><span class="pjntag">\u{1F4E3} ANNOUNCEMENT</span>' + (n.title ? "<h3>" + esc(n.title) + "</h3>" : "") + (img ? '<img src="' + img + '" alt="">' : "") + (n.text ? "<p>" + esc(n.text).replace(/\n/g, "<br>") + "</p>" : "") + "</div>"; };
 export function pjScreenSync(c) {
   C = c;
   if (!c.show) { if (R) { R.remove(); R = null; sig = {}; } clearInterval(T); T = null; clearInterval(rotT); rotT = null; document.body.classList.remove("pjscreenon"); return; }
@@ -88,7 +94,7 @@ export function pjScreenSync(c) {
   document.body.classList.add("pjscreenon");
   draw();
   if (!T) T = setInterval(draw, 250);
-  if (!rotT) rotT = setInterval(() => { rot++; sig.ev = ""; draw(); }, 12000);
+  if (!rotT) rotT = setInterval(() => { rot++; if (!String(sig.ev || "").startsWith("ev:")) { sig.ev = ""; draw(); } }, 12000);   // 🩹 Dec 7: only the pictures rotate (this used to reload the event every 12 s, so the Keep flashed in)
 }
 function setHTML(id, k, h) { if (sig[k] === h) return; sig[k] = h; const e = document.getElementById(id); if (e) e.innerHTML = h; }
 function draw() {
@@ -125,11 +131,11 @@ function draw() {
   else { setHTML("pjWh", "wh", ""); R.classList.remove("haswh"); }
   // the big bottom: an event, or the pictures
   const ev = N.ev && C.evUrl ? C.evUrl(N.ev) : "";
-  if (ev) { if (sig.ev !== "ev:" + ev) { sig.ev = "ev:" + ev; const e = document.getElementById("pjEv"); e.innerHTML = '<iframe class="pjevframe" src="' + esc(ev) + '" title="Event"></iframe>'; } }
-  else { const L = pics(), n = L.length, two = n >= 2 ? [L[(rot * 2) % n], L[(rot * 2 + 1) % n]] : L;
-    const h = n ? '<div class="pjboard n' + Math.min(2, n) + '">' + two.map(p => '<img src="' + C.pics[p.id] + '" alt="">').join("") + "</div>" + (n > 2 ? '<span class="pjdots">' + Array.from({ length: Math.ceil(n / 2) }, (_, k) => k === rot % Math.ceil(n / 2) ? "●" : "○").join(" ") + "</span>" : "")
+  if (ev) { if (sig.ev !== "ev:" + ev) { sig.ev = "ev:" + ev; const e = document.getElementById("pjEv"); e.innerHTML = '<iframe class="pjevframe" src="' + esc(ev) + '" title="Event" onload="var f=this;setTimeout(function(){f.classList.add(\'on\')},900)"></iframe>'; } }
+  else { const L = boardItems(), n = L.length, two = n >= 2 ? [L[(rot * 2) % n], L[(rot * 2 + 1) % n]] : L;
+    const h = n ? '<div class="pjboard n' + Math.min(2, n) + '">' + two.map(x => x.news ? newsCard(x.news) : '<img src="' + x.img + '" alt="">').join("") + "</div>" + (n > 2 ? '<span class="pjdots">' + Array.from({ length: Math.ceil(n / 2) }, (_, k) => k === rot % Math.ceil(n / 2) ? "●" : "○").join(" ") + "</span>" : "")
       : '<div class="pjboard none"><div class="pjhi"><b>⭐ Get to 120 XP today!</b><small>' + esc(N.rk.t || "") + "</small></div></div>";
-    if (sig.ev !== "p:" + h.length + ":" + rot + ":" + n) { sig.ev = "p:" + h.length + ":" + rot + ":" + n; document.getElementById("pjEv").innerHTML = h; } }
+    const hk = "p:" + h.length + ":" + h.slice(0, 200) + rot + ":" + n; if (sig.ev !== hk) { sig.ev = hk; document.getElementById("pjEv").innerHTML = h; } }
 }
 function audio() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; actx = A ? new A() : null; } return actx; }
 function chime() {
@@ -165,6 +171,10 @@ export function pjCard(cls, evs) {
     (evs || []).map(([k, l]) => btn("ev:" + k, l, N.ev === k ? "gold" : "ghost")).join("") + "</div>";
   // 🖼️ pictures
   const L = cls.pjp || [], free = PJ_PIC_IDS.filter(id => !L.some(p => p.id === id));
+  { const NL = shownNews(cls), on = Array.isArray(cls.pjn) ? cls.pjn : [];
+    h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F4E3} Announcements on the projector</b> <span class="muted">(tap one to show it on the big screen · from your Announcements list, the ones showing right now)</span></p>' +
+      (NL.length ? '<div class="row" style="gap:6px;flex-wrap:wrap;">' + NL.map(n => btn("news:" + n.id, (on.includes(n.id) ? "✅ " : "") + esc(String(n.title || n.text || "Announcement").slice(0, 40)), on.includes(n.id) ? "gold" : "ghost")).join("") + "</div>"
+        : '<p class="small muted" style="margin:0;">No announcements are showing right now. Turn one on in \u{1F4E3} Announcements.</p>'); }
   h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F5BC}️ Announcement pictures</b> <span class="muted">(tap one to turn it on or off · up to 6 · 2 show at a time)</span></p><div class="pjthumbs">' +
     L.map(p => '<span class="pjth' + (p.on ? "" : " off") + '"><button data-pjx="pic:' + p.id + '" title="Turn on / off">' + (TC && TC.pics && TC.pics()[p.id] ? '<img src="' + TC.pics()[p.id] + '" alt="">' : "…") + "<small>" + (p.on ? "On" : "Off") + '</small></button><button class="x" data-pjx="picDel:' + p.id + '" title="Remove">✖</button></span>').join("") +
     (free.length ? '<label class="pjth add">＋<input type="file" accept="image/*" data-pjup="' + free[0] + '" hidden></label>' : "") + "</div>";
@@ -223,6 +233,8 @@ if (typeof document !== "undefined") {
     if (a === "rkReset") return up({ "pj.rk": null });
     if (a === "ev") return up({ "pj.ev": x || "" });
     if (a === "pic") { const L = (cls.pjp || []).map(p => p.id === x ? Object.assign({}, p, { on: !p.on }) : p); return TC.save({ pjp: L }); }
+    if (a === "news") { const L = Array.isArray(cls.pjn) ? cls.pjn.slice() : [], k = L.indexOf(x); if (k >= 0) L.splice(k, 1); else L.push(x);
+      return TC.save(Object.assign({ pjn: L }, N.ev && k < 0 && N.today ? { "pj.ev": "" } : {}), k < 0 ? "\u{1F4E3} It\u2019s on the projector." : "Taken off the projector."); }
     if (a === "picDel") { if (!confirm("Remove this picture?")) return; const L = (cls.pjp || []).filter(p => p.id !== x); await TC.save({ pjp: L }); return TC.remove(x); }
     if (a === "edtog") { ev.preventDefault(); open = !open; return TC.rerender(); }
     if (a === "eday") { readDraft(); edDay = x; draft = null; return TC.rerender(); }
