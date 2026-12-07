@@ -13,10 +13,10 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261207c";
-import { azToday, azNow } from "./collect.js?v=20261207c";
-import { dailyPool } from "./wheel.js?v=20261207c";
-import { shownNews } from "./news.js?v=20261207c";
+import { esc } from "./game.js?v=20261207d";
+import { azToday, azNow } from "./collect.js?v=20261207d";
+import { dailyPool } from "./wheel.js?v=20261207d";
+import { shownNews } from "./news.js?v=20261207d";
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -81,7 +81,9 @@ const pics = () => ((C.cls && C.cls.pjp) || []).filter(p => p.on && C.pics && C.
 const pjNews = cls => { const L = Array.isArray(cls && cls.pjn) ? cls.pjn : []; return shownNews(cls).filter(n => L.includes(n.id)); };
 const boardItems = () => pjNews(C.cls).map(n => ({ news: n })).concat(pics().map(p => ({ img: C.pics[p.id] })));
 const newsCard = n => { const img = n.pic && C.news ? C.news[n.pic] : "";
-  return '<div class="pjnews' + (img ? " pic" : "") + '"><span class="pjntag">\u{1F4E3} ANNOUNCEMENT</span>' + (n.title ? "<h3>" + esc(n.title) + "</h3>" : "") + (img ? '<img src="' + img + '" alt="">' : "") + (n.text ? "<p>" + esc(n.text).replace(/\n/g, "<br>") + "</p>" : "") + "</div>"; };
+  // 🖼️ Dec 7 (Ms. Ariana): an announcement with a picture is JUST its picture (no paper, no "ANNOUNCEMENT" tag); no picture = its words
+  if (img) return '<img class="pjnimg" src="' + img + '" alt="' + esc(n.title || "") + '">';
+  return '<div class="pjnews">' + (n.title ? "<h3>" + esc(n.title) + "</h3>" : "") + (n.text ? "<p>" + esc(n.text).replace(/\n/g, "<br>") + "</p>" : "") + "</div>"; };
 export function pjScreenSync(c) {
   C = c;
   if (!c.show) { if (R) { R.remove(); R = null; sig = {}; } clearInterval(T); T = null; clearInterval(rotT); rotT = null; document.body.classList.remove("pjscreenon"); return; }
@@ -135,7 +137,7 @@ function draw() {
   // 📣 Dec 7 (Ms. Ariana): with an event up, her announcements + pictures stand in a column on the right side (2 at a time, taking turns)
   { const S = ev ? boardItems() : [], sn = S.length, pair = sn > 2 ? [S[(rot * 2) % sn], S[(rot * 2 + 1) % sn]] : S;
     R.classList.toggle("hasside", !!(ev && sn));
-    setHTML("pjSide", "side", ev && sn ? pair.map(x => '<div class="pjxsi">' + (x.news ? newsCard(x.news) : '<img src="' + x.img + '" alt="">') + "</div>").join("") +
+    setHTML("pjSide", "side", ev && sn ? pair.map(x => '<div class="pjxsi' + (x.img || (x.news && x.news.pic && C.news && C.news[x.news.pic]) ? " pic" : "") + '">' + (x.news ? newsCard(x.news) : '<img src="' + x.img + '" alt="">') + "</div>").join("") +
       (sn > 2 ? '<span class="pjdots">' + Array.from({ length: Math.ceil(sn / 2) }, (_, k) => k === rot % Math.ceil(sn / 2) ? "●" : "○").join(" ") + "</span>" : "") : ""); }
   if (ev) { if (sig.ev !== "ev:" + ev) { sig.ev = "ev:" + ev; const e = document.getElementById("pjEv"); e.innerHTML = '<iframe class="pjevframe" src="' + esc(ev) + '" title="Event" onload="var f=this;setTimeout(function(){f.classList.add(\'on\')},900)"></iframe>'; } }
   else { const L = boardItems(), n = L.length, two = n >= 2 ? [L[(rot * 2) % n], L[(rot * 2 + 1) % n]] : L;

@@ -8544,3 +8544,6 @@ html.pjframe .topbar, html.pjframe .mmchip, html.pjframe #rulesCard{ display:non
 .pjxsi .pjnews h3{ font-size:3vh; } .pjxsi .pjnews p{ font-size:2vh; -webkit-line-clamp:4; } .pjxsi .pjnews.pic p{ -webkit-line-clamp:2; font-size:1.8vh; } .pjxsi .pjntag{ font-size:1.4vh; }
 .pjxsi .pjnews img{ max-height:50%; }
 #pjscreen .pjxside .pjdots{ bottom:-2vh; }
+/* 🖼️ Dec 7: announcement pictures on their own (no paper backing) */
+.pjnimg{ flex:1; min-width:0; width:100%; height:100%; object-fit:contain; border-radius:1.2vh; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.pjxsi.pic{ background:#120B3A; padding:.6vh; } .pjxsi.pic .pjnimg{ filter:none; border-radius:1vh; }
