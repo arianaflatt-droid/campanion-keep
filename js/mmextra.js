@@ -11,12 +11,13 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261207g";
-import { wcOn, wcPage } from "./wcup.js?v=20261207g";
-import { esc } from "./game.js?v=20261207g";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261207g";
-import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261207g";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261207g";
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261207k";
+import { wcOn, wcPage } from "./wcup.js?v=20261207k";
+import { esc } from "./game.js?v=20261207k";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261207k";
+import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261207k";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261207k";
+import { incOn, incScreen, INC, incKey, incRulesShown } from "./incentive.js?v=20261207k";   // 🏆 Dec 7: Weekly Incentive check-in
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -66,7 +67,14 @@ const warmAns = (cls, pics) => (pics && pics["wk-a-" + warmWd(cls)]) || "";
 const nm = s => String(s.name || s.fullName || "?");
 
 /* ---------- the guided steps (modes.js builds the list from this) ---------- */
-export function extraSteps(cls, k, base) {
+// 🏆 Dec 7 (Ms. Ariana): a Weekly Incentive check-in in BOTH modes (after the Announcements in the morning, after the Duck Showdown / Winter Cup in the afternoon)
+// morning = the rules; afternoon = the check-in (plus the rules when this week's morning didn't show them yet, like a mid-week start)
+const incStep = (cls, k) => { const v = k === "am" ? (incRulesShown(cls, "am") ? "check" : "rules") : (incRulesShown(cls, "pm") ? "check" : "both"), N = (INC[incKey(cls)] || {}).name || "this week\u2019s incentive";
+  return { k: "inc", v, ic: (INC[incKey(cls)] || {}).ic || "\u{1F3C6}", t: v === "rules" ? "Incentive rules" : "Incentive check-in", tab: "inc", card: "incCard",
+    tip: v === "rules" ? "The rules for " + N + " are on the student screen. Read them together!" : v === "both" ? "The rules for " + N + " (first time this week) and the standings are on the student screen." : "How everyone is doing in " + N + ". On Friday, reveal the winner from the card." }; };
+function addInc(cls, out, after) { if (!incOn(cls)) return out; let i = -1; after.forEach(k => { const j = out.map(x => x.k).lastIndexOf(k); if (j > i) i = j; }); out.splice(i >= 0 ? i + 1 : Math.min(out.length, 2), 0, incStep(cls, out.k)); return out; }
+export function extraSteps(cls, k, base) { const o = extraSteps0(cls, k, base); o.k = k; return addInc(cls, o, k === "pm" ? ["sd", "wcup"] : ["news", "wcup"]); }
+function extraSteps0(cls, k, base) {
   // 🎬 Nov 30: as many videos as she adds, each its own step, in her order (none = no video steps)
   const V = videosOf(cls, k).map((v, i) => ({ k: "video", vid: v.id, vi: i, ic: "\u{1F3AC}", t: v.t || "Video " + (i + 1), tab: "daily", card: "mxVideoCard", tip: "Playing on the student screen (the projector tab). Students see \u201CLook at the teacher\u2019s screen!\u201D" }));
   // 🏆 Dec 3 (Ms. Ariana): Afternoon mode shows the updated Winter Cup right after the Duck Showdown
@@ -146,6 +154,7 @@ function musicSlide(cls, pics, extra) {
 export function mxScreen(step, cls, students, pics) {
   if (step && step.k === "bracket") return brScreen(cls, students);
   if (step && step.k === "dchal") return dcScreen(cls);
+  if (step && step.k === "inc") return incScreen(cls, students, step.v);
   if (!step) return "";
   if (step.k === "music") {
     const V = musicVotes(cls, students), link = safeUrl(music(cls).link);

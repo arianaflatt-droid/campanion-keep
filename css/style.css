@@ -8464,7 +8464,7 @@ body.pjscreenon #wrap{ visibility:hidden; }
 .pjcur i{ width:1.1vh; height:1.1vh; border-radius:50%; background:#fff; box-shadow:0 0 8px #fff; animation:pjblink 1s infinite; } @keyframes pjblink{ 50%{ opacity:.3; } }
 .pjcur.wait{ background:#2E8FD8; } .pjcur.wait i{ animation:none; } .pjcur.up{ background:#E0602E; }
 .pjsubj{ display:flex; align-items:center; gap:1vw; margin-top:.6vh; } .pjsubj .ic{ font-size:5.4vh; line-height:1; } .pjsubj b{ font:900 5.6vh Lora,Georgia,serif; color:#3B1677; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.pjins{ margin:.4vh 0 0; font:800 2.6vh Karla,sans-serif; color:#4A2A00; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.pjins{ margin:.4vh 0 0; font:800 2.6vh Karla,sans-serif; color:#4A2A00; line-height:1.2; display:block; overflow:hidden; padding:0 2px !important; }
 .pjbar{ position:absolute; left:4.6vw; right:4.6vw; bottom:2.2vh; height:1vh; border-radius:99px; background:rgba(0,0,0,.2); overflow:hidden; }
 .pjbar span{ position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:url(../assets/ui/ck/fill-gold.webp) left center/auto 100% repeat-x; box-shadow:0 0 10px #FFD34D; transition:width 1s linear; }
 /* ⏱ the timer */
@@ -8552,3 +8552,62 @@ html.pjframe .topbar, html.pjframe .mmchip, html.pjframe #rulesCard{ display:non
 .nxpsame{ display:inline-block; padding:10px 18px; border-radius:14px; background:#FFF3C4; box-shadow:0 0 0 2px #F2B93A; font-size:18px; color:#4A2A00; } .nxpsame b{ color:#4A2A00; }
 .nxpbox .prizepick{ margin-top:6px; }
 .nxpbox .btn.ghost{ color:#fff; border-color:rgba(255,255,255,.7); }
+/* 🏆 Dec 7: Weekly Incentive */
+.inccard{ border:2px solid #E6B23A; background:linear-gradient(180deg,#FFF8E6,#FFF); } .inccard.incwin{ border-color:#FF5FA2; box-shadow:0 0 0 4px rgba(255,95,162,.25); }
+.incpicks{ display:flex; gap:8px; flex-wrap:wrap; } .incpform{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; } .incpform input{ flex:1; min-width:200px; padding:8px 10px; border-radius:10px; border:2px solid #E6D3A8; font:inherit; }
+.incbt{ display:flex; flex-direction:column; gap:3px; margin:4px 0; } .incbt span{ font-size:14px; } .incbt span.ok{ color:#2F9E6E; font-weight:800; }
+.incboardc{ margin:0; padding-left:22px; max-height:320px; overflow:auto; } .incboardc li{ padding:2px 0; } .incboardc li span{ color:var(--ink-3,#7A6E95); font-size:13px; } .incboardc li.off{ opacity:.5; } .incboardc li.sit b::after{ content:" \u{1FA91}"; }
+.incplan{ display:flex; gap:12px; flex-wrap:wrap; }
+.mxscreen.incscreen{ flex-direction:column; justify-content:flex-start; gap:2vh; padding:4vh 4vw; background:radial-gradient(circle at 50% 0%,#5B2EA8,#1A0A3E 70%) !important; color:#fff; overflow:auto; }
+.inchead{ text-align:center; } .inchead h1{ margin:1vh 0 .5vh; font:900 clamp(30px,5vw,72px) Lora,Georgia,serif; color:#FFE38A; text-shadow:0 4px 0 #3A1677; } .inchead p{ margin:0 auto; max-width:900px; font:700 clamp(15px,1.6vw,24px) Karla,sans-serif; opacity:.95; }
+.incbig{ text-align:center; font:800 clamp(18px,2.4vw,36px) Karla,sans-serif; } .incbig b{ color:#FFE38A; }
+.incbounty{ display:flex; flex-wrap:wrap; gap:1vw; justify-content:center; align-items:center; font:800 clamp(14px,1.5vw,22px) Karla,sans-serif; } .incbounty > b{ width:100%; text-align:center; color:#FFE38A; } .incbounty span{ padding:.8vh 1.2vw; border-radius:99px; background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 2px rgba(255,211,77,.6); } .incbounty i{ font-style:normal; color:#FFE38A; }
+.incboard{ list-style:none; margin:0 auto; padding:0; width:min(1100px,92vw); display:grid; grid-template-columns:repeat(2,1fr); gap:1vh 1.4vw; }
+.incboard li{ display:flex; align-items:center; gap:1vw; padding:1vh 1.2vw; border-radius:16px; background:rgba(255,255,255,.1); box-shadow:inset 0 0 0 2px rgba(255,255,255,.18); }
+.incboard li:first-child{ background:linear-gradient(90deg,rgba(255,211,77,.45),rgba(255,211,77,.12)); box-shadow:inset 0 0 0 2px #FFD34D; }
+.incboard .n{ flex:none; width:2.4em; height:2.4em; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#FFD34D; color:#4A2A00; font:900 clamp(13px,1.3vw,20px) Karla,sans-serif; }
+.incboard b{ font:900 clamp(16px,1.8vw,28px) Lora,Georgia,serif; } .incboard small{ margin-left:auto; text-align:right; font:700 clamp(11px,1.1vw,16px) Karla,sans-serif; opacity:.9; } .incboard li.off{ opacity:.45; }
+#increveal .incrv{ position:fixed; inset:0; z-index:9700; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 42%,#FFC85A 0,#B0347E 38%,#3A1677 70%,#170838 100%); }
+.incrvbox{ text-align:center; color:#fff; padding:4vh 4vw; } .incrvbox h2{ margin:1vh 0 3vh; font:900 clamp(28px,4.6vw,64px) Lora,Georgia,serif; text-shadow:0 4px 0 #3A1677; }
+.incspin{ height:clamp(50px,9vh,90px); overflow:hidden; animation:incgone .4s 4s forwards; font:900 clamp(26px,4vw,56px) Lora,Georgia,serif; color:#FFE38A; } .incspin span{ display:block; height:clamp(50px,9vh,90px); line-height:clamp(50px,9vh,90px); animation:incroll 4s cubic-bezier(.2,.8,.3,1) forwards; }
+@keyframes incroll{ to{ transform:translateY(calc(-100% * var(--n,1))); } }
+.incname{ font:900 clamp(40px,7vw,110px) Lora,Georgia,serif; color:#FFE38A; text-shadow:0 0 30px #fff,0 6px 0 #7A2000; opacity:0; animation:incpop .9s cubic-bezier(.3,1.7,.5,1) both; } @keyframes incpop{ from{ opacity:0; transform:scale(.3); } to{ opacity:1; transform:none; } }
+.incme{ font:800 clamp(18px,2.2vw,32px) Karla,sans-serif; opacity:0; animation:incpop .6s both; } .incrvbox .btn{ margin-top:3vh; opacity:0; animation:incpop .5s both; }
+
+@keyframes incgone{ to{ opacity:0; height:0; } }
+/* 🩹 Dec 7 (Ms. Ariana): a beaten Grinch-a-Duck tile is a bigger card: the companion on top, the FULL name under it (never on top of each other) */
+.gsmeter .gsmwall{ grid-auto-rows:52px !important; grid-auto-flow:dense; }
+.gsmeter .gsmwall .w.on{ grid-column:span 2 !important; grid-row:span 2 !important; height:auto !important; flex-direction:column !important; justify-content:center !important; align-items:center !important; gap:2px !important; padding:4px !important; }
+.gsmeter .gsmwall .w.on .gsmpet{ width:58% !important; height:auto !important; max-height:64%; aspect-ratio:1; flex:none; object-fit:contain; }
+.gsmeter .gsmwall .w.on b{ flex:none !important; width:100%; text-align:center !important; white-space:nowrap !important; text-overflow:ellipsis; line-height:1.1 !important; font-size:clamp(11px,1.1vw,15px) !important; display:block; overflow:hidden; padding:0 2px !important; }
+.incbm{ margin-top:8px; } .incbm summary{ cursor:pointer; } .incbmg{ margin:6px 0; } .incbmg > b{ display:block; font-size:13px; color:#5B2A86; }
+.incbmr{ display:flex; align-items:center; gap:8px; font-size:14px; } .incbmr label{ flex:1; } .incbmr.off{ opacity:.5; }
+.incbm{ margin-top:8px; } .incbm summary{ cursor:pointer; } .incbmg{ margin:6px 0; } .incbmg > b{ display:block; font-size:13px; color:#5B2A86; }
+.incbmr{ display:flex; align-items:center; gap:8px; font-size:14px; } .incbmr label{ flex:1; } .incbmr.off{ opacity:.5; }
+/* 🏆 incentive art (each picture shows once it's uploaded; until then the emoji + gradient) */
+.incscreen{ position:fixed; } .incbg{ position:absolute; inset:0; z-index:0; background-size:cover; background-position:center; opacity:.55; } .incscreen > *:not(.incbg){ position:relative; z-index:1; }
+.inctitle{ position:relative; display:inline-flex; align-items:center; justify-content:center; } .inctitle img{ width:min(760px,70vw); } .inctitle img + h1{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; margin:0; font-size:clamp(24px,3.6vw,52px); }
+.incic{ width:34px; height:34px; object-fit:contain; vertical-align:middle; margin-right:6px; } .incic + *{ } .inccard h2 .incic ~ *{}
+.inctrophy{ display:block; width:min(220px,26vw); margin:0 auto -1vh; animation:incpop .9s .2s both; }
+.incic + .ince{ display:none; }
+/* 📜 Dec 7: the incentive rules */
+.incrules{ width:min(1100px,92vw); margin:0 auto; padding:2.4vh 3vw; border-radius:22px; background:rgba(255,248,230,.95); color:#3A2410; box-shadow:0 0 0 4px #FFD34D,0 1.4vh 3vh rgba(0,0,0,.4); }
+.incrt{ display:block; text-align:center; font:900 clamp(16px,1.6vw,24px) Karla,sans-serif; letter-spacing:.14em; color:#B0347E; }
+.incrules ol{ margin:1vh 0 0; padding-left:1.6em; font:700 clamp(16px,1.9vw,30px)/1.35 Karla,sans-serif; } .incrules li{ margin:.6vh 0; } .incrules li b{ color:#5B2A86; }
+.incprize{ margin-top:1.4vh; padding:1vh 1.4vw; border-radius:14px; background:#FFE38A; font:800 clamp(15px,1.6vw,24px) Karla,sans-serif; text-align:center; } .incprize small{ display:block; font-size:.75em; opacity:.8; }
+.incscreen.rules{ justify-content:center; }
+.incscreen.both .inchead p{ display:none; } .incscreen.both{ justify-content:flex-start; }
+.inccols{ display:grid; grid-template-columns:1.1fr 1fr; gap:2vw; width:min(1500px,94vw); margin:0 auto; align-items:start; }
+.inccols .incrules{ width:auto; } .inccols .incrules ol{ font-size:clamp(14px,1.45vw,24px); }
+.incright{ display:flex; flex-direction:column; gap:1.4vh; } .incright .incboard{ width:auto; grid-template-columns:1fr; gap:.8vh; } .incright .incboard li{ padding:.6vh 1vw; }
+.incright .incboard{ width:100% !important; margin:0; }
+/* 🏆 Dec 7: incentive cutscenes */
+.ci-inc .dcicap{ background:linear-gradient(90deg,#5B2A86 0%,#B0347E 80%,transparent); } .ci-inc .dcitoday{ background:#FFD34D; color:#4A2A00; }
+.ci-inc .dcislam b{ color:#FFE38A; text-shadow:0 4px 0 #3A1677; } .ci-inc .dcirays{ background:repeating-conic-gradient(rgba(255,211,77,.5) 0 7deg,rgba(255,255,255,0) 7deg 18deg); }
+.ci-inc-survivor .dcicap{ background:linear-gradient(90deg,#0E6E5C 0%,#E0702E 80%,transparent); } .ci-inc-king .dcicap{ background:linear-gradient(90deg,#5B1A7A 0%,#C9302C 80%,transparent); }
+.ci-inc-bounty .dcicap{ background:linear-gradient(90deg,#6A3B10 0%,#C98A2E 80%,transparent); } .ci-inc-pb .dcicap{ background:linear-gradient(90deg,#0E6E7A 0%,#2E9ED8 80%,transparent); }
+/* 🎨 with real art: the background shows clearly behind a soft shade */
+.incbg{ opacity:1 !important; } .incbg::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(20,8,50,.35),rgba(20,8,50,.6)); }
+.inctitle img + h1{ color:#fff !important; text-shadow:0 3px 0 #3A1677, 0 0 14px rgba(0,0,0,.6) !important; }
+.inctitle img + h1 { font-size:clamp(22px,3.2vw,48px) !important; }
+.inchead{ display:flex; flex-direction:column; align-items:center; gap:.6vh; } .inctitle img{ width:min(820px,62vw); } .inctitle img + h1{ font-size:clamp(26px,3.8vw,58px) !important; }

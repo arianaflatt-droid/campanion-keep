@@ -32,6 +32,23 @@ const INTROS = {
     slam: im("assets/bracket/banner.webp", "cislamimg pink"), word: "FASHION VOTE", today: "VOTING IS OPEN!"
   }
 };
+/* 🏆 Dec 7 (Ms. Ariana): the Weekly Incentive opens with its own cutscene the first time each week (its rules step).
+   Each one uses the incentive art once it's uploaded (assets/incentive/), with Keep art standing in until then. */
+const IA = "assets/incentive/";
+const fb = (src, alt, cl, st) => '<img class="' + cl + '" src="' + src + '" alt="" onerror="this.onerror=null;this.src=\'' + alt + '\'"' + (st ? ' style="' + st + '"' : "") + ">";
+const bgf = (k, alt) => '<div class="dcibg" style="background-image:url(' + IA + k + '-bg.webp),url(' + alt + ')"></div>';
+const confetti = () => '<div class="cihearts">' + Array.from({ length: 16 }, (_, i) => '<i style="left:' + (5 + (i * 11.3) % 90).toFixed(1) + "%;animation-delay:" + (3.2 + (i * 0.15) % 2).toFixed(2) + 's">' + ["\u{1F31F}", "✨", "\u{1F3C6}", "\u{1F389}"][i % 4] + "</i>").join("") + "</div>";
+const incI = (k, alt, host, sayA, capA, say2, cap2, word) => ({
+  cls: "ci-inc ci-inc-" + k,
+  s1: bgf(k, alt) + spots() + im(host, "cia slidel") + cap(capA[0], capA[1]),
+  s2: bgf(k, alt) + confetti() + fb(IA + "trophy.webp", "assets/bracket/trophy.webp", "cia trophy") + '<b class="dcisay">' + say2 + "</b>" + cap(cap2[0], cap2[1]),
+  slam: fb(IA + k + "-title.webp", "assets/bracket/banner.webp", "cislamimg"), word, today: "ONE WINNER!" });
+Object.assign(INTROS, {
+  "inc-survivor": incI("survivor", "assets/volcano/bg.webp", "assets/bracket/host.webp", "", ["WELCOME TO THE ISLAND…", "This week's challenge: only the strongest survive!"], "WHO WILL SURVIVE?", ["120 XP + RINGS EVERY DAY", "Miss a day and you're voted off!"], "SURVIVOR"),
+  "inc-pb": incI("pb", "assets/wcup/wc-bg.webp", "assets/wcup/jp-announcer.webp", "", ["ON YOUR MARKS…", "This week you race YOURSELF!"], "BEAT YOUR BEST!", ["YOUR BIGGEST JUMP WINS", "Compared to YOUR usual week"], "PERSONAL BEST"),
+  "inc-bounty": incI("bounty", "assets/dig/bg.webp", "assets/bracket/host.webp", "", ["WANTED: HEROES!", "New missions every single day!"], "BOUNTY TIME!", ["FINISH MISSIONS, EARN POINTS", "Most points by Friday wins"], "BOUNTY BOARD"),
+  "inc-king": incI("king", "assets/bracket/bg-stage.webp", "assets/wcup/jp-announcer.webp", "", ["HEAR YE, HEAR YE…", "A new King rises every day!"], "LONG LIVE THE KING!", ["MOST XP TAKES THE CROWN", "Hold it on Friday to win!"], "DETHRONE THE KING")
+});
 export const hasIntro = k => !!INTROS[k];
 export function introHTML(k) {
   const I = INTROS[k]; if (!I) return "";

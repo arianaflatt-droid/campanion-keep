@@ -8,10 +8,10 @@
    Students enter their look, then vote on 2 pairs a day with the names hidden ("Which one fits the theme best?").
    The winner WAITS for Ms. Ariana: she approves it in "Get ready: Morning + Afternoon mode", then it's on Announcements.
    Saved on the student: fs = { look, e: { wk, look }, vt: { wk, w: [winner ids] }, vd: { d, n } } (one save per action). */
-import { esc } from "./game.js?v=20261207g";
-import { azToday } from "./collect.js?v=20261207g";
-import { mondayOf, addDays } from "./doors.js?v=20261207g";
-import { planetCtx } from "./safari.js?v=20261207g";
+import { esc } from "./game.js?v=20261207k";
+import { azToday } from "./collect.js?v=20261207k";
+import { mondayOf, addDays } from "./doors.js?v=20261207k";
+import { planetCtx } from "./safari.js?v=20261207k";
 
 const A = "assets/fashion/";
 export const THEMES = [
