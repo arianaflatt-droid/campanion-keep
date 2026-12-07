@@ -8611,3 +8611,39 @@ html.pjframe .topbar, html.pjframe .mmchip, html.pjframe #rulesCard{ display:non
 .inctitle img + h1{ color:#fff !important; text-shadow:0 3px 0 #3A1677, 0 0 14px rgba(0,0,0,.6) !important; }
 .inctitle img + h1 { font-size:clamp(22px,3.2vw,48px) !important; }
 .inchead{ display:flex; flex-direction:column; align-items:center; gap:.6vh; } .inctitle img{ width:min(820px,62vw); } .inctitle img + h1{ font-size:clamp(26px,3.8vw,58px) !important; }
+/* 🏰 Dec 7: Castle Build */
+.dctrack.cstrack{ background:url(../assets/castle/bg.webp) center / 100% 100% no-repeat, #8FD06A !important; box-shadow:0 0 0 3px #B07BFF, 0 0 10px rgba(176,123,255,.5), 0 3px 6px rgba(0,0,0,.25) !important; display:flex; align-items:flex-end; justify-content:center; padding-bottom:14%; }
+.csview{ position:relative; width:160px; height:150px; } .csview img{ position:absolute; pointer-events:none; user-select:none; }
+.cspart{ filter:drop-shadow(0 3px 3px rgba(30,20,60,.3)); transition:opacity .4s; } .cspart.ghost{ filter:brightness(0) invert(1) drop-shadow(0 0 2px #fff); opacity:.32; }
+.cspart.pop{ animation:cspop .8s cubic-bezier(.2,1.6,.4,1); } @keyframes cspop{ from{ transform:translateY(-50px) scale(1.15); opacity:0; } }
+.csview .wl{ left:8%; bottom:0; width:84%; z-index:3; }
+.csview .tw{ bottom:4%; width:30%; z-index:2; } .csview .tw.l{ left:0; } .csview .tw.r{ right:0; }
+.csview .rf{ bottom:calc(4% + 30% * 507 / 400 * 160 / 150 - 3%); width:36%; z-index:2; } .csview .rf.l{ left:-3%; } .csview .rf.r{ right:-3%; }
+.csview .fl{ bottom:calc(4% + 30% * 507 / 400 * 160 / 150 - 3% + 36% * 335 / 360 * 160 / 150 - 6%); width:15%; z-index:1; } .csview .fl.l{ left:11%; } .csview .fl.r{ right:6%; }
+.csstones{ position:absolute; left:-26%; bottom:0; width:30%; height:60%; z-index:4; } .csstones img{ width:62%; left:calc((var(--i) % 2) * 34%); bottom:calc(floor(var(--i) / 2) * 24%); }
+@supports not (bottom:calc(floor(1) * 1%)){ .csstones img:nth-child(1){ left:0; bottom:0; } .csstones img:nth-child(2){ left:34%; bottom:0; } .csstones img:nth-child(3){ left:0; bottom:24%; } .csstones img:nth-child(4){ left:34%; bottom:24%; } .csstones img:nth-child(5){ left:0; bottom:48%; } .csstones img:nth-child(6){ left:34%; bottom:48%; } }
+.csfw{ width:70%; z-index:5; mix-blend-mode:screen; opacity:0; animation:csfw 1.6s ease-out infinite; } .csfw.a{ left:-20%; top:-70%; } .csfw.b{ right:-25%; top:-90%; animation-delay:.5s; } .csfw.c{ left:20%; top:-120%; width:55%; animation-delay:1s; }
+@keyframes csfw{ 0%{ transform:scale(.2); opacity:0; } 20%{ opacity:1; } 100%{ transform:scale(1.2); opacity:0; } }
+.csview.buildall .wl{ animation:cspop .8s .3s both; } .csview.buildall .tw{ animation:cspop .8s 1.1s both; } .csview.buildall .rf, .csview.buildall .fl{ animation:cspop .8s 1.9s both; }
+.csview.gate .wl{ animation:csgate 1.8s ease-in-out both; } @keyframes csgate{ 50%{ transform:translateY(2px); filter:brightness(1.2) drop-shadow(0 0 12px #FFD34D); } }
+.csbtn{ position:relative; z-index:2; border:0; background:none; padding:0; cursor:pointer; } .csbtn.wob .csview{ animation:icwob .9s ease-in-out; }
+.dcrun.csme{ left:auto !important; right:4% !important; bottom:2% !important; transform:none; } .dcrun.csme img{ width:42px; height:42px; } .dcrun.csme.hop img{ animation:dchop .4s ease-out 2; }
+.dc-castle .icrings i{ box-shadow:inset 0 0 0 2px #C9A0FF; } .dc-castle .icrings i.on{ background:#9C6BFF; box-shadow:0 0 6px #9C6BFF; }
+.cstitle b{ color:#3B1677 !important; text-shadow:0 1px 0 #fff !important; }
+.cspicker{ background:#F3ECFF; box-shadow:0 0 0 2px #B07BFF; } .cspicker b{ color:#5A2A9C; } .cspicker small{ color:#3A1A66 !important; }
+.dcscreen.dc-castle{ background:url(../assets/castle/bg.webp) center / cover, #8FD06A !important; } .dc-castle .dcsign b{ color:#3B1677; text-shadow:0 2px 0 #fff; } .dc-castle .dcsboard h1{ color:#3B1677; } .dcscs{ flex:none; } .dcscs .csview{ width:280px; height:262px; }
+.dcfx-castle{ color:#2A1A4A; } .fxcs{ position:absolute; inset:0; background:url(../assets/castle/bg.webp) center 70% / cover, #8FD06A; } .fxcs.night, .dcibg.night{ filter:brightness(.45) saturate(1.3) hue-rotate(200deg); }
+.cstall{ position:absolute; left:50%; bottom:8%; transform:translateX(-50%); z-index:3; } .cstall .csview{ width:min(70vh,44vw); height:min(66vh,41vw); } .s-ready .cstall{ left:68%; } .cstall.cshero{ left:62%; }
+.cstall.close .csview{ width:min(90vh,58vw); height:min(84vh,54vw); }
+.a-csme{ left:20%; bottom:8%; } .s-ready .a-csme img{ animation:fxfloat 2s ease-in-out infinite; } .a-cswow{ left:14%; bottom:8%; } .a-cswow img{ animation:dchop .5s ease-out infinite; }
+.a-cshero{ left:18%; bottom:10%; width:calc(var(--rs) * 1.7); height:calc(var(--rs) * 1.7); z-index:4; } .shot:not(.still) .a-cshero img{ animation:fxjump .7s cubic-bezier(.3,1.5,.5,1) .2s 2; }
+.dcics{ position:absolute; left:50%; bottom:6%; transform:translateX(-50%); z-index:3; } .dcics .csview{ width:min(70vh,44vw); height:min(66vh,41vw); }
+.dc-castle .dcislam b{ color:#fff; text-shadow:0 3px 3px #3B1677; }
+/* 🏰 layout fix: towers stand taller than the wall at each end, roofs + flags on top of the towers */
+.csview .wl{ left:18% !important; width:64% !important; bottom:0 !important; }
+.csview .tw{ bottom:0 !important; width:34% !important; } .csview .tw.l{ left:0 !important; } .csview .tw.r{ right:0 !important; left:auto !important; }
+.csview .rf{ bottom:42% !important; width:40% !important; } .csview .rf.l{ left:-3% !important; } .csview .rf.r{ right:-3% !important; left:auto !important; }
+.csview .fl{ bottom:76% !important; width:17% !important; z-index:1; } .csview .fl.l{ left:14% !important; } .csview .fl.r{ right:auto !important; left:80% !important; }
+.csstones{ left:-6% !important; bottom:-2% !important; width:26% !important; height:40% !important; z-index:4; }
+.csstones img{ width:60% !important; } .csstones img:nth-child(1){ left:0; bottom:0; } .csstones img:nth-child(2){ left:40%; bottom:0; } .csstones img:nth-child(3){ left:20%; bottom:22%; } .csstones img:nth-child(4){ left:0; bottom:44%; } .csstones img:nth-child(5){ left:40%; bottom:44%; } .csstones img:nth-child(6){ left:20%; bottom:66%; }
+.csview{ height:170px !important; } .dcscs .csview{ height:300px !important; } .cstall .csview, .dcics .csview{ height:min(74vh,46vw) !important; } .cstall.close .csview{ height:min(94vh,60vw) !important; }

@@ -1,10 +1,10 @@
-import { PARTY_SPOT } from "./party-spot.js?v=20261207l";
-import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261207l";
-import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261207l";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261207l";
-import { heldWeapon } from "./quest.js?v=20261207l";
-import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261207l";
-import { orbitImgOf } from "./shop-data.js?v=20261207l";
+import { PARTY_SPOT } from "./party-spot.js?v=20261207m";
+import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261207m";
+import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261207m";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261207m";
+import { heldWeapon } from "./quest.js?v=20261207m";
+import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261207m";
+import { orbitImgOf } from "./shop-data.js?v=20261207m";
 // Shared rules + drawing for the teacher console and the student page.
 // The code version. Bump it with every update (it matches the ?v= tags). The teacher console saves it on the class;
 // any page still running older code (a tab left open all day) reloads itself so everyone plays with the same rules.

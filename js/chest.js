@@ -21,6 +21,7 @@ export const CHEST_ART = {
   dragon: ["assets/chest/dragon.webp", "assets/chest/dragon-open.webp"],
   potion: ["assets/chest/potion.webp", "assets/chest/potion-open.webp"],
   cookie: ["assets/chest/cookie.webp", "assets/chest/cookie-open.webp"],
+  castle: ["assets/chest/castle.webp", "assets/chest/castle-open.webp"],
   dig: ["assets/chest/dig.webp", "assets/chest/dig-open.webp"]
 };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

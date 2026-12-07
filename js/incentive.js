@@ -12,10 +12,10 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261207l";
-import { azToday, azNow } from "./collect.js?v=20261207l";
-import { addDays } from "./doors.js?v=20261207l";
-import { dailyPool } from "./wheel.js?v=20261207l";
+import { esc, weekKey } from "./game.js?v=20261207m";
+import { azToday, azNow } from "./collect.js?v=20261207m";
+import { addDays } from "./doors.js?v=20261207m";
+import { dailyPool } from "./wheel.js?v=20261207m";
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 150 XP day). Friday’s survivors spin for the prize!" },
