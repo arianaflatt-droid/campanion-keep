@@ -19,15 +19,15 @@
      · No Nebble yet on race day: the free starter picker opens and stays open until they pick one.
      · Beat it: 50 Stardust (Friday: 50 Pearls) and the NEXT school day your Nebble wears the Star Racer Crown everywhere
        and follows you around your Keep all day. First win: the Space Snack Jar for My Room. Finish after it: 20. */
-import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261207m";
-import { azToday, azNow } from "./collect.js?v=20261207m";
-import { portalDay, addDays } from "./doors.js?v=20261207m";
-import { chestHTML } from "./chest.js?v=20261207m";
-import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261207m";
-import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261207m";
-import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261207m";
-import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261207m";
-import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261207m";
+import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261207p";
+import { azToday, azNow } from "./collect.js?v=20261207p";
+import { portalDay, addDays } from "./doors.js?v=20261207p";
+import { chestHTML } from "./chest.js?v=20261207p";
+import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261207p";
+import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261207p";
+import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261207p";
+import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261207p";
+import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261207p";
 
 const CA = "assets/challenge/";
 export const CHALLENGES = {
@@ -97,6 +97,13 @@ function raceState(st, cls) {
 }
 
 /* ---------- 🧑‍🎓 the student's card (left margin, its own layer) ---------- */
+/* 🏆 Dec 7 (Ms. Ariana): the same card, BIG, on the student's 🏆 Challenges tab (#dcBig). Same taps (the same click handler). */
+let lastH = "";
+function bigSync() { const b = typeof document !== "undefined" && document.getElementById("dcBig"); if (!b) return;
+  if (!b._on) { b._on = 1; b.addEventListener("click", onClick); }
+  const h = lastH || '<div class="dcbignone"><b>\u{1F3C1} No Daily Challenge today</b><small>Check back tomorrow!</small></div>';
+  if (b._h !== h) { b._h = h; b.innerHTML = h; b.className = "dcbig " + (root ? root.className : ""); } }
+export const dcBigOn = cls => !!dcToday(cls);
 let root = null, sig = "", open = false, C = null, cheer = 0, claimBusy = "", lastRings = -1, slipUntil = 0;   // 🍌/🍪 the rival shows its slip / munch picture for 2.5 s after a new ring
 const racerImg = st => { const c = companionOf(st) || {}, m = /src="([^"]+)"/.exec(c.glyph || ""); return m ? m[1] : ""; };
 export function dcSync(o) {   // o = { st, cls, patch, preview }
@@ -104,7 +111,7 @@ export function dcSync(o) {   // o = { st, cls, patch, preview }
   // 👑 / 🎁 tell pets.js about the crown (the day after a Nebble Race win) and the must-pick starter (race day, no Nebble)
   try { const st0 = o && o.st, w = st0 && st0.dcWear, cr = DC_ON() && w && w.k === "neb" && w.d === azToday() && w.nb ? w.nb : "";
     setNebRace({ crown: cr, force: k === "neb" && !!st0 && !nebOf(st0) && !(o && o.preview) }); } catch (e) {}
-  if (!k) { if (root) { root.remove(); root = null; sig = ""; } finaleSync(null); return; }
+  if (!k) { if (root) { root.remove(); root = null; sig = ""; } lastH = ""; setTimeout(bigSync, 0); finaleSync(null); return; }
   if (!root) { root = document.createElement("div"); root.id = "dcroot"; document.body.appendChild(root); root.addEventListener("click", onClick); dcMinWatch(); }
   const st = o.st, R = raceState(st, o.cls), mine = st.dc && st.dc.d === R.d ? st.dc : null;
   const pend = !mine ? pickNeed(k, st, R) : null;   // 🍦🌋 Dec 3 (Ms. Ariana): a pick they still have to make holds the finish and prompts them
@@ -115,9 +122,9 @@ export function dcSync(o) {   // o = { st, cls, patch, preview }
   const nb = k === "neb" ? nebOf(st) : "";
   const ip = k === "ice" ? JSON.stringify(icePicks(st.id, R.d)) : k === "vol" ? JSON.stringify(volPick(st.id, R.d)) : k === "snow" ? JSON.stringify(snPicks(st.id, R.d)) : k === "garden" ? JSON.stringify(ggPicks(st.id, R.d)) : k === "balloon" ? JSON.stringify(hbPick(st.id, R.d)) : k === "bean" ? JSON.stringify(bsPick(st.id, R.d)) : k === "rocket" ? JSON.stringify(rkPick(st.id, R.d)) : k === "pizza" ? JSON.stringify(pzPick(st.id, R.d)) : k === "bot" ? JSON.stringify(btPick(st.id, R.d)) : k === "dragon" ? JSON.stringify(dgPick(st.id, R.d)) : k === "potion" ? JSON.stringify(ptPick(st.id, R.d)) : k === "cookie" ? JSON.stringify(cbPick(st.id, R.d)) : k === "castle" ? JSON.stringify(csPick(st.id, R.d)) : k === "dig" ? JSON.stringify(tdPick(st.id, R.d)) + tdFresh : "";
   const key = [slipUntil > Date.now(), k, nb, ip, R.d, R.xpAll, Math.round(R.me * 200), Math.round(R.duck * 200), R.rings, mine ? mine.won + ":" + mine.cel : "", open, cheer].join("|");
-  if (key === sig) return; sig = key;
+  setTimeout(bigSync, 0); if (key === sig) return; sig = key;
   root.className = "dcwrap dcw-" + k + (open ? " open" : "") + (pend ? " pickme" : "") + (wasMin ? " dcmin" : "");
-  root.innerHTML = (k === "neb" ? nebCard(st, R, mine, nb) : k === "baby" ? babyCard(st, R, mine) : k === "ice" ? iceCard(st, R, mine) : k === "vol" ? volCard(st, R, mine) : k === "snow" ? snowCard(st, R, mine) : k === "garden" ? ggCard(st, R, mine) : k === "balloon" ? hbCard(st, R, mine) : k === "mountain" ? mcCard(st, R, mine) : k === "bean" ? bsCard(st, R, mine) : k === "rocket" ? rkCard(st, R, mine) : k === "pizza" ? pzCard(st, R, mine) : k === "bot" ? btCard(st, R, mine) : k === "dragon" ? dgCard(st, R, mine) : k === "potion" ? ptCard(st, R, mine) : k === "cookie" ? cbCard(st, R, mine) : k === "castle" ? csCard(st, R, mine) : k === "dig" ? tdCard(st, R, mine) : duckCard(st, R, mine)) + '<button class="dcpill" data-dc="toggle">' + (k === "neb" && nb ? '<img class="dcpillimg" src="' + nebImg(nb) + '" alt="">' : CHALLENGES[k].pillImg ? '<img class="dcpillimg" src="' + CHALLENGES[k].pillImg + '" alt="">' : art(CHALLENGES[k].pill, "assets/bracket/host.webp", "dcpillimg")) + "<b>" + esc(CHALLENGES[k].name)  + "</b><small>" + (pend ? "\u{1F449} Pick!" : mine ? (mine.won ? "You won!" : "Finished!") : Math.round(R.me * 100) + "%") + "</small></button>";
+  lastH = (k === "neb" ? nebCard(st, R, mine, nb) : k === "baby" ? babyCard(st, R, mine) : k === "ice" ? iceCard(st, R, mine) : k === "vol" ? volCard(st, R, mine) : k === "snow" ? snowCard(st, R, mine) : k === "garden" ? ggCard(st, R, mine) : k === "balloon" ? hbCard(st, R, mine) : k === "mountain" ? mcCard(st, R, mine) : k === "bean" ? bsCard(st, R, mine) : k === "rocket" ? rkCard(st, R, mine) : k === "pizza" ? pzCard(st, R, mine) : k === "bot" ? btCard(st, R, mine) : k === "dragon" ? dgCard(st, R, mine) : k === "potion" ? ptCard(st, R, mine) : k === "cookie" ? cbCard(st, R, mine) : k === "castle" ? csCard(st, R, mine) : k === "dig" ? tdCard(st, R, mine) : duckCard(st, R, mine)) + '<button class="dcpill" data-dc="toggle">' + (k === "neb" && nb ? '<img class="dcpillimg" src="' + nebImg(nb) + '" alt="">' : CHALLENGES[k].pillImg ? '<img class="dcpillimg" src="' + CHALLENGES[k].pillImg + '" alt="">' : art(CHALLENGES[k].pill, "assets/bracket/host.webp", "dcpillimg")) + "<b>" + esc(CHALLENGES[k].name)  + "</b><small>" + (pend ? "\u{1F449} Pick!" : mine ? (mine.won ? "You won!" : "Finished!") : Math.round(R.me * 100) + "%") + "</small></button>"; root.innerHTML = lastH; bigSync();
 }
 const tubeHTML = R => '<span class="tube s-ss dctube"><span class="tfill" style="width:' + Math.max(3, R.xp / GOAL * 100).toFixed(1) + '%"><i class="tshine"></i></span><span class="tlabel">' + Math.round(R.xp) + "/" + GOAL + " XP · " + R.rings + "/" + R.nR + " rings</span></span>";
 const roomLine = (st, k) => st.roomOwned && st.roomOwned.includes(CHALLENGES[k].room) ? " The <b>" + CHALLENGES[k].roomName + "</b> is in My Room (shelf spot)." : "";

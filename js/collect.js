@@ -1,5 +1,5 @@
 // Creature Collector: pulls, XP bank, levels, evolutions, lorebook and arena battles.
-import { CREATURES, FAMILIES, TYPE_WEAK } from "./creatures.js?v=20261207m";
+import { CREATURES, FAMILIES, TYPE_WEAK } from "./creatures.js?v=20261207p";
 
 export const PULL_XP = 120;          // every 120 XP (all-time since the collector started) = 1 pull
 export const LEVEL_XP = 120;         // 120 banked XP = 1 level
@@ -70,8 +70,10 @@ export function lunchBonusDays(st, cls) {
   const start = (cls && cls.collectorStart) || "0000-00-00", goal = (cls && Number(cls.goal)) || 120, hist = st.xpHist || {};
   return Object.keys(hist).filter(d => d >= start && hist[d] && (hist[d].lh || (hist[d].l != null && Number(hist[d].l) >= goal))).length;
 }
+// ⚔️ Dec 7: Monday Class Game wins (cls.mgWins[day] = { ok: [ids], top: [ids], eggs }): bonus egg pulls, no student writes
+const mgEggs = (st, cls) => Object.values((cls && cls.mgWins) || {}).reduce((n, w) => n + (w && Array.isArray(w.ok) && w.ok.includes(st.id) ? (Number(w.eggs) || 2) + (Array.isArray(w.top) && w.top.includes(st.id) ? 1 : 0) : 0), 0);
 export function pullsEarned(st, cls) {
-  return dayXPs(st, cls).reduce((n, d) => n + eggsFromXP(d.xp), 0) + lunchBonusDays(st, cls) * LUNCH_BONUS_EGGS + (Number(st.bonusPulls) || 0) + (Number(st.doorEggs) || 0);
+  return dayXPs(st, cls).reduce((n, d) => n + eggsFromXP(d.xp), 0) + lunchBonusDays(st, cls) * LUNCH_BONUS_EGGS + (Number(st.bonusPulls) || 0) + (Number(st.doorEggs) || 0) + mgEggs(st, cls);
 }
 // How much more XP today (the latest day with data) until the next egg.
 export function todayXP(st, cls) {

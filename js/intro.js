@@ -42,12 +42,12 @@ const incI = (k, alt, host, sayA, capA, say2, cap2, word) => ({
   cls: "ci-inc ci-inc-" + k,
   s1: bgf(k, alt) + spots() + im(host, "cia slidel") + cap(capA[0], capA[1]),
   s2: bgf(k, alt) + confetti() + fb(IA + "trophy.webp", "assets/bracket/trophy.webp", "cia trophy") + '<b class="dcisay">' + say2 + "</b>" + cap(cap2[0], cap2[1]),
-  slam: fb(IA + k + "-title.webp", "assets/bracket/banner.webp", "cislamimg"), word, today: "ONE WINNER!" });
+  slam: fb(IA + k + "-title.webp", "assets/bracket/banner.webp", "cislamimg"), word, today: "TWO WINNERS!" });
 Object.assign(INTROS, {
   "inc-survivor": incI("survivor", "assets/volcano/bg.webp", "assets/bracket/host.webp", "", ["WELCOME TO THE ISLAND…", "This week's challenge: only the strongest survive!"], "WHO WILL SURVIVE?", ["120 XP + RINGS EVERY DAY", "Miss a day and you're voted off!"], "SURVIVOR"),
   "inc-pb": incI("pb", "assets/wcup/wc-bg.webp", "assets/wcup/jp-announcer.webp", "", ["ON YOUR MARKS…", "This week you race YOURSELF!"], "BEAT YOUR BEST!", ["YOUR BIGGEST JUMP WINS", "Compared to YOUR usual week"], "PERSONAL BEST"),
-  "inc-bounty": incI("bounty", "assets/dig/bg.webp", "assets/bracket/host.webp", "", ["WANTED: HEROES!", "New missions every single day!"], "BOUNTY TIME!", ["FINISH MISSIONS, EARN POINTS", "Most points by Friday wins"], "BOUNTY BOARD"),
-  "inc-king": incI("king", "assets/bracket/bg-stage.webp", "assets/wcup/jp-announcer.webp", "", ["HEAR YE, HEAR YE…", "A new King rises every day!"], "LONG LIVE THE KING!", ["MOST XP TAKES THE CROWN", "Hold it on Friday to win!"], "DETHRONE THE KING")
+  "inc-bounty": incI("bounty", "assets/dig/bg.webp", "assets/bracket/host.webp", "", ["WANTED: HEROES!", "New missions every single day!"], "BOUNTY TIME!", ["FINISH MISSIONS, EARN POINTS", "2 winners next Monday!"], "BOUNTY BOARD"),
+  "inc-king": incI("king", "assets/bracket/bg-stage.webp", "assets/wcup/jp-announcer.webp", "", ["HEAR YE, HEAR YE…", "A new King rises every day!"], "LONG LIVE THE KING!", ["MOST XP TAKES THE CROWN", "2 winners next Monday!"], "DETHRONE THE KING")
 });
 export const hasIntro = k => !!INTROS[k];
 export function introHTML(k) {

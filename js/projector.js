@@ -13,10 +13,11 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261207m";
-import { azToday, azNow } from "./collect.js?v=20261207m";
-import { dailyPool } from "./wheel.js?v=20261207m";
-import { shownNews } from "./news.js?v=20261207m";
+import { esc } from "./game.js?v=20261207p";
+import { azToday, azNow } from "./collect.js?v=20261207p";
+import { dailyPool } from "./wheel.js?v=20261207p";
+import { shownNews } from "./news.js?v=20261207p";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES } from "./mgame.js?v=20261207p";   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -30,15 +31,18 @@ const AM = [
   { ic: "\u{1F170}️", t: "Language", m: 10, w: "Keep going in Language. If you're at 25 XP in Language: free time!" },
   { ic: "\u{1F680}", t: "Any subject", m: 30, w: "Work on any subject and get to 120 XP. If you're at 120, Rocketship!", rk: true }];
 const WHEEL = { ic: "\u{1F3A1}", t: "Challenge Mode", m: 90, w: "Get to 120 XP and close your rings! Every student at 120 XP goes on the wheel for Challenge Mode, and every 10 XP past 120 gets you an extra spot on the wheel!", wh: true };
+// ⚔️ Dec 7 (Ms. Ariana): Challenge Mode is off Mondays. The Monday Class Game takes its block (Boss Raid / Class vs. the Duck / Grand Prix)
+const MGB = { ic: "⚔️", t: "Monday Class Game", m: 90, w: "Monday Class Game! Every XP you earn right now counts for the whole class. Hit 120 XP + close your rings to share the prize!", mg: true };
 const RKB = { ic: "\u{1F680}", t: "Rocketship", m: 30, w: RK_WORDS, rk: true };
-const DEF = { mon: AM.concat([WHEEL, RKB]), tue: AM.concat([RKB]), wed: AM.concat([RKB]), thu: AM.concat([RKB]), fri: AM.concat([RKB]) };
+const DEF = { mon: AM.concat([MGB, RKB]), tue: AM.concat([RKB]), wed: AM.concat([RKB]), thu: AM.concat([RKB]), fri: AM.concat([RKB]) };
 const DEF_RK = { mon: { t: "Today: Rocketship is at 1:30!", at: "13:30" }, tue: { t: "Today: Rocketship is after lunch!", tag: "\u{1F34E} After lunch" },
   wed: { t: "Today: Rocketship is after Town Hall and Math Block!", tag: "\u{1F3DB}️ After Town Hall" }, thu: { t: "Today: Rocketship is after lunch!", tag: "\u{1F34E} After lunch" }, fri: { t: "Today: Rocketship is after lunch!", tag: "\u{1F34E} After lunch" } };
 const RK_CUTOFF = 14 * 60;   // 2:00 pm Arizona: no Rocketship button after this
 
 export const pjDay = d => DAYS[new Date((d || azToday()) + "T12:00:00").getDay()];
 export const pjOn = cls => !!(cls && cls.pj && cls.pj.on);
-export const pjBlocks = (cls, day) => { const S = (cls && cls.pjs) || {}; return Array.isArray(S[day]) && S[day].length ? S[day] : (DEF[day] || DEF.fri); };
+// a saved schedule's old Challenge Mode block (wh) is the Monday Class Game now (same minutes)
+export const pjBlocks = (cls, day) => { const S = (cls && cls.pjs) || {}; return Array.isArray(S[day]) && S[day].length ? S[day].map(x => x && x.wh ? Object.assign({}, MGB, { m: x.m || MGB.m }) : x) : (DEF[day] || DEF.fri); };
 const rkBase = (cls, day) => Object.assign({}, DEF_RK[day] || DEF_RK.fri, ((cls && cls.pjr) || {})[day] || {});
 const minsNow = () => { const t = azNow(); return t.h * 60 + t.m; };
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };   // 90:00, not 1:30:00
@@ -131,11 +135,15 @@ function draw() {
   const tag = rkTag(N.rk);
   setHTML("pjRk", "rk", '<i class="tr"></i><img class="ship" src="assets/planet/ss-duck.webp" alt=""><img class="tw" src="assets/ui/ck/twinkle.webp" style="left:38%;top:6px" alt=""><img class="tw b" src="assets/ui/ck/twinkle.webp" style="left:70%;top:30px" alt="">' +
     "<span>" + esc(N.rk.t || "") + "</span>" + (tag ? '<em class="when">' + esc(tag) + "</em>" : ""));
-  // 🎡 Monday's Challenge Mode counter
-  if (b.wh && N.state !== "wait") { const W = wheelInfo(C.students, C.cls);
+  // 🎡 the old Challenge Mode counter (only a block still marked wh would use it; Mondays have the class game now)
+  if (b.wh && !b.mg && N.state !== "wait") { const W = wheelInfo(C.students, C.cls);
     setHTML("pjWh", "wh", '<span class="w">\u{1F3A1}</span><b>' + W.n + " student" + (W.n === 1 ? "" : "s") + " · " + W.spots + " spot" + (W.spots === 1 ? "" : "s") + "</b><small>on the Challenge Mode wheel so far</small>"); R.classList.add("haswh"); }
   else { setHTML("pjWh", "wh", ""); R.classList.remove("haswh"); }
   // the big bottom: an event, or the pictures
+  // ⚔️ the Monday Class Game: its block takes the whole bottom (over the event and the pictures)
+  if (b.mg) { R.classList.remove("hasside"); setHTML("pjSide", "side", ""); const e = document.getElementById("pjEv");
+    if (sig.ev !== "mg") { sig.ev = "mg"; e.innerHTML = '<div class="pjmg"></div>'; }
+    try { mgScene(e.firstChild, C.cls, C.students, N); } catch (er) { console.error(er); } return; }
   const ev = N.ev && C.evUrl ? C.evUrl(N.ev) : "";
   // 📣 Dec 7 (Ms. Ariana): with an event up, her announcements + pictures stand in a column on the right side (2 at a time, taking turns)
   { const S = ev ? boardItems() : [], sn = S.length, pair = sn > 2 ? [S[(rot * 2) % sn], S[(rot * 2 + 1) % sn]] : S;
@@ -218,8 +226,8 @@ export function pjCard(cls, evs) {
     (free.length ? '<label class="pjth add">＋<input type="file" accept="image/*" data-pjup="' + free[0] + '" hidden></label>' : "") + "</div>";
   // 📅 schedule
   h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F4C5} Today’s schedule</b> <span class="muted">(only you see this list · tap one to jump to it)</span></p><ol class="pjsched">' +
-    N.B.map((x, k) => '<li class="' + (k === N.i ? "on" : k < N.i ? "dn" : "") + '"><button data-pjx="jump:' + k + '">' + esc(x.ic + " " + x.t) + (x.rk ? " \u{1F680}" : "") + (x.wh ? " \u{1F3A1}" : "") + "</button><span>" + x.m + " min</span></li>").join("") + "</ol>" +
-    (b && b.wh ? '<div class="row" style="gap:6px;margin-top:6px;"><button class="btn small" data-act="pjWheel">\u{1F3A1} Set up the Spin wheel (today, Challenge Mode)</button></div>' : "");
+    N.B.map((x, k) => '<li class="' + (k === N.i ? "on" : k < N.i ? "dn" : "") + '"><button data-pjx="jump:' + k + '">' + esc(x.ic + " " + x.t) + (x.rk ? " \u{1F680}" : "") + (x.mg ? " ⚔️" : "") + "</button><span>" + x.m + " min</span></li>").join("") + "</ol>" +
+    (N.B.some(x => x.mg) && TC && TC.students ? mgPanel(cls, TC.students(), N) : "");
   h += '<details class="pjedit"' + (open ? " open" : "") + '><summary data-pjx="edtog">✏️ Edit the weekly schedule and Rocketship lines</summary>' + editor(cls) + "</details>";
   return h + "</div>";
 }
@@ -228,10 +236,10 @@ function editor(cls) {
   if (!draft || draft.day !== day) draft = { day, B: JSON.parse(JSON.stringify(pjBlocks(cls, day))), R: rkBase(cls, day) };
   const D = draft;
   let h = '<div class="row" style="gap:6px;margin:8px 0;">' + ["mon", "tue", "wed", "thu", "fri"].map(d => '<button class="btn small ' + (d === day ? "gold" : "ghost") + '" data-pjx="eday:' + d + '">' + DAYN[d] + "</button>").join("") + "</div>";
-  h += '<table class="pjtab"><tr><th></th><th>Name</th><th>Min</th><th>Words on the screen</th><th title="Rocketship button is live">\u{1F680}</th><th title="Challenge Mode wheel counter">\u{1F3A1}</th><th></th></tr>' +
+  h += '<table class="pjtab"><tr><th></th><th>Name</th><th>Min</th><th>Words on the screen</th><th title="Rocketship button is live">\u{1F680}</th><th title="Monday Class Game">⚔️</th><th></th></tr>' +
     D.B.map((x, k) => "<tr><td><input data-pje=\"" + k + ':ic" value="' + esc(x.ic || "") + '" style="width:44px"></td><td><input data-pje="' + k + ':t" value="' + esc(x.t || "") + '" style="width:120px"></td>' +
       '<td><input data-pje="' + k + ':m" type="number" min="1" max="240" value="' + (Number(x.m) || 10) + '" style="width:60px"></td><td><textarea data-pje="' + k + ':w" rows="2" style="width:100%;min-width:220px">' + esc(x.w || "") + "</textarea></td>" +
-      '<td><input type="checkbox" data-pje="' + k + ':rk"' + (x.rk ? " checked" : "") + '></td><td><input type="checkbox" data-pje="' + k + ':wh"' + (x.wh ? " checked" : "") + "></td>" +
+      '<td><input type="checkbox" data-pje="' + k + ':rk"' + (x.rk ? " checked" : "") + '></td><td><input type="checkbox" data-pje="' + k + ':mg"' + (x.mg ? " checked" : "") + "></td>" +
       '<td style="white-space:nowrap"><button class="linkbtn" data-pjx="eup:' + k + '" title="Move up">▲</button><button class="linkbtn" data-pjx="edn:' + k + '" title="Move down">▼</button><button class="linkbtn" data-pjx="edel:' + k + '" title="Remove">✖</button></td></tr>').join("") + "</table>" +
     '<div class="row" style="gap:6px;margin-top:6px;"><button class="btn small ghost" data-pjx="eadd">＋ Add a block</button></div>' +
     '<p class="small" style="margin:10px 0 4px;"><b>\u{1F680} ' + DAYN[day] + '’s Rocketship line</b></p><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;"><input data-pjr="t" class="mxin" style="flex:1;min-width:260px" value="' + esc(D.R.t || "") + '">' +
@@ -241,10 +249,10 @@ function editor(cls) {
 }
 const readDraft = () => {
   if (!draft) return; document.querySelectorAll("[data-pje]").forEach(el => { const [k, f] = el.dataset.pje.split(":"), x = draft.B[Number(k)]; if (!x) return;
-    if (f === "rk" || f === "wh") x[f] = el.checked; else if (f === "m") x.m = Math.max(1, Math.min(240, Number(el.value) || 10)); else x[f] = el.value; });
+    if (f === "rk" || f === "mg") x[f] = el.checked; else if (f === "m") x.m = Math.max(1, Math.min(240, Number(el.value) || 10)); else x[f] = el.value; });
   document.querySelectorAll("[data-pjr]").forEach(el => { draft.R[el.dataset.pjr] = el.value; });
 };
-const cleanB = B => B.map(x => { const o = { ic: String(x.ic || "⭐").slice(0, 8), t: String(x.t || "Block").slice(0, 40), m: Math.max(1, Math.min(240, Number(x.m) || 10)), w: String(x.w || "").slice(0, 300) }; if (x.rk) o.rk = true; if (x.wh) o.wh = true; return o; });
+const cleanB = B => B.map(x => { const o = { ic: String(x.ic || "⭐").slice(0, 8), t: String(x.t || "Block").slice(0, 40), m: Math.max(1, Math.min(240, Number(x.m) || 10)), w: String(x.w || "").slice(0, 300) }; if (x.rk) o.rk = true; if (x.mg || x.wh) o.mg = true; return o; });
 if (typeof document !== "undefined") {
   document.addEventListener("click", async ev => {
     const el = ev.target.closest && ev.target.closest("[data-pjx]"); if (!el || !TC) return;
@@ -255,7 +263,16 @@ if (typeof document !== "undefined") {
     const left = N.left;
     if (a === "on") return pjOn(cls) ? TC.save({ "pj.on": false }, "\u{1F4FA} Projector mode is off.") : TC.save(N.today ? { "pj.on": true } : { pj: { on: true, d, i: 0, s: 0, w: {}, ev: "" } }, "\u{1F4FA} Projector mode is on. Open the student screen tab on your projector.");
     if (a === "go") { let i = N.i; if (N.state !== "wait") i = N.B[N.i + 1] ? N.i + 1 : N.i; const b = N.B[i];
-      return up({ "pj.i": i, "pj.s": now, "pj.dur": b.m * 60000, "pj.pz": null, "pj.end": false }); }
+      const o = { "pj.i": i, "pj.s": now, "pj.dur": b.m * 60000, "pj.pz": null, "pj.end": false };
+      // ⚔️ starting the Monday Class Game block: remember everyone's XP right now (the game counts what's earned from here)
+      const startMg = b.mg && TC.students && !(cls.mg && cls.mg.d === d && cls.mg.i === i);
+      if (startMg && N.today) o.mg = mgStart(cls, TC.students(), i);
+      await up(o); if (startMg && !N.today) await TC.save({ mg: mgStart(TC.cls(), TC.students(), i) }); return; }
+    if (a === "mg") { const [m, v] = String(x).split(":"), T = mgToday(cls, d);
+      if (m === "pick") return TC.save({ ["mgc.pick." + d]: v, mg: null }, MG[v].ic + " Today\u2019s game: " + MG[v].name + (N.b && N.b.mg && N.state !== "wait" ? ". Press \u25B6 Start to begin it." : "."));
+      if (m === "boss") { const L = MG_BOSSES.filter(z => z.id !== (T.boss && T.boss.id)), nb = L[Math.floor(Math.random() * L.length)]; return TC.save({ ["mgc.boss." + d]: nb.id, mg: null }, "\u{1F409} Today\u2019s boss: " + nb.name); }
+      if (m === "str") return TC.save({ "mgc.str": Number(v), mg: null });
+      if (m === "restart") return TC.save({ mg: mgStart(cls, TC.students(), N.i) }, "⚔️ The game is counting XP from now."); }
     if (a === "pause" && N.state === "run") return up({ "pj.pz": left });
     if (a === "resume" && N.state === "pause") return up({ "pj.s": now, "pj.dur": left, "pj.pz": null });
     if (a === "add" && (N.state === "run" || N.state === "pause")) { const n = Math.max(1000, left + Number(x) * 60000);
@@ -286,6 +303,9 @@ if (typeof document !== "undefined") {
     if (a === "ereset") { if (!confirm("Go back to the usual " + DAYN[draft.day] + "?")) return; const dd = draft.day; draft = null; return TC.save({ ["pjs." + dd]: null, ["pjr." + dd]: null }, "↩ " + DAYN[dd] + " is back to the usual."); }
   });
   document.addEventListener("change", async ev => {
+    const el0 = ev.target; if (el0 && el0.dataset && TC) {
+      if (el0.dataset.mgboss != null) return TC.save({ ["mgc.boss." + azToday()]: Number(el0.value), mg: null }, "\u{1F409} Today\u2019s boss is set.");
+      if (el0.dataset.mgon) { const off = ((TC.cls().mgc || {}).off || []).filter(k => k !== el0.dataset.mgon); if (!el0.checked) off.push(el0.dataset.mgon); return TC.save({ "mgc.off": off }); } }
     const el = ev.target; if (!el || !el.dataset || !el.dataset.pjup || !TC) return; const f = el.files && el.files[0]; if (!f) return;
     const id = el.dataset.pjup, cls = TC.cls();
     try { await TC.upload(f, id); await TC.save({ pjp: (cls.pjp || []).concat([{ id, on: true }]) }, "\u{1F5BC}️ Picture added."); } catch (e) { TC.flash("Couldn’t add it — " + (e.code || e.message)); }
@@ -294,6 +314,10 @@ if (typeof document !== "undefined") {
   setInterval(() => { if (!TC) return; const cls = TC.cls(); if (!pjOn(cls)) return; const N = pjNow(cls), t = N.state === "run" ? fmt(N.left) : N.state === "pause" ? "⏸ " + fmt(N.left) : N.state === "up" ? "TIME!" : "Ready";
     document.querySelectorAll("[data-pjlive],#pjLive").forEach(e => { if (e.textContent !== t) e.textContent = t; });
     const k = N.state + N.i; if (TC._k != null && TC._k !== k && TC.rerender) TC.rerender(); TC._k = k;
+    // ⚔️ the Monday Class Game: write the result once (boss/duck down, or the block ended), then add students who reach 120 + rings later
+    if (TC.students && cls.mg && cls.mg.d === N.d) { const S = mgState(cls, TC.students(), N);
+      if (S && !S.done && !S.wait && (S.win || S.over) && !TC._mgW) { TC._mgW = 1; TC.save({ "mg.done": true, ["mgWins." + N.d]: mgResult(cls, TC.students(), S) }).finally(() => { TC._mgW = 0; }); }
+      else if (S && S.done && Date.now() - (TC._mgG || 0) > 30000) { TC._mgG = Date.now(); const ok = mgGrow(cls, TC.students()); if (ok) TC.save({ ["mgWins." + N.d + ".ok"]: ok }); } }
     // 🔔 the timer just ended: if the projector tab on this computer didn't ding within a moment, the console dings
     const ck = N.d + ":" + N.i + ":" + (N.P.s || 0);
     const proj = Date.now() - heardAlive < 5000; bookDing(N, !proj);
@@ -317,15 +341,20 @@ export function pjRkGlance(cls, students) {
 
 /* ---------- 🧑‍🎓 the student's Rocketship button ---------- */
 let sR = null, sSig2 = "", sLast = null, sTick = null;
+// 🚀 Dec 7 (Ms. Ariana): once a Rocketship block has started today, a student with full tanks who hasn't opened the link yet keeps
+// the button on their page until they tap it (even after the block ends or 2:00 pm), so it can't get lost behind Planet JP and the like.
+const rkReached = cls => { if (!pjOn(cls) || !(cls && cls.rkLink)) return false; const N = pjNow(cls);
+  return !!N.today && N.B.some((x, k) => x.rk && (k < N.i || (k === N.i && N.state !== "wait"))); };
+const rkShow = (cls, st, full) => !!(cls && st && full) && (pjRkLive(cls) || (rkReached(cls) && !(st.rkw && st.rkw.d === azToday())));
 export function rkStudentSync(o) {
   sLast = o; if (!sTick && typeof window !== "undefined") sTick = setInterval(() => { if (sLast) rkStudentSync(sLast); }, 15000);   // the block ending / 2:00 pm
-  const cls = o && o.cls, st = o && o.st, show = !!(cls && st && o.full && pjRkLive(cls));
+  const cls = o && o.cls, st = o && o.st, show = rkShow(cls, st, o && o.full);
   if (!show) { if (sR) { sR.remove(); sR = null; sSig2 = ""; } return; }
   const went = st.rkw && st.rkw.d === azToday(), s2 = (went ? 1 : 0) + "|" + cls.rkLink;
   if (sR && s2 === sSig2) return; sSig2 = s2;
   if (!sR) { sR = document.createElement("div"); sR.id = "rkroot"; document.body.appendChild(sR);
     sR.addEventListener("click", e => { const b = e.target.closest("[data-rk]"); if (!b || !sR._o) return; const O = sR._o;
-      if (!pjRkLive(O.cls) || !O.full) { sR.remove(); sR = null; return; }
+      if (!rkShow(O.cls, O.st, O.full)) { sR.remove(); sR = null; return; }
       try { window.open(O.cls.rkLink, "_blank", "noopener"); } catch (err) {}
       if (!(O.st.rkw && O.st.rkw.d === azToday())) { const rkw = { d: azToday(), t: new Date().toISOString() }; O.st.rkw = rkw; if (O.patch) O.patch({ rkw }); sSig2 = ""; rkStudentSync(O); } }); }
   sR._o = o;

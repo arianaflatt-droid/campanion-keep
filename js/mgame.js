@@ -1,0 +1,167 @@
+/* ⚔️ Dec 7 (Ms. Ariana): MONDAY CLASS GAMES, in place of Challenge Mode in the Monday afternoon block.
+   Three games take turns each Monday, played live on the projector. The XP the class earns DURING the block drives them:
+     ⚔️ Boss Raid           · the whole class vs. a Legendary or Ultra creature. Every XP is a hit. Knock it out before time's up.
+     🦆 Class vs. the Duck  · tug-of-war. The giant duck pulls the whole block; the class's XP pulls back. Get the duck into the mud.
+     🏁 Monday Grand Prix   · each companion drives a kart with their own XP. Names only on the screen, never XP.
+   The prize is in-game only: bonus egg pulls for everyone who hits 120 XP + closes their rings that day (no student-doc writes:
+   cls.mgWins[day].ok is the list, and collect.js counts it). The console starts the game on Go (cls.mg = the XP everyone had then)
+   and writes the result once when the boss/duck goes down or the timer ends. */
+import { esc, companionOf } from "./game.js?v=20261207p";
+import { azToday } from "./collect.js?v=20261207p";
+import { CREATURES } from "./creatures.js?v=20261207p";
+import { dailyPool } from "./wheel.js?v=20261207p";
+
+const A = "assets/monday/";
+export const MG = {
+  raid: { ic: "⚔️", name: "Boss Raid", bg: A + "raid-bg.webp", title: A + "raid-title.webp", word: "BOSS RAID",
+    how: "Every XP anyone earns is a hit on the boss. Knock out its health before the timer runs out!" },
+  duck: { ic: "\u{1F986}", name: "Class vs. the Duck", bg: A + "duck-bg.webp", title: A + "duck-title.webp", word: "CLASS vs. THE DUCK",
+    how: "The giant duck pulls the whole time. Every XP you earn pulls the rope back. Pull it into the mud before time runs out!" },
+  gp: { ic: "\u{1F3C1}", name: "Monday Grand Prix", bg: A + "gp-bg.webp", title: A + "gp-title.webp", word: "MONDAY GRAND PRIX",
+    how: "Every XP you earn moves your kart. Cross the finish line and hit 120 + rings for the prize!" }
+};
+export const MG_KEYS = ["raid", "duck", "gp"];
+const KART = ["red", "blue", "green", "purple", "orange", "pink"];
+const PER = { 1: 25, 2: 35, 3: 45 };   // XP per student the boss / duck needs (easy / normal / hard)
+export const MG_LAP = 40;               // Grand Prix: XP in the block to cross the finish line
+export const mgEggsFor = boss => boss && boss.rarity === "Ultra" ? 3 : 2;
+
+// 🐉 the bosses: every Legendary and Ultra (final forms), in a fixed shuffled order, so a new one comes up each Monday
+const hash = n => { let x = (n * 2654435761) >>> 0; x ^= x >>> 15; return (x * 2246822519) >>> 0; };
+export const MG_BOSSES = CREATURES.filter(c => (c.rarity === "Legendary" || c.rarity === "Ultra") && c.stage === c.stages && c.img).sort((a, b) => hash(a.id) - hash(b.id));
+const wkIdx = d => Math.round((new Date(d + "T12:00:00") - new Date("2026-12-14T12:00:00")) / (7 * 864e5));
+const mod = (a, n) => ((a % n) + n) % n;
+
+const dayTot = (st, d) => { const h = ((st.xpHist || {})[d]) || {}; return Math.round(Math.max(Number(h.d) || 0, Number(h.l) || 0)); };
+const kids = S => (S || []).filter(s => s && !s.isTeacher && s.companionId);
+const first = s => String((s && s.name) || "").split(" ")[0];
+const petImg = s => { const c = companionOf(s) || {}, m = /src="([^"]+)"/.exec(c.glyph || ""); return m ? m[1] : ""; };
+
+// today's game + boss: her pick for the day, or the rotation (only the games she left on)
+export function mgToday(cls, d) {
+  d = d || azToday(); const C = (cls && cls.mgc) || {}, off = Array.isArray(C.off) ? C.off : [], on = MG_KEYS.filter(k => !off.includes(k));
+  const p = (C.pick || {})[d], k = MG[p] ? p : on.length ? on[mod(wkIdx(d), on.length)] : "raid";
+  const bid = (C.boss || {})[d], boss = MG_BOSSES.find(b => b.id === bid) || MG_BOSSES[mod(wkIdx(d), MG_BOSSES.length)];
+  return { k, boss, str: [1, 2, 3].includes(Number(C.str)) ? Number(C.str) : 2 };
+}
+// the start (written by the console on Go): who had how much XP
+export function mgStart(cls, students, i) {
+  const d = azToday(), T = mgToday(cls, d), base = {}; let n = 0;
+  kids(students).forEach(s => { const x = dayTot(s, d); base[s.id] = x; if (x > 0) n++; });
+  n = Math.max(5, n);
+  const target = T.k === "gp" ? MG_LAP : Math.max(100, Math.round(n * PER[T.str] * (T.boss && T.boss.rarity === "Ultra" ? 1.3 : 1) / 10) * 10);
+  return { d, i, k: T.k, boss: T.boss ? T.boss.id : 0, base, n, target, at: Date.now() };
+}
+// where the game is right now
+export function mgState(cls, students, N) {
+  const G = cls && cls.mg, d = azToday(); if (!G || G.d !== d) return null;
+  const boss = MG_BOSSES.find(b => b.id === G.boss) || MG_BOSSES[0], base = G.base || {};
+  const L = kids(students).map(s => ({ s, e: Math.max(0, dayTot(s, d) - (base[s.id] != null ? base[s.id] : dayTot(s, d))) }));
+  const total = L.reduce((a, r) => a + r.e, 0), target = Number(G.target) || 300;
+  const here = N && N.i === G.i, frac = here ? (N.state === "up" ? 1 : N.dur ? Math.max(0, Math.min(1, 1 - N.left / N.dur)) : 0) : 1;
+  const over = !here || N.state === "up", win = G.k !== "gp" && total >= target;
+  return { G, k: G.k, boss, L, total, target, frac, over, win, done: !!G.done, wait: here && N.state === "wait" };
+}
+// the result, written once by the console
+export function mgResult(cls, students, S) {
+  const d = azToday(), pool = new Set(dailyPool(students || [], cls, d).map(r => r.x.id));
+  let ok = [], top = [];
+  if (S.k === "gp") { const fin = S.L.filter(r => r.e >= S.target); ok = fin.filter(r => pool.has(r.s.id)).map(r => r.s.id);
+    top = S.L.filter(r => r.e > 0).sort((a, b) => b.e - a.e).slice(0, 3).map(r => r.s.id); }
+  else if (S.win) ok = [...pool];
+  return { k: S.k, boss: S.boss.id, win: S.k === "gp" ? ok.length > 0 : S.win, eggs: mgEggsFor(S.k === "raid" ? S.boss : null), ok, top, fin: S.k === "gp" ? S.L.filter(r => r.e >= S.target).map(r => r.s.id) : null };
+}
+// later the same day: more students hit 120 + rings → add them (raid/duck wins; Grand Prix finishers)
+export function mgGrow(cls, students) {
+  const d = azToday(), W = ((cls && cls.mgWins) || {})[d]; if (!W || !W.win) return null;
+  const pool = dailyPool(students || [], cls, d).map(r => r.x.id).filter(id => W.k !== "gp" || (W.fin || []).includes(id));
+  const add = pool.filter(id => !(W.ok || []).includes(id)); return add.length ? (W.ok || []).concat(add) : null;
+}
+
+/* ---------- 📺 the projector scene (built once, then only moved, so the animations stay smooth) ---------- */
+let last = { key: "", total: 0, won: false };
+const pct = x => (Math.max(0, Math.min(1, x)) * 100).toFixed(1) + "%";
+export function mgScene(host, cls, students, N) {
+  const S = mgState(cls, students, N), T = mgToday(cls), k = S ? S.k : T.k, I = MG[k], boss = S ? S.boss : T.boss;
+  const key = (S ? S.G.d + ":" + S.G.at : "pre") + ":" + k + ":" + (boss && boss.id) + ":" + (S ? S.L.length : 0);
+  let el = host.querySelector(".mgs");
+  if (!el || el.dataset.key !== key) {
+    last = { key, total: S ? S.total : 0, won: false };
+    const ultra = boss && boss.rarity === "Ultra";
+    let mid = "";
+    if (k === "raid") mid = '<div class="mgboss' + (ultra ? " ultra" : "") + '"><img class="b" src="' + esc(boss.img) + '" alt=""><div class="mghits"></div></div>' +
+      '<div class="mgplate"><b>' + esc(boss.name) + "</b><small>" + (ultra ? "\u{1F31F} ULTRA BOSS" : "✨ LEGENDARY BOSS") + '</small><div class="mghp"><span></span><em></em></div></div>';
+    else if (k === "duck") mid = '<div class="mgtug"><div class="mgrope"><img class="flag" src="' + A + 'duck-flag.webp" alt=""></div>' +
+      '<div class="mgteam">' + (S ? S.L : kids(students)).slice(0, 8).map(r => { const s = r.s || r, p = petImg(s); return p ? '<img src="' + esc(p) + '" alt="">' : ""; }).join("") + "</div>" +
+      '<img class="mgduck" src="' + A + 'duck-giant.webp" alt=""><i class="mgmud"></i></div><div class="mgplate tug"><b>Class</b><div class="mghp tug"><span></span><em></em></div><b>Duck</b></div>';
+    else { const L = (S ? S.L.map(r => r.s) : kids(students)).slice(0, 32), cols = L.length > 12 ? 2 : 1, per = Math.ceil(L.length / cols) || 1;
+      mid = '<div class="mggp c' + cols + '" style="--rows:' + per + '">' + Array.from({ length: cols }, (_, c) => '<div class="col"><i class="fline"></i><img class="farch" src="' + A + 'gp-finish.webp" alt="">' +
+        L.slice(c * per, (c + 1) * per).map((s, j) => '<div class="ln" data-id="' + esc(s.id) + '"><span class="nm">' + esc(first(s)) + '</span><span class="kart"><img class="puff" src="' + A + 'gp-smoke.webp" alt="">' +
+          '<img class="car" src="' + A + "gp-kart-" + KART[(c * per + j) % KART.length] + '.webp" alt="">' + (petImg(s) ? '<img class="pet" src="' + esc(petImg(s)) + '" alt="">' : "") + '<b class="md"></b></span></div>').join("") + "</div>").join("") + "</div>"; }
+    host.innerHTML = '<div class="mgs mg-' + k + '" data-key="' + esc(key) + '"><img class="mgbg" src="' + esc(I.bg) + '"' + (I.alt ? ' onerror="this.onerror=null;this.src=\'' + I.alt + '\'"' : "") + ' alt="">' +
+      '<div class="mgtitle"><img src="' + esc(I.title) + '"' + (I.altTitle ? ' onerror="this.onerror=null;this.src=\'' + I.altTitle + '\'"' : "") + ' alt=""><b>' + esc(I.word) + "</b></div>" + mid +
+      '<div class="mgmsg"></div><div class="mgend"></div></div>';
+    el = host.querySelector(".mgs");
+  }
+  const msg = el.querySelector(".mgmsg"), end = el.querySelector(".mgend"), set = (e, t) => { if (e && e.innerHTML !== t) e.innerHTML = t; };
+  if (!S) { set(msg, S === null && N && N.state !== "wait" ? "Press ▶ Go on the console to start today’s game!" : esc(I.how)); return; }
+  el.classList.toggle("wait", S.wait);
+  if (k === "raid") {
+    const left = Math.max(0, S.target - S.total);
+    el.querySelector(".mghp span").style.width = pct(left / S.target); set(el.querySelector(".mghp em"), left + " / " + S.target + " HP");
+    if (S.total > last.total && !S.wait) { const n = S.total - last.total, h = el.querySelector(".mghits"), b = document.createElement("span");
+      b.className = "hit"; b.style.left = (15 + Math.random() * 60) + "%"; b.style.top = (10 + Math.random() * 55) + "%"; b.innerHTML = '<img src="' + A + 'raid-hit.webp" alt=""><b>-' + n + "</b>";
+      h.appendChild(b); setTimeout(() => b.remove(), 1600); el.querySelector(".mgboss").classList.remove("ow"); void el.offsetWidth; el.querySelector(".mgboss").classList.add("ow"); }
+    set(msg, S.win ? "" : S.wait ? esc(I.how) : "⚔️ Every XP is a hit! <b>" + S.L.filter(r => r.e > 0).length + "</b> heroes in the fight");
+    el.classList.toggle("won", S.win);
+    set(end, S.win ? '<b>\u{1F389} ' + esc(S.boss.name) + " is DEFEATED!</b><small>Everyone who hits 120 XP + closes their rings today gets " + mgEggsFor(S.boss) + " bonus eggs!</small>"
+      : S.over ? "<b>" + esc(S.boss.name) + " got away… this time!</b><small>We’ll get the next boss next Monday!</small>" : "");
+  } else if (k === "duck") {
+    const duck = S.target * S.frac, lead = S.total - duck, pos = S.win ? 1 : Math.max(-1, Math.min(1, lead / (S.target * 0.35)));
+    el.querySelector(".mgtug").style.setProperty("--pos", pos.toFixed(3));
+    el.querySelector(".mghp span").style.width = pct(S.total / S.target); set(el.querySelector(".mghp em"), Math.min(S.total, S.target) + " / " + S.target + " XP");
+    set(msg, S.win ? "" : S.wait ? esc(I.how) : pos >= 0 ? "\u{1F4AA} We’re winning! Keep pulling!" : "\u{1F986} The duck is winning! PULL! Earn XP!");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    set(end, S.win ? "<b>\u{1F4A6} SPLASH! The duck is in the mud!</b><small>Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F986} The duck wins this time!</b><small>Rematch next time!</small>" : "");
+  } else {
+    const rank = S.L.filter(r => r.e > 0).sort((a, b) => b.e - a.e).slice(0, 3).map(r => r.s.id);
+    S.L.forEach(r => { const ln = el.querySelector('.ln[data-id="' + CSS.escape(r.s.id) + '"]'); if (!ln) return; const p = Math.min(1, r.e / S.target);
+      const was = Number(ln.style.getPropertyValue("--x")) || 0; if (p > was) { ln.classList.remove("go"); void ln.offsetWidth; ln.classList.add("go"); }
+      ln.style.setProperty("--x", p.toFixed(3)); ln.classList.toggle("fin", p >= 1); const m = rank.indexOf(r.s.id); set(ln.querySelector(".md"), m >= 0 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][m] : ""); });
+    const fin = S.L.filter(r => r.e >= S.target).length;
+    set(msg, S.wait ? esc(I.how) : "\u{1F3C1} <b>" + fin + "</b> across the finish line! Every XP moves your kart.");
+    set(end, S.over ? "<b>\u{1F3C6} Race over!</b><small>" + (fin ? "Everyone who crossed the line and hits 120 XP + rings today gets 2 bonus eggs. Top 3 get 1 more!" : "Nobody crossed the line this time. Next Monday!") + "</small>" : "");
+  }
+  last.total = S.total;
+}
+
+/* ---------- 🧑‍🏫 the console panel (inside Projector mode) ---------- */
+export function mgPanel(cls, students, N) {
+  const T = mgToday(cls), C = cls.mgc || {}, off = C.off || [], S = mgState(cls, students, N), W = (cls.mgWins || {})[azToday()];
+  const b = (a, l, on) => '<button class="btn small ' + (on ? "gold" : "ghost") + '" data-pjx="mg:' + a + '">' + l + "</button>";
+  let h = '<div class="mgpanel"><p class="small" style="margin:12px 0 4px;"><b>⚔️ Monday Class Game</b> <span class="muted">(today · it starts when you press ▶ Go on its block · the XP earned in the block counts)</span></p>' +
+    '<div class="row" style="gap:6px;flex-wrap:wrap;">' + MG_KEYS.map(k => b("pick:" + k, MG[k].ic + " " + MG[k].name, T.k === k)).join("") + "</div>";
+  if (T.k === "raid") h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;"><span class="small">Boss:</span><select data-mgboss class="mxin">' +
+    MG_BOSSES.map(x => '<option value="' + x.id + '"' + (T.boss && x.id === T.boss.id ? " selected" : "") + ">" + esc(x.name) + (x.rarity === "Ultra" ? " (Ultra)" : "") + "</option>").join("") + "</select>" + b("boss", "\u{1F3B2} Another boss") + "</div>";
+  if (T.k !== "gp") h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;"><span class="small">How strong:</span>' + [[1, "Easy"], [2, "Normal"], [3, "Hard"]].map(([v, l]) => b("str:" + v, l, T.str === v)).join("") +
+    '<span class="small muted">(' + PER[T.str] + " XP per student" + (T.k === "raid" && T.boss && T.boss.rarity === "Ultra" ? ", +30% for an Ultra" : "") + ")</span></div>";
+  if (S) h += '<p class="small" style="margin:6px 0 0;">\u{1F4FA} Live: <b>' + S.total + "</b> XP earned in the block" + (S.k === "gp" ? " · <b>" + S.L.filter(r => r.e >= S.target).length + "</b> across the line (" + S.target + " XP)" : " of <b>" + S.target + "</b>") + (S.win ? " · \u{1F389} WON!" : "") + "</p>" +
+    '<div class="row" style="gap:6px;margin-top:4px;">' + b("restart", "↺ Restart the count from now") + "</div>";
+  else if (N && N.b && N.b.mg && N.state !== "wait") h += '<div class="row" style="gap:6px;margin-top:6px;">' + b("restart", "▶ Start the game now (counts XP from now)", true) + "</div>";
+  if (W) h += '<p class="small" style="margin:6px 0 0;">' + (W.win ? "\u{1F389} Won! <b>" + (W.ok || []).length + "</b> students at 120 + rings got " + W.eggs + " bonus eggs" + (W.top && W.top.length ? " (top 3 got 1 more)" : "") + ". Students who get there later today get them too." : "No win today. No eggs.") + "</p>";
+  h += '<p class="small muted" style="margin:8px 0 2px;">Takes turns each Monday (untick one to skip it):</p><div class="row" style="gap:10px;flex-wrap:wrap;">' +
+    MG_KEYS.map(k => '<label class="small"><input type="checkbox" data-mgon="' + k + '"' + (off.includes(k) ? "" : " checked") + "> " + MG[k].ic + " " + MG[k].name + "</label>").join("") + "</div>" +
+    '<p class="small muted" style="margin:4px 0 0;">Prize: 2 bonus eggs (3 for an Ultra boss) for everyone who hits 120 XP + closes their rings that day. Grand Prix: cross the line (' + MG_LAP + " XP in the block) + 120 + rings; the top 3 get 1 more.</p></div>";
+  return h;
+}
+
+/* ---------- 🧑‍🎓 the student's card (Challenges tab) ---------- */
+export function mgStudent(st, cls) {
+  const d = azToday(), G = cls && cls.mg && cls.mg.d === d ? cls.mg : null, W = ((cls && cls.mgWins) || {})[d]; if (!G && !W) return "";
+  const k = (W || G).k, I = MG[k] || MG.raid, boss = MG_BOSSES.find(b => b.id === (W || G).boss);
+  const got = W && (W.ok || []).includes(st.id), n = W ? (Number(W.eggs) || 2) + (got && (W.top || []).includes(st.id) ? 1 : 0) : 0;
+  return '<div class="mgcard mg-' + k + '"><img class="bg" src="' + esc(I.bg) + '"' + (I.alt ? ' onerror="this.onerror=null;this.src=\'' + I.alt + '\'"' : "") + ' alt="">' + (k === "raid" && boss ? '<img class="bs" src="' + esc(boss.img) + '" alt="">' : "") +
+    "<div><b>" + I.ic + " Monday Class Game: " + esc(I.name) + (k === "raid" && boss ? " vs. " + esc(boss.name) : "") + "</b><small>" +
+    (!W ? esc(I.how) : !W.win ? "Not this time. Next Monday!" : got ? "\u{1F389} We won! You got <b>" + n + " bonus eggs</b> in your Creature Collector!" : "\u{1F389} We won! Hit <b>120 XP + close your rings</b> today to get your " + W.eggs + " bonus eggs!") + "</small></div></div>";
+}

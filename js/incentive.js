@@ -1,5 +1,5 @@
 /* ---------- 🏆 Weekly Incentive (Dec 7, Ms. Ariana) ----------
-   One whole-class challenge a week with ONE winner. She picks which one runs (or turns it off) on the console:
+   One whole-class challenge a week (Mon–Sun) with TWO winners, pulled the next Monday. She picks which one runs (or turns it off) on the console:
      🏝️ Survivor            · everyone starts on the island Monday. A school day without 120 XP + rings = voted off
                                (once the day is over). One comeback: a 150 XP day (with rings) brings you back. Friday's
                                survivors go to a wheel spin on the big screen.
@@ -12,16 +12,16 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261207m";
-import { azToday, azNow } from "./collect.js?v=20261207m";
-import { addDays } from "./doors.js?v=20261207m";
-import { dailyPool } from "./wheel.js?v=20261207m";
+import { esc, weekKey } from "./game.js?v=20261207p";
+import { azToday, azNow } from "./collect.js?v=20261207p";
+import { addDays } from "./doors.js?v=20261207p";
+import { dailyPool } from "./wheel.js?v=20261207p";
 
 export const INC = {
-  survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 150 XP day). Friday’s survivors spin for the prize!" },
-  pb: { ic: "\u{1F4C8}", name: "Personal Best Champion", short: "Beat YOUR OWN usual week! Your XP this week compared to your average week. The biggest jump wins." },
-  bounty: { ic: "\u{1F5FA}️", name: "Bounty Board", short: "3 new missions every day. Each one you finish earns bounty points. Most points by Friday wins!" },
-  king: { ic: "\u{1F451}", name: "Dethrone the King", short: "The crown goes to whoever earns the most XP each day (with 120 + rings). Whoever holds the crown on Friday wins!" }
+  survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 150 XP day). Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors spin for 2 winners!" },
+  pb: { ic: "\u{1F4C8}", name: "Personal Best Champion", short: "Beat YOUR OWN usual week! Your XP this week (weekend included) compared to your average week. The 2 biggest jumps win, pulled next Monday." },
+  bounty: { ic: "\u{1F5FA}️", name: "Bounty Board", short: "3 new missions every day, weekends too. Each one you finish earns bounty points. The 2 top bounty hunters win, pulled next Monday!" },
+  king: { ic: "\u{1F451}", name: "Dethrone the King", short: "The crown goes to whoever earns the most XP each day (with 120 + rings). Next Monday: the King at the end of the week + the runner-up win!" }
 };
 // 🗺️ Every mission the Bounty Board can use. Ms. Ariana ticks which ones are allowed (cls.inc.bm = [keys]; none ticked = the ★ starters).
 // The Keep checks every one of them by itself from what it already saves (XP, rings, the Daily Challenge, Planet JP, Morning Quests, the vault).
@@ -57,24 +57,35 @@ const dayTot = (st, d) => { const h = ((st.xpHist || {})[d]) || {}; return Math.
 const kids = students => (students || []).filter(s => s && !s.isTeacher && s.companionId);
 const weekDays = (cls, wk) => [0, 1, 2, 3, 4].map(i => addDays(wk, i)).filter(d => isSchool(cls, d));
 const fullSet = (students, cls, d) => new Set(dailyPool(students, cls, d).map(r => r.x.id));
-const weekXP = (st, wk) => [0, 1, 2, 3, 4, 5, 6].reduce((t, i) => t + dayTot(st, addDays(wk, i)), 0);
+/* 🏡 Dec 7 (Ms. Ariana): weekend work counts. An incentive week = the Saturday and Sunday BEFORE it + Monday to Friday
+   (so it's all in before the Friday reveal). Days off count like a weekend: never a must-do day, always a bonus. */
+// 🗓️ Dec 7 (Ms. Ariana): the prize is pulled the FOLLOWING Monday, so an incentive week = Monday to Sunday (its weekend included)
+const incDays = (cls, wk) => [0, 1, 2, 3, 4, 5, 6].map(i => addDays(wk, i));
+export const N_WIN = 2;   // 🏆🏆 two winners every week
+// the week the reveal is for: last week (on/after the next Monday) if it had an incentive and hasn't been revealed, else this week
+export const incRevealWk = cls => { const wk = weekKey(cls), lw = addDays(wk, -7); const P = (((cls && cls.inc) || {}).plan) || {}; return P[lw] && !((cls && cls.incHist) || {})[lw] ? lw : wk; };
+const winIds = W => W ? (Array.isArray(W.winners) ? W.winners.map(x => x.sid) : [W.sid]).filter(Boolean) : [];
+export const incIsWinner = (W, sid) => winIds(W).includes(sid);
+const weekXP = (st, wk) => incDays(null, wk).reduce((t, d) => t + dayTot(st, d), 0);
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 // last week's winner sits out (still plays, can't win) unless she turned that off
-export const sitsOut = (st, cls, wk) => { const I = (cls && cls.inc) || {}; if (I.sitout === false) return false; const h = ((cls && cls.incHist) || {})[addDays(wk || weekKey(cls), -7)]; return !!(h && h.sid === st.id); };
+export const sitsOut = (st, cls, wk) => { const I = (cls && cls.inc) || {}; if (I.sitout === false) return false; const h = ((cls && cls.incHist) || {})[addDays(wk || weekKey(cls), -7)]; return !!(h && (Array.isArray(h.sids) ? h.sids.includes(st.id) : h.sid === st.id)); };
 
 /* ----- 🏝️ Survivor ----- */
 function survivor(students, cls, wk, final) {
-  const today = azToday(), days = weekDays(cls, wk).filter(d => d <= today), K = kids(students), goal = goalOf(cls);
+  // 🏡 weekend / days off: voted off? a 150 XP day (with rings) brings you back; still on the island? every full day = an extra spot on the wheel
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), K = kids(students), goal = goalOf(cls);
   const full = {}; days.forEach(d => { full[d] = fullSet(students, cls, d); });
   return K.map(s => {
-    let alive = true, back = false, outOn = "";
+    let alive = true, back = false, outOn = "", spots = 1; const log = {};
     days.forEach(d => {
-      const ok = full[d].has(s.id), over = d < today || (final && d === today);   // at the reveal, today counts as over
-      if (alive) { if (!ok && over) { alive = false; outOn = d; } }
-      else if (!back && ok && dayTot(s, d) >= goal + 30) { alive = true; back = true; outOn = ""; }
+      const ok = full[d].has(s.id), school = isSchool(cls, d), over = d < today || (final && d === today);
+      if (!school) { if (alive && ok) { spots++; log[d] = "bonus"; } else if (!alive && !back && ok && dayTot(s, d) >= goal + 30) { alive = true; back = true; outOn = ""; log[d] = "back"; } else log[d] = ok ? "ok" : "rest"; return; }
+      if (alive) { if (ok) log[d] = "ok"; else if (over) { alive = false; outOn = d; log[d] = "out"; } else log[d] = "now"; }
+      else if (!back && ok && dayTot(s, d) >= goal + 30) { alive = true; back = true; outOn = ""; log[d] = "back"; } else log[d] = d === today && !over ? "now" : "off";
     });
     const lasted = days.filter(d => full[d].has(s.id)).length;
-    return { s, alive, back, outOn, score: (alive ? 100 : 0) + lasted, line: alive ? (back ? "back on the island! (comeback used)" : "still on the island") : "voted off " + new Date(outOn + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }) };
+    return { s, alive, back, outOn, spots: alive ? spots : 0, log, score: (alive ? 100 : 0) + lasted, line: alive ? (back ? "back on the island! (comeback used)" : "still on the island") + (spots > 1 ? " · \u{1F3A1} " + spots + " wheel spots" : "") : "voted off " + new Date(outOn + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }) };
   }).sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
 /* ----- 📈 Personal Best ----- */
@@ -82,13 +93,14 @@ function personal(students, cls, wk) {
   const K = kids(students), base = s => { const w = [1, 2, 3].map(i => weekXP(s, addDays(wk, -7 * i))).filter(v => v > 0); return w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0; };
   const med = (() => { const v = K.map(base).filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 600; })();
   return K.map(s => { const b0 = base(s), b = Math.max(100, b0 || med), now = weekXP(s, wk), pct = Math.round(now / b * 100);
-    return { s, score: pct, now, base: Math.round(b), line: now + " XP · " + pct + "% of your usual " + Math.round(b) + (b0 ? "" : " (class usual)") }; })
+    return { s, score: pct, now, base: Math.round(b), line: pct + "% of their usual week", lineT: now + " XP · " + pct + "% of your usual " + Math.round(b) + (b0 ? "" : " (class usual)") }; })
     .sort((a, b) => b.score - a.score || b.now - a.now);
 }
 /* ----- 🗺️ Bounty Board ----- */
 export const bountyAllowed = cls => { const A = ((cls && cls.inc) || {}).bm; const L = BOUNTY.filter(b => !b.need || b.need(cls)); return Array.isArray(A) && A.length ? L.filter(b => A.includes(b.k)) : L.filter(b => b.star); };
 export function bountyFor(cls, d) {
-  const set = ((cls && cls.incBm) || {})[d]; const L = bountyAllowed(cls);
+  const set = ((cls && cls.incBm) || {})[d]; let L = bountyAllowed(cls);
+  if (!isSchool(cls, d)) { const W = L.filter(b => !["dc", "pj", "mq3", "mq12", "mo40", "mo60", "mo90", "lu120"].includes(b.k)); L = W.length >= 3 ? W : BOUNTY.filter(b => ["full", "x150", "m40", "r40", "l40", "bal30"].includes(b.k)); }   // 🏡 weekend missions
   if (Array.isArray(set) && set.length) return set.map(k => L.find(b => b.k === k) || BOUNTY.find(b => b.k === k)).filter(Boolean);
   const out = [], pool = L.slice(); let i = 0;
   while (out.length < 3 && pool.length) { const j = hash(d + ":" + i++) % pool.length; out.push(pool.splice(j, 1)[0]); }
@@ -111,7 +123,7 @@ function bountyDone(b, s, cls, d, full) {
   return false;
 }
 function bounty(students, cls, wk) {
-  const today = azToday(), days = weekDays(cls, wk).filter(d => d <= today), K = kids(students);
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), K = kids(students);
   const full = {}; days.forEach(d => { full[d] = fullSet(students, cls, d); });
   return K.map(s => { let pts = 0, todayDone = [];
     days.forEach(d => bountyFor(cls, d).forEach(b => { const ok = bountyDone(b, s, cls, d, full[d]); if (ok) pts += b.p; if (d === today) todayDone.push(ok); }));
@@ -123,12 +135,15 @@ function kingOf(students, cls, d) {
   if (!L.length) return null; const top = L.filter(r => r.xp === L[0].xp); return { list: top, xp: L[0].xp };
 }
 function king(students, cls, wk) {
-  const today = azToday(), days = weekDays(cls, wk).filter(d => d <= today), K = kids(students), crowns = {};
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), K = kids(students), crowns = {};
   let holder = null;
   days.forEach(d => { const k = kingOf(students, cls, d); if (k) { k.list.forEach(r => { crowns[r.s.id] = (crowns[r.s.id] || 0) + 1; }); holder = k; } });
   const lastDay = days[days.length - 1], tk = lastDay ? kingOf(students, cls, lastDay) : null, crownIds = new Set(((tk || holder) || { list: [] }).list.map(r => r.s.id));
   return K.map(s => ({ s, crown: crownIds.has(s.id), score: (crownIds.has(s.id) ? 1000 : 0) + (crowns[s.id] || 0) * 10 + Math.min(9, Math.floor(dayTot(s, lastDay || today) / 100)), crowns: crowns[s.id] || 0,
-    line: (crownIds.has(s.id) ? "\u{1F451} has the crown! " : "") + (crowns[s.id] ? crowns[s.id] + " crown day" + (crowns[s.id] === 1 ? "" : "s") : "no crown yet") + " · " + dayTot(s, lastDay || today) + " XP " + (lastDay === today ? "today" : "") }))
+    xp: dayTot(s, lastDay || today),
+    // 🔒 Dec 7 (Ms. Ariana): students never see each other's XP here, only the King's (the number to beat)
+    line: (crownIds.has(s.id) ? "\u{1F451} has the crown! " + dayTot(s, lastDay || today) + " XP to beat · " : "") + (crowns[s.id] ? crowns[s.id] + " crown day" + (crowns[s.id] === 1 ? "" : "s") : "no crown yet"),
+    lineT: (crownIds.has(s.id) ? "\u{1F451} has the crown! " : "") + (crowns[s.id] ? crowns[s.id] + " crown day" + (crowns[s.id] === 1 ? "" : "s") : "no crown yet") + " · " + dayTot(s, lastDay || today) + " XP " + (lastDay === today ? "today" : "") }))
     .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
 export function incBoard(students, cls, wk, final) {
@@ -148,14 +163,14 @@ export function incFinalists(students, cls, wk, final) {
 /* 📜 Dec 7 (Ms. Ariana): the RULES, announced in Morning mode (and in the afternoon of a week whose morning didn't show them yet:
    cls.inc.ann = the week the rules were shown, saved by the console once per week) */
 const RULES = {
-  survivor: ["Everyone starts ON the island Monday morning.", "Every school day: hit <b>120 XP</b> and <b>close your rings</b> to stay on the island.", "Miss a day and you\u2019re <b>voted off</b> when the day is over.",
-    "\u{1F504} <b>One comeback:</b> get voted off? A <b>150 XP</b> day (with your rings) brings you back. Only once!", "Friday: everyone still on the island goes on the wheel. ONE winner!"],
-  pb: ["You\u2019re racing <b>yourself</b>, not your classmates!", "We compare your XP <b>this week</b> to <b>your usual week</b> (your average of the last 3 weeks).", "The biggest jump wins. 120% of your usual beats 105%, even with less XP!",
-    "Every XP counts: weekends too.", "Friday: the student with the biggest jump is the ONE winner."],
-  bounty: ["Every school day there are <b>3 new missions</b> on the Bounty Board.", "Each mission you finish earns <b>bounty points</b> (+1 to +4). The Keep checks them for you!", "Check your \u{1F4CB} Checklist page to see today\u2019s missions and your points.",
-    "Missions change every day, so come back each morning.", "Friday: the most bounty points wins. A tie goes to the wheel!"],
-  king: ["Every day, the student with the <b>most XP</b> (who also hit <b>120 + rings</b>) takes the \u{1F451} crown.", "The crown can change hands EVERY day. Knock the King off the throne!", "Your XP resets each day, so anyone can take it tomorrow.",
-    "Whoever has the crown at the end of Friday wins.", "A tie for the crown goes to the wheel!"]
+  survivor: ["Everyone starts ON the island Monday morning.", "Every school day: hit <b>120 XP</b> and <b>close your rings</b> to stay on the island.", "Miss a school day and you’re <b>voted off</b> when the day is over.",
+    "\u{1F3E1} <b>Weekend work counts!</b> Still on the island? Every weekend day with 120 XP + rings = <b>one more spot on the wheel</b>.", "\u{1F504} <b>One comeback:</b> voted off? A <b>150 XP</b> day with your rings (weekends too!) brings you back.", "\u{1F3A1} <b>Next Monday</b> we spin the survivors for <b>2 winners!</b>"],
+  pb: ["You’re racing <b>yourself</b>, not your classmates!", "We compare your XP <b>this week</b> to <b>your usual week</b> (your average of the last 3 weeks).", "The biggest jump wins. 120% of your usual beats 105%, even with less XP!",
+    "\u{1F3E1} <b>Weekend work counts!</b> The week runs Monday to Sunday.", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 biggest jumps!"],
+  bounty: ["Every day there are <b>3 new missions</b> on the Bounty Board, <b>weekends too!</b>", "Each mission you finish earns <b>bounty points</b> (+1 to +4). The Keep checks them for you!", "Open your \u{1F3C6} Challenges tab to see today’s missions and your points.",
+    "\u{1F3E1} Weekend missions count! The week runs Monday to Sunday.", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 most bounty points. Ties go to the wheel!"],
+  king: ["Every day, the student with the <b>most XP</b> (who also hit <b>120 + rings</b>) takes the \u{1F451} crown.", "The crown can change hands EVERY day. Knock the King off the throne!", "\u{1F3E1} <b>Weekend work counts!</b> Weekend crown days count too (the week runs Monday to Sunday).",
+    "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the King at the end of Sunday + the runner-up.", "A tie goes to the wheel!"]
 };
 // was this week's rules announcement already done? (ann = { wk, d, m }) Stays put for the rest of the screen it was shown on, so the
 // step doesn't flip to the check-in the moment it's saved. Morning: done on an EARLIER day. Afternoon: done in this morning's mode or earlier.
@@ -164,7 +179,7 @@ export const incRulesShown = (cls, mode) => { const a = incAnn(cls); if (!a) ret
 export function incRules(cls) {
   const k = incKey(cls), I = INC[k]; if (!I) return "";
   return '<div class="incrules"><b class="incrt">\u{1F4DC} HOW TO WIN</b><ol>' + (RULES[k] || []).map(r => "<li>" + r + "</li>").join("") + "</ol>" +
-    '<div class="incprize">\u{1F381} <b>The prize:</b> 2,000 XP, a $20 gift card, or a prize up to $20, the winner picks!' + (((cls.inc || {}).sitout === false) ? "" : ' <small>(Last week\u2019s winner plays for fun this week.)</small>') + "</div></div>";
+    '<div class="incprize">\u{1F381} <b>The prize:</b> <b>2 winners</b>, pulled next Monday! Each one picks 2,000 XP, a $20 gift card, or a prize up to $20.' + (((cls.inc || {}).sitout === false) ? "" : ' <small>(Last week\u2019s winners play for fun this week.)</small>') + "</div></div>";
 }
 export function incScreen(cls, students, view) {
   const k = incKey(cls), I = INC[k]; if (!I) return '<div class="mxscreen incscreen"><h1>No Weekly Incentive this week</h1></div>';
@@ -186,10 +201,10 @@ export function incRevealSync(o) {
   if (!show) { if (rRoot) { rRoot.remove(); rRoot = null; rSig = ""; } return; }
   if (rSig === W.id) return; rSig = W.id;
   if (!rRoot) { rRoot = document.createElement("div"); rRoot.id = "increveal"; document.body.appendChild(rRoot); }
-  const I = INC[W.k] || { ic: "\u{1F3C6}", name: "Weekly Incentive" }, pool = (W.pool || []).slice(0, 30), me = o.me && o.me === W.sid;
-  rRoot.innerHTML = '<div class="incrv"><div class="incrvbox"><span class="mxwtag">' + I.ic + " " + esc(I.name).toUpperCase() + '</span><h2>This week’s winner is…</h2>' +
+  const I = INC[W.k] || { ic: "\u{1F3C6}", name: "Weekly Incentive" }, pool = (W.pool || []).slice(0, 30), me = o.me && incIsWinner(W, o.me), two = Array.isArray(W.winners) && W.winners.length > 1;
+  rRoot.innerHTML = '<div class="incrv"><div class="incrvbox"><span class="mxwtag">' + I.ic + " " + esc(I.name).toUpperCase() + '</span><h2>' + (two ? "And the winners are…" : "This week\u2019s winner is…") + "</h2>" +
     (pool.length > 1 ? (() => { const L = pool.concat(pool).concat([W.name]); return '<div class="incspin" style="--n:' + (L.length - 1) + '">' + L.map(n => "<span>" + esc(n) + "</span>").join("") + "</div>"; })() : "") +
-    '<img class="inctrophy" src="assets/incentive/trophy.webp" alt="" onerror="this.remove()"><div class="incname" style="animation-delay:' + (pool.length > 1 ? 4.2 : 1.2) + 's">\u{1F3C6} ' + esc(W.name) + "!</div>" +
+    '<img class="inctrophy" src="assets/incentive/trophy.webp" alt="" onerror="this.remove()"><div class="incname' + (two ? " two" : "") + '" style="animation-delay:' + (pool.length > 1 ? 4.2 : 1.2) + 's">' + (two ? W.winners.map(x => "\u{1F3C6} " + esc(x.name)).join("<br>") : "\u{1F3C6} " + esc(W.name)) + "!</div>" +
     (me ? '<p class="incme" style="animation-delay:' + (pool.length > 1 ? 5 : 2) + 's">That’s YOU! Pick your prize on your page \u{1F381}</p>' : "") +
     (o.teacher ? "" : '<button class="btn" data-incrv="close" style="animation-delay:6s">\u{1F389} Yay!</button>') + "</div></div>";
   rRoot.onclick = e => { if (e.target.closest("[data-incrv]")) { if (o.closed) o.closed[W.id] = 1; rRoot.remove(); rRoot = null; } };
@@ -198,7 +213,7 @@ export function incRevealSync(o) {
 /* ---------- 🧑‍🎓 the student's card + the winner's prize pick ---------- */
 export function incCard(st, cls, students) {
   if (!st || !cls) return "";
-  const W = cls.incWin, mine = W && W.sid === st.id && !(st.incPick && st.incPick.id === W.id);
+  const W = cls.incWin, mine = W && incIsWinner(W, st.id) && !(st.incPick && st.incPick.id === W.id);
   let h = "";
   if (mine) h += '<div class="card inccard incwin"><div class="card-head"><h2>\u{1F3C6} You won ' + esc((INC[W.k] || {}).name || "the Weekly Incentive") + "!</h2></div>" +
     '<p class="small" style="margin:0 0 8px;">Pick your prize:</p><div class="incpicks">' +
@@ -208,7 +223,7 @@ export function incCard(st, cls, students) {
   if (!incOn(cls)) return h;
   const k = incKey(cls), I = INC[k], L = incBoard(students, cls), i = L.findIndex(r => r.s.id === st.id), r = L[i];
   if (!r) return h;
-  let line = r.line;
+  let line = k === "pb" ? r.lineT : k === "king" ? "your XP today: " + dayTot(st, azToday()) + " · " + r.line : r.line;
   if (k === "bounty") line = '<span class="incbt">' + bountyFor(cls, azToday()).map((b, j) => '<span class="' + (r.today[j] ? "ok" : "") + '">' + (r.today[j] ? "✅ " : "⬜ ") + esc(b.t) + " (+" + b.p + ")</span>").join("") + "</span>" + r.line;
   return h + '<div class="card inccard inc-' + k + '"><div class="card-head"><h2><img class="incic" src="assets/incentive/' + k + '-icon.webp" alt="" onerror="this.remove()"><span class="ince">' + I.ic + " </span>" + esc(I.name) + '</h2><span class="fact">#' + (i + 1) + " of " + L.length + "</span></div>" +
     '<p class="small" style="margin:0 0 6px;">' + esc(I.short) + "</p><p style=\"margin:0;\"><b>You:</b> " + (k === "bounty" ? line : esc(line)) + "</p>" +
@@ -218,7 +233,7 @@ if (typeof document !== "undefined") document.addEventListener("click", async ev
   const b = ev.target.closest && ev.target.closest("[data-incp]"); if (!b || !SC) return;
   const a = b.dataset.incp, f = document.getElementById("incPForm"), nm = document.getElementById("incPName"), ln = document.getElementById("incPLink");
   if (a === "gift" || a === "other") { SC.kind = a; f.hidden = false; nm.placeholder = a === "gift" ? "Which gift card? (like Target or Roblox)" : "What is it? (a few words)"; ln.hidden = a !== "other"; nm.focus(); return; }
-  const st = SC.st(), cls = SC.cls(), W = cls && cls.incWin; if (!st || !W || W.sid !== st.id) return;
+  const st = SC.st(), cls = SC.cls(), W = cls && cls.incWin; if (!st || !W || !incIsWinner(W, st.id)) return;
   let kind = a === "xp" ? "xp" : SC.kind, name = a === "xp" ? "2,000 XP" : String((nm && nm.value) || "").trim().slice(0, 40), link = kind === "other" ? String((ln && ln.value) || "").trim().slice(0, 500) : "";
   if (kind === "gift") name = (name || "A") + " gift card ($20)";
   if (kind === "other" && !/^https:\/\/[^\s"'<>]+$/i.test(link)) { SC.flash("Paste the link to your prize first (it starts with https://)."); return; }
@@ -237,15 +252,15 @@ let TC = null;
 export function incConsole(c) { TC = c; }
 export function incAdmin(students, cls) {
   if (!cls) return "";
-  const wk = weekKey(cls), k = incKey(cls), I = cls.inc || {}, W = cls.incWin && cls.incWin.wk === wk ? cls.incWin : null;
+  const wk = weekKey(cls), k = incKey(cls), I = cls.inc || {}, rw = incRevealWk(cls), W = cls.incWin && (cls.incWin.wk === wk || cls.incWin.wk === addDays(wk, -7)) ? cls.incWin : null;
   const btn = (a, l, c) => '<button class="btn small ' + (c || "") + '" data-inc="' + a + '">' + l + "</button>";
   let h = '<div class="card inccardc" id="incCard"><div class="card-head"><h2>\u{1F3C6} Weekly Incentive</h2><span class="fact">' + (INC[k] ? INC[k].ic + " " + esc(INC[k].name) + " this week" : "off this week") + "</span></div>" +
-    '<p class="small muted" style="margin:0 0 8px;">One whole-class challenge a week, ONE winner. The winner picks 2,000 XP (you send it; it isn’t added to the Keep), a $20 gift card, or another prize up to $20. Their pick lands on your Prize winners list.</p>' +
+    '<p class="small muted" style="margin:0 0 8px;">One whole-class challenge a week (Monday to Sunday), TWO winners pulled the next Monday. Each winner picks 2,000 XP (you send it; it isn’t added to the Keep), a $20 gift card, or another prize up to $20. Their pick lands on your Prize winners list.</p>' +
     '<div class="row" style="gap:6px;flex-wrap:wrap;">' + Object.entries(INC).map(([x, v]) => btn("k:" + x, v.ic + " " + esc(v.name), k === x ? "gold" : "ghost")).join("") + btn("k:", "Off", k ? "ghost" : "gold") + "</div>";
   // plan the next 3 weeks
   h += '<p class="small" style="margin:10px 0 4px;"><b>\u{1F5D3}️ Next weeks</b></p><div class="incplan">' + [1, 2, 3].map(n => { const w = addDays(wk, 7 * n), v = incKey(cls, w);
     return '<label class="small">Week of ' + new Date(w + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ' <select data-incplan="' + w + '"><option value="">Off</option>' + Object.entries(INC).map(([x, o]) => '<option value="' + x + '"' + (v === x ? " selected" : "") + ">" + esc(o.name) + "</option>").join("") + "</select></label>"; }).join("") + "</div>";
-  h += '<label class="small" style="display:block;margin-top:8px;"><input type="checkbox" data-inc="sitout"' + (I.sitout === false ? "" : " checked") + "> Last week’s winner sits out (still plays, can’t win)</label>";
+  h += '<label class="small" style="display:block;margin-top:8px;"><input type="checkbox" data-inc="sitout"' + (I.sitout === false ? "" : " checked") + "> Last week’s winners sit out (still play, can’t win)</label>";
   if (INC[k]) {
     const L = incBoard(students, cls), F = incFinalists(students, cls);
     if (k === "bounty") { const today = bountyFor(cls, azToday()).map(b => b.k), A = bountyAllowed(cls).map(b => b.k), set = ((cls.inc || {}).bm) || [];
@@ -255,11 +270,11 @@ export function incAdmin(students, cls) {
           return '<div class="incbmr' + (off ? " off" : "") + '"><label><input type="checkbox" data-incbm="' + b.k + '"' + (A.includes(b.k) ? " checked" : "") + (off ? " disabled" : "") + "> " + esc(b.t) + ' <span class="muted">+' + b.p + (b.star ? " ★" : "") + (off ? " · not on right now" : "") + "</span></label>" +
             (A.includes(b.k) ? '<button class="linkbtn" data-inc="today:' + b.k + '">' + (today.includes(b.k) ? "✅ today" : "＋ today") + "</button>" : "") + "</div>"; }).join("") + "</div>").join("") + "</details>"; }
     h += '<p class="small" style="margin:10px 0 4px;"><b>Standings</b> <span class="muted">(updates by itself from the XP the Keep already has)</span></p><ol class="incboardc">' +
-      L.map(r => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><b>' + esc(r.s.name) + "</b> <span>" + esc(r.line) + (r.out ? " · sits out" : "") + "</span></li>").join("") + "</ol>" +
+      L.map(r => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><b>' + esc(r.s.name) + "</b> <span>" + esc(r.lineT || r.line) + (r.out ? " · sits out" : "") + "</span></li>").join("") + "</ol>" +
       '<p class="small" style="margin:8px 0 4px;">' + (F.length > 1 ? "\u{1F3A1} <b>" + F.length + " in the running</b>: the reveal spins between them." : F.length ? "\u{1F3C6} Winning right now: <b>" + esc(F[0].s.name) + "</b>" : "Nobody can win yet.") + "</p>";
   }
-  h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' + (INC[k] && !W ? btn("reveal", "\u{1F389} Reveal this week’s winner on every screen", "gold") : "") +
-    (W ? "<span class=\"small\">\u{1F3C6} Winner: <b>" + esc(W.name) + "</b>" + (W.open ? " · \u{1F4FA} on every screen" : "") + "</span>" + (W.open ? btn("close", "✖ Close it on every screen") : "") + btn("undo", "↩ Undo the reveal", "ghost") : "") + "</div>";
+  h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' + (INC[incKey(cls, rw)] && !(W && W.wk === rw) && (rw !== wk || azToday() >= addDays(wk, 4)) ? btn("reveal", "\u{1F389} Reveal the 2 winners of " + (rw === wk ? "this week (early)" : "last week (" + INC[incKey(cls, rw)].name + ")") + " on every screen", "gold") : "") +
+    (W ? "<span class=\"small\">\u{1F3C6} " + (W.wk === wk ? "This week" : "Last week") + ": <b>" + esc(W.name) + "</b>" + (W.open ? " · \u{1F4FA} on every screen" : "") + "</span>" + (W.open ? btn("close", "✖ Close it on every screen") : "") + btn("undo", "↩ Undo the reveal", "ghost") : "") + "</div>";
   return h + "</div>";
 }
 if (typeof document !== "undefined") {
@@ -270,12 +285,18 @@ if (typeof document !== "undefined") {
     if (a === "today") { const cur = bountyFor(cls, azToday()).map(b => b.k); let L = cur.includes(x) ? cur.filter(y => y !== x) : cur.concat([x]); if (L.length > 3) L = L.slice(L.length - 3);
       return TC.save({ ["incBm." + azToday()]: L }, L.length < 3 ? "Pick " + (3 - L.length) + " more for today." : "\u{1F5FA}️ Today’s bounties are set."); }
     if (a === "reroll") { const L = bountyAllowed(cls).map(o => o.k), out = []; while (out.length < 3 && L.length) out.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); return TC.save({ ["incBm." + azToday()]: out }); }
-    if (a === "reveal") { const F = incFinalists(students, cls, wk, true); if (!F.length) return TC.flash("Nobody can win yet this week.");
-      if (!confirm("Reveal this week’s winner on every screen now?")) return;
-      const w = F[Math.floor(Math.random() * F.length)], k = incKey(cls), id = "inc" + Date.now().toString(36);
-      return TC.save({ incWin: { id, wk, k, sid: w.s.id, name: w.s.name || "?", pool: F.map(r => r.s.name || "?"), at: new Date().toISOString(), open: true }, ["incHist." + wk]: { k, sid: w.s.id, name: w.s.name || "?" } }, "\u{1F389} " + (w.s.name || "") + " won! It’s on every screen."); }
+    if (a === "reveal") { const rw = incRevealWk(cls), k = incKey(cls, rw); if (!k) return TC.flash("No incentive to reveal.");
+      const all = incBoard(students, cls, rw, true).filter(r => !r.out), F = incFinalists(students, cls, rw, true); if (!all.length) return TC.flash("Nobody can win yet.");
+      if (!confirm("Reveal the " + N_WIN + " winners of " + INC[k].name + " (week of " + new Date(rw + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ") on every screen now?")) return;
+      // Survivor: a wheel with an extra spot for every weekend full day; ties spin; then the next best fill the rest
+      const pool = []; (k === "survivor" ? F : F).forEach(r => { for (let n = 0; n < (k === "survivor" ? Math.max(1, r.spots || 1) : 1); n++) pool.push(r); });
+      const W2 = []; while (W2.length < N_WIN && pool.length) { const r = pool[Math.floor(Math.random() * pool.length)]; W2.push(r); for (let n = pool.length - 1; n >= 0; n--) if (pool[n] === r) pool.splice(n, 1); }
+      all.forEach(r => { if (W2.length < N_WIN && !W2.some(x => x.s.id === r.s.id)) W2.push(r); });
+      const id = "inc" + Date.now().toString(36), winners = W2.map(r => ({ sid: r.s.id, name: r.s.name || "?" }));
+      return TC.save({ incWin: { id, wk: rw, k, sid: winners[0].sid, name: winners.map(x => x.name).join(" & "), winners, pool: F.map(r => r.s.name || "?"), at: new Date().toISOString(), open: true }, ["incHist." + rw]: { k, sids: winners.map(x => x.sid), sid: winners[0].sid, name: winners.map(x => x.name).join(" & ") } },
+        "\u{1F389} " + winners.map(x => x.name).join(" & ") + " won! It\u2019s on every screen."); }
     if (a === "close") return TC.save({ "incWin.open": false });
-    if (a === "undo") { if (!confirm("Undo this week’s reveal? (If the winner already picked a prize, it stays on your Prize winners list.)")) return; return TC.save({ incWin: null, ["incHist." + wk]: null }); }
+    if (a === "undo") { const W = cls.incWin; if (!W || !confirm("Undo the reveal? (A prize a winner already picked stays on your Prize winners list.)")) return; return TC.save({ incWin: null, ["incHist." + W.wk]: null }); }
   });
   document.addEventListener("change", ev => {
     const el = ev.target; if (!TC || !el || !el.dataset) return;
@@ -284,3 +305,57 @@ if (typeof document !== "undefined") {
     if (el.dataset.incplan) return TC.save({ ["inc.plan." + el.dataset.incplan]: el.value || "" });
   });
 }
+
+/* ---------- 🏆 Dec 7 (Ms. Ariana): the big, interactive incentive panel on the student's 🏆 Challenges tab ----------
+   Everything here is just for fun on their own screen (taps, animations, stamps): nothing is saved, no reads. */
+const DAYW = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" });
+const stampKey = (sid, d) => "ck-incstamp:" + sid + ":" + d;
+const stamps = (sid, d) => { try { return JSON.parse(localStorage.getItem(stampKey(sid, d)) || "[]") || []; } catch (e) { return []; } };
+export function incBig(st, cls, students) {
+  if (!st || !cls) return "";
+  const W = cls.incWin, won = W && incIsWinner(W, st.id) && !(st.incPick && st.incPick.id === W.id) ? incCard(st, cls, students).split('<div class="card inccard inc-')[0] : "";
+  if (!incOn(cls)) return won + '<div class="incx none"><b>\u{1F3C6} No Weekly Incentive this week</b><small>Check back next week!</small></div>';
+  const k = incKey(cls), I = INC[k], L = incBoard(students, cls), i = L.findIndex(r => r.s.id === st.id), r = L[i] || {}, today = azToday(), wk = weekKey(cls);
+  const face = s => { const g = String((companionOfS(s) || {}).glyph || ""), m = /src="([^"]+)"/.exec(g); return m ? '<img class="incface" src="' + esc(m[1]) + '" alt="">' : '<span class="incface">\u{1F43E}</span>'; };
+  let mid = "";
+  if (k === "survivor") {
+    const days = incDays(cls, wk), LOG = r.log || {}, ic = { ok: "✅", bonus: "\u{1F3A1}", out: "❌", back: "\u{1F504}", rest: "\u{1F3E1}", now: "⏳", off: "✖" };
+    mid = '<div class="incisle">' + L.map(x => '<span class="inctorch' + (x.alive ? " lit" : " out") + (x.s.id === st.id ? " me" : "") + '"' + (x.s.id === st.id ? ' data-incx="torch"' : "") + '><i></i><small>' + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" +
+      '<div class="incdays">' + days.map(d => '<span class="' + (d === today ? "today" : "") + (isSchool(cls, d) ? "" : " wkend") + '"><small>' + DAYW(d) + "</small><b>" + (d > today ? "⬜" : ic[LOG[d]] || (isSchool(cls, d) ? "⬜" : "\u{1F3E1}")) + "</b></span>").join("") + "</div>" +
+      '<p class="inctip">' + (r.alive ? (r.spots > 1 ? "\u{1F3A1} You have <b>" + r.spots + " spots</b> on Monday\u2019s wheel! " : "\u{1F3E1} Weekend days with 120 + rings = extra wheel spots! ") + "Tap your torch to keep it burning!" : r.back ? "" : "\u{1F504} Get <b>150 XP</b> + your rings in one day to come back!") + "</p>";
+  }
+  if (k === "pb") {
+    const pct = r.score || 0, w = Math.min(200, pct);
+    mid = '<div class="incrace"><span class="incgoal" style="left:50%"><b>100%</b><small>your usual</small></span>' + [125, 150].map(g => '<span class="incgoal sm" style="left:' + g / 2 + '%"><b>' + g + "%</b></span>").join("") +
+      '<button class="incrunner" data-incx="run" style="left:' + (w / 2).toFixed(1) + '%">' + face(st) + "<b>" + pct + "%</b></button></div>" +
+      '<p class="inctip">' + (r.now || 0) + " XP this week (weekend included) · your usual week: " + (r.base || 0) + " XP." + (pct < 100 ? " <b>" + Math.max(0, (r.base || 0) - (r.now || 0)) + " XP</b> more to beat your usual!" : pct < 125 ? " <b>" + Math.max(0, Math.ceil((r.base || 0) * 1.25) - (r.now || 0)) + " XP</b> more for 125%!" : " You're flying! \u{1F680}") + " Tap yourself to sprint!</p>";
+  }
+  if (k === "bounty") {
+    const B = bountyFor(cls, today), S = stamps(st.id, today);
+    mid = '<div class="incposters">' + B.map((b, j) => { const done = !!(r.today || [])[j], got = done && S.includes(b.k);
+      return '<button class="incwanted' + (done ? " done" : "") + (got ? " got" : "") + '"' + (done && !got ? ' data-incx="stamp:' + b.k + '"' : "") + '><small>WANTED</small><b>' + esc(b.t) + "</b><em>+" + b.p + " pts</em>" + (got ? '<i class="incstamp">CLAIMED!</i>' : done ? '<span class="incclaim">Tap to claim! ⭐</span>' : "") + "</button>"; }).join("") + "</div>" +
+      '<p class="inctip">\u{1F3C6} <b>' + (r.score || 0) + " bounty points</b> this week. Finish a mission and tap its poster to stamp it!</p>";
+  }
+  if (k === "king") {
+    const K = L.filter(x => x.crown), kx = K[0], my = dayTot(st, today), top = kx ? dayTot(kx.s, today) : 0, gap = Math.max(0, top - my + 1);
+    mid = '<div class="incthrone"><img class="incthr" src="assets/incentive/king-icon.webp" alt=""><div class="incking">' + (kx ? K.map(x => face(x.s) + "<b>" + esc(x.s.name) + "</b>").join("") + '<small class="incbeat">\u{1F3AF} ' + top + " XP to beat</small>" : "<b>The throne is empty!</b>") + "</div>" +
+      (r.crown ? '<p class="incyou">\u{1F451} <b>YOU are the King!</b> Keep earning to hold the crown.</p>' : '<button class="incduel" data-incx="duel">⚔️ Challenge the King!</button><p class="incgap" id="incGap" hidden>' +
+        (kx ? "You need <b>" + gap + " more XP</b> today" + (fullSet(students, cls, today).has(st.id) ? "" : " (and 120 + your rings)") + " to take the crown!" : "Hit <b>120 XP + your rings</b> and the crown is yours!") + "</p>") + "</div>";
+  }
+  return won + '<div class="incx inc-' + k + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div>' +
+    '<span class="inctitle sm"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.remove()"><b>' + I.ic + " " + esc(I.name) + "</b></span>" +
+    '<div class="incmine">' + face(st) + "<b>You: #" + (i + 1) + " of " + L.length + "</b><small>" + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</small></div>" + mid +
+    '<ol class="incmini">' + L.slice(0, 5).map((x, n) => '<li class="' + (x.s.id === st.id ? "you" : "") + (x.alive === false ? " off" : "") + '"><span class="n">' + (n + 1) + "</span>" + face(x.s) + "<b>" + esc(x.s.name) + "</b><small>" + esc(x.line) + "</small></li>").join("") + "</ol>" +
+    (r.out ? '<p class="inctip">You won last week, so this week you’re playing for fun.</p>' : "") +
+    '<details class="incrl"><summary>\u{1F4DC} How to win</summary><ol>' + (RULES[k] || []).map(x => "<li>" + x + "</li>").join("") + '</ol></details><p class="incprz">\u{1F381} TWO winners, pulled next Monday! Each picks 2,000 XP, a $20 gift card, or a prize up to $20.</p></div>';
+}
+let companionOfS = () => null;
+export function incSetCompanion(f) { companionOfS = f; }
+if (typeof document !== "undefined") document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-incx]"); if (!b) return; const a = b.dataset.incx;
+  if (a === "torch" || a === "run") { b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); return; }
+  if (a === "duel") { const g = document.getElementById("incGap"); if (g) { g.hidden = false; g.classList.remove("go"); void g.offsetWidth; g.classList.add("go"); } b.classList.add("go"); return; }
+  if (a.startsWith("stamp:") && SC) { const st = SC.st(); if (!st) return; const d = azToday(), L = stamps(st.id, d); if (!L.includes(a.slice(6))) L.push(a.slice(6));
+    try { localStorage.setItem(stampKey(st.id, d), JSON.stringify(L)); } catch (e) {}
+    b.classList.add("got"); b.removeAttribute("data-incx"); const c = b.querySelector(".incclaim"); if (c) c.outerHTML = '<i class="incstamp">CLAIMED!</i>'; }
+});
