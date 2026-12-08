@@ -6,10 +6,10 @@
    The prize is in-game only: bonus egg pulls for everyone who hits 120 XP + closes their rings that day (no student-doc writes:
    cls.mgWins[day].ok is the list, and collect.js counts it). The console starts the game on Go (cls.mg = the XP everyone had then)
    and writes the result once when the boss/duck goes down or the timer ends. */
-import { esc, companionOf } from "./game.js?v=20261208g";
-import { azToday } from "./collect.js?v=20261208g";
-import { CREATURES } from "./creatures.js?v=20261208g";
-import { dailyPool } from "./wheel.js?v=20261208g";
+import { esc, companionOf } from "./game.js?v=20261208i";
+import { azToday } from "./collect.js?v=20261208i";
+import { CREATURES } from "./creatures.js?v=20261208i";
+import { dailyPool } from "./wheel.js?v=20261208i";
 
 const A = "assets/monday/";
 export const MG = {
@@ -22,7 +22,13 @@ export const MG = {
 };
 MG.esc = { ic: "\u{1F510}", name: "Escape Room", bg: A + "esc-bg.webp", title: A + "esc-title.webp", altTitle: A + "raid-title.webp", word: "ESCAPE ROOM",
   how: "We’re locked in! Every XP helps open a lock, and each lock gives us a riddle. The first letters of the answers spell the password!" };
-export const MG_KEYS = ["raid", "duck", "gp", "esc"];
+/* 🍕 Dec 8 (Ms. Ariana): NIGHT SHIFT AT THE PIZZA PALACE. The class works the night shift, 12 AM to 6 AM across the block. The power
+   drains the whole time and every XP the class earns recharges it (power = 50% + (class XP − the drain so far) ÷ the goal). Low power:
+   the lights flicker and the robot band peeks in at the doors (owl under 50%, raccoon under 30%, cat under 15%). Still powered at
+   6 AM = WIN. Power hits 0 = lights out and the band throws a surprise concert (the class tries again next time). */
+MG.ns = { ic: "\u{1F355}", name: "Night Shift", bg: A + "ns-bg.webp", title: A + "ns-title.webp", word: "NIGHT SHIFT",
+  how: "Keep the Pizza Palace's power on until 6 AM! The power drains all night, and every XP you earn recharges it." };
+export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns"];
 // 🔐 Dec 7: the Escape Room's 6 rooms. The first letters of the 5 answers spell the password. (Answers only show on her console.)
 export const ESC_CASES = [
   { id: "candy", name: "The Candy Factory", alt: "assets/heist/bg-factory.webp", pass: "CANDY", clues: [
@@ -88,8 +94,9 @@ export function mgState(cls, students, N) {
   const here = N && N.i === G.i, frac = here ? (N.state === "up" ? 1 : N.dur ? Math.max(0, Math.min(1, 1 - N.left / N.dur)) : 0) : 1;
   const over = !here || N.state === "up", locks = Math.min(5, Math.floor(total / target * 5 + 1e-9));
   // 🔐 the Escape Room is won when she taps "They said it!" (or all 5 locks are open when the block ends)
-  const win = G.k === "gp" ? false : G.k === "esc" ? !!G.open || (over && locks >= 5) : total >= target;
-  return { G, k: G.k, boss, L, total, target, frac, over, win, locks, cs: escCase(cls, d), done: !!G.done, wait: here && N.state === "wait" };
+  const power = Math.max(0, Math.min(1, 0.5 + (total - target * frac) / target)), dark = G.k === "ns" && !(here && N.state === "wait") && power <= 0 && frac > 0.02;
+  const win = G.k === "gp" ? false : G.k === "esc" ? !!G.open || (over && locks >= 5) : G.k === "ns" ? over && power > 0 && !G.dark : total >= target;
+  return { G, k: G.k, boss, L, total, target, frac, over: over || dark, dark: dark || !!G.dark, power, win, locks, cs: escCase(cls, d), done: !!G.done, wait: here && N.state === "wait" };
 }
 // the result, written once by the console
 export function mgResult(cls, students, S) {
@@ -120,6 +127,9 @@ export function mgScene(host, cls, students, N) {
     let mid = "";
     if (k === "raid") mid = '<div class="mgboss' + (ultra ? " ultra" : "") + '"><img class="b" src="' + esc(boss.img) + '" alt=""><div class="mghits"></div></div>' +
       '<div class="mgplate"><b>' + esc(boss.name) + "</b><small>" + (ultra ? "\u{1F31F} ULTRA BOSS" : "✨ LEGENDARY BOSS") + '</small><div class="mghp"><span></span><em></em></div></div>';
+    else if (k === "ns") mid = '<div class="mgns"><i class="nsdim"></i>' + ["owl", "raccoon", "cat"].map((r, j) => '<img class="nsbot nsb' + j + '" src="' + A + "ns-" + r + '.webp" alt="">').join("") +
+      '<div class="nspanel"><div class="nsclock"><b class="nst">12:00</b><small>AM</small></div><div class="nsbat"><i class="nsfill"></i><img src="' + A + 'ns-battery.webp" alt=""><b class="nsp">50%</b></div></div>' +
+      '<img class="ns6" src="' + A + 'ns-6am.webp" alt=""><img class="nsconcert" src="' + A + 'ns-concert.webp" alt=""></div>';
     else if (k === "esc") { const cs = S ? S.cs : T.cs, door = artOk(A + "esc-door.webp", () => { last.key = ""; }) ;
       mid = '<div class="mgesc"><div class="escdoor' + (door ? " art" : "") + '">' + (door ? '<img class="d" src="' + A + 'esc-door.webp" alt=""><img class="o" src="' + A + 'esc-door-open.webp" alt="" onerror="this.remove()">' : "<i></i>") +
         '<div class="esclocks">' + [0, 1, 2, 3, 4].map(n => '<span class="lk" data-n="' + n + '"></span>').join("") + "</div></div>" +
@@ -150,6 +160,14 @@ export function mgScene(host, cls, students, N) {
     el.classList.toggle("won", S.win);
     set(end, S.win ? '<b>\u{1F389} ' + esc(S.boss.name) + " is DEFEATED!</b><small>Everyone who hits 120 XP + closes their rings today gets " + mgEggsFor(S.boss) + " bonus eggs!</small>"
       : S.over ? "<b>" + esc(S.boss.name) + " got away… this time!</b><small>We’ll get the next boss next Monday!</small>" : "");
+  } else if (k === "ns") {
+    const pw = S.wait ? 0.5 : S.dark ? 0 : S.power, mins = Math.min(360, Math.floor(S.frac * 360)), hr = Math.floor(mins / 60), t = (hr === 0 ? 12 : hr) + ":" + String(mins % 60).padStart(2, "0");
+    set(el.querySelector(".nst"), S.win ? "6:00" : t); el.querySelector(".nsfill").style.height = (pw * 100).toFixed(1) + "%"; set(el.querySelector(".nsp"), Math.round(pw * 100) + "%");
+    el.classList.toggle("low", pw < 0.5 && !S.win); el.classList.toggle("vlow", pw < 0.3 && !S.win); el.classList.toggle("crit", pw < 0.15 && !S.win);
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !!S.dark || (!S.win && S.over));
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : pw < 0.15 ? "\u26A0\uFE0F The power is almost out! EARN XP NOW!" : pw < 0.3 ? "\u{1F440} Someone is at the door\u2026 recharge the power!" : pw < 0.5 ? "\u{1F50B} The lights are flickering\u2026 keep earning XP!" : "\u{1F355} Keep the power on until 6 AM! Every XP recharges it.");
+    set(end, S.win ? "<b>\u{1F305} 6 AM! You survived the night shift!</b><small>Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F3B8} Lights out\u2026 SURPRISE CONCERT!</b><small>The robot band got us this time. We\u2019ll survive the next shift!</small>" : "");
   } else if (k === "esc") {
     const lk = artOk(A + "esc-lock.webp") && artOk(A + "esc-lock-open.webp");
     el.querySelectorAll(".lk").forEach(e => { const open = Number(e.dataset.n) < S.locks, h = lk ? '<img src="' + A + (open ? "esc-lock-open" : "esc-lock") + '.webp" alt="">' : open ? "\u{1F513}" : "\u{1F512}";
