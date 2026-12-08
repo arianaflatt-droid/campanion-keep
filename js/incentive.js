@@ -12,10 +12,10 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261208j";
-import { azToday, azNow } from "./collect.js?v=20261208j";
-import { addDays } from "./doors.js?v=20261208j";
-import { dailyPool } from "./wheel.js?v=20261208j";
+import { esc, weekKey } from "./game.js?v=20261208p";
+import { azToday, azNow } from "./collect.js?v=20261208p";
+import { addDays, vaultGift } from "./doors.js?v=20261208p";
+import { dailyPool } from "./wheel.js?v=20261208p";
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 150 XP day). Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors spin for 2 winners!" },
@@ -72,28 +72,33 @@ const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^
 export const sitsOut = (st, cls, wk) => { const I = (cls && cls.inc) || {}; if (I.sitout === false) return false; const h = ((cls && cls.incHist) || {})[addDays(wk || weekKey(cls), -7)]; return !!(h && (Array.isArray(h.sids) ? h.sids.includes(st.id) : h.sid === st.id)); };
 
 /* ----- 🏝️ Survivor ----- */
+/* 🔓 Dec 8 (Ms. Ariana): opening your Treasure Vault (the weekly goal, weekend work counts) helps in EVERY incentive:
+   Survivor = forgives one missed school day (voted off? you're back on the island), Personal Best = +10%, Bounty Board = +5 bounty
+   points, Dethrone the King = +1 crown day. */
+export const vaultOpen = (s, cls, wk) => ((s && s.vault) || {})[wk] === "open" || vaultGift(s, cls, wk);
+export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day" };
 function survivor(students, cls, wk, final) {
   // 🏡 weekend / days off: voted off? a 150 XP day (with rings) brings you back; still on the island? every full day = an extra spot on the wheel
   const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), K = kids(students), goal = goalOf(cls);
   const full = {}; days.forEach(d => { full[d] = fullSet(students, cls, d); });
   return K.map(s => {
-    let alive = true, back = false, outOn = "", spots = 1; const log = {};
+    let alive = true, back = false, outOn = "", spots = 1, vSaved = false; const log = {}, V = vaultOpen(s, cls, wk);
     days.forEach(d => {
       const ok = full[d].has(s.id), school = isSchool(cls, d), over = d < today || (final && d === today);
       if (!school) { if (alive && ok) { spots++; log[d] = "bonus"; } else if (!alive && !back && ok && dayTot(s, d) >= goal + 30) { alive = true; back = true; outOn = ""; log[d] = "back"; } else log[d] = ok ? "ok" : "rest"; return; }
-      if (alive) { if (ok) log[d] = "ok"; else if (over) { alive = false; outOn = d; log[d] = "out"; } else log[d] = "now"; }
+      if (alive) { if (ok) log[d] = "ok"; else if (over) { if (V && !vSaved) { vSaved = true; log[d] = "vault"; } else { alive = false; outOn = d; log[d] = "out"; } } else log[d] = "now"; }
       else if (!back && ok && dayTot(s, d) >= goal + 30) { alive = true; back = true; outOn = ""; log[d] = "back"; } else log[d] = d === today && !over ? "now" : "off";
     });
     const lasted = days.filter(d => full[d].has(s.id)).length;
-    return { s, alive, back, outOn, spots: alive ? spots : 0, log, score: (alive ? 100 : 0) + lasted, line: alive ? (back ? "back on the island! (comeback used)" : "still on the island") + (spots > 1 ? " · \u{1F3A1} " + spots + " wheel spots" : "") : "voted off " + new Date(outOn + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }) };
+    return { s, alive, back, outOn, vSaved, vault: V, spots: alive ? spots : 0, log, score: (alive ? 100 : 0) + lasted, line: alive ? (vSaved ? "saved by the vault! \u{1F513}" : back ? "back on the island! (comeback used)" : "still on the island") + (spots > 1 ? " · \u{1F3A1} " + spots + " wheel spots" : "") : "voted off " + new Date(outOn + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }) };
   }).sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
 /* ----- 📈 Personal Best ----- */
 function personal(students, cls, wk) {
   const K = kids(students), base = s => { const w = [1, 2, 3].map(i => weekXP(s, addDays(wk, -7 * i))).filter(v => v > 0); return w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0; };
   const med = (() => { const v = K.map(base).filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 600; })();
-  return K.map(s => { const b0 = base(s), b = Math.max(100, b0 || med), now = weekXP(s, wk), pct = Math.round(now / b * 100);
-    return { s, score: pct, now, base: Math.round(b), line: pct + "% of their usual week", lineT: now + " XP · " + pct + "% of your usual " + Math.round(b) + (b0 ? "" : " (class usual)") }; })
+  return K.map(s => { const b0 = base(s), b = Math.max(100, b0 || med), now = weekXP(s, wk), V = vaultOpen(s, cls, wk), pct = Math.round(now / b * 100) + (V ? 10 : 0);
+    return { s, score: pct, now, vault: V, base: Math.round(b), line: pct + "% of their usual week" + (V ? " (\u{1F513} +10%)" : ""), lineT: now + " XP · " + pct + "% of your usual " + Math.round(b) + (b0 ? "" : " (class usual)") + (V ? " · \u{1F513} vault +10%" : "") }; })
     .sort((a, b) => b.score - a.score || b.now - a.now);
 }
 /* ----- 🗺️ Bounty Board ----- */
@@ -127,7 +132,8 @@ function bounty(students, cls, wk) {
   const full = {}; days.forEach(d => { full[d] = fullSet(students, cls, d); });
   return K.map(s => { let pts = 0, todayDone = [];
     days.forEach(d => bountyFor(cls, d).forEach(b => { const ok = bountyDone(b, s, cls, d, full[d]); if (ok) pts += b.p; if (d === today) todayDone.push(ok); }));
-    return { s, score: pts, today: todayDone, line: pts + " bounty point" + (pts === 1 ? "" : "s") }; }).sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
+    const V = vaultOpen(s, cls, wk); if (V) pts += 5;
+    return { s, score: pts, today: todayDone, vault: V, line: pts + " bounty point" + (pts === 1 ? "" : "s") + (V ? " (\u{1F513} +5)" : "") }; }).sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
 /* ----- 👑 Dethrone the King ----- */
 function kingOf(students, cls, d) {
@@ -138,6 +144,7 @@ function king(students, cls, wk) {
   const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), K = kids(students), crowns = {};
   let holder = null;
   days.forEach(d => { const k = kingOf(students, cls, d); if (k) { k.list.forEach(r => { crowns[r.s.id] = (crowns[r.s.id] || 0) + 1; }); holder = k; } });
+  K.forEach(s => { if (vaultOpen(s, cls, wk)) crowns[s.id] = (crowns[s.id] || 0) + 1; });   // 🔓 the vault = +1 crown day
   const lastDay = days[days.length - 1], tk = lastDay ? kingOf(students, cls, lastDay) : null, crownIds = new Set(((tk || holder) || { list: [] }).list.map(r => r.s.id));
   return K.map(s => ({ s, crown: crownIds.has(s.id), score: (crownIds.has(s.id) ? 1000 : 0) + (crowns[s.id] || 0) * 10 + Math.min(9, Math.floor(dayTot(s, lastDay || today) / 100)), crowns: crowns[s.id] || 0,
     xp: dayTot(s, lastDay || today),
@@ -164,13 +171,13 @@ export function incFinalists(students, cls, wk, final) {
    cls.inc.ann = the week the rules were shown, saved by the console once per week) */
 const RULES = {
   survivor: ["Everyone starts ON the island Monday morning.", "Every school day: hit <b>120 XP</b> and <b>close your rings</b> to stay on the island.", "Miss a school day and you’re <b>voted off</b> when the day is over.",
-    "\u{1F3E1} <b>Weekend work counts!</b> Still on the island? Every weekend day with 120 XP + rings = <b>one more spot on the wheel</b>.", "\u{1F504} <b>One comeback:</b> voted off? A <b>150 XP</b> day with your rings (weekends too!) brings you back.", "\u{1F3A1} <b>Next Monday</b> we spin the survivors for <b>2 winners!</b>"],
+    "\u{1F3E1} <b>Weekend work counts!</b> Still on the island? Every weekend day with 120 XP + rings = <b>one more spot on the wheel</b>.", "\u{1F513} <b>Open your Treasure Vault</b> (weekend work counts!) and it forgives <b>one missed day</b>: voted off? You're back on the island!", "\u{1F504} <b>One comeback:</b> voted off? A <b>150 XP</b> day with your rings (weekends too!) brings you back.", "\u{1F3A1} <b>Next Monday</b> we spin the survivors for <b>2 winners!</b>"],
   pb: ["You’re racing <b>yourself</b>, not your classmates!", "We compare your XP <b>this week</b> to <b>your usual week</b> (your average of the last 3 weeks).", "The biggest jump wins. 120% of your usual beats 105%, even with less XP!",
-    "\u{1F3E1} <b>Weekend work counts!</b> The week runs Monday to Sunday.", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 biggest jumps!"],
+    "\u{1F3E1} <b>Weekend work counts!</b> The week runs Monday to Sunday.", "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+10%</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 biggest jumps!"],
   bounty: ["Every day there are <b>3 new missions</b> on the Bounty Board, <b>weekends too!</b>", "Each mission you finish earns <b>bounty points</b> (+1 to +4). The Keep checks them for you!", "Open your \u{1F3C6} Challenges tab to see today’s missions and your points.",
-    "\u{1F3E1} Weekend missions count! The week runs Monday to Sunday.", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 most bounty points. Ties go to the wheel!"],
+    "\u{1F3E1} Weekend missions count! The week runs Monday to Sunday.", "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+5 bounty points</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 most bounty points. Ties go to the wheel!"],
   king: ["Every day, the student with the <b>most XP</b> (who also hit <b>120 + rings</b>) takes the \u{1F451} crown.", "The crown can change hands EVERY day. Knock the King off the throne!", "\u{1F3E1} <b>Weekend work counts!</b> Weekend crown days count too (the week runs Monday to Sunday).",
-    "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the King at the end of Sunday + the runner-up.", "A tie goes to the wheel!"]
+    "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+1 crown day</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the King at the end of Sunday + the runner-up.", "A tie goes to the wheel!"]
 };
 // was this week's rules announcement already done? (ann = { wk, d, m }) Stays put for the rest of the screen it was shown on, so the
 // step doesn't flip to the check-in the moment it's saved. Morning: done on an EARLIER day. Afternoon: done in this morning's mode or earlier.
@@ -335,9 +342,9 @@ export function incBig(st, cls, students) {
       '<path d="M16 50H24M16 53H24" stroke="#E8C98A" stroke-width="2"/><path d="M16.5 64H23.5M16.5 76H23.5" stroke="#8A5520" stroke-width="1.6"/></svg></span>';
     mid = '<div class="incisle">' + L.map((x, n) => '<span class="inctorch' + (x.alive ? " lit" : " out") + (x.s.id === st.id ? " me" : "") + '"' + (x.s.id === st.id ? ' data-incx="torch"' : "") + ">" + torch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" +
       '<div class="incdays">' + days.map(d => { const school = isSchool(cls, d), v = d > today ? "later" : LOG[d] || (school ? "later" : "rest"),
-          T = { ok: ["✓", "Made it"], bonus: ["+1", "Wheel spot"], out: ["✕", "Voted off"], back: ["↺", "Comeback"], rest: ["–", "Day off"], now: ["", "Today"], off: ["✕", "Out"], later: ["", ""] }[v] || ["", ""];
+          T = { vault: ["✓", "Saved by the vault"], ok: ["✓", "Made it"], bonus: ["+1", "Wheel spot"], out: ["✕", "Voted off"], back: ["↺", "Comeback"], rest: ["–", "Day off"], now: ["", "Today"], off: ["✕", "Out"], later: ["", ""] }[v] || ["", ""];
         return '<span class="dt ' + v + (d === today ? " today" : "") + (school ? "" : " wkend") + '" title="' + esc(T[1]) + '"><small>' + DAYW(d) + "</small><b>" + T[0] + "</b></span>"; }).join("") + "</div>" +
-      '<p class="inctip">' + (r.alive ? (r.spots > 1 ? "\u{1F3A1} You have <b>" + r.spots + " spots</b> on Monday\u2019s wheel! " : "Weekend days with 120 + rings = extra wheel spots! ") + "Tap your torch to keep it burning!" : r.back ? "" : "Get <b>150 XP</b> + your rings in one day to come back!") + "</p>";
+      '<p class="inctip">' + (r.alive ? (r.spots > 1 ? "\u{1F3A1} You have <b>" + r.spots + " spots</b> on Monday\u2019s wheel! " : "Weekend days with 120 + rings = extra wheel spots! ") + (r.vSaved ? "\u{1F513} Your vault saved you from a missed day! " : r.vault ? "\u{1F513} Your open vault will forgive one missed day. " : "\u{1F513} Open your vault to be safe from one missed day! ") + "Tap your torch!" : r.back ? "" : "Come back: open your <b>Treasure Vault</b> this week (weekend work counts!) or get <b>150 XP</b> + your rings in one day!") + "</p>";
   }
   if (k === "pb") {
     const pct = r.score || 0, w = Math.min(200, pct);

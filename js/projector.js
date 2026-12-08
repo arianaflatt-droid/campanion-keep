@@ -13,11 +13,11 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261208j";
-import { azToday, azNow } from "./collect.js?v=20261208j";
-import { dailyPool } from "./wheel.js?v=20261208j";
-import { shownNews } from "./news.js?v=20261208j";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261208j";   // ⚔️ Dec 7: Monday Class Games
+import { esc } from "./game.js?v=20261208p";
+import { azToday, azNow } from "./collect.js?v=20261208p";
+import { dailyPool } from "./wheel.js?v=20261208p";
+import { shownNews } from "./news.js?v=20261208p";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261208p";   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -61,11 +61,15 @@ export function pjNow(cls) {
     else if (P.pz != null) { state = "pause"; left = Math.max(0, Number(P.pz)); }
     else { left = Math.min(dur, Math.max(0, Number(P.s) + dur - Date.now())); state = left <= 0 ? "up" : "run"; }
   }
-  return { d, day, B, i, b, w, state, left, dur, today, P, rk: today && P.rk ? { t: String(P.rk) } : rkBase(cls, day), ev: cls && cls.pjev != null ? String(cls.pjev) : today ? P.ev || "" : "" };   // 🩹 Dec 7: the event stays until she changes it (it used to clear with a new day's first Go)
+  return { d, day, B, i, b, w, state, left, dur, today, P, rk: today && P.rk ? { t: String(P.rk) } : rkBase(cls, day), ev: cls && cls.pjev != null ? String(cls.pjev) : today ? P.ev || "" : "", ev2: cls && cls.pjev && cls.pjev2 && cls.pjev2 !== cls.pjev ? String(cls.pjev2) : "" };   // 🎬🎬 Dec 8: a 2nd event side by side   // 🩹 Dec 7: the event stays until she changes it (it used to clear with a new day's first Go)
 }
 // 🚀 the Rocketship button is live: a running (or paused) Rocketship block, before 2:00 pm, with a link
+/* 🚀 Dec 8 (Ms. Ariana): the Rocketship link changes every day, so a saved link only counts on the day it was saved
+   (cls.rkLinkD). Each school morning the console shows a reminder to paste today's link until she does. */
+export const rkLinkToday = cls => !!(cls && cls.rkLink && cls.rkLinkD === azToday());
+export const rkNeedsLink = cls => { const d = azToday(), w = new Date(d + "T12:00:00").getDay(); return !!cls && pjOn(cls) && w >= 1 && w <= 5 && !((cls.offDays || {})[d]) && !rkLinkToday(cls) && minsNow() < RK_CUTOFF; };
 export function pjRkLive(cls) {
-  if (!pjOn(cls) || !(cls && cls.rkLink)) return false;
+  if (!pjOn(cls) || !rkLinkToday(cls)) return false;
   const N = pjNow(cls); return !!(N.b && N.b.rk && (N.state === "run" || N.state === "pause") && minsNow() < RK_CUTOFF);
 }
 function rkTag(R) {
@@ -144,13 +148,16 @@ function draw() {
   if (b.mg) { R.classList.remove("hasside"); setHTML("pjSide", "side", ""); const e = document.getElementById("pjEv");
     if (sig.ev !== "mg") { sig.ev = "mg"; e.innerHTML = '<div class="pjmg"></div>'; }
     try { mgScene(e.firstChild, C.cls, C.students, N); } catch (er) { console.error(er); } return; }
-  const ev = N.ev && C.evUrl ? C.evUrl(N.ev) : "";
+  const ev = N.ev && C.evUrl ? C.evUrl(N.ev) : "", ev2 = ev && N.ev2 && C.evUrl ? C.evUrl(N.ev2) : "";
+  // 🎬🎬 Dec 8 (Ms. Ariana): two events side by side, no announcements
+  R.classList.toggle("hastwo", !!ev2);
   // 📣 Dec 7 (Ms. Ariana): with an event up, her announcements + pictures stand in a column on the right side (2 at a time, taking turns)
-  { const S = ev ? boardItems() : [], sn = S.length, pair = sn > 2 ? [S[(rot * 2) % sn], S[(rot * 2 + 1) % sn]] : S;
+  { const S = ev && !ev2 ? boardItems() : [], sn = S.length, pair = sn > 2 ? [S[(rot * 2) % sn], S[(rot * 2 + 1) % sn]] : S;
     R.classList.toggle("hasside", !!(ev && sn));
     setHTML("pjSide", "side", ev && sn ? pair.map(x => '<div class="pjxsi' + (x.img || (x.news && x.news.pic && C.news && C.news[x.news.pic]) ? " pic" : "") + '">' + (x.news ? newsCard(x.news) : '<img src="' + x.img + '" alt="">') + "</div>").join("") +
       (sn > 2 ? '<span class="pjdots">' + Array.from({ length: Math.ceil(sn / 2) }, (_, k) => k === rot % Math.ceil(sn / 2) ? "●" : "○").join(" ") + "</span>" : "") : ""); }
-  if (ev) { if (sig.ev !== "ev:" + ev) { sig.ev = "ev:" + ev; const e = document.getElementById("pjEv"); e.innerHTML = '<iframe class="pjevframe" src="' + esc(ev) + '" title="Event" onload="var f=this;setTimeout(function(){f.classList.add(\'on\')},900)"></iframe>'; } }
+  if (ev) { const kk = "ev:" + ev + "|" + ev2; if (sig.ev !== kk) { sig.ev = kk; const e = document.getElementById("pjEv"), fr = u => '<iframe class="pjevframe" src="' + esc(u) + '" title="Event" onload="var f=this;setTimeout(function(){f.classList.add(\'on\')},900)"></iframe>';
+    e.innerHTML = ev2 ? '<div class="pjtwo">' + fr(ev) + fr(ev2) + "</div>" : fr(ev); } }
   else { const L = boardItems(), n = L.length, two = n >= 2 ? [L[(rot * 2) % n], L[(rot * 2 + 1) % n]] : L;
     const h = n ? '<div class="pjboard n' + Math.min(2, n) + '">' + two.map(x => x.news ? newsCard(x.news) : '<img src="' + x.img + '" alt="">').join("") + "</div>" + (n > 2 ? '<span class="pjdots">' + Array.from({ length: Math.ceil(n / 2) }, (_, k) => k === rot % Math.ceil(n / 2) ? "●" : "○").join(" ") + "</span>" : "")
       : '<div class="pjboard none"><div class="pjhi"><b>⭐ Get to 120 XP today!</b><small>' + esc(N.rk.t || "") + "</small></div></div>";
@@ -214,7 +221,9 @@ export function pjCard(cls, evs) {
   h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F680} Rocketship line</b> <span class="muted">(today)</span></p><div class="row" style="gap:6px;"><input id="pjRkIn" class="mxin" style="flex:1;min-width:220px;" value="' + esc(N.rk.t || "") + '">' + btn("rk", "\u{1F4BE} Save") + (N.today && P.rk ? btn("rkReset", "↩ Usual", "ghost") : "") + "</div>";
   // 🎬 events
   h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F3AC} On the big screen</b></p><div class="row" style="gap:6px;flex-wrap:wrap;">' + btn("ev:", "\u{1F5BC}️ My pictures", N.ev ? "ghost" : "gold") +
-    (evs || []).map(([k, l]) => btn("ev:" + k, l, N.ev === k ? "gold" : "ghost")).join("") + "</div>";
+    (evs || []).map(([k, l]) => btn("ev:" + k, l, N.ev === k ? "gold" : "ghost")).join("") + "</div>" +
+    (N.ev ? '<p class="small" style="margin:8px 0 4px;"><b>\u2795 A second event beside it</b> <span class="muted">(side by side, the announcements and pictures step aside)</span></p><div class="row" style="gap:6px;flex-wrap:wrap;">' +
+      btn("ev2:", "None", N.ev2 ? "ghost" : "gold") + (evs || []).filter(([k]) => k !== N.ev).map(([k, l]) => btn("ev2:" + k, l, N.ev2 === k ? "gold" : "ghost")).join("") + "</div>" : "");
   // 🖼️ pictures
   const L = cls.pjp || [], free = PJ_PIC_IDS.filter(id => !L.some(p => p.id === id));
   { const NL = shownNews(cls), on = Array.isArray(cls.pjn) ? cls.pjn : [];
@@ -288,7 +297,8 @@ if (typeof document !== "undefined") {
     if (a === "wordsReset") return up({ ["pj.w." + N.i]: null });
     if (a === "rk") { const t = (document.getElementById("pjRkIn") || {}).value; return up({ "pj.rk": String(t || "").slice(0, 120) }); }
     if (a === "rkReset") return up({ "pj.rk": null });
-    if (a === "ev") return TC.save({ pjev: x || "" });
+    if (a === "ev") return TC.save(x ? { pjev: x, pjev2: cls.pjev2 === x ? "" : cls.pjev2 || "" } : { pjev: "", pjev2: "" });
+    if (a === "ev2") return TC.save({ pjev2: x || "" }, x ? "\u{1F3AC} Two events side by side on the projector." : "Back to one event.");
     if (a === "pic") { const L = (cls.pjp || []).map(p => p.id === x ? Object.assign({}, p, { on: !p.on }) : p); return TC.save({ pjp: L }); }
     if (a === "news") { const L = Array.isArray(cls.pjn) ? cls.pjn.slice() : [], k = L.indexOf(x); if (k >= 0) L.splice(k, 1); else L.push(x);
       return TC.save({ pjn: L }, k < 0 ? (N.ev ? "\u{1F4E3} It\u2019s on the projector, on the side next to the event." : "\u{1F4E3} It\u2019s on the projector.") : "Taken off the projector."); }
@@ -338,7 +348,8 @@ export function pjRkGlance(cls, students) {
   const d = azToday(), went = (students || []).filter(s => !s.isTeacher && s.rkw && s.rkw.d === d).sort((a, b) => String(a.rkw.t).localeCompare(String(b.rkw.t)));
   const live = pjRkLive(cls);
   return '<div class="card pjrkcard" id="pjRkCard"><div class="card-head"><h2>\u{1F680} Rocketship link</h2><span class="fact">' + (live ? "\u{1F7E2} button is live right now" : "button is off right now") + "</span></div>" +
-    '<div class="row" style="gap:6px;"><input id="rkLinkIn" class="mxin" style="flex:1;min-width:260px" placeholder="Paste the Rocketship link here" value="' + esc(cls.rkLink || "") + '"><button class="btn small gold" data-act="rkLinkSave">\u{1F4BE} Save</button></div>' +
+    '<div class="row" style="gap:6px;"><input id="rkLinkIn" class="mxin" style="flex:1;min-width:260px" placeholder="Paste the Rocketship link here" value="' + esc(rkLinkToday(cls) ? cls.rkLink : "") + '"><button class="btn small gold" data-act="rkLinkSave">\u{1F4BE} Save</button></div>' +
+    (rkLinkToday(cls) ? '<p class="small" style="margin:6px 0 0;color:#2E8A4A;"><b>\u2705 Today\u2019s link is saved.</b></p>' : '<p class="small" style="margin:6px 0 0;color:#C9302C;"><b>\u26A0\uFE0F Paste today\u2019s link.</b> The link changes every day, so yesterday\u2019s doesn\u2019t work and the student button stays off until you save today\u2019s.</p>') +
     '<p class="small muted" style="margin:6px 0 0;">Students with full Planet JP tanks (120 XP + rings) get a <b>\u{1F680} Go to Rocketship!</b> button during a Rocketship block on the projector timer (it has to be running), before 2:00 pm.</p>' +
     '<p class="small" style="margin:8px 0 0;"><b>\u{1F680} Went today (' + went.length + "):</b> " + (went.length ? went.map(s => esc(s.name || "?") + ' <span class="muted">' + new Date(s.rkw.t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Phoenix" }) + "</span>").join(" · ") : '<span class="muted">nobody yet</span>') + "</p></div>";
 }
@@ -347,7 +358,7 @@ export function pjRkGlance(cls, students) {
 let sR = null, sSig2 = "", sLast = null, sTick = null;
 // 🚀 Dec 7 (Ms. Ariana): once a Rocketship block has started today, a student with full tanks who hasn't opened the link yet keeps
 // the button on their page until they tap it (even after the block ends or 2:00 pm), so it can't get lost behind Planet JP and the like.
-const rkReached = cls => { if (!pjOn(cls) || !(cls && cls.rkLink)) return false; const N = pjNow(cls);
+const rkReached = cls => { if (!pjOn(cls) || !rkLinkToday(cls)) return false; const N = pjNow(cls);
   return !!N.today && N.B.some((x, k) => x.rk && (k < N.i || (k === N.i && N.state !== "wait"))); };
 const rkShow = (cls, st, full) => !!(cls && st && full) && (pjRkLive(cls) || (rkReached(cls) && !(st.rkw && st.rkw.d === azToday())));
 const RK_FULL = ".hatchover, .battleover, .prizeover, .bookover, .qbover, .cafover, .rvover, .pjover, .pgover, .hgover, .dmover, .mbroomrover, .bparty, .cintro, .safover, .kdgame, .kdover";

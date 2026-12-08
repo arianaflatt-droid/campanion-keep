@@ -5,9 +5,9 @@
    Saved on the student: cpEarned (teacher writes), cpSpent, roomOwned [item ids], roomFit { slot: id }, roomBuys [{ id, cost, at }].
    Item ids are "{kind}_{theme}" (e.g. bed_dragon); art is assets/room/{id}.webp. Trophies are trophy_{season}.
    The room picture is 1536x1024; everything below is placed in % of that. */
-import { azToday } from "./collect.js?v=20261208j";
-import { questCP } from "./quest.js?v=20261208j";
-import { esc } from "./game.js?v=20261208j";
+import { azToday } from "./collect.js?v=20261208p";
+import { questCP } from "./quest.js?v=20261208p";
+import { esc } from "./game.js?v=20261208p";
 
 // Themes that have art so far. Add a theme name here once its 9 pieces are in assets/room/.
 export const TYPE_THEMES = ["fire", "water", "nature", "rock", "sky", "electric", "ice", "light", "dark", "ghost", "poison", "steel", "arcane", "crystal", "dragon"];
@@ -47,7 +47,7 @@ export const PASS_DECOR = {
 export const PASS_DECOR_NAMES = {};
 Object.entries(PASS_DECOR).forEach(([th, list]) => list.forEach(([k, n]) => { PASS_DECOR_NAMES[k + "_pass" + th] = n; }));
 PASS_DECOR_NAMES.chair_kdthrone = "Golden Coral Throne";
-PASS_DECOR_NAMES.shelf_ddflag = "Checkered Flag"; PASS_DECOR_NAMES.shelf_nrjar = "Space Snack Jar"; PASS_DECOR_NAMES.shelf_bbclam = "Golden Clam"; PASS_DECOR_NAMES.shelf_icsundae = "Sundae Jar"; PASS_DECOR_NAMES.shelf_volamp = "Lava Lamp"; PASS_DECOR_NAMES.shelf_snowglobe = "Snow Globe"; PASS_DECOR_NAMES.shelf_sunflower = "Potted Sunflower"; PASS_DECOR_NAMES.shelf_balloon = "Mini Balloon"; PASS_DECOR_NAMES.shelf_summit = "Summit Trophy"; PASS_DECOR_NAMES.shelf_beanjar = "Magic Bean Jar"; PASS_DECOR_NAMES.shelf_rocket = "Toy Rocket"; PASS_DECOR_NAMES.shelf_pizza = "Pizza Box"; PASS_DECOR_NAMES.shelf_bot = "Mini Robot"; PASS_DECOR_NAMES.shelf_dragon = "Dragon Plush"; PASS_DECOR_NAMES.shelf_potion = "Potion Bottle"; PASS_DECOR_NAMES.shelf_cookie = "Cookie Jar"; PASS_DECOR_NAMES.shelf_castle = "Toy Castle"; PASS_DECOR_NAMES.shelf_sandjar = "Sandcastle in a Jar"; PASS_DECOR_NAMES.shelf_starlamp = "Star Night-Light"; PASS_DECOR_NAMES.shelf_map = "Map in a Bottle";   /* 🫙 Dec 2: the first Nebble Race win */   // 🏁 Dec 2: the first Duck Dash win (shelf spot), not sold anywhere   // 🔱 the Axolotl Kingdom Legend rank prize (week 18), not sold anywhere
+PASS_DECOR_NAMES.shelf_ddflag = "Checkered Flag"; PASS_DECOR_NAMES.shelf_nrjar = "Space Snack Jar"; PASS_DECOR_NAMES.shelf_bbclam = "Golden Clam"; PASS_DECOR_NAMES.shelf_icsundae = "Sundae Jar"; PASS_DECOR_NAMES.shelf_volamp = "Lava Lamp"; PASS_DECOR_NAMES.shelf_snowglobe = "Snow Globe"; PASS_DECOR_NAMES.shelf_sunflower = "Potted Sunflower"; PASS_DECOR_NAMES.shelf_balloon = "Mini Balloon"; PASS_DECOR_NAMES.shelf_summit = "Summit Trophy"; PASS_DECOR_NAMES.shelf_beanjar = "Magic Bean Jar"; PASS_DECOR_NAMES.shelf_rocket = "Toy Rocket"; PASS_DECOR_NAMES.shelf_pizza = "Pizza Box"; PASS_DECOR_NAMES.shelf_bot = "Mini Robot"; PASS_DECOR_NAMES.shelf_dragon = "Dragon Plush"; PASS_DECOR_NAMES.shelf_potion = "Potion Bottle"; PASS_DECOR_NAMES.shelf_cookie = "Cookie Jar"; PASS_DECOR_NAMES.shelf_castle = "Toy Castle"; PASS_DECOR_NAMES.shelf_sandjar = "Sandcastle in a Jar"; PASS_DECOR_NAMES.shelf_starlamp = "Star Night-Light"; PASS_DECOR_NAMES.shelf_puzzle = "Framed Puzzle"; PASS_DECOR_NAMES.shelf_claw = "Mini Claw Machine"; PASS_DECOR_NAMES.shelf_map = "Map in a Bottle";   /* 🫙 Dec 2: the first Nebble Race win */   // 🏁 Dec 2: the first Duck Dash win (shelf spot), not sold anywhere   // 🔱 the Axolotl Kingdom Legend rank prize (week 18), not sold anywhere
 /* ---------- extra rooms ----------
    Bathroom, Kitchen and Playroom: each costs ROOM_PRICE Comfort Points and comes with its 9 basic pieces.
    Saved on the student: rooms { bath: true, ... }, roomFits { bath: { slot: id }, ... } (the bedroom keeps using roomFit).

@@ -11,8 +11,8 @@
    (clubUltra = { key: "waiting" }) and a later upload gives it.
    The student page shows each club's sticker book and the club egg that grows with every step; new stickers pop up
    once (clubSeen = { key: number of steps already celebrated }, the student's own field). */
-import { esc } from "./game.js?v=20261208j";
-import { family, creature } from "./collect.js?v=20261208j";
+import { esc } from "./game.js?v=20261208p";
+import { family, creature } from "./collect.js?v=20261208p";
 
 export const CLUB_STEPS = 6;   // 5 steps + the Final Challenge (Ms. Ariana, Nov 4); steps per club unless Ms. Ariana sets another number (cls.clubSteps[key])
 export const CLUBS = {
@@ -67,6 +67,9 @@ export const eggsFor = (k, n) => Math.floor((Number(n) || 0) / (EGG_EVERY[k] || 
 export const clubPicks = st => [...new Set(((st && st.clubPick) || []).filter(k => CLUBS[k]))].slice(0, 3);
 export const clubInfo = (st, k) => (((st && st.clubs) || {})[k]) || null;
 export const doneCount = c => Object.keys((c && c.done) || {}).length;
+/* 🏁 Dec 8 (Ms. Ariana): the FINAL CHALLENGE alone earns the club's Ultra. If it's marked done (approved) in the upload, the
+   student gets the Ultra even when other steps aren't done. The final challenge = a step named "Final…", or the club's last step. */
+export const finalDone = (c, total) => !!c && Object.keys(c.done || {}).some(n => String(n) === String(total) || /final/i.test(n + " " + (c.done[n] || "")));
 const stepNo = name => { const m = /step\s*(\d+)/i.exec(String(name || "")); return m ? m[1] : null; };
 const ultraOf = k => { const f = CLUBS[k] && CLUBS[k].ultra; return f && family(f) ? f : null; };
 
@@ -87,10 +90,15 @@ export function clubUpload(rows, students, cls, match) {
     if (!picks.includes(k)) { notMine.add(st.name + " (" + CLUBS[k].name + ")"); return; }
     const p = per[st.id] = per[st.id] || { st, clubs: {} }, c = p.clubs[k] = p.clubs[k] || { name: String(club).trim(), done: {}, wip: "" };
     const n = stepNo(step) || step.slice(0, 40);
-    if (status === "done" || status === "complete" || status === "completed") c.done[n] = step.slice(0, 80);
+    if (status === "done" || status === "complete" || status === "completed" || status === "approved") c.done[n] = step.slice(0, 80);
     else if (step) c.wip = step.slice(0, 80);
   });
   const ups = [];
+  (students || []).forEach(st => { if (per[st.id] || !st.clubs) return;
+    const ks = Object.keys(st.clubs).filter(k => CLUBS[k] && finalDone(st.clubs[k], clubSteps(cls, k)) && !((st.clubUltra || {})[k])); if (!ks.length) return;
+    const cu = Object.assign({}, st.clubUltra || {}), coll = Object.assign({}, st.coll || {}); let gave = false;
+    ks.forEach(k => { const f = ultraOf(k); if (f && !coll[f]) { coll[f] = { lvl: 1, at: new Date().toISOString() }; gave = true; } cu[k] = f ? "given" : "waiting"; });
+    const d = { clubUltra: cu }; if (gave) d.coll = coll; ups.push([st.id, d, "\u{1F3C1} final challenge done: " + ks.map(k => CLUBS[k].name + " Ultra").join(", ")]); });
   Object.values(per).forEach(({ st, clubs }) => {
     const old = st.clubs || {}, data = {}, news = []; let eggs = 0, rare = 0, ultras = [], badges = {};
     const next = JSON.parse(JSON.stringify(old));
@@ -100,10 +108,10 @@ export function clubUpload(rows, students, cls, match) {
       const after = doneCount(o); next[k] = o;
       if (after > before) { eggs += eggsFor(k, after) - eggsFor(k, before); news.push(CLUBS[k].icon + " " + CLUBS[k].name + " +" + (after - before)); }
       if (before < Math.ceil(total / 2) && after >= Math.ceil(total / 2)) rare++;
-      if (after >= total && !((st.clubUltra || {})[k])) ultras.push(k);
+      if ((after >= total || finalDone(o, total)) && !((st.clubUltra || {})[k])) ultras.push(k);
     });
-    if (JSON.stringify(next) === JSON.stringify(old)) return;
-    data.clubs = next;
+    if (JSON.stringify(next) === JSON.stringify(old) && !ultras.length) return;
+    if (JSON.stringify(next) !== JSON.stringify(old)) data.clubs = next;
     if (eggs) data.doorEggs = (Number(st.doorEggs) || 0) + eggs;
     if (rare) data.goalEggs = (st.goalEggs || []).concat(Array(rare).fill("rare"));
     if (ultras.length) {
@@ -111,7 +119,7 @@ export function clubUpload(rows, students, cls, match) {
       ultras.forEach(k => { const f = ultraOf(k); if (f && !coll[f]) { coll[f] = { lvl: 1, at: new Date().toISOString() }; cu[k] = "given"; gave = true; } else cu[k] = f ? "given" : "waiting"; badges["club-" + k] = new Date().toISOString(); });
       data.clubUltra = cu; if (gave) data.coll = coll;
     }
-    ups.push([st.id, data, news.join(" · ")]);
+    ups.push([st.id, data, news.join(" · ") || (ultras.length ? "\u{1F3C1} final challenge done" : "")]);
   });
   return { ups, skipped: [...skipped], unknownClubs: [...unknown], noPicks: [...noPicks], notMine: [...notMine], rows: rows.length };
 }
@@ -148,7 +156,7 @@ export function clubsAdmin(students, cls, busy) {
   const kids = students.filter(s => s.companionId), inClub = kids.filter(s => s.clubs && Object.keys(s.clubs).length);
   let h = '<div class="card" id="clubCard"><div class="card-head"><h2>\u{1F3A8} Clubs</h2><span class="fact">' + (inClub.length ? inClub.length + " students in clubs" : "no uploads yet") + "</span></div>" +
     '<p class="lede" style="font-size:13.5px;">After each club day, upload the <b>clubs progress</b> spreadsheet (CSV or XLSX). It reads <b>student_name</b>, <b>club_name</b>, <b>step_name</b> and <b>status</b>. ' +
-    "Students not on your roster are skipped. Every step marked <b>done</b> gives that student a club sticker + an egg (Language Club: an egg every 2 steps); halfway through a club = a Rare+ egg; finishing a club = that club’s own \u{1F308} Ultra Legendary. Steps are only ever added, so uploading the same file twice is safe.</p>" +
+    "Students not on your roster are skipped. Every step marked <b>done</b> gives that student a club sticker + an egg (Language Club: an egg every 2 steps); halfway through a club = a Rare+ egg; finishing a club <b>or getting its Final Challenge approved</b> (marked done) = that club’s own \u{1F308} Ultra Legendary. Steps are only ever added, so uploading the same file twice is safe.</p>" +
     '<label class="btn" style="cursor:pointer;">\u{1F4C4} Upload club progress<input id="clubFile" type="file" accept=".csv,.xlsx,.xls" hidden></label>';
   const P = busy.clubPreview;
   if (P) {
@@ -196,22 +204,45 @@ function bookHTML(k, C, c, tot, n, nums, seenN) {
 }
 // crack lines drawn over the club egg as it gets closer to hatching
 const CRACK = stg => '<svg class="eggcrack" viewBox="0 0 100 120" aria-hidden="true"><path d="M30 38 L40 46 L34 54 L46 60' + (stg >= 3 ? ' L40 70 L52 78 M60 30 L56 42 L66 48 L60 58 M46 60 L58 64' : "") + '" fill="none" stroke="#3a2a1a" stroke-width="' + (stg >= 3 ? 2.6 : 2) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg>';
+/* 🌳 Dec 8 (Ms. Ariana): the club page is a SKILL TREE (it replaced the sticker book). Each club grows up from the roots: the
+   steps are glowing nodes that branch left and right, the Final Challenge is the big star node near the top, and the club's Ultra
+   waits in the crown (a dark silhouette until it's earned). Done = lit in the club's color with its sticker, next = pulsing,
+   later = locked. The halfway node carries the Rare+ egg. The Final Challenge alone unlocks the Ultra. */
+function treeHTML(k, C, c, tot, st, seenN) {
+  const doneNos = new Set(Object.keys(c.done || {}).map(x => stepNo(x) || x)), fin = finalDone(c, tot), f = ultraOf(k), fam = f && family(f);
+  const got = fin || doneCount(c) >= tot || ((st.clubUltra || {})[k]), half = Math.ceil(tot / 2), steps = tot - 1;
+  const P = []; for (let i = 0; i < steps; i++) P.push({ x: steps === 1 ? 50 : i % 2 ? 72 : 28, y: 89 - i * (48 / Math.max(1, steps - 1 || 1)) });
+  const FP = { x: 50, y: 30 };
+  const isDone = i => doneNos.has(String(i + 1)), nextI = [...Array(steps).keys()].find(i => !isDone(i));
+  const nameOf = i => { const key = Object.keys(c.done || {}).find(x => (stepNo(x) || x) === String(i + 1)); const t = key ? String(c.done[key]).replace(/^step\s*\d+\s*[:\-–]?\s*/i, "") : ""; return t || "Step " + (i + 1); };
+  let lines = '<path d="M50 100 L50 ' + (P[0] ? P[0].y + 4 : 30) + '" class="sktrunk"/>';
+  P.forEach((p, i) => { const q = i ? P[i - 1] : { x: 50, y: 98 }; lines += '<path d="M' + q.x + " " + q.y + " Q50 " + ((p.y + q.y) / 2) + " " + p.x + " " + p.y + '" class="skbr' + (isDone(i) ? " on" : "") + '"/>'; });
+  const lp = P[P.length - 1] || { x: 50, y: 88 }; lines += '<path d="M' + lp.x + " " + lp.y + " Q50 " + ((lp.y + FP.y) / 2) + " " + FP.x + " " + FP.y + '" class="skbr' + (fin ? " on" : "") + '"/><path d="M50 ' + FP.y + ' L50 8" class="skbr' + (got ? " on" : "") + '"/>';
+  let h = '<div class="sktree"><svg class="sklines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + "</svg>";
+  P.forEach((p, i) => { const d = isDone(i), nx = i === nextI && !fin, nw = d && i + 1 > seenN;
+    h += '<div class="sknode' + (d ? " on" : nx ? " next" : " lock") + (nw ? " fresh" : "") + '" style="left:' + p.x + "%;top:" + p.y + '%"><span class="skdot">' + (d ? (C.stickers[i] || C.icon) : nx ? (i + 1) : "\u{1F512}") + "</span>" +
+      (i + 1 === half ? '<img class="skegg" src="assets/egg-rare.webp" alt="" title="Rare+ egg">' : "") + "<small>" + esc(d ? nameOf(i) : "Step " + (i + 1)) + "</small></div>"; });
+  h += '<div class="sknode final' + (fin ? " on" : "") + '" style="left:' + FP.x + "%;top:" + FP.y + '%"><span class="skdot">' + (fin ? "\u{1F3C1}" : "⭐") + "</span><small>Final Challenge</small></div>";
+  // 🥚 Dec 8 (Ms. Ariana): the club's own egg sits in the crown and cracks as the tree grows; it hatches into the Ultra
+  const stg = got ? 4 : eggStage(doneCount(c), tot);
+  h += '<div class="skcrown st' + stg + (got ? " on" : "") + '">' + (got ? (fam ? '<img class="skult" src="' + esc(creature(fam.forms[0]).img) + '" alt="">' : '<img class="skult" src="assets/planet/ultra/ultra-egg.webp" alt="">')
+    : '<span class="skeggwrap"><img class="skclubegg" src="assets/clubs/egg-' + k + '.webp" alt="" onerror="this.src=\'assets/egg-common.webp\'">' + (stg >= 2 ? CRACK(stg) : "") + "</span>") +
+    "<small>" + (got ? (f ? "\u{1F308} Your " + esc(C.name) + " Ultra hatched!" : "\u{1F308} Your Ultra is on its way!") : EGG_LINES[stg]) + "</small></div></div>";
+  return h;
+}
 export function clubsTab(st, cls) {
   const ks = [...new Set(clubPicks(st).concat(Object.keys((st && st.clubs) || {})))].filter(k => CLUBS[k]);
-  let h = '<div class="card myclubs"><div class="card-head"><h2><img class="kdi" src="assets/ui/ck/paint-magic.webp" alt=""> My Clubs</h2></div><p class="lede">Every step you finish in a club earns that club’s <b>sticker</b> and an <b>egg</b>' + (clubPicks(st).includes(LANG) ? " (Language Club: an egg every 2 steps)" : "") + '. Halfway through = a <img class="kdi" src="assets/egg-rare.webp" alt=""> <b>Rare+ egg</b>. Finish every step and your club egg hatches the club’s own <img class="kdi" src="assets/planet/ultra/ultra-egg.webp" alt=""> <b>Ultra Legendary</b> — only club members can get it!</p></div>';
+  let h = '<div class="card myclubs"><div class="card-head"><h2><img class="kdi" src="assets/ui/ck/paint-magic.webp" alt=""> My Skill Trees</h2></div><p class="lede">Every step you finish lights up a branch of your club’s tree and earns an <b>egg</b>' + (clubPicks(st).includes(LANG) ? " (Language Club: an egg every 2 steps)" : "") + '. The halfway branch has a <img class="kdi" src="assets/egg-rare.webp" alt=""> <b>Rare+ egg</b>. Get your <b>⭐ Final Challenge</b> approved and the club’s own <b>\u{1F308} Ultra</b> at the top is yours!</p></div>';
   if (!ks.length) return h + '<div class="card"><p class="lede">Your clubs show up here once Ms. Ariana sets them. Keep working on your clubs!</p></div>';
   const seen = (st && st.clubSeen) || {};
+  h += '<div class="sktrees">';
   ks.forEach(k => {
-    const C = CLUBS[k], c = (st.clubs && st.clubs[k]) || { done: {}, wip: "" }, tot = clubSteps(cls, k), n = doneCount(c), stg = eggStage(n, tot), f = ultraOf(k), fam = f && family(f);
-    const nums = Object.keys(c.done || {}).sort((a, b) => Number(a) - Number(b) || String(a).localeCompare(String(b)));
-    const fresh = n > (Number(seen[k]) || 0);
-    h += '<div class="card clubcard club-' + k + (FRAME_OK[k] ? " framed" : "") + (fresh ? " fresh" : "") + '" style="--cc:' + C.color + '"><div class="clubhead"><span class="clubic"><img src="assets/clubs/egg-' + k + '.webp" alt="" onerror="this.outerHTML=\'' + C.icon + '\'"></span><div><h3>' + esc(C.name) + '</h3><small>' + esc(C.goal) + " · " + esc(C.skill) + "</small></div><b class=\"clubn\">" + n + " / " + tot + "</b></div>" +
-      '<div class="clubbody">' + bookHTML(k, C, c, tot, n, nums, fresh ? (Number(seen[k]) || 0) : n) +
-      '<div class="clubegg st' + stg + '"><span class="clubnest"><span class="clubeggimg">' + (stg === 4 && fam ? '<img src="' + esc(creature(fam.forms[0]).img) + '" alt="">' : stg === 4 ? '<img src="assets/planet/ultra/ultra-egg.webp" alt="">' :
-        '<img src="assets/clubs/egg-' + k + '.webp" alt="" onerror="this.src=\'assets/egg-common.webp\'">' + (stg >= 2 ? CRACK(stg) : "")) + '</span></span><small>' + (stg === 4 ? (f ? "Your " + C.name + " Ultra is in your collection!" : "You finished! Your club Ultra is on its way!") : EGG_LINES[stg]) + "</small></div></div>" +
-      (c.wip ? '<p class="small muted" style="margin:6px 0 0;">Working on: ' + esc(c.wip) + "</p>" : "") +
-      (fresh ? '<div class="row" style="margin-top:8px;"><span class="clubnew">New sticker' + (n - (Number(seen[k]) || 0) === 1 ? "" : "s") + "!" + (eggsFor(k, n) - eggsFor(k, seen[k]) ? " +" + (eggsFor(k, n) - eggsFor(k, seen[k])) + " egg" + (eggsFor(k, n) - eggsFor(k, seen[k]) === 1 ? "" : "s") + " added to your Collector." : " One more step for your next egg!") + '</span><button class="btn small" data-clubseen="' + k + '">Yay!</button></div>' : "") + "</div>";
+    const C = CLUBS[k], c = (st.clubs && st.clubs[k]) || { done: {}, wip: "" }, tot = clubSteps(cls, k), n = doneCount(c), seenN = Number(seen[k]) || 0, fresh = n > seenN;
+    h += '<div class="card skcard club-' + k + (fresh ? " fresh" : "") + '" style="--cc:' + C.color + '"><div class="clubhead"><span class="clubic"><img src="assets/clubs/egg-' + k + '.webp" alt="" onerror="this.outerHTML=\'' + C.icon + '\'"></span><div><h3>' + esc(C.name) + '</h3><small>' + esc(C.goal) + "</small></div><b class=\"clubn\">" + n + " / " + tot + "</b></div>" +
+      treeHTML(k, C, c, tot, st, seenN) + '<p class="skskill">\u{1F4AA} ' + esc(C.skill) + "</p>" +
+      (c.wip ? '<p class="small muted" style="margin:4px 0 0;">Working on: ' + esc(c.wip) + "</p>" : "") +
+      (fresh ? '<div class="row" style="margin-top:8px;"><span class="clubnew">New branch' + (n - seenN === 1 ? "" : "es") + " lit!" + (eggsFor(k, n) - eggsFor(k, seenN) ? " +" + (eggsFor(k, n) - eggsFor(k, seenN)) + " egg" + (eggsFor(k, n) - eggsFor(k, seenN) === 1 ? "" : "s") + " added to your Collector." : " One more step for your next egg!") + '</span><button class="btn small" data-clubseen="' + k + '">Yay!</button></div>' : "") + "</div>";
   });
-  return h;
+  return h + "</div>";
 }
 export const clubsNew = st => Object.keys((st && st.clubs) || {}).filter(k => CLUBS[k] && doneCount(st.clubs[k]) > (Number(((st.clubSeen) || {})[k]) || 0)).length;
