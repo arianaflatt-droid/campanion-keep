@@ -12,10 +12,10 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261208a";
-import { azToday, azNow } from "./collect.js?v=20261208a";
-import { addDays } from "./doors.js?v=20261208a";
-import { dailyPool } from "./wheel.js?v=20261208a";
+import { esc, weekKey } from "./game.js?v=20261208g";
+import { azToday, azNow } from "./collect.js?v=20261208g";
+import { addDays } from "./doors.js?v=20261208g";
+import { dailyPool } from "./wheel.js?v=20261208g";
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 150 XP day). Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors spin for 2 winners!" },
@@ -319,10 +319,25 @@ export function incBig(st, cls, students) {
   const face = s => { const g = String((companionOfS(s) || {}).glyph || ""), m = /src="([^"]+)"/.exec(g); return m ? '<img class="incface" src="' + esc(m[1]) + '" alt="">' : '<span class="incface">\u{1F43E}</span>'; };
   let mid = "";
   if (k === "survivor") {
-    const days = incDays(cls, wk), LOG = r.log || {}, ic = { ok: "✅", bonus: "\u{1F3A1}", out: "❌", back: "\u{1F504}", rest: "\u{1F3E1}", now: "⏳", off: "✖" };
-    mid = '<div class="incisle">' + L.map(x => '<span class="inctorch' + (x.alive ? " lit" : " out") + (x.s.id === st.id ? " me" : "") + '"' + (x.s.id === st.id ? ' data-incx="torch"' : "") + '><i></i><small>' + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" +
-      '<div class="incdays">' + days.map(d => '<span class="' + (d === today ? "today" : "") + (isSchool(cls, d) ? "" : " wkend") + '"><small>' + DAYW(d) + "</small><b>" + (d > today ? "⬜" : ic[LOG[d]] || (isSchool(cls, d) ? "⬜" : "\u{1F3E1}")) + "</b></span>").join("") + "</div>" +
-      '<p class="inctip">' + (r.alive ? (r.spots > 1 ? "\u{1F3A1} You have <b>" + r.spots + " spots</b> on Monday\u2019s wheel! " : "\u{1F3E1} Weekend days with 120 + rings = extra wheel spots! ") + "Tap your torch to keep it burning!" : r.back ? "" : "\u{1F504} Get <b>150 XP</b> + your rings in one day to come back!") + "</p>";
+    // 🔥 Dec 8 (Ms. Ariana): a drawn tiki torch for each student (her own torch art replaces it if assets/incentive/torch-lit.webp /
+    // torch-out.webp are uploaded), the week as day tiles, and no emoji boxes
+    const days = incDays(cls, wk), LOG = r.log || {};
+    const torch = (lit, n) => '<span class="tch" style="--n:' + n + '">' + '<img src="assets/incentive/torch-' + (lit ? "lit" : "out") + '.webp" alt="" onerror="this.remove()">' +
+      '<svg viewBox="0 0 40 84" style="--d:' + ((n * 137) % 900) + 'ms" aria-hidden="true">' +
+      (lit ? '<g class="fl"><path d="M20 2C26 10 31 15 31 22C31 28 26 31 20 31C14 31 9 28 9 22C9 17 13 14 15 8C16 13 18 14 19 14C19 9 18 6 20 2Z" fill="#FF6A1A"/>' +
+        '<path d="M20 10C24 15 26 18 26 23C26 27 23 29 20 29C17 29 14 27 14 23C14 20 16 18 17 15C18 18 19 19 20 19C20 16 19 13 20 10Z" fill="#FFB52E"/>' +
+        '<path d="M20 18C22 21 23 23 23 25C23 27 22 28 20 28C18 28 17 27 17 25C17 23 18 21 20 18Z" fill="#FFF3A6"/></g>'
+        : '<g class="sm"><path d="M20 26C17 22 23 19 20 15C18 12 21 9 20 6" fill="none" stroke="#B9B2C6" stroke-width="2.4" stroke-linecap="round"/></g>') +
+      '<path d="M10 28H30L28 46Q20 50 12 46Z" fill="#9A5E26"/><path d="M10 28H30L29.4 32H10.6Z" fill="#6E3E14"/>' +
+      '<rect x="13.5" y="34" width="4.5" height="3" rx="1.2" fill="#3E2008"/><rect x="22" y="34" width="4.5" height="3" rx="1.2" fill="#3E2008"/>' +
+      '<path d="M14 40Q20 45 26 40" fill="none" stroke="#3E2008" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="17" y="47" width="6" height="36" rx="2" fill="#B87A36"/><rect x="17" y="47" width="2" height="36" fill="#D69A52"/>' +
+      '<path d="M16 50H24M16 53H24" stroke="#E8C98A" stroke-width="2"/><path d="M16.5 64H23.5M16.5 76H23.5" stroke="#8A5520" stroke-width="1.6"/></svg></span>';
+    mid = '<div class="incisle">' + L.map((x, n) => '<span class="inctorch' + (x.alive ? " lit" : " out") + (x.s.id === st.id ? " me" : "") + '"' + (x.s.id === st.id ? ' data-incx="torch"' : "") + ">" + torch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" +
+      '<div class="incdays">' + days.map(d => { const school = isSchool(cls, d), v = d > today ? "later" : LOG[d] || (school ? "later" : "rest"),
+          T = { ok: ["✓", "Made it"], bonus: ["+1", "Wheel spot"], out: ["✕", "Voted off"], back: ["↺", "Comeback"], rest: ["–", "Day off"], now: ["", "Today"], off: ["✕", "Out"], later: ["", ""] }[v] || ["", ""];
+        return '<span class="dt ' + v + (d === today ? " today" : "") + (school ? "" : " wkend") + '" title="' + esc(T[1]) + '"><small>' + DAYW(d) + "</small><b>" + T[0] + "</b></span>"; }).join("") + "</div>" +
+      '<p class="inctip">' + (r.alive ? (r.spots > 1 ? "\u{1F3A1} You have <b>" + r.spots + " spots</b> on Monday\u2019s wheel! " : "Weekend days with 120 + rings = extra wheel spots! ") + "Tap your torch to keep it burning!" : r.back ? "" : "Get <b>150 XP</b> + your rings in one day to come back!") + "</p>";
   }
   if (k === "pb") {
     const pct = r.score || 0, w = Math.min(200, pct);
@@ -343,7 +358,7 @@ export function incBig(st, cls, students) {
         (kx ? "You need <b>" + gap + " more XP</b> today" + (fullSet(students, cls, today).has(st.id) ? "" : " (and 120 + your rings)") + " to take the crown!" : "Hit <b>120 XP + your rings</b> and the crown is yours!") + "</p>") + "</div>";
   }
   return won + '<div class="incx inc-' + k + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div>' +
-    '<span class="inctitle sm"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.remove()"><b>' + I.ic + " " + esc(I.name) + "</b></span>" +
+    '<span class="inctitle sm"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.remove()"><b>' + esc(I.name) + "</b></span>" +
     '<div class="incmine">' + face(st) + "<b>You: #" + (i + 1) + " of " + L.length + "</b><small>" + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</small></div>" + mid +
     '<ol class="incmini">' + L.slice(0, 5).map((x, n) => '<li class="' + (x.s.id === st.id ? "you" : "") + (x.alive === false ? " off" : "") + '"><span class="n">' + (n + 1) + "</span>" + face(x.s) + "<b>" + esc(x.s.name) + "</b><small>" + esc(x.line) + "</small></li>").join("") + "</ol>" +
     (r.out ? '<p class="inctip">You won last week, so this week you’re playing for fun.</p>' : "") +

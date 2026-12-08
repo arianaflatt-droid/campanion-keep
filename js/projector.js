@@ -13,11 +13,11 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261208a";
-import { azToday, azNow } from "./collect.js?v=20261208a";
-import { dailyPool } from "./wheel.js?v=20261208a";
-import { shownNews } from "./news.js?v=20261208a";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES } from "./mgame.js?v=20261208a";   // ⚔️ Dec 7: Monday Class Games
+import { esc } from "./game.js?v=20261208g";
+import { azToday, azNow } from "./collect.js?v=20261208g";
+import { dailyPool } from "./wheel.js?v=20261208g";
+import { shownNews } from "./news.js?v=20261208g";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261208g";   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -318,6 +318,8 @@ if (typeof document !== "undefined") {
     const k = N.state + N.i; if (TC._k != null && TC._k !== k && TC.rerender) TC.rerender(); TC._k = k;
     // ⚔️ the Monday Class Game: write the result once (boss/duck down, or the block ended), then add students who reach 120 + rings later
     if (TC.students && cls.mg && cls.mg.d === N.d) { const S = mgState(cls, TC.students(), N);
+      // 🔐 a student typed the Escape Room password on their own page: open the door (once)
+      if (S && S.k === "esc" && !S.win && !S.done && S.locks >= 5 && !TC._escW) { const who = escCracked(cls, TC.students()); if (who) { TC._escW = 1; TC.save({ "mg.open": true, "mg.by": String(who.name || "").split(" ")[0] }).finally(() => { TC._escW = 0; }); } }
       if (S && !S.done && !S.wait && (S.win || S.over) && !TC._mgW) { TC._mgW = 1; TC.save({ "mg.done": true, ["mgWins." + N.d]: mgResult(cls, TC.students(), S) }).finally(() => { TC._mgW = 0; }); }
       else if (S && S.done && Date.now() - (TC._mgG || 0) > 30000) { TC._mgG = Date.now(); const ok = mgGrow(cls, TC.students()); if (ok) TC.save({ ["mgWins." + N.d + ".ok"]: ok }); } }
     // 🔔 the timer just ended: if the projector tab on this computer didn't ding within a moment, the console dings

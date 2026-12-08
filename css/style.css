@@ -8795,3 +8795,123 @@ body.chaltab #dcroot{ display:none !important; }
 .mgesc .lk:not(.open){ filter:grayscale(1) brightness(.75); opacity:.9; }
 /* 🧝 Dec 8: Elf Helpers note on the Showdown hub */
 .gsbudnote.gself .gselfic{ font-size:40px; line-height:1; flex:none; }
+/* 🎨 Dec 8 (Ms. Ariana): Challenges tab polish: bigger titles that read on their signs, and a tidy torch grid for Survivor */
+.chalph{ display:flex; align-items:center; gap:8px; font-size:20px; letter-spacing:.01em; }
+#dcBig .dctag{ font-size:13px; letter-spacing:.16em; margin:2px 0 6px; }
+#dcBig .dctitle.nrtitle{ width:82%; margin:0 auto 10px; }
+#dcBig .dctitle.nrtitle b{ font-size:clamp(24px,2.6vw,36px) !important; letter-spacing:.01em; text-shadow:0 3px 0 rgba(30,10,70,.85),0 0 12px rgba(0,0,0,.45) !important; }
+#dcBig .dctitle:not(.nrtitle){ font-size:26px; padding:8px 10px; }
+/* the sign's own colors: dark lettering on the light bamboo + parchment signs, light on the teal + velvet ones */
+.inctitle.sm{ width:92%; } .inctitle.sm b{ padding:0 18%; font-size:clamp(24px,2.8vw,38px); line-height:1.05; letter-spacing:.01em; }
+.inc-survivor .inctitle b, .inc-bounty .inctitle b, .inc-survivor .inctitle img + h1, .inc-bounty .inctitle img + h1{ color:#5A2E08 !important; text-shadow:0 2px 0 #FFF4D6,0 0 8px rgba(255,244,214,.9) !important; }
+.inc-pb .inctitle b, .inc-pb .inctitle img + h1{ color:#fff !important; text-shadow:0 3px 0 #0B5E66,0 0 10px rgba(0,60,70,.6) !important; }
+.inc-king .inctitle b, .inc-king .inctitle img + h1{ color:#FFE38A !important; text-shadow:0 3px 0 #3A1060,0 0 10px rgba(0,0,0,.6) !important; }
+/* 🏝️ the torches: one tidy grid, a name tag under each torch, no flames over the row above */
+.incisle{ display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:16px 6px; margin:12px 0 6px; padding:24px 10px 12px; border-radius:16px; background:rgba(20,8,50,.5); }
+.inctorch{ width:auto; min-width:0; gap:6px; }
+.inctorch i{ width:10px; height:26px; margin-top:16px; }
+.inctorch i::before{ top:-18px; width:18px; height:22px; margin-left:-9px; }
+.inctorch.out i::before{ top:-6px; }
+.inctorch small{ max-width:100%; padding:2px 6px; border-radius:99px; background:rgba(0,0,0,.45); font:800 11.5px Karla,sans-serif; color:#fff; }
+.inctorch.me small{ background:#FFD34D; color:#4A2A00; } .inctorch.out small{ color:#ddd; }
+/* 🔥 Dec 8: drawn tiki torches, day tiles, medal ranks */
+.incisle{ grid-template-columns:repeat(auto-fill,minmax(58px,1fr)); gap:12px 4px; padding:14px 10px 12px; background:linear-gradient(180deg,rgba(20,8,50,.35),rgba(20,8,50,.65)); box-shadow:inset 0 0 0 2px rgba(255,211,77,.35); }
+.inctorch{ gap:4px; }
+.inctorch .tch{ position:relative; display:block; width:34px; height:70px; }
+.inctorch .tch svg, .inctorch .tch img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; overflow:visible; }
+.inctorch .tch img ~ svg{ display:none; }
+.inctorch.lit .tch::before{ content:""; position:absolute; left:50%; top:-6px; width:46px; height:40px; margin-left:-23px; border-radius:50%; background:radial-gradient(circle,rgba(255,170,60,.55),rgba(255,120,30,0) 70%); }
+.inctorch .fl{ transform-origin:20px 30px; animation:tchfl .7s ease-in-out infinite alternate; animation-delay:var(--d,0ms); }
+@keyframes tchfl{ 0%{ transform:scale(1,1) skewX(0deg); } 50%{ transform:scale(1.06,.94) skewX(-4deg); } 100%{ transform:scale(.95,1.08) skewX(4deg); } }
+.inctorch .sm{ animation:tchsm 2.4s ease-in-out infinite; } @keyframes tchsm{ 0%{ opacity:.2; transform:translateY(4px); } 50%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-6px); } }
+.inctorch.out .tch svg{ filter:grayscale(.85) brightness(.75); } .inctorch.out{ opacity:.7; }
+.inctorch i{ display:none; }
+.inctorch.go .fl{ animation:tchgo .8s ease-out; } @keyframes tchgo{ 40%{ transform:scale(1.7); } }
+.inctorch.me .tch::after{ content:""; position:absolute; left:50%; bottom:-3px; width:30px; height:8px; margin-left:-15px; border-radius:50%; background:rgba(255,211,77,.6); }
+@media (prefers-reduced-motion:reduce){ .inctorch .fl, .inctorch .sm{ animation:none; } }
+.incdays{ gap:6px; flex-wrap:wrap; }
+.incdays .dt{ width:48px; padding:5px 0 7px; gap:4px; border-radius:12px; background:rgba(20,8,50,.6); box-shadow:inset 0 0 0 2px rgba(255,255,255,.12); }
+.incdays .dt small{ font:900 11px Karla,sans-serif; color:#E9DDFF; letter-spacing:.04em; }
+.incdays .dt b{ display:flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; font:900 15px/1 Karla,sans-serif; color:#fff; box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
+.incdays .dt.ok b{ background:linear-gradient(#5FD07A,#2E9E4E); }
+.incdays .dt.bonus b{ background:linear-gradient(#FFE38A,#E6A21A); color:#5A3000; font-size:12px; }
+.incdays .dt.out b, .incdays .dt.off b{ background:linear-gradient(#FF7A6A,#C9302C); }
+.incdays .dt.back b{ background:linear-gradient(#7FC4FF,#2E7AD6); }
+.incdays .dt.rest b{ background:rgba(255,255,255,.18); color:#ddd; }
+.incdays .dt.later b, .incdays .dt.now b{ background:none; box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); border:0; }
+.incdays .dt.wkend{ background:rgba(40,90,120,.55); }
+.incdays .dt.today{ background:linear-gradient(180deg,#7B3FC4,#B0347E); box-shadow:0 0 0 3px #FFD34D,0 0 12px rgba(255,211,77,.6); }
+.incdays .dt.today.now b, .incdays .dt.today.later b{ box-shadow:inset 0 0 0 3px #FFD34D; animation:dtnow 1.4s ease-in-out infinite; } @keyframes dtnow{ 50%{ transform:scale(1.12); } }
+.incmini .n{ width:28px; height:28px; font-size:14px; background:linear-gradient(#6A4AA8,#43287A); color:#fff; box-shadow:inset 0 -2px 0 rgba(0,0,0,.3); }
+.incmini li:nth-child(1) .n{ background:linear-gradient(#FFE88A,#E3A20F); color:#5A3000; box-shadow:0 0 0 2px #FFF3C2,inset 0 -2px 0 rgba(0,0,0,.2); }
+.incmini li:nth-child(2) .n{ background:linear-gradient(#F2F4F8,#AEB6C4); color:#33384A; box-shadow:0 0 0 2px #fff,inset 0 -2px 0 rgba(0,0,0,.2); }
+.incmini li:nth-child(3) .n{ background:linear-gradient(#F2B98A,#B8692E); color:#4A2200; box-shadow:0 0 0 2px #FFE0C4,inset 0 -2px 0 rgba(0,0,0,.2); }
+.incmine b{ font-variant-numeric:tabular-nums; }
+/* 🔥 Dec 8: her torch art */
+.inctorch .tch{ width:40px; height:82px; }
+.inctorch.lit .tch img{ transform-origin:50% 100%; animation:tchsway 2.2s ease-in-out infinite alternate; animation-delay:calc(var(--n,0) * -170ms); }
+@keyframes tchsway{ from{ transform:rotate(-1.5deg); } to{ transform:rotate(1.5deg); } }
+.inctorch.out .tch img{ filter:saturate(.55) brightness(.85); }
+.inctorch.lit .tch::before{ top:-10px; width:54px; height:46px; margin-left:-27px; animation:tchglow 1.4s ease-in-out infinite alternate; } @keyframes tchglow{ to{ opacity:.6; transform:scale(1.1); } }
+.inctorch.go .tch img{ animation:tchhop .7s ease-out; } @keyframes tchhop{ 40%{ transform:translateY(-8px) scale(1.12); } }
+@media (prefers-reduced-motion:reduce){ .inctorch .tch img, .inctorch.lit .tch::before{ animation:none; } }
+.inctorch .tch{ width:48px; height:84px; } .incisle{ grid-template-columns:repeat(auto-fill,minmax(62px,1fr)); }
+/* 🏖️ Dec 8: Sandcastle (Daily Challenge #19) */
+.fxrays.gold{ background:repeating-conic-gradient(rgba(255,226,140,.6) 0 7deg,rgba(255,255,255,0) 7deg 18deg); }
+.dctrack.sdtrack{ background:url(../assets/sand/bg.webp) center 70% / cover no-repeat, #F2C46A !important; box-shadow:0 0 0 3px #2EC4C4, 0 0 10px rgba(46,196,196,.5), 0 3px 6px rgba(0,0,0,.25) !important; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; }
+.sdview{ --w:150px; position:relative; width:var(--w); height:calc(var(--w) * 1.42); }
+.sdview img{ position:absolute; pointer-events:none; user-select:none; }
+.sdpart{ filter:drop-shadow(0 3px 3px rgba(90,50,0,.3)); transition:opacity .4s; } .sdpart.ghost{ filter:brightness(0) invert(1) drop-shadow(0 0 2px #fff); opacity:.32; }
+.sdpart.pop{ animation:cspop .8s cubic-bezier(.2,1.6,.4,1); }
+.sdview .mo{ left:0; bottom:0; width:100%; z-index:1; }
+.sdview .t1{ left:10%; bottom:calc(var(--w) * .2); width:80%; z-index:2; }
+.sdview .t2{ left:21%; bottom:calc(var(--w) * .5); width:58%; z-index:3; }
+.sdview .t3{ left:30%; bottom:calc(var(--w) * .82); width:40%; z-index:4; }
+.sdview .fg{ left:40%; bottom:calc(var(--w) * 1.1); width:20%; z-index:3; }
+.sdview .cr{ left:-8%; bottom:calc(var(--w) * .02); width:34%; z-index:5; }
+.sdview .cr:not(.ghost){ animation:sdcrab 1.6s ease-in-out infinite; } @keyframes sdcrab{ 50%{ transform:translateY(-4px) rotate(-5deg); } }
+.sdview .fg:not(.ghost){ transform-origin:20% 100%; animation:sdflag 2.4s ease-in-out infinite; } @keyframes sdflag{ 50%{ transform:rotate(4deg); } }
+.sdview.buildall .t1{ animation:cspop .8s .3s both; } .sdview.buildall .t2{ animation:cspop .8s 1s both; } .sdview.buildall .t3{ animation:cspop .8s 1.7s both; }
+.sdview.splash .mo{ animation:sdsplash 1.4s ease-out both; } .sdview.splash .fg{ animation:cspop .8s 1.2s both; } @keyframes sdsplash{ from{ opacity:0; transform:scale(.6); } 60%{ transform:scale(1.06); filter:brightness(1.4); } }
+.sdbtn{ position:relative; z-index:2; border:0; background:none; padding:0; cursor:pointer; } .sdbtn.wob .sdview{ animation:icwob .9s ease-in-out; }
+.sdbucket{ position:absolute; left:4%; bottom:4%; width:46px; z-index:1; filter:drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+.dcrun.sdme{ left:auto !important; right:4% !important; bottom:2% !important; transform:none; } .dcrun.sdme img{ width:42px; height:42px; } .dcrun.sdme.hop img{ animation:dchop .4s ease-out 2; }
+.dc-sand .icrings i{ box-shadow:inset 0 0 0 2px #7FE0E0; } .dc-sand .icrings i.on{ background:#2EC4C4; box-shadow:0 0 6px #2EC4C4; }
+.sdtitle b{ color:#5A2E08 !important; text-shadow:0 2px 0 #FFF4D6,0 0 8px rgba(255,244,214,.9) !important; }
+#dcBig .sdtitle b{ color:#5A2E08 !important; text-shadow:0 2px 0 #FFF4D6,0 0 8px rgba(255,244,214,.9) !important; }
+#dcBig .sdview{ --w:230px; } #dcBig .sdbucket{ width:70px; }
+.dcscreen.dc-sand{ background:url(../assets/sand/bg.webp) center / cover, #F2C46A !important; } .dc-sand .dcsign b{ color:#5A2E08; text-shadow:0 2px 0 #FFF4D6; } .dc-sand .dcsboard h1{ color:#5A2E08; } .dcssd{ flex:none; } .dcssd .sdview{ --w:210px; }
+.dcfx-sand{ color:#4A2A00; } .fxsd{ position:absolute; inset:0; background:url(../assets/sand/bg.webp) center 70% / cover, #F2C46A; }
+.sdtall{ position:absolute; left:50%; bottom:6%; transform:translateX(-50%); z-index:3; } .sdtall .sdview{ --w:min(46vh,30vw); } .s-ready .sdtall{ left:68%; } .sdtall.sdhero{ left:62%; }
+.sdtall.close .sdview{ --w:min(60vh,40vw); }
+.a-sdme{ left:20%; bottom:8%; } .s-ready .a-sdme img{ animation:fxfloat 2s ease-in-out infinite; } .a-sdwow{ left:14%; bottom:8%; } .a-sdwow img{ animation:dchop .5s ease-out infinite; }
+.a-sdhero{ left:18%; bottom:10%; width:calc(var(--rs) * 1.7); height:calc(var(--rs) * 1.7); z-index:4; } .shot:not(.still) .a-sdhero img{ animation:fxjump .7s cubic-bezier(.3,1.5,.5,1) .2s 2; }
+.dcisd{ position:absolute; left:50%; bottom:6%; transform:translateX(-50%); z-index:3; } .dcisd .sdview{ --w:min(46vh,30vw); }
+.dc-sand .dcislam b{ color:#fff; text-shadow:0 3px 3px #8A4A00; }
+.dctrack.sdtrack{ background-position:center 38% !important; }
+.fxsd{ background-position:center 42% !important; }
+/* 🔐 Dec 8: her Escape Room art: the locks hang in the door's 5 rings, the riddles sit on the clue scroll */
+.mgesc .escdoor.art{ flex:0 0 auto; height:100%; aspect-ratio:900/976; max-width:40%; }
+.mgesc .escdoor.art .esclocks{ position:absolute; inset:0; padding:0; background:none; border-radius:0; }
+.mgesc .escdoor.art .lk{ position:absolute; top:59%; width:15.5%; height:auto; aspect-ratio:240/317; transform:translate(-50%,-38%); font-size:0; }
+.mgesc .escdoor.art .lk:nth-child(1){ left:15.5%; } .mgesc .escdoor.art .lk:nth-child(2){ left:33%; } .mgesc .escdoor.art .lk:nth-child(3){ left:50.5%; } .mgesc .escdoor.art .lk:nth-child(4){ left:68%; } .mgesc .escdoor.art .lk:nth-child(5){ left:85.5%; }
+.mgesc .escdoor.art .lk:not(.open){ filter:drop-shadow(0 .4vh .4vh rgba(0,0,0,.5)); opacity:1; }
+.mgesc .escdoor.art .lk.open{ filter:drop-shadow(0 0 1vh #FFE38A); }
+.mgesc .escclues{ background:url(../assets/monday/esc-clue.webp) center / 100% 100% no-repeat; box-shadow:none; border-radius:0; padding:7.5vh 4.2vw 5vh; filter:drop-shadow(0 1.4vh 1.8vh rgba(0,0,0,.45)); }
+.mgesc .escroom{ text-align:center; }
+.mgesc .escclues li.new{ background:rgba(255,227,138,.75); }
+.mg-esc .mgesc{ top:14vh; }
+.mgesc .escdoor.art .lk{ width:12%; top:53%; transform:translate(-50%,-30%); }
+.mgesc .escclues{ padding:10vh 4.6vw 5.5vh; }
+/* 🔐 Dec 8: the Escape Room on the student's page */
+.mgcard.hasesc{ flex-wrap:wrap; }
+.mgesccard{ position:relative; z-index:1; flex:1 1 100%; margin-top:6px; padding:12px 14px; border-radius:14px; background:rgba(255,246,220,.96); color:#3A2410; }
+.mgesccard .er{ font:900 16px Lora,Georgia,serif; color:#5A2A8A; }
+.mgesccard ol{ list-style:none; margin:8px 0; padding:0; display:grid; gap:4px; }
+.mgesccard li{ display:flex; gap:8px; align-items:baseline; font:700 15px/1.3 Karla,sans-serif; } .mgesccard li > b{ flex:none; font-size:15px; } .mgesccard li.lk{ color:#9A8A70; font-style:italic; }
+.mgpw label{ display:block; font:800 15px Karla,sans-serif; margin-bottom:6px; } .mgpw .row{ display:flex; gap:8px; flex-wrap:wrap; }
+.mgpw input{ flex:1; min-width:160px; padding:10px 14px; border-radius:12px; border:2px solid #C8962E; font:900 22px Karla,sans-serif; letter-spacing:.2em; text-transform:uppercase; background:#fff; color:#3A2410; }
+.mgpw.no input{ border-color:#C9302C; animation:pwshake .4s; } @keyframes pwshake{ 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
+.pwno{ display:block; margin-top:4px; color:#C9302C; font:800 13px Karla,sans-serif; }
+.pwok{ margin:6px 0 0; font:900 17px Karla,sans-serif; color:#2E8A4A; } .pwwait{ margin:6px 0 0; font:700 14px Karla,sans-serif; color:#6A5A40; }
+.mgcard small b{ display:inline; font:inherit; font-weight:900; color:#FFE38A; }

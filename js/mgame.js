@@ -6,10 +6,10 @@
    The prize is in-game only: bonus egg pulls for everyone who hits 120 XP + closes their rings that day (no student-doc writes:
    cls.mgWins[day].ok is the list, and collect.js counts it). The console starts the game on Go (cls.mg = the XP everyone had then)
    and writes the result once when the boss/duck goes down or the timer ends. */
-import { esc, companionOf } from "./game.js?v=20261208a";
-import { azToday } from "./collect.js?v=20261208a";
-import { CREATURES } from "./creatures.js?v=20261208a";
-import { dailyPool } from "./wheel.js?v=20261208a";
+import { esc, companionOf } from "./game.js?v=20261208g";
+import { azToday } from "./collect.js?v=20261208g";
+import { CREATURES } from "./creatures.js?v=20261208g";
+import { dailyPool } from "./wheel.js?v=20261208g";
 
 const A = "assets/monday/";
 export const MG = {
@@ -159,7 +159,7 @@ export function mgScene(host, cls, students, N) {
     set(el.querySelector(".escpw"), S.win ? "" : S.locks >= 5 ? "\u{1F5E3}️ All 5 locks are open! <b>Say the PASSWORD!</b><small>Hint: the first letter of each answer</small>" : "\u{1F511} <b>" + Math.max(1, nx) + " XP</b> to the next lock");
     el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
     set(msg, S.win ? "" : S.wait ? esc(I.how) : "\u{1F50E} " + S.locks + " of 5 locks open · every XP helps!");
-    set(end, S.win ? "<b>\u{1F389} We escaped " + esc(S.cs.name) + "!</b><small>The password was " + esc(S.cs.pass) + "! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+    set(end, S.win ? "<b>\u{1F389} We escaped " + esc(S.cs.name) + "!</b><small>" + (S.G.by ? "\u{1F513} " + esc(S.G.by) + " cracked the code! " : "") + "The password was " + esc(S.cs.pass) + "! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F512} The door stayed locked… this time!</b><small>We’ll crack the next room next Monday!</small>" : "");
   } else if (k === "duck") {
     const duck = S.target * S.frac, lead = S.total - duck, pos = S.win ? 1 : Math.max(-1, Math.min(1, lead / (S.target * 0.35)));
@@ -193,7 +193,7 @@ export function mgPanel(cls, students, N) {
     h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;"><span class="small">Room:</span>' + ESC_CASES.map((c, n) => b("case:" + n, esc(c.name), n === ci)).join("") + "</div>" +
       '<details class="small" style="margin-top:6px;"><summary><b>\u{1F92B} The riddles + answers</b> (only you see this) · password: <b>' + esc(T.cs.pass) + "</b></summary><ol style=\"margin:6px 0 0 18px;\">" +
       T.cs.clues.map(c => "<li>" + esc(c[0]) + " <b>" + esc(c[1]) + "</b></li>").join("") + "</ol></details>" +
-      (S && S.k === "esc" && !S.win ? '<div class="row" style="gap:6px;margin-top:6px;">' + (S.locks >= 5 ? b("open", "\u{1F6AA} They said " + esc(T.cs.pass) + "! Open the door", true) : '<span class="small muted">\u{1F512} ' + S.locks + " of 5 locks open. The “open the door” button comes when all 5 are open.</span>") + "</div>" : ""); }
+      (S && S.k === "esc" && !S.win ? '<div class="row" style="gap:6px;margin-top:6px;">' + (S.locks >= 5 ? '<span class="small">\u{1F5DD}\uFE0F All 5 open! Students type the password on their own Challenges tab, and the first right answer opens the door by itself. </span>' + b("open", "\u{1F6AA} Or open it now (they said " + esc(T.cs.pass) + ")") : '<span class="small muted">\u{1F512} ' + S.locks + " of 5 locks open. Students see the open riddles on their own Challenges tab; at 5 they type the password there.</span>") + "</div>" : ""); }
   if (T.k !== "gp") h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;"><span class="small">How strong:</span>' + [[1, "Easy"], [2, "Normal"], [3, "Hard"]].map(([v, l]) => b("str:" + v, l, T.str === v)).join("") +
     '<span class="small muted">(' + PER[T.str] + " XP per student" + (T.k === "raid" && T.boss && T.boss.rarity === "Ultra" ? ", +30% for an Ultra" : "") + ")</span></div>";
   if (S) h += '<p class="small" style="margin:6px 0 0;">\u{1F4FA} Live: <b>' + S.total + "</b> XP earned in the block" + (S.k === "gp" ? " · <b>" + S.L.filter(r => r.e >= S.target).length + "</b> across the line (" + S.target + " XP)" : " of <b>" + S.target + "</b>") + (S.win ? " · \u{1F389} WON!" : "") + "</p>" +
@@ -207,11 +207,54 @@ export function mgPanel(cls, students, N) {
 }
 
 /* ---------- 🧑‍🎓 the student's card (Challenges tab) ---------- */
-export function mgStudent(st, cls) {
+export function mgStudent(st, cls, students) {
   const d = azToday(), G = cls && cls.mg && cls.mg.d === d ? cls.mg : null, W = ((cls && cls.mgWins) || {})[d]; if (!G && !W) return "";
   const k = (W || G).k, I = MG[k] || MG.raid, boss = MG_BOSSES.find(b => b.id === (W || G).boss);
   const got = W && (W.ok || []).includes(st.id), n = W ? (Number(W.eggs) || 2) + (got && (W.top || []).includes(st.id) ? 1 : 0) : 0;
-  return '<div class="mgcard mg-' + k + '"><img class="bg" src="' + esc(I.bg) + '"' + (I.alt ? ' onerror="this.onerror=null;this.src=\'' + I.alt + '\'"' : "") + ' alt="">' + (k === "raid" && boss ? '<img class="bs" src="' + esc(boss.img) + '" alt="">' : "") +
+  const escBox = k === "esc" && G && !W ? escStudent(st, cls, students, G) : "";
+  const bgS = k === "esc" ? A + "esc-" + escCase(cls, d).id + ".webp" : I.bg;
+  return '<div class="mgcard mg-' + k + (escBox ? " hasesc" : "") + '"><img class="bg" src="' + esc(bgS) + '"' + (I.alt ? ' onerror="this.onerror=null;this.src=\'' + I.alt + '\'"' : "") + ' alt="">' + (k === "raid" && boss ? '<img class="bs" src="' + esc(boss.img) + '" alt="">' : "") +
     "<div><b>" + I.ic + " Monday Class Game: " + esc(I.name) + (k === "raid" && boss ? " vs. " + esc(boss.name) : "") + "</b><small>" +
-    (!W ? esc(I.how) : !W.win ? "Not this time. Next Monday!" : got ? "\u{1F389} We won! You got <b>" + n + " bonus eggs</b> in your Creature Collector!" : "\u{1F389} We won! Hit <b>120 XP + close your rings</b> today to get your " + W.eggs + " bonus eggs!") + "</small></div></div>";
+    (!W ? esc(I.how) : !W.win ? "Not this time. Next Monday!" : got ? "\u{1F389} We won! You got <b>" + n + " bonus eggs</b> in your Creature Collector!" : "\u{1F389} We won! Hit <b>120 XP + close your rings</b> today to get your " + W.eggs + " bonus eggs!") + "</small></div>" + escBox + "</div>";
+}
+
+/* 🔐 Dec 8 (Ms. Ariana): "it needs to be solved without me pressing buttons". Students see the riddles that are open on their own
+   Challenges tab, and once all 5 locks are open they type the PASSWORD there. A right answer saves escPw = { d, g: the game, at } on their own
+   doc (one small save, only when right; wrong guesses save nothing), and the console opens the door by itself: "🔓 Ava cracked the
+   code!" Her "They said it!" button still works too. */
+let SC = null, pwDraft = "", pwFocus = false, pwShake = 0;
+export function mgSetup(c) { SC = c; }
+const normPw = t => String(t || "").toUpperCase().replace(/[^A-Z]/g, "");
+function escStudent(st, cls, students, G) {
+  const cs = escCase(cls, G.d), base = G.base || {}, d = G.d;
+  const total = kids(students).reduce((a, s) => a + Math.max(0, dayTot(s, d) - (base[s.id] != null ? base[s.id] : dayTot(s, d))), 0);
+  const locks = Math.min(5, Math.floor(total / (Number(G.target) || 300) * 5 + 1e-9)), mine = st.escPw && st.escPw.d === d && st.escPw.g === G.at;
+  let h = '<div class="mgesccard"><b class="er">\u{1F510} ' + esc(cs.name) + " · " + locks + " of 5 locks open</b><ol>" +
+    cs.clues.map((c, n) => "<li" + (n < locks ? "" : ' class="lk"') + "><b>" + (n < locks ? "\u{1F513}" : "\u{1F512}") + "</b>" + (n < locks ? esc(c[0]) : "Earn XP to open this lock!") + "</li>").join("") + "</ol>";
+  if (G.open) h += '<p class="pwok">\u{1F389} The door is open' + (G.by ? ": <b>" + esc(G.by) + "</b> cracked the code" : "") + "!</p>";
+  else if (mine) h += '<p class="pwok">\u2705 You cracked it! The door is opening on the big screen\u2026</p>';
+  else if (locks >= 5) { h += '<form class="mgpw' + (pwShake > Date.now() ? " no" : "") + '" data-mgpw="1"><label for="mgPwIn">\u{1F5DD}\uFE0F All 5 locks are open! Type the PASSWORD (the first letter of each answer):</label>' +
+      '<div class="row"><input id="mgPwIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" value="' + esc(pwDraft) + '"><button class="btn gold" type="submit">Try it!</button></div>' +
+      (pwShake > Date.now() ? '<small class="pwno">Not quite! Check your answers and try again.</small>' : "") + "</form>";
+    if (pwFocus) setTimeout(() => { const e = document.getElementById("mgPwIn"); if (e && document.activeElement !== e) { e.focus(); const n = e.value.length; try { e.setSelectionRange(n, n); } catch (er) {} } }, 0); }
+  else h += '<p class="pwwait">Solve the riddles as they open! When all 5 locks are open, you can type the password here.</p>';
+  return h + "</div>";
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("input", e => { if (e.target && e.target.id === "mgPwIn") pwDraft = e.target.value; });
+  document.addEventListener("focusin", e => { if (e.target && e.target.id === "mgPwIn") pwFocus = true; });
+  document.addEventListener("focusout", e => { if (e.target && e.target.id === "mgPwIn") setTimeout(() => { if (document.activeElement && document.activeElement.id !== "mgPwIn") pwFocus = false; }, 50); });
+  document.addEventListener("submit", e => {
+    const f = e.target && e.target.closest && e.target.closest("[data-mgpw]"); if (!f || !SC) return; e.preventDefault();
+    const cls = SC.cls(), st = SC.st(), G = cls && cls.mg; if (!st || !G || G.k !== "esc") return;
+    const cs = escCase(cls, G.d), guess = normPw((document.getElementById("mgPwIn") || {}).value);
+    if (guess && guess === normPw(cs.pass)) { pwDraft = ""; pwFocus = false; const escPw = { d: G.d, g: G.at, at: Date.now() }; st.escPw = escPw; if (SC.patch) SC.patch({ escPw }); if (SC.flash) SC.flash("\u{1F513} You cracked the code!"); if (SC.rerender) SC.rerender(); }
+    else { pwShake = Date.now() + 2500; if (SC.rerender) SC.rerender(); }
+  });
+}
+// the console: the first student who typed it right opens the door
+export function escCracked(cls, students) {
+  const G = cls && cls.mg; if (!G || G.k !== "esc" || G.open) return null;
+  const L = kids(students).filter(s => s.escPw && s.escPw.d === G.d && s.escPw.g === G.at).sort((a, b) => a.escPw.at - b.escPw.at);
+  return L[0] || null;
 }
