@@ -1,78 +1,78 @@
-import { newlyEarned, badgeById, fullWeekCount, bestFullWeekRun } from "./badges.js?v=20261208p";
-import { questTracker, questTeacherClick, questTeacherChange, questPrizeClick, questNeedPics } from "./quest-ui.js?v=20261208p";
-import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261208p";
-import { cpEarnedCalc } from "./room.js?v=20261208p";
-import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261208p";
-import { rewardFor, vaultPrizeFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261208p";
-import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261208p";
-import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261208p";
+import { newlyEarned, badgeById, fullWeekCount, bestFullWeekRun } from "./badges.js?v=20261208q";
+import { questTracker, questTeacherClick, questTeacherChange, questPrizeClick, questNeedPics, questPrizeRows, qPicOf } from "./quest-ui.js?v=20261208q";
+import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261208q";
+import { cpEarnedCalc } from "./room.js?v=20261208q";
+import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261208q";
+import { rewardFor, vaultPrizeFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261208q";
+import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261208q";
+import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261208q";
 import {
   newsHTML, boostOn, boostHTML, countdownHTML, applyDisplayNames, displayNames, firstLast, companionOf, DAYS, SHORT, ROSTER, ITEMS, GEAR, BANNER, byId, esc, arr5, five, recordedDays, goalXP,
   boss2Of, boss2Prize, simulate, wornItem, tier, boardDay, sidekickToday, keepHTML, itemArt, isHaunt, battleOn, candyOf, CANDY_FULL, weekCandy, weekCandyBefore, battleHTML, bossState, ghostUnlocked, STORE, candyLeft, storeArt, dmgOf, baseDamage,
   bucketState, bucketHTML, finalizePreview, dateOfDay, BUCKET_PER_MISS, WHEEL, PRIZES,
   checkVersion, APP_V, hitOn, carryRun, weekCut, gearInSeason, eventMode, isGobble, setSeason, SEASON, seasonOf, SEASONS, GOBBLE_FROM, GOBBLE_TO, turkeyUnlocked, isJingle, isFrost, isHeart, heartUnlocked, isLucky, luckyUnlocked, saveProblems, yetiUnlocked, wallMarks, WALL_BLOCK, BOSS_START_HP, JINGLE_FROM, JINGLE_TO, grinchUnlocked, SIDEKICKS
-} from "./game.js?v=20261208p";
-import { MQ_CUTOFF } from "./morning.js?v=20261208p";
-import { kindAdmin } from "./kindness.js?v=20261208p";
-import { partyAdmin, partyAction, partyBanner, partyTicker, toggleMusic, partyClick, partySync, p120On, p60On } from "./party.js?v=20261208p";
-import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261208p";
-import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./surprise.js?v=20261208p";
-import { passAdmin } from "./pass.js?v=20261208p";
-import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261208p";
-import { watchSecret, secretRef, talkRef, watchTalk, weekPicFor, watchWeekPics } from "./db.js?v=20261208p";
-import { WEEK_PIC_IDS, warmBgNow } from "./mmextra.js?v=20261208p";
-import { talkCard, talkSync } from "./talk.js?v=20261208p";
-import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261208p";
-import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261208p";
-import { hasIntro, playIntro } from "./intro.js?v=20261208p";
-import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261208p";
-import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261208p";
-import { brConsole, brSync } from "./bracket.js?v=20261208p";
-import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261208p";
-import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261208p";
-import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey } from "./incentive.js?v=20261208p";   // 🏆 Dec 7: Weekly Incentive
-import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink } from "./projector.js?v=20261208p";   // 📺 Dec 4: Projector mode
-import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261208p";
-import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261208p";
-import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261208p";
-import { watchLive, feederKeyRef, watchRewardPics, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261208p";
-import { allNews, newsAdminHTML } from "./news.js?v=20261208p";
-import { nebbleAdmin } from "./pets.js?v=20261208p";
-import { mapAdmin } from "./readmap.js?v=20261208p";
-import { wheelTab, wheelClick } from "./subwheel.js?v=20261208p";
-import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261208p";
-import { noteDrop, takeBackPlan, dropCard, vaultTakePlan } from "./clawback.js?v=20261208p";
-import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261208p";
-import { showdownSync, openShowdown, sdState, sdLine } from "./showdown.js?v=20261208p";
-import { lvlSync, lvlCard } from "./lvlup.js?v=20261208p";
-import { spinPrizeRef, newSpinPrizeRef, watchSpinPrizes, snapsAt } from "./db.js?v=20261208p";
-import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261208p";
-import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261208p";
-import { feederLink } from "./feeder.js?v=20261208p";
-import { glanceTab } from "./glance.js?v=20261208p";   // 👀 Dec 2: the At a glance tab
-import { firebaseConfig, CLASS_ID } from "./firebase-config.js?v=20261208p";
+} from "./game.js?v=20261208q";
+import { MQ_CUTOFF } from "./morning.js?v=20261208q";
+import { kindAdmin } from "./kindness.js?v=20261208q";
+import { partyAdmin, partyAction, partyBanner, partyTicker, toggleMusic, partyClick, partySync, p120On, p60On } from "./party.js?v=20261208q";
+import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261208q";
+import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./surprise.js?v=20261208q";
+import { passAdmin } from "./pass.js?v=20261208q";
+import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261208q";
+import { watchSecret, secretRef, talkRef, watchTalk, weekPicFor, watchWeekPics } from "./db.js?v=20261208q";
+import { WEEK_PIC_IDS, warmBgNow } from "./mmextra.js?v=20261208q";
+import { talkCard, talkSync } from "./talk.js?v=20261208q";
+import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261208q";
+import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261208q";
+import { hasIntro, playIntro } from "./intro.js?v=20261208q";
+import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261208q";
+import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261208q";
+import { brConsole, brSync } from "./bracket.js?v=20261208q";
+import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261208q";
+import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261208q";
+import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey } from "./incentive.js?v=20261208q";   // 🏆 Dec 7: Weekly Incentive
+import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink } from "./projector.js?v=20261208q";   // 📺 Dec 4: Projector mode
+import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261208q";
+import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261208q";
+import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261208q";
+import { watchLive, feederKeyRef, watchRewardPics, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261208q";
+import { allNews, newsAdminHTML } from "./news.js?v=20261208q";
+import { nebbleAdmin } from "./pets.js?v=20261208q";
+import { mapAdmin } from "./readmap.js?v=20261208q";
+import { wheelTab, wheelClick } from "./subwheel.js?v=20261208q";
+import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261208q";
+import { noteDrop, takeBackPlan, dropCard, vaultTakePlan } from "./clawback.js?v=20261208q";
+import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261208q";
+import { showdownSync, openShowdown, sdState, sdLine } from "./showdown.js?v=20261208q";
+import { lvlSync, lvlCard } from "./lvlup.js?v=20261208q";
+import { spinPrizeRef, newSpinPrizeRef, watchSpinPrizes, snapsAt } from "./db.js?v=20261208q";
+import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261208q";
+import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261208q";
+import { feederLink } from "./feeder.js?v=20261208q";
+import { glanceTab } from "./glance.js?v=20261208q";   // 👀 Dec 2: the At a glance tab
+import { firebaseConfig, CLASS_ID } from "./firebase-config.js?v=20261208q";
 import { watchTrades, watchBattles,
   configured, auth, classRef, studentRef, newStudentRef, isTeacherEmail, watchClass, watchStudents,
   teacherSignIn, onAuthStateChanged, signOut, setDoc, updateDoc, deleteDoc, writeBatch, db, changeBattle, battleRef, tradeRef, watchSeats, watchCards, deleteField
-} from "./db.js?v=20261208p";
-import { G, guardCard, guardClick, guardInput, autoSnap, personalLink, syncCards } from "./guard.js?v=20261208p";
-import { lockCard, lockClick } from "./lock.js?v=20261208p";
-import { revengeAdmin, revengeAction } from "./revenge.js?v=20261208p";
-import { heistAdmin, heistAction } from "./heist.js?v=20261208p";
-import { gshowAdmin, gshowAction, gsOn, gsBossState, gsClass, GS_OUTFIT, gsScreen, gsMsMissing, gsMsReached } from "./gshow.js?v=20261208p";
-import { calendarCard, calendarEdit, autoExcuse } from "./calendar.js?v=20261208p";
-import { axoAdmin } from "./axolotl.js?v=20261208p";
-import { kdAdmin } from "./kingdom.js?v=20261208p";
-import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261208p";
-import { planetAdmin, keepLaunchWatch, pjMinsNow, rocketSync } from "./planet.js?v=20261208p";
-import { galTeacherCard, galTeacher } from "./gallery.js?v=20261208p";
-import { soloScreenSync, soloScreenOpenNow, soloScreenOpen, soloScreenClose } from "./soloscreen.js?v=20261208p";
-import { recessAdmin, recessAction } from "./playground.js?v=20261208p";
-import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261208p";
-import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261208p";
+} from "./db.js?v=20261208q";
+import { G, guardCard, guardClick, guardInput, autoSnap, personalLink, syncCards } from "./guard.js?v=20261208q";
+import { lockCard, lockClick } from "./lock.js?v=20261208q";
+import { revengeAdmin, revengeAction } from "./revenge.js?v=20261208q";
+import { heistAdmin, heistAction } from "./heist.js?v=20261208q";
+import { gshowAdmin, gshowAction, gsOn, gsBossState, gsClass, GS_OUTFIT, gsScreen, gsMsMissing, gsMsReached } from "./gshow.js?v=20261208q";
+import { calendarCard, calendarEdit, autoExcuse } from "./calendar.js?v=20261208q";
+import { axoAdmin } from "./axolotl.js?v=20261208q";
+import { kdAdmin } from "./kingdom.js?v=20261208q";
+import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261208q";
+import { planetAdmin, keepLaunchWatch, pjMinsNow, rocketSync } from "./planet.js?v=20261208q";
+import { galTeacherCard, galTeacher } from "./gallery.js?v=20261208q";
+import { soloScreenSync, soloScreenOpenNow, soloScreenOpen, soloScreenClose } from "./soloscreen.js?v=20261208q";
+import { recessAdmin, recessAction } from "./playground.js?v=20261208q";
+import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261208q";
+import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261208q";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec08p";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec08q";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -1114,7 +1114,9 @@ function viewBucket() {
 let prizeHidden = 0;   // "Hide" on the banner hides it until another prize comes in
 function prizeRows() {
   const rows = [];
-  students.forEach(s => (s.spinLog || []).forEach((e, idx) => { if (e.id === "prize" && !(Number(e.xp) > 0)) rows.push({ s, e, idx }); }));   // XP prizes go straight into their XP: nothing to order
+  students.forEach(s => (s.spinLog || []).forEach((e, idx) => { if (e.id === "prize" && !(Number(e.xp) > 0)) rows.push({ s, e, idx }); }));
+  // 🗺️ Dec 8: unlocked Grade Level Quest prizes (they leave the list when she checks them off: qPrize[g].given)
+  questPrizeRows(students).forEach(q => rows.push({ s: q.s, quest: q.g, e: { ordered: false, at: q.P.setAt || q.P.at || (q.s.qPrizeReq && q.s.qPrizeReq.at) || "", prizeName: q.name + " prize" + (q.P.name ? ": " + q.P.name : " (no prize picked yet)"), link: q.P.link || "" } }));   // XP prizes go straight into their XP: nothing to order
   // XP from Daily Doors presents is already in their XP, so it isn't listed either
   if (false) doorXPRows(students).forEach(r => rows.push({ s: r.s, door: r.date + "/" + r.k, e: { ordered: !!r.e.ordered, at: r.e.openedAt || r.e.at, xp: REWARD_XP[r.e.r.id], prizeName: "+" + REWARD_XP[r.e.r.id] + " XP (" + (r.k === "g" ? "Golden Present" : "door " + (Number(r.k) + 1)) + ")", doorXP: true } }));
   return rows;
@@ -1677,9 +1679,10 @@ function viewPrizes() {
     const rw = r.e.src === "reward" ? rewardWeekPic(r) : null;   // 🩹 Dec 3: that week's link + picture, never a newer week's
     if (rw) p.link = rw.link;
     if (r.e.src === "wheel") { const sp = spinPrizes.find(x => x.id === r.e.wp); p.link = /^https?:\/\//i.test(String(r.e.link || "")) ? r.e.link : ""; if (sp && sp.img) p.img = sp.img; p.icon = "\u{1F3A1}"; }   // 🎡 Spin to Pick
+    if (r.quest != null) { p.link = r.e.link; p.icon = "\u{1F5FA}\uFE0F"; const qp = qPicOf(rpics, r.s.id, r.quest); if (qp && qp.img) p.img = qp.img; }
     const pimg = rw ? rw.img : p.img;
     const art = pimg ? '<img src="' + esc(pimg) + '" alt="" style="height:28px;vertical-align:middle;border-radius:6px;">' : p.icon;
-    h += "<tr" + (r.e.ordered ? ' style="opacity:.55"' : "") + '><td><input type="checkbox" ' + (r.door ? 'data-doordone="' + r.s.id + ":" + r.door + '"' : 'data-ordered="' + r.s.id + ":" + r.idx + '"') + '' + (r.e.ordered ? " checked" : "") +
+    h += "<tr" + (r.e.ordered ? ' style="opacity:.55"' : "") + '><td><input type="checkbox" ' + (r.quest != null ? 'data-qprize="' + r.s.id + ":" + r.quest + ':given"' : r.door ? 'data-doordone="' + r.s.id + ":" + r.door + '"' : 'data-ordered="' + r.s.id + ":" + r.idx + '"') + '' + (r.e.ordered ? " checked" : "") +
       ' aria-label="Ordered" style="width:20px;height:20px;"></td><td><b>' + esc(r.s.name) + "</b></td><td>" + art + " " + esc(r.e.prizeName || p.name) +
       (rw ? ' <span class="pzfix"><button class="btn ghost small" data-act="pzEdit" data-sid="' + esc(r.s.id) + '" data-i="' + r.idx + '" title="Change the prize name or link for this one">\u270F\uFE0F</button>' +
         '<label class="btn small ' + (rw.img ? "ghost" : "gold") + '" title="The picture for this week\u2019s prize">\u{1F4F7}' + (rw.img ? "" : " Add pic") + '<input type="file" accept="image/*" data-pzpic="' + esc(r.s.id) + ":" + rw.wk + '" hidden></label>' +

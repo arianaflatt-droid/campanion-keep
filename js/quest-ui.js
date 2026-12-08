@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261208p";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261208p";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261208p";
+import { esc } from "./game.js?v=20261208q";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261208q";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261208q";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261208p";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261208q";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -30,6 +30,13 @@ export function prizeOf(st, g) {
 export const qPicOf = (pics, sid, g) => (((pics || {})["q:" + sid] || {})[g]) || null;
 let myQPics = {};
 export const setMyQuestPics = q => { myQPics = q || {}; };
+/* 🎁 Dec 8 (Ms. Ariana): unlocked Grade Level Quest prizes show on her Prize winners list too (until "Ordered ✔") */
+export function questPrizeRows(students) {
+  const out = []; (students || []).filter(s => s && s.companionId && !s.isTeacher).forEach(s => {
+    for (let g = startOf(s); g < 9; g++) { if (!prizeUnlocked(s, g)) continue; const P = prizeOf(s, g) || {}; if (P.given) continue;
+      out.push({ s, g, name: GRADES[g].name, P }); } });
+  return out;
+}
 export function questNeedPics(students, pics) {
   const out = [];
   (students || []).filter(s => s.companionId && !s.isTeacher).forEach(s => { const g = currentPrizeGrade(s); if (g == null) return; const P = prizeOf(s, g); if (!P || !(P.name || P.link) || P.given) return;
