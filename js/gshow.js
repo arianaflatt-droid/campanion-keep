@@ -10,11 +10,11 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261207p";
-import { azToday } from "./collect.js?v=20261207p";
-import { subFor } from "./teams.js?v=20261207p";
-import { adventEarned } from "./advent.js?v=20261207p";
-import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261207p";
+import { esc, SEASON, companionOf } from "./game.js?v=20261208a";
+import { azToday } from "./collect.js?v=20261208a";
+import { subFor } from "./teams.js?v=20261208a";
+import { adventEarned } from "./advent.js?v=20261208a";
+import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261208a";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -63,6 +63,20 @@ export function gsStock(st, cls) {
 const fullDay = (st, cls, d) => { const h = ((st && st.xpHist) || {})[d]; if (!h) return false; if (h.full || h.h) return true;
   if (adventEarned(st, cls, d)) return true; const P = portalDay(st, cls, d); if (P.ok) return true;
   return P.total >= P.goal && ringPass(st, cls, mondayOf(d)); };
+/* 🧝 Dec 8 (Ms. Ariana): "some students can't click fast enough to beat it by the 11th". ELF HELPERS: every round does at least
+   enough damage to beat their Grinch-a-Duck by the last day IF they keep having full days. Their floor = HP left ÷ the rounds they
+   can still get (⚡ they have now + 4 for each school day left that isn't counted yet). A round below it gets the elves' help at
+   the end ("🧝 The Christmas Elves helped! +X"). Fast tappers past the floor get nothing extra. Off with cls.gshow.elf = false. */
+const EST_PER_DAY = 4;   // a 120 XP full day = 4 rounds
+export const gsElfOn = cls => !(cls && cls.gshow && cls.gshow.elf === false);
+export function gsElfFloor(st, cls) {
+  if (!gsElfOn(cls)) return 0; const r = gsOf(st, cls); if (r.beat) return 0;
+  const hp = GS_HP - done0(r); if (hp <= 0) return 0;
+  const today = azToday(), to = win(cls).to; let days = 0;
+  for (let d = today; d <= to && days < 40; d = shiftDay(d, 1)) { const w = new Date(d + "T12:00:00").getDay(); if (!w || w === 6 || ((cls.offDays || {})[d])) continue; if (d === today && fullDay(st, cls, d)) continue; days++; }
+  const est = Math.max(1, gsStock(st, cls).energy + EST_PER_DAY * days);
+  return Math.ceil(hp / est / 10) * 10;
+}
 // 🔍 why a day did / didn't give rounds (for the console table)
 export function gsDayWhy(st, cls, d) {
   const h = ((st && st.xpHist) || {})[d]; if (!h) return { ok: false, t: d === azToday() ? "today: not yet" : "no XP saved" };
@@ -192,6 +206,7 @@ function drawHub() {
   const ms = [25, 50, 75, 100].map(m => '<i class="' + (pct >= m ? "on" : "") + '" style="left:' + m + '%">' + (m === 100 ? pic(G + "ms-outfit.webp", "assets/xmas/outfit-holly.webp") : pct >= m ? pic(MS_ITEMS[m][1], "assets/xmas/ic-present.webp") : pic(G + "p-" + (m / 25) + ".webp", "assets/xmas/ic-present.webp")) +
     (m < 100 && gsMsPrize(cls, m) ? '<small class="gshmsl">' + (pct >= m ? esc(gsMsPrize(cls, m)) : "?") + "</small>" : "") + "</i>").join("");   // 🎁 Dec 3: the milestone's prize shows once it's reached
   let h = '<div class="rvover gshub" style="background-image:linear-gradient(180deg,rgba(6,20,40,.55),rgba(6,16,30,.92) 70%),url(' + BG + "),url(" + BG_FB + ')"><div class="rvtop"><b>\u{1F384} Grinch-a-Duck Showdown</b><button class="btn ghost small" data-gs="close">✕</button></div><div class="gshwrap">';
+  { const ef = gsElfFloor(st, cls); if (ef && !gsEnded(cls)) h += '<div class="gsbudnote gself"><span class="gselfic">\u{1F9DD}</span><div><b>The Christmas Elves are helping you!</b><small>Every round does at least <b>' + ef.toLocaleString() + " damage</b>, even if you can\u2019t tap super fast. Keep getting 120 XP + your 3 rings every day and you\u2019ll beat him by the last day!</small></div></div>"; }
   { const B = r.beat ? [] : buddiesFor(st, cls, C.students); if (B.length) h += '<div class="gsbudnote"><img src="' + BUDDY + '" alt=""><div><b>\u{1F96A} ' + esc(B[0].name) + " sent their Lunch Buddy to help you!</b><small>Your next round, the Lunch Buddy jumps in with Snack Smacks and every tap hits harder." + (B.length > 1 ? " (" + B.length + " buddies waiting: one per round)" : "") + "</small></div></div>"; }
   h += '<div class="gshhero"><div class="gshboss"><div class="gshbubble">“' + esc(p.say) + "”</div>" + boss + "</div>";
   h += '<div class="gshpanel">' + (r.beat
@@ -233,7 +248,7 @@ function startFight() {
   if (!k.energy || gsEnded(cls)) return;
   const rescue = !!r.beat;
   F = { rescue, t0: now() + 1400, end: 0, dmg: 0, combo: 0, cryUntil: 0, rage: false, shield: false, last: 0, nextAtk: 0, tele: 0, dodged: false,
-    d0: rescue ? 0 : done0(r), buddy: rescue ? null : (buddiesFor(st, cls, C.students)[0] || null), budT: 0, gifts: 0, splats: [], giftT: 0, stunUntil: 0, used: { pie: 0, shield: 0, cry: 0, rage: 0, coco: 0 }, cocoUntil: 0, k, over: false, ph: null };
+    d0: rescue ? 0 : done0(r), elf: rescue ? 0 : gsElfFloor(st, cls), elfAdd: 0, buddy: rescue ? null : (buddiesFor(st, cls, C.students)[0] || null), budT: 0, gifts: 0, splats: [], giftT: 0, stunUntil: 0, used: { pie: 0, shield: 0, cry: 0, rage: 0, coco: 0 }, cocoUntil: 0, k, over: false, ph: null };
   F.end = F.t0 + ROUND_SEC * 1000; F.ph = cph(); F.nextAtk = F.t0 + F.ph.atk * 1000;
   view = { fight: true }; drawFight(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); sfx("start");
 }
@@ -358,6 +373,8 @@ function usePw(k) {
 async function finish() {
   F.over = true; cancelAnimationFrame(raf);
   const st = C.st, cls = C.cls, r = JSON.parse(JSON.stringify(gsOf(st, cls))), today = azToday(), got = roundPresents();
+  // 🧝 the elves top a short round up to the floor (presents come from their own hits only, counted above)
+  if (!F.rescue && F.elf && F.dmg < F.elf) { const add = Math.min(F.elf - F.dmg, GS_HP - F.d0 - F.dmg); if (add > 0) { F.elfAdd = add; F.dmg += add; } }
   r.id = cls.gshow.id; r.op = 1; r.used = (Number(r.used) || 0) + 1; r.rounds = (Number(r.rounds) || 0) + 1; r.last = new Date().toISOString();   // 🕒 Dec 4: when they last played a round (shown on the console)
   r.pr = (Number(r.pr) || 0) + got;   // 🩹 Dec 4: this line had been swallowed by the comment above in dec04c–g, so presents weren't saved
   if (F.buddy) r.hu = (r.hu || []).concat([F.buddy.key]).slice(-40);   // 🥪 this buddy has helped
@@ -374,6 +391,7 @@ async function finish() {
     }
   }
   if (got) won.unshift("\u{1F381} " + got + " present" + (got === 1 ? "" : "s") + " rescued for the class");
+  if (F.elfAdd) won.unshift("\u{1F9DD} The Christmas Elves helped! +" + F.elfAdd.toLocaleString() + " damage");
   data.gs = r;
   view = { result: { victory, won, dmg: F.dmg, rescue: F.rescue, left: GS_HP - (Number(r.hp) || 0), ph: F.ph } };
   drawResult(true);
@@ -454,11 +472,14 @@ export function gshowAdmin(students, cls) {
     '<div class="field"><label for="gsGoalIn">Class goal (presents)</label><input id="gsGoalIn" type="number" min="1" step="50" value="' + gsGoal(cls) + '" style="width:110px"></div>' +
     '<button class="btn' + (on ? " ghost" : "") + '" data-act="gsToggle">' + (on ? "Turn off" : "\u{1F384} Turn on") + "</button>" + (on ? '<button class="btn ghost small" data-act="gsDates">Save dates + goal</button><button class="btn ghost small" data-act="gsLook">Present Meter look: ' + ((cls.gshow && cls.gshow.look) === "pile" ? "\u{1F381} Pile of presents" : "\u{1F36C} Candy cane") + " (tap to switch)</button>" : "") + "</div>";
   if (on) {
+    h += '<p class="small" style="margin:4px 0;">\u{1F9DD} <b>Elf Helpers ' + (gsElfOn(cls) ? "are ON" : "are off") + "</b>: every round does at least enough damage that a student who keeps having full days (120 XP + 3 rings) beats their Grinch-a-Duck by the last day, however fast they tap. The \u{1F9DD} column shows each student\u2019s floor right now. " +
+      '<button class="btn small ' + (gsElfOn(cls) ? "ghost" : "gold") + '" data-act="gsElf">' + (gsElfOn(cls) ? "Turn Elf Helpers off" : "\u{1F9DD} Turn Elf Helpers on") + "</button></p>";
     h += '<p><b>\u{1F381} Class: ' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + " presents</b> · " + c.beat + " of " + c.n + " beat their Grinch-a-Duck" + (c.done ? " · \u{1F389} <b>Goal reached!</b>" : "") + "</p>";
-    h += '<div style="overflow-x:auto;"><table class="mini"><thead><tr><th>Student</th><th>⚡ left</th><th>HP left</th><th>Beaten</th><th>\u{1F381} rescued</th><th>Rounds</th><th>Days (✅ = rounds earned)</th><th></th></tr></thead><tbody>' +
+    h += '<div style="overflow-x:auto;"><table class="mini"><thead><tr><th>Student</th><th>⚡ left</th><th>HP left</th><th>Beaten</th><th>\u{1F381} rescued</th><th>Rounds</th><th>Days (✅ = rounds earned)</th><th title="Each round does at least this much (the elves help)">\u{1F9DD} Elf floor</th><th></th></tr></thead><tbody>' +
       kids.map(s => { const r = gsOf(s, cls), k = gsStock(s, cls);
         return "<tr><td><b>" + esc(s.name) + "</b></td><td>" + k.energy + "</td><td>" + (r.beat ? "—" : (GS_HP - done0(r)).toLocaleString()) + "</td><td>" + (r.beat ? "\u{1F3C6} " + esc(r.beat.slice(5)) : "") + "</td><td>" + (Number(r.pr) || 0) + "</td><td>" + (Number(r.rounds) || 0) + "</td>" +
           '<td class="gsdays">' + eventDays(cls).filter(d => { const w = new Date(d + "T12:00:00").getDay(); return w && w < 6 && !((cls.offDays || {})[d]); }).map(d => { const y = gsDayWhy(s, cls, d); return '<span class="gsday' + (y.ok ? " ok" : "") + '" title="' + esc(d + ": " + y.t) + '"><b>' + esc(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d + "T12:00:00").getDay()] + " " + Number(d.slice(5, 7)) + "/" + Number(d.slice(8))) + "</b> " + (y.ok ? "✅ " : "✖ ") + esc(y.t) + "</span>"; }).join("") + "</td>" +
+          '<td>' + (gsElfFloor(s, cls) ? gsElfFloor(s, cls).toLocaleString() : "") + "</td>" +
           '<td style="white-space:nowrap;">' + (r.last ? esc(new Date(r.last).toLocaleString("en-US", { timeZone: "America/Phoenix", weekday: "short", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })) : Number(r.rounds) ? '<small class="muted">before Dec 4</small>' : '<small class="muted">not yet</small>') + "</td>" +
           '<td style="white-space:nowrap;">' + (gsEnded(cls) ? "" : '<button class="btn small gold" data-act="gsGift" data-id="' + esc(s.id) + '" data-n="1" title="Give 1 free round (20 seconds)">+1 ⚡</button> <button class="btn small gold" data-act="gsGift" data-id="' + esc(s.id) + '" data-n="4" title="Give a full day of rounds">+4 ⚡</button>') + (Number(r.bonus) ? ' <small class="muted">(' + Number(r.bonus) + " given)</small>" : "") + (gsEnded(cls) ? "" : ' <button class="btn small ghost" data-act="gsGift" data-id="' + esc(s.id) + '" data-pr="1" title="Add presents to what they rescued (they count for the class)">+ \u{1F381}</button>') + "</td>" +
           '<td><button class="btn ghost small" data-act="gsReset" data-id="' + esc(s.id) + '">Reset</button></td></tr>'; }).join("") + "</tbody></table></div>";
@@ -474,6 +495,7 @@ export const gsMsPrize = (cls, m) => (MS_ITEMS[m] || [""])[0];   // 🎁 Dec 3: 
 export function gshowAction(act, el, cls) {
   const from = (document.getElementById("gsFrom") || {}).value || win(cls).from, to = (document.getElementById("gsTo") || {}).value || win(cls).to, goal = Math.max(1, Number((document.getElementById("gsGoalIn") || {}).value) || gsGoal(cls));
   if (act === "gsToggle") return { cls: gsOn(cls) ? { "gshow.on": false } : { gshow: Object.assign({}, cls.gshow || {}, { on: true, id: (cls.gshow && cls.gshow.id) || "gs-" + Date.now(), from, to, goal }) } };
+  if (act === "gsElf") return { cls: { "gshow.elf": !gsElfOn(cls) } };
   if (act === "gsLook") return { cls: { "gshow.look": (cls.gshow && cls.gshow.look) === "pile" ? "cane" : "pile" } };
   if (act === "gsDates") return { cls: { "gshow.from": from, "gshow.to": to, "gshow.goal": goal } };
   // 🎁 Dec 4 (Ms. Ariana): give a student free rounds (gs.bonus adds to their ⚡; Free Attacks from the Present Wheel use it too)

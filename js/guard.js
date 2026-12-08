@@ -4,12 +4,12 @@
    Rollback: once a day the console saves a snapshot of every student (snaps/{stamp}__{id}, teacher only).
    You can put back a student's creatures, or their whole game save, from any snapshot. Your own records
    (XP, attendance, names, the eggs and bonuses you give) are never rolled back. */
-import { esc } from "./game.js?v=20261207p";
-import { azToday } from "./collect.js?v=20261207p";
-import { cardOf, sameData } from "./card.js?v=20261207p";
-import { BADGES } from "./badges.js?v=20261207p";
-import { cardRef } from "./db.js?v=20261207p";
-import { setDoc, updateDoc, deleteDoc, writeBatch, db, classRef, studentRef, keysRef, getKeys, seatRef, snapRef, snapsFor, snapsAt, snapsBefore, deleteField } from "./db.js?v=20261207p";
+import { esc } from "./game.js?v=20261208a";
+import { azToday } from "./collect.js?v=20261208a";
+import { cardOf, sameData } from "./card.js?v=20261208a";
+import { BADGES } from "./badges.js?v=20261208a";
+import { cardRef } from "./db.js?v=20261208a";
+import { setDoc, updateDoc, deleteDoc, writeBatch, db, classRef, studentRef, keysRef, getKeys, seatRef, snapRef, snapsFor, snapsAt, snapsBefore, deleteField } from "./db.js?v=20261208a";
 
 // Fields only the teacher writes (same list as the rules). A rollback never touches these.
 export const TEACHER_FIELDS = ["testXp", "name", "order", "goalSubject", "xp", "lunchXp", "status", "early", "xpHist", "deaths", "items",

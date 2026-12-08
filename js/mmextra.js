@@ -11,13 +11,13 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261207p";
-import { wcOn, wcPage } from "./wcup.js?v=20261207p";
-import { esc } from "./game.js?v=20261207p";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261207p";
-import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261207p";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261207p";
-import { incOn, incScreen, INC, incKey, incRulesShown } from "./incentive.js?v=20261207p";   // 🏆 Dec 7: Weekly Incentive check-in
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261208a";
+import { wcOn, wcPage } from "./wcup.js?v=20261208a";
+import { esc } from "./game.js?v=20261208a";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261208a";
+import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261208a";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261208a";
+import { incOn, incScreen, INC, incKey, incRulesShown } from "./incentive.js?v=20261208a";   // 🏆 Dec 7: Weekly Incentive check-in
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",

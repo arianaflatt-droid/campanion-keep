@@ -13,11 +13,11 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261207p";
-import { azToday, azNow } from "./collect.js?v=20261207p";
-import { dailyPool } from "./wheel.js?v=20261207p";
-import { shownNews } from "./news.js?v=20261207p";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES } from "./mgame.js?v=20261207p";   // ⚔️ Dec 7: Monday Class Games
+import { esc } from "./game.js?v=20261208a";
+import { azToday, azNow } from "./collect.js?v=20261208a";
+import { dailyPool } from "./wheel.js?v=20261208a";
+import { shownNews } from "./news.js?v=20261208a";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES } from "./mgame.js?v=20261208a";   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -272,6 +272,8 @@ if (typeof document !== "undefined") {
       if (m === "pick") return TC.save({ ["mgc.pick." + d]: v, mg: null }, MG[v].ic + " Today\u2019s game: " + MG[v].name + (N.b && N.b.mg && N.state !== "wait" ? ". Press \u25B6 Start to begin it." : "."));
       if (m === "boss") { const L = MG_BOSSES.filter(z => z.id !== (T.boss && T.boss.id)), nb = L[Math.floor(Math.random() * L.length)]; return TC.save({ ["mgc.boss." + d]: nb.id, mg: null }, "\u{1F409} Today\u2019s boss: " + nb.name); }
       if (m === "str") return TC.save({ "mgc.str": Number(v), mg: null });
+      if (m === "case") return TC.save({ ["mgc.esc." + d]: Number(v) }, "\u{1F510} Today\u2019s room is set.");
+      if (m === "open") return TC.save({ "mg.open": true }, "\u{1F6AA} The door is open! \u{1F389}");
       if (m === "restart") return TC.save({ mg: mgStart(cls, TC.students(), N.i) }, "⚔️ The game is counting XP from now."); }
     if (a === "pause" && N.state === "run") return up({ "pj.pz": left });
     if (a === "resume" && N.state === "pause") return up({ "pj.s": now, "pj.dur": left, "pj.pz": null });
@@ -346,17 +348,23 @@ let sR = null, sSig2 = "", sLast = null, sTick = null;
 const rkReached = cls => { if (!pjOn(cls) || !(cls && cls.rkLink)) return false; const N = pjNow(cls);
   return !!N.today && N.B.some((x, k) => x.rk && (k < N.i || (k === N.i && N.state !== "wait"))); };
 const rkShow = (cls, st, full) => !!(cls && st && full) && (pjRkLive(cls) || (rkReached(cls) && !(st.rkw && st.rkw.d === azToday())));
+const RK_FULL = ".hatchover, .battleover, .prizeover, .bookover, .qbover, .cafover, .rvover, .pjover, .pgover, .hgover, .dmover, .mbroomrover, .bparty, .cintro, .safover, .kdgame, .kdover";
+function rkMini() { if (!sR) return; const m = sR.classList.contains("went") || !!document.querySelector(RK_FULL); if (sR.classList.contains("mini") !== m) sR.classList.toggle("mini", m); }
 export function rkStudentSync(o) {
   sLast = o; if (!sTick && typeof window !== "undefined") sTick = setInterval(() => { if (sLast) rkStudentSync(sLast); }, 15000);   // the block ending / 2:00 pm
   const cls = o && o.cls, st = o && o.st, show = rkShow(cls, st, o && o.full);
-  if (!show) { if (sR) { sR.remove(); sR = null; sSig2 = ""; } return; }
+  if (!show) { if (sR) { clearInterval(sR._mt); sR.remove(); sR = null; sSig2 = ""; } return; }
   const went = st.rkw && st.rkw.d === azToday(), s2 = (went ? 1 : 0) + "|" + cls.rkLink;
   if (sR && s2 === sSig2) return; sSig2 = s2;
   if (!sR) { sR = document.createElement("div"); sR.id = "rkroot"; document.body.appendChild(sR);
     sR.addEventListener("click", e => { const b = e.target.closest("[data-rk]"); if (!b || !sR._o) return; const O = sR._o;
-      if (!rkShow(O.cls, O.st, O.full)) { sR.remove(); sR = null; return; }
+      if (!rkShow(O.cls, O.st, O.full)) { clearInterval(sR._mt); sR.remove(); sR = null; return; }
       try { window.open(O.cls.rkLink, "_blank", "noopener"); } catch (err) {}
       if (!(O.st.rkw && O.st.rkw.d === azToday())) { const rkw = { d: azToday(), t: new Date().toISOString() }; O.st.rkw = rkw; if (O.patch) O.patch({ rkw }); sSig2 = ""; rkStudentSync(O); } }); }
   sR._o = o;
+  // 🚀 Dec 7 (Ms. Ariana): after they've opened it, or while a full-screen view is up (Planet JP and the like), it shrinks to a little
+  // 🚀 tab on the left edge so it never covers anything; not opened yet + no full-screen view = the big button at the bottom
+  sR.classList.toggle("went", !!went); rkMini();
+  if (!sR._mt) sR._mt = setInterval(rkMini, 700);
   sR.innerHTML = '<button class="rkgo" data-rk="go"><span class="rkic">\u{1F680}</span><span><b>Go to Rocketship!</b><small>' + (went ? "Open it again" : "120 XP and your rings: you made it!") + "</small></span></button>";
 }

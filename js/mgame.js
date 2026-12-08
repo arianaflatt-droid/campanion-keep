@@ -6,10 +6,10 @@
    The prize is in-game only: bonus egg pulls for everyone who hits 120 XP + closes their rings that day (no student-doc writes:
    cls.mgWins[day].ok is the list, and collect.js counts it). The console starts the game on Go (cls.mg = the XP everyone had then)
    and writes the result once when the boss/duck goes down or the timer ends. */
-import { esc, companionOf } from "./game.js?v=20261207p";
-import { azToday } from "./collect.js?v=20261207p";
-import { CREATURES } from "./creatures.js?v=20261207p";
-import { dailyPool } from "./wheel.js?v=20261207p";
+import { esc, companionOf } from "./game.js?v=20261208a";
+import { azToday } from "./collect.js?v=20261208a";
+import { CREATURES } from "./creatures.js?v=20261208a";
+import { dailyPool } from "./wheel.js?v=20261208a";
 
 const A = "assets/monday/";
 export const MG = {
@@ -20,7 +20,34 @@ export const MG = {
   gp: { ic: "\u{1F3C1}", name: "Monday Grand Prix", bg: A + "gp-bg.webp", title: A + "gp-title.webp", word: "MONDAY GRAND PRIX",
     how: "Every XP you earn moves your kart. Cross the finish line and hit 120 + rings for the prize!" }
 };
-export const MG_KEYS = ["raid", "duck", "gp"];
+MG.esc = { ic: "\u{1F510}", name: "Escape Room", bg: A + "esc-bg.webp", title: A + "esc-title.webp", altTitle: A + "raid-title.webp", word: "ESCAPE ROOM",
+  how: "We’re locked in! Every XP helps open a lock, and each lock gives us a riddle. The first letters of the answers spell the password!" };
+export const MG_KEYS = ["raid", "duck", "gp", "esc"];
+// 🔐 Dec 7: the Escape Room's 6 rooms. The first letters of the 5 answers spell the password. (Answers only show on her console.)
+export const ESC_CASES = [
+  { id: "candy", name: "The Candy Factory", alt: "assets/heist/bg-factory.webp", pass: "CANDY", clues: [
+    ["I’m tall when I’m young and short when I’m old. What am I?", "Candle"], ["What goes up but never comes down?", "Age"],
+    ["What has one eye but can’t see, and helps you sew?", "Needle"], ["Where does today come before yesterday?", "Dictionary"], ["What has three feet but can’t walk?", "Yardstick"]] },
+  { id: "magic", name: "The Wizard’s Tower", alt: "assets/heist/bg-tower.webp", pass: "MAGIC", clues: [
+    ["I have cities but no houses, forests but no trees, and water but no fish. What am I?", "Map"], ["Which months have 28 days?", "All of them"],
+    ["What has a thumb and four fingers but isn’t alive?", "Glove"], ["What do you call an alligator wearing a vest?", "Investigator"], ["What has lots of teeth but can’t bite?", "Comb"]] },
+  { id: "treat", name: "The Gingerbread House", alt: "assets/heist/bg-gingerbread.webp", pass: "TREAT", clues: [
+    ["What starts with T, ends with T, and has T in it?", "Teapot"], ["What kind of band never plays music?", "Rubber band"],
+    ["What can’t talk, but answers when you speak to it?", "Echo"], ["What fruit keeps the doctor away?", "Apple"], ["What gets wetter the more it dries?", "Towel"]] },
+  { id: "light", name: "The Lighthouse", alt: "assets/heist/bg-lake.webp", pass: "LIGHT", clues: [
+    ["What building has the most stories?", "Library"], ["Which letter is also a part of your face?", "I (eye)"],
+    ["What has four wheels and flies?", "Garbage truck"], ["What gets bigger the more you take away from it?", "Hole"], ["What has bark but no bite?", "Tree"]] },
+  { id: "plums", name: "The Mystery Garden", alt: "assets/heist/bg-forest.webp", pass: "PLUMS", clues: [
+    ["What has lots of eyes but can’t see?", "Potato"], ["What do you lose every time you stand up?", "Lap"],
+    ["What goes up when the rain comes down?", "Umbrella"], ["What kind of room has no doors or windows?", "Mushroom"], ["What is full of holes but still holds water?", "Sponge"]] },
+  { id: "chest", name: "The Pirate Ship", alt: "assets/heist/bg-rooftops.webp", pass: "CHEST", clues: [
+    ["What has a head and a tail but no body?", "Coin"], ["What always goes to bed with its shoes on?", "Horse"],
+    ["What has to be broken before you can use it?", "Egg"], ["What goes up and down but never moves?", "Stairs"], ["What flies but has no wings?", "Time"]] }
+];
+const escCase = (cls, d) => { const C = (cls && cls.mgc) || {}, v = (C.esc || {})[d || azToday()]; return ESC_CASES[v != null && ESC_CASES[v] ? Number(v) : mod(wkIdx(d || azToday()), ESC_CASES.length)]; };
+export const escCaseIdx = (cls, d) => ESC_CASES.indexOf(escCase(cls, d));
+// the art she hasn't made yet falls back to stand-ins (checked once per page)
+const ART = {}; const artOk = (src, cb) => { if (ART[src] != null) return ART[src]; ART[src] = false; const im = new Image(); im.onload = () => { ART[src] = true; if (cb) cb(); }; im.src = src; return false; };
 const KART = ["red", "blue", "green", "purple", "orange", "pink"];
 const PER = { 1: 25, 2: 35, 3: 45 };   // XP per student the boss / duck needs (easy / normal / hard)
 export const MG_LAP = 40;               // Grand Prix: XP in the block to cross the finish line
@@ -42,14 +69,14 @@ export function mgToday(cls, d) {
   d = d || azToday(); const C = (cls && cls.mgc) || {}, off = Array.isArray(C.off) ? C.off : [], on = MG_KEYS.filter(k => !off.includes(k));
   const p = (C.pick || {})[d], k = MG[p] ? p : on.length ? on[mod(wkIdx(d), on.length)] : "raid";
   const bid = (C.boss || {})[d], boss = MG_BOSSES.find(b => b.id === bid) || MG_BOSSES[mod(wkIdx(d), MG_BOSSES.length)];
-  return { k, boss, str: [1, 2, 3].includes(Number(C.str)) ? Number(C.str) : 2 };
+  return { k, boss, str: [1, 2, 3].includes(Number(C.str)) ? Number(C.str) : 2, cs: escCase(cls, d) };
 }
 // the start (written by the console on Go): who had how much XP
 export function mgStart(cls, students, i) {
   const d = azToday(), T = mgToday(cls, d), base = {}; let n = 0;
   kids(students).forEach(s => { const x = dayTot(s, d); base[s.id] = x; if (x > 0) n++; });
   n = Math.max(5, n);
-  const target = T.k === "gp" ? MG_LAP : Math.max(100, Math.round(n * PER[T.str] * (T.boss && T.boss.rarity === "Ultra" ? 1.3 : 1) / 10) * 10);
+  const target = T.k === "gp" ? MG_LAP : Math.max(100, Math.round(n * PER[T.str] * (T.k === "raid" && T.boss && T.boss.rarity === "Ultra" ? 1.3 : 1) / 10) * 10);
   return { d, i, k: T.k, boss: T.boss ? T.boss.id : 0, base, n, target, at: Date.now() };
 }
 // where the game is right now
@@ -59,8 +86,10 @@ export function mgState(cls, students, N) {
   const L = kids(students).map(s => ({ s, e: Math.max(0, dayTot(s, d) - (base[s.id] != null ? base[s.id] : dayTot(s, d))) }));
   const total = L.reduce((a, r) => a + r.e, 0), target = Number(G.target) || 300;
   const here = N && N.i === G.i, frac = here ? (N.state === "up" ? 1 : N.dur ? Math.max(0, Math.min(1, 1 - N.left / N.dur)) : 0) : 1;
-  const over = !here || N.state === "up", win = G.k !== "gp" && total >= target;
-  return { G, k: G.k, boss, L, total, target, frac, over, win, done: !!G.done, wait: here && N.state === "wait" };
+  const over = !here || N.state === "up", locks = Math.min(5, Math.floor(total / target * 5 + 1e-9));
+  // 🔐 the Escape Room is won when she taps "They said it!" (or all 5 locks are open when the block ends)
+  const win = G.k === "gp" ? false : G.k === "esc" ? !!G.open || (over && locks >= 5) : total >= target;
+  return { G, k: G.k, boss, L, total, target, frac, over, win, locks, cs: escCase(cls, d), done: !!G.done, wait: here && N.state === "wait" };
 }
 // the result, written once by the console
 export function mgResult(cls, students, S) {
@@ -83,14 +112,18 @@ let last = { key: "", total: 0, won: false };
 const pct = x => (Math.max(0, Math.min(1, x)) * 100).toFixed(1) + "%";
 export function mgScene(host, cls, students, N) {
   const S = mgState(cls, students, N), T = mgToday(cls), k = S ? S.k : T.k, I = MG[k], boss = S ? S.boss : T.boss;
-  const key = (S ? S.G.d + ":" + S.G.at : "pre") + ":" + k + ":" + (boss && boss.id) + ":" + (S ? S.L.length : 0);
+  const key = (S ? S.G.d + ":" + S.G.at : "pre") + ":" + k + ":" + (boss && boss.id) + ":" + (S ? S.L.length : 0) + ":" + (k === "esc" ? (S ? S.cs : T.cs).id : "");
   let el = host.querySelector(".mgs");
-  if (!el || el.dataset.key !== key) {
+  if (!el || el.dataset.key !== key || last.key === "") {
     last = { key, total: S ? S.total : 0, won: false };
     const ultra = boss && boss.rarity === "Ultra";
     let mid = "";
     if (k === "raid") mid = '<div class="mgboss' + (ultra ? " ultra" : "") + '"><img class="b" src="' + esc(boss.img) + '" alt=""><div class="mghits"></div></div>' +
       '<div class="mgplate"><b>' + esc(boss.name) + "</b><small>" + (ultra ? "\u{1F31F} ULTRA BOSS" : "✨ LEGENDARY BOSS") + '</small><div class="mghp"><span></span><em></em></div></div>';
+    else if (k === "esc") { const cs = S ? S.cs : T.cs, door = artOk(A + "esc-door.webp", () => { last.key = ""; }) ;
+      mid = '<div class="mgesc"><div class="escdoor' + (door ? " art" : "") + '">' + (door ? '<img class="d" src="' + A + 'esc-door.webp" alt=""><img class="o" src="' + A + 'esc-door-open.webp" alt="" onerror="this.remove()">' : "<i></i>") +
+        '<div class="esclocks">' + [0, 1, 2, 3, 4].map(n => '<span class="lk" data-n="' + n + '"></span>').join("") + "</div></div>" +
+        '<div class="escclues"><div class="escroom">\u{1F510} ' + esc(cs.name) + '</div><ol>' + cs.clues.map((c, n) => '<li data-n="' + n + '"><b>Lock ' + (n + 1) + "</b><span>" + esc(c[0]) + "</span></li>").join("") + '</ol><div class="escpw"></div></div></div>'; }
     else if (k === "duck") mid = '<div class="mgtug"><div class="mgrope"><img class="flag" src="' + A + 'duck-flag.webp" alt=""></div>' +
       '<div class="mgteam">' + (S ? S.L : kids(students)).slice(0, 8).map(r => { const s = r.s || r, p = petImg(s); return p ? '<img src="' + esc(p) + '" alt="">' : ""; }).join("") + "</div>" +
       '<img class="mgduck" src="' + A + 'duck-giant.webp" alt=""><i class="mgmud"></i></div><div class="mgplate tug"><b>Class</b><div class="mghp tug"><span></span><em></em></div><b>Duck</b></div>';
@@ -98,7 +131,8 @@ export function mgScene(host, cls, students, N) {
       mid = '<div class="mggp c' + cols + '" style="--rows:' + per + '">' + Array.from({ length: cols }, (_, c) => '<div class="col"><i class="fline"></i><img class="farch" src="' + A + 'gp-finish.webp" alt="">' +
         L.slice(c * per, (c + 1) * per).map((s, j) => '<div class="ln" data-id="' + esc(s.id) + '"><span class="nm">' + esc(first(s)) + '</span><span class="kart"><img class="puff" src="' + A + 'gp-smoke.webp" alt="">' +
           '<img class="car" src="' + A + "gp-kart-" + KART[(c * per + j) % KART.length] + '.webp" alt="">' + (petImg(s) ? '<img class="pet" src="' + esc(petImg(s)) + '" alt="">' : "") + '<b class="md"></b></span></div>').join("") + "</div>").join("") + "</div>"; }
-    host.innerHTML = '<div class="mgs mg-' + k + '" data-key="' + esc(key) + '"><img class="mgbg" src="' + esc(I.bg) + '"' + (I.alt ? ' onerror="this.onerror=null;this.src=\'' + I.alt + '\'"' : "") + ' alt="">' +
+    const bgSrc = k === "esc" ? A + "esc-" + (S ? S.cs : T.cs).id + ".webp" : I.bg, bgAlt = k === "esc" ? (S ? S.cs : T.cs).alt : I.alt;
+    host.innerHTML = '<div class="mgs mg-' + k + '" data-key="' + esc(key) + '"><img class="mgbg" src="' + esc(bgSrc) + '"' + (bgAlt ? ' onerror="this.onerror=null;this.src=\'' + bgAlt + '\'"' : "") + ' alt="">' +
       '<div class="mgtitle"><img src="' + esc(I.title) + '"' + (I.altTitle ? ' onerror="this.onerror=null;this.src=\'' + I.altTitle + '\'"' : "") + ' alt=""><b>' + esc(I.word) + "</b></div>" + mid +
       '<div class="mgmsg"></div><div class="mgend"></div></div>';
     el = host.querySelector(".mgs");
@@ -116,6 +150,17 @@ export function mgScene(host, cls, students, N) {
     el.classList.toggle("won", S.win);
     set(end, S.win ? '<b>\u{1F389} ' + esc(S.boss.name) + " is DEFEATED!</b><small>Everyone who hits 120 XP + closes their rings today gets " + mgEggsFor(S.boss) + " bonus eggs!</small>"
       : S.over ? "<b>" + esc(S.boss.name) + " got away… this time!</b><small>We’ll get the next boss next Monday!</small>" : "");
+  } else if (k === "esc") {
+    const lk = artOk(A + "esc-lock.webp") && artOk(A + "esc-lock-open.webp");
+    el.querySelectorAll(".lk").forEach(e => { const open = Number(e.dataset.n) < S.locks, h = lk ? '<img src="' + A + (open ? "esc-lock-open" : "esc-lock") + '.webp" alt="">' : open ? "\u{1F513}" : "\u{1F512}";
+      if (e.innerHTML !== h) { e.innerHTML = h; if (open) { e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); } } e.classList.toggle("open", open); });
+    el.querySelectorAll(".escclues li").forEach(e => { const n = Number(e.dataset.n); e.classList.toggle("open", n < S.locks); e.classList.toggle("new", n === S.locks - 1 && !S.win); });
+    const nx = Math.ceil(S.target / 5 * (S.locks + 1)) - S.total;
+    set(el.querySelector(".escpw"), S.win ? "" : S.locks >= 5 ? "\u{1F5E3}️ All 5 locks are open! <b>Say the PASSWORD!</b><small>Hint: the first letter of each answer</small>" : "\u{1F511} <b>" + Math.max(1, nx) + " XP</b> to the next lock");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    set(msg, S.win ? "" : S.wait ? esc(I.how) : "\u{1F50E} " + S.locks + " of 5 locks open · every XP helps!");
+    set(end, S.win ? "<b>\u{1F389} We escaped " + esc(S.cs.name) + "!</b><small>The password was " + esc(S.cs.pass) + "! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F512} The door stayed locked… this time!</b><small>We’ll crack the next room next Monday!</small>" : "");
   } else if (k === "duck") {
     const duck = S.target * S.frac, lead = S.total - duck, pos = S.win ? 1 : Math.max(-1, Math.min(1, lead / (S.target * 0.35)));
     el.querySelector(".mgtug").style.setProperty("--pos", pos.toFixed(3));
@@ -144,6 +189,11 @@ export function mgPanel(cls, students, N) {
     '<div class="row" style="gap:6px;flex-wrap:wrap;">' + MG_KEYS.map(k => b("pick:" + k, MG[k].ic + " " + MG[k].name, T.k === k)).join("") + "</div>";
   if (T.k === "raid") h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;"><span class="small">Boss:</span><select data-mgboss class="mxin">' +
     MG_BOSSES.map(x => '<option value="' + x.id + '"' + (T.boss && x.id === T.boss.id ? " selected" : "") + ">" + esc(x.name) + (x.rarity === "Ultra" ? " (Ultra)" : "") + "</option>").join("") + "</select>" + b("boss", "\u{1F3B2} Another boss") + "</div>";
+  if (T.k === "esc") { const ci = ESC_CASES.indexOf(T.cs);
+    h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;"><span class="small">Room:</span>' + ESC_CASES.map((c, n) => b("case:" + n, esc(c.name), n === ci)).join("") + "</div>" +
+      '<details class="small" style="margin-top:6px;"><summary><b>\u{1F92B} The riddles + answers</b> (only you see this) · password: <b>' + esc(T.cs.pass) + "</b></summary><ol style=\"margin:6px 0 0 18px;\">" +
+      T.cs.clues.map(c => "<li>" + esc(c[0]) + " <b>" + esc(c[1]) + "</b></li>").join("") + "</ol></details>" +
+      (S && S.k === "esc" && !S.win ? '<div class="row" style="gap:6px;margin-top:6px;">' + (S.locks >= 5 ? b("open", "\u{1F6AA} They said " + esc(T.cs.pass) + "! Open the door", true) : '<span class="small muted">\u{1F512} ' + S.locks + " of 5 locks open. The “open the door” button comes when all 5 are open.</span>") + "</div>" : ""); }
   if (T.k !== "gp") h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;"><span class="small">How strong:</span>' + [[1, "Easy"], [2, "Normal"], [3, "Hard"]].map(([v, l]) => b("str:" + v, l, T.str === v)).join("") +
     '<span class="small muted">(' + PER[T.str] + " XP per student" + (T.k === "raid" && T.boss && T.boss.rarity === "Ultra" ? ", +30% for an Ultra" : "") + ")</span></div>";
   if (S) h += '<p class="small" style="margin:6px 0 0;">\u{1F4FA} Live: <b>' + S.total + "</b> XP earned in the block" + (S.k === "gp" ? " · <b>" + S.L.filter(r => r.e >= S.target).length + "</b> across the line (" + S.target + " XP)" : " of <b>" + S.target + "</b>") + (S.win ? " · \u{1F389} WON!" : "") + "</p>" +

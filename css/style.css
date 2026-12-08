@@ -8764,3 +8764,34 @@ body.chaltab #dcroot{ display:none !important; }
 .mgtug .mgrope{ top:50%; } .mgtug .mgteam{ bottom:9vh; }
 .mghp.tug span{ width:0; }
 .mggp{ top:15vh; } .mggp .kart{ top:60%; }
+/* 🚀 Dec 7: the little Rocketship tab (after it's opened, or over a full-screen view): left edge, middle, out of the way */
+#rkroot.mini{ left:0; bottom:auto; top:50%; transform:translateY(-50%); }
+#rkroot.mini .rkgo{ padding:10px 12px 10px 10px; border-radius:0 18px 18px 0; gap:0; box-shadow:0 4px 12px rgba(0,0,0,.35); }
+#rkroot.mini .rkgo > span:not(.rkic){ display:none; }
+#rkroot.mini .rkgo .rkic{ font-size:26px; margin:0; }
+#rkroot.mini .rkgo:hover > span:not(.rkic), #rkroot.mini .rkgo:focus > span:not(.rkic){ display:block; margin-left:8px; }
+#rkroot.mini .rkgo:hover, #rkroot.mini .rkgo:focus{ gap:8px; }
+/* 🔐 Dec 7: Escape Room */
+.mgesc{ position:absolute; left:2vw; right:2vw; top:11.5vh; bottom:7vh; display:flex; gap:2vw; align-items:stretch; z-index:2; }
+.mgesc .escdoor{ position:relative; flex:0 0 32%; display:flex; align-items:center; justify-content:center; }
+.mgesc .escdoor > i{ position:absolute; left:14%; right:14%; top:2%; bottom:0; border-radius:40% 40% 1vh 1vh / 22% 22% 1vh 1vh; background:repeating-linear-gradient(90deg,#7A4A22 0 3vh,#6A3C18 3vh 3.3vh); box-shadow:inset 0 0 0 1vh #3E2410,inset 0 9vh 0 -7.6vh #2A2A2A,inset 0 -9vh 0 -7.6vh #2A2A2A,0 2vh 3vh rgba(0,0,0,.5); }
+.mgesc .escdoor .d, .mgesc .escdoor .o{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2vh 2.4vh rgba(0,0,0,.5)); }
+.mgesc .escdoor .o{ opacity:0; transition:opacity .8s; } .mg-esc.won .mgesc .escdoor .o{ opacity:1; } .mg-esc.won .mgesc .escdoor .d{ opacity:0; transition:opacity .8s; }
+.mg-esc.won .mgesc .escdoor > i{ background:radial-gradient(circle,#FFF6C8,#FFC94A 60%,#C77A10); box-shadow:0 0 6vh #FFE38A; }
+.mgesc .esclocks{ position:relative; z-index:2; display:flex; gap:.8vh; padding:.8vh 1vh; border-radius:99px; background:rgba(20,10,40,.55); }
+.mgesc .lk{ width:6vh; height:6vh; display:flex; align-items:center; justify-content:center; font-size:4.4vh; filter:drop-shadow(0 .4vh .4vh rgba(0,0,0,.5)); }
+.mgesc .lk img{ width:100%; height:100%; object-fit:contain; } .mgesc .lk:not(.open){ opacity:.85; }
+.mgesc .lk.pop{ animation:esclk .8s cubic-bezier(.3,1.8,.5,1); } @keyframes esclk{ 0%{ transform:scale(.4) rotate(-30deg); } 60%{ transform:scale(1.4) rotate(10deg); } }
+.mg-esc.won .mgesc .esclocks{ opacity:0; transition:opacity .6s; }
+.mgesc .escclues{ flex:1; min-width:0; display:flex; flex-direction:column; padding:1.6vh 2vw; border-radius:2vh; background:rgba(255,246,220,.94); color:#3A2410; box-shadow:0 0 0 .5vh #C8962E,0 2vh 3vh rgba(0,0,0,.45); }
+.mgesc .escroom{ font:900 3vh Lora,Georgia,serif; color:#5A2A8A; margin-bottom:.6vh; }
+.mgesc .escclues ol{ list-style:none; margin:0; padding:0; flex:1; display:flex; flex-direction:column; justify-content:space-around; gap:.4vh; }
+.mgesc .escclues li{ display:flex; gap:1vw; align-items:baseline; padding:.4vh .8vw; border-radius:1vh; font:700 2.3vh/1.25 Karla,sans-serif; }
+.mgesc .escclues li b{ flex:none; font:900 2vh Karla,sans-serif; color:#8A6A3A; }
+.mgesc .escclues li:not(.open) span{ filter:blur(.9vh); opacity:.45; user-select:none; } .mgesc .escclues li:not(.open) b::before{ content:"\1F512  "; }
+.mgesc .escclues li.open b{ color:#2E8A4A; } .mgesc .escclues li.open b::before{ content:"\1F513  "; }
+.mgesc .escclues li.new{ background:#FFE38A; font-size:2.8vh; animation:escnew 1.6s ease-in-out infinite; } @keyframes escnew{ 50%{ box-shadow:0 0 0 .4vh #FFB800; } }
+.mgesc .escpw{ margin-top:.8vh; text-align:center; font:800 2.4vh Karla,sans-serif; } .mgesc .escpw b{ color:#B4161E; font-size:3.2vh; } .mgesc .escpw small{ display:block; font-size:1.8vh; opacity:.8; }
+.mgesc .lk:not(.open){ filter:grayscale(1) brightness(.75); opacity:.9; }
+/* 🧝 Dec 8: Elf Helpers note on the Showdown hub */
+.gsbudnote.gself .gselfic{ font-size:40px; line-height:1; flex:none; }
