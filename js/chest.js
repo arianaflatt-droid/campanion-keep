@@ -26,6 +26,9 @@ export const CHEST_ART = {
   star: ["assets/chest/star.webp", "assets/chest/star-open.webp"],
   puzzle: ["assets/chest/puzzle.webp", "assets/chest/puzzle-open.webp"],
   claw: ["assets/chest/claw.webp", "assets/chest/claw-open.webp"],
+  fish: ["assets/chest/fish.webp", "assets/chest/fish-open.webp"],
+  ghost: ["assets/chest/ghost.webp", "assets/chest/ghost-open.webp"],
+  whack: ["assets/chest/whack.webp", "assets/chest/whack-open.webp"],
   dig: ["assets/chest/dig.webp", "assets/chest/dig-open.webp"]
 };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

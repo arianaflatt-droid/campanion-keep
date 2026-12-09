@@ -8,11 +8,11 @@
      🗺️ finishing all 3 Grade Level Quest tests at their own grade (st.grade = 4 or 5, set by Ms. Ariana; once)
    Saved on the student: ultraEggs, ultraUsed (server), ultraGoals = { st: { s: run start, n: given }, wk: { s, n }, vault: vaults rolled,
      q: true }, ultraLog = [{ why, at }] (newest last). */
-import { esc, weekKey, weekGoal } from "./game.js?v=20261208q";
-import { CLUB_ULTRA_FAMS, PJ_ULTRA_FAMS, KD_ULTRA_FAMS } from "./collect.js?v=20261208q";
-import { ULTRA_FAMS, ULTRA_DUPE, ultraLeft, owned, formOf, family, creature, statsOf, bankXP, LEVEL_XP, MAX_LEVEL } from "./collect.js?v=20261208q";
-import { doneCount, GRADES } from "./quest.js?v=20261208q";
-import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261208q";
+import { esc, weekKey, weekGoal } from "./game.js?v=20261208t";
+import { CLUB_ULTRA_FAMS, PJ_ULTRA_FAMS, KD_ULTRA_FAMS } from "./collect.js?v=20261208t";
+import { ULTRA_FAMS, ULTRA_DUPE, ultraLeft, owned, formOf, family, creature, statsOf, bankXP, LEVEL_XP, MAX_LEVEL } from "./collect.js?v=20261208t";
+import { doneCount, GRADES } from "./quest.js?v=20261208t";
+import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261208t";
 
 export const STREAK_DAYS = 30, WEEKS_IN_ROW = 4, WEEK_XP = 600, VAULT_ULTRA = 0.25;
 export const ULTRA_GRADES = [4, 5];
@@ -142,7 +142,7 @@ export function ultraSection(st, cls) {
       '<button class="btn small" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "Max level" : "⬆ Level up · " + LEVEL_XP + " XP") + "</button></div>";
   }).join("") + "</div>";
   // 🎨 Club Ultras: only from finishing a club (js/clubs.js); unknown ones show as ??? with the club to finish
-  if (CLUB_ULTRA_FAMS.length) h += '<h3 style="margin:16px 0 6px;"><img class="ugh" src="assets/clubs/egg-imagineers.webp" alt=""> Club Ultras <span class="ucount">' + CLUB_ULTRA_FAMS.filter(f => o[f]).length + "<small>/" + CLUB_ULTRA_FAMS.length + '</small></span></h3><p class="muted small" style="margin:0 0 8px;">Finish every step of a club to get its own Ultra. Only club members can get them!</p><div class="ugrid">' +
+  if (CLUB_ULTRA_FAMS.length) h += '<h3 style="margin:16px 0 6px;"><img class="ugh" src="assets/clubs/egg-imagineers.webp" alt=""> Club Ultras <span class="ucount">' + CLUB_ULTRA_FAMS.filter(f => o[f]).length + "<small>/" + CLUB_ULTRA_FAMS.length + '</small></span></h3><p class="muted small" style="margin:0 0 8px;">Get a club’s ⭐ Final Challenge approved to get its own Ultra. Only club members can get them!</p><div class="ugrid">' +
     CLUB_ULTRA_FAMS.map(f => { const fm = family(f), e = o[f], c0 = creature(fm.forms[0]);
       if (!e) return '<div class="ucell unk">' + UI(c0, "uimg", true) + "<b>???</b><small>" + esc(CLUB_NAMES[fm.club] || "a club") + "</small></div>";
       const lvl = e.lvl || 1, c = formOf(f, lvl), s2 = statsOf(c, lvl), maxed = lvl >= MAX_LEVEL;
@@ -175,7 +175,9 @@ export function ultraSection(st, cls) {
 const UF = {}; const ufOpen = k => !!UF[k];   // Dec 1: everything starts folded each time the page opens
 if (typeof document !== "undefined") document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.dataset && d.dataset.fold) UF[d.dataset.fold] = d.open; }, true);
 const CLUB_NAMES = { imagineers: "Finish Imagineers Club", teamtrials: "Finish Team Trials", popupshop: "Finish Pop-Up Shop", impactmakers: "Finish Impact Makers", masterpiece: "Finish Masterpiece Club",
-  eureka: "Finish Eureka Club", trainingcamp: "Finish Training Camp", pixelstudio: "Finish Pixel Studio", english: "Finish Language Club" };
+  eureka: "Finish Eureka Club", trainingcamp: "Finish Training Camp", pixelstudio: "Finish Pixel Studio", english: "Finish Language Club",
+  animation: "Animation Station (January)", behindjob: "Behind the Job (January)", penpals: "Pen Pals (January)", language: "Language Learners (January)", money: "Money Moves (January)",
+  olympics: "Olympics Club (January)", composer: "Composer Club (January)", gamechangers: "Game Changers (January)", published: "Published (January)", immersion: "English Immersion (January)" };
 
 /* ---------- the lorebook page: what each Ultra does in battle ---------- */
 const P = x => Math.round((x || 0) * 100) + "%";

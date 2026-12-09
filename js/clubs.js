@@ -11,8 +11,8 @@
    (clubUltra = { key: "waiting" }) and a later upload gives it.
    The student page shows each club's sticker book and the club egg that grows with every step; new stickers pop up
    once (clubSeen = { key: number of steps already celebrated }, the student's own field). */
-import { esc } from "./game.js?v=20261208q";
-import { family, creature } from "./collect.js?v=20261208q";
+import { esc } from "./game.js?v=20261208t";
+import { family, creature } from "./collect.js?v=20261208t";
 
 export const CLUB_STEPS = 6;   // 5 steps + the Final Challenge (Ms. Ariana, Nov 4); steps per club unless Ms. Ariana sets another number (cls.clubSteps[key])
 export const CLUBS = {
@@ -33,8 +33,37 @@ export const CLUBS = {
   pixelstudio: { name: "Pixel Studio", icon: "\u{1F4BB}", color: "#3BAA3F", skill: "Coding & Digital Literacy", goal: "Build and launch a working game, app or website",
     stickers: ["\u{1F4BB}", "\u{1F3AE}", "\u{1F9F1}", "⌨️", "\u{1F41E}", "\u{1F5B1}️", "\u{1F680}", "\u{1F31F}"], ultra: "L-73" },
   english: { name: "Language Club", icon: "\u{1F5E3}️", color: "#C2185B", skill: "Ideas & Thinking", goal: "Pitch the one life skill every middle schooler should learn",
-    stickers: ["\u{1F5E3}️", "\u{1F4DD}", "\u{1F4D6}", "\u{1F4A1}", "\u{1F3A4}", "\u{1F3AC}", "\u{1F44F}", "\u{1F31F}"], ultra: "L-74" }
+    stickers: ["\u{1F5E3}️", "\u{1F4DD}", "\u{1F4D6}", "\u{1F4A1}", "\u{1F3A4}", "\u{1F3AC}", "\u{1F44F}", "\u{1F31F}"], ultra: "L-74" },
+  // 🌳 Dec 8: the JANUARY clubs (Ms. Ariana switches them on in the console's Clubs card). Every club has its own egg, Ultra and tree art.
+  animation: { jan: true, name: "Animation Station", icon: "\u{1F3AC}", color: "#7A3FC8", skill: "Creativity & Storytelling", goal: "Bring your own story to life with animation",
+    stickers: ["\u{1F3AC}", "\u270F\uFE0F", "\u{1F39E}\uFE0F", "\u{1F3A8}", "\u{1F4A1}", "\u{1F3A5}", "\u{1F37F}", "\u{1F31F}"], ultra: "L-75" },
+  behindjob: { jan: true, name: "Behind the Job", icon: "\u{1F9ED}", color: "#138A8A", skill: "Career Exploration", goal: "Discover how real jobs work and what you might love to do",
+    stickers: ["\u{1F9ED}", "\u{1F527}", "\u{1FA7A}", "\u{1F58C}\uFE0F", "\u{1F477}", "\u{1F373}", "\u{1F4BC}", "\u{1F31F}"], ultra: "L-76" },
+  penpals: { jan: true, name: "Pen Pals", icon: "\u2709\uFE0F", color: "#3F8FE0", skill: "Communication & Kindness", goal: "Write real letters and build a friendship far away",
+    stickers: ["\u2709\uFE0F", "\u{1F58B}\uFE0F", "\u{1F4EE}", "\u{1F48C}", "\u{1F30E}", "\u{1F4EC}", "\u{1F91D}", "\u{1F31F}"], ultra: "L-77" },
+  language: { jan: true, name: "Language Learners", icon: "\u{1F30D}", color: "#E0458B", skill: "Communication", goal: "Learn to talk in a new language",
+    stickers: ["\u{1F30D}", "\u{1F4AC}", "\u{1F44B}", "\u{1F4D6}", "\u{1F5E3}\uFE0F", "\u{1F3A7}", "\u{1F308}", "\u{1F31F}"], ultra: "L-78" },
+  money: { jan: true, name: "Money Moves", icon: "\u{1F4B0}", color: "#1E9E55", skill: "Financial Literacy", goal: "Learn to save, spend and grow money wisely",
+    stickers: ["\u{1F4B0}", "\u{1FA99}", "\u{1F437}", "\u{1F4C8}", "\u{1F6D2}", "\u{1F48E}", "\u{1F4CB}", "\u{1F31F}"], ultra: "L-79" },
+  olympics: { jan: true, name: "Olympics Club", icon: "\u{1F3C5}", color: "#D99A12", skill: "Grit & Sportsmanship", goal: "Train, compete and cheer like a champion",
+    stickers: ["\u{1F3C5}", "\u{1F3C3}", "\u{1F525}", "\u{1F94F}", "\u{1F3CB}\uFE0F", "\u{1F91D}", "\u{1F947}", "\u{1F3C6}"], ultra: "L-80" },
+  composer: { jan: true, name: "Composer Club", icon: "\u{1F3BC}", color: "#2B48B0", skill: "Creativity", goal: "Write and perform your own music",
+    stickers: ["\u{1F3BC}", "\u{1F3B5}", "\u{1F3B9}", "\u{1F941}", "\u{1F3BB}", "\u{1F3A4}", "\u{1F3B6}", "\u{1F31F}"], ultra: "L-81" },
+  gamechangers: { jan: true, name: "Game Changers", icon: "\u{1F3AE}", color: "#8E3FE0", skill: "Coding & Game Design", goal: "Design and build your own game",
+    stickers: ["\u{1F3AE}", "\u{1F579}\uFE0F", "\u{1F47E}", "\u2B50", "\u{1F4BB}", "\u{1F9E9}", "\u2764\uFE0F", "\u{1F31F}"], ultra: "L-82" },
+  published: { jan: true, name: "Published", icon: "\u{1F4DA}", color: "#9B1B30", skill: "Writing & Storytelling", goal: "Write your own book and get it published",
+    stickers: ["\u{1F4DA}", "\u270D\uFE0F", "\u{1F4DD}", "\u{1F516}", "\u{1F4D6}", "\u{1F58B}\uFE0F", "\u{1F3C6}", "\u{1F31F}"], ultra: "L-83" },
+  immersion: { jan: true, name: "English Immersion", icon: "\u{1F5E3}\uFE0F", color: "#C2185B", skill: "Ideas & Thinking", goal: "Speak, share and pitch your ideas in English", egg: "english",
+    stickers: ["\u{1F5E3}️", "\u{1F4DD}", "\u{1F4D6}", "\u{1F4A1}", "\u{1F3A4}", "\u{1F30A}", "\u{1F44F}", "\u{1F31F}"], ultra: "L-84" }
 };
+/* 🌳 Dec 8: club SEASONS. "fall" = this quarter's 9 clubs; "jan" = the January clubs (cls.clubSeason = "jan", set on the console).
+   Switching only changes which clubs show and count: old club progress stays saved on each student. */
+export const clubSeason = cls => (cls && cls.clubSeason === "jan" ? "jan" : "fall");
+let SEASON = "fall";
+export function useSeason(cls) { if (cls) SEASON = clubSeason(cls); return SEASON; }
+export const seasonKeys = () => Object.keys(CLUBS).filter(k => !!CLUBS[k].jan === (SEASON === "jan"));
+export const langKey = () => (SEASON === "jan" ? "immersion" : "english");
+const eggOf = k => (CLUBS[k] && CLUBS[k].egg) || k;
 // "Impact Makers - Lower Grades", "IMAGINEERS", "Eureka Club" → club key (or null)
 // 🪺 Nov 20: use the painted nest once assets/clubs/nest.webp is on the site
 let NEST_OK = false; if (typeof Image !== "undefined") { const im = new Image(); im.onload = () => { NEST_OK = true; }; im.src = "assets/clubs/nest.webp"; }
@@ -44,6 +73,18 @@ if (typeof Image !== "undefined") ["imagineers", "teamtrials", "popupshop", "imp
 export function clubKey(raw) {
   const s = String(raw || "").toLowerCase().replace(/\(.*?\)/g, " ").replace(/\b(lower|upper)\s*grades?\b/g, " ").replace(/\bclub\b/g, " ").replace(/[^a-z]/g, "");
   if (!s) return null;
+  if (SEASON === "jan") {   // 🌳 the January clubs
+    if (s.startsWith("animation")) return "animation";
+    if (s.startsWith("behind")) return "behindjob";
+    if (s.startsWith("penpal")) return "penpals";
+    if (s.startsWith("language")) return "language";
+    if (s.startsWith("money")) return "money";
+    if (s.startsWith("olympic")) return "olympics";
+    if (s.startsWith("compos")) return "composer";
+    if (s.startsWith("gamechang")) return "gamechangers";
+    if (s.startsWith("publish")) return "published";
+    if (s.startsWith("english") || s.startsWith("immersion")) return "immersion";
+  }
   if (s.startsWith("imagineer")) return "imagineers";
   if (s.startsWith("teamtrial")) return "teamtrials";
   if (s.startsWith("popup")) return "popupshop";
@@ -55,16 +96,16 @@ export function clubKey(raw) {
   if (s.startsWith("english") || s.startsWith("language")) return "english";
   return null;
 }
-export const CLUB_DEFAULT = { english: 30 };   // Language Club meets 3 times a week: 30 steps (Ms. Ariana, Nov 5)
+export const CLUB_DEFAULT = { english: 30, immersion: 30 };   // Language Club meets 3 times a week: 30 steps (Ms. Ariana, Nov 5)
 export const clubSteps = (cls, k) => Math.max(1, Number(((cls && cls.clubSteps) || {})[k]) || CLUB_DEFAULT[k] || CLUB_STEPS);
 /* Club picks (Nov 5): Ms. Ariana chooses each student's clubs on the console first (3 clubs, or Language Club only).
    Saved on the student as clubPick = ["imagineers", "eureka", "pixelstudio"] (teacher-only). The upload then only
    counts rows for a student's own clubs, and uses the picks to tell apart students with the same first name. */
 export const LANG = "english";
 // Eggs per finished step: 1, except Language Club (30 steps) = 1 egg for every 2 steps (Ms. Ariana, Nov 6)
-export const EGG_EVERY = { english: 2 };
+export const EGG_EVERY = { english: 2, immersion: 2 };
 export const eggsFor = (k, n) => Math.floor((Number(n) || 0) / (EGG_EVERY[k] || 1));
-export const clubPicks = st => [...new Set(((st && st.clubPick) || []).filter(k => CLUBS[k]))].slice(0, 3);
+export const clubPicks = st => { const ok = seasonKeys(); return [...new Set(((st && st.clubPick) || []).filter(k => ok.includes(k)))].slice(0, 3); };
 export const clubInfo = (st, k) => (((st && st.clubs) || {})[k]) || null;
 export const doneCount = c => Object.keys((c && c.done) || {}).length;
 /* 🏁 Dec 8 (Ms. Ariana): the FINAL CHALLENGE alone earns the club's Ultra. If it's marked done (approved) in the upload, the
@@ -78,6 +119,7 @@ const nk = k => String(k || "").trim().toLowerCase().replace(/[\s_]+/g, " ");
 // rows: [{ "student name", "club name", "step name", "status" }] (keys already lowercased with spaces)
 // match(name) → student or null. Returns { ups: [[sid, data, summary]], skipped: [names], unknownClubs: [names], rows }
 export function clubUpload(rows, students, cls, match) {
+  useSeason(cls);
   const per = {}, skipped = new Set(), unknown = new Set(), noPicks = new Set(), notMine = new Set();
   rows.forEach(r0 => {
     const r = {}; Object.keys(r0).forEach(k => { r[nk(k)] = r0[k]; });
@@ -134,17 +176,18 @@ export function clubUltraCatchUp(students) {
 
 /* ---------- console: choose each student's clubs ---------- */
 function pickerHTML(kids, busy) {
-  const opts = sel => '<option value="">—</option>' + Object.keys(CLUBS).map(k => '<option value="' + k + '"' + (sel === k ? " selected" : "") + ">" + CLUBS[k].icon + " " + esc(CLUBS[k].name) + "</option>").join("");
+  const LANG = langKey(), LN = CLUBS[LANG].name;
+  const opts = sel => '<option value="">—</option>' + seasonKeys().map(k => '<option value="' + k + '"' + (sel === k ? " selected" : "") + ">" + CLUBS[k].icon + " " + esc(CLUBS[k].name) + "</option>").join("");
   const set = kids.filter(s => { const p = clubPicks(s); return p[0] === LANG || p.length === 3; }).length;
   return '<details style="margin-top:12px;"' + (busy.clubPick ? " open" : "") + '><summary data-act="clubPickOpen"><b>\u{1F465} Choose each student’s clubs</b> <span class="muted small">(' + set + " of " + kids.length + " set)</span></summary>" +
-    '<p class="small muted" style="margin:6px 0;">Pick 3 clubs per student. Choosing <b>Language Club</b> makes it their only club. Do this before uploading: the upload only counts each student’s own clubs.</p>' +
+    '<p class="small muted" style="margin:6px 0;">Pick 3 clubs per student. Choosing <b>' + esc(LN) + '</b> makes it their only club. Do this before uploading: the upload only counts each student’s own clubs.</p>' +
     '<div class="clubpicks">' + kids.map(s => { const p = clubPicks(s), lang = p[0] === LANG, ok = lang || p.length === 3;
-      return '<div class="clubpickrow"><b>' + (ok ? "" : "⚠️ ") + esc(s.name) + "</b>" + (lang ? '<select data-clubpick="' + s.id + ':0">' + opts(LANG) + '</select><span class="muted small">Language Club only</span>'
+      return '<div class="clubpickrow"><b>' + (ok ? "" : "⚠️ ") + esc(s.name) + "</b>" + (lang ? '<select data-clubpick="' + s.id + ':0">' + opts(LANG) + '</select><span class="muted small">' + esc(LN) + ' only</span>'
         : [0, 1, 2].map(i => '<select data-clubpick="' + s.id + ":" + i + '">' + opts(p[i]) + "</select>").join("")) + "</div>"; }).join("") + "</div></details>";
 }
 // The new clubPick list after a dropdown change (slot i set to v)
 export function pickChange(st, i, v) {
-  const old = clubPicks(st); if (v === LANG) return [LANG];
+  const LANG = langKey(), old = clubPicks(st); if (v === LANG) return [LANG];
   const p = old[0] === LANG ? ["", "", ""] : [0, 1, 2].map(j => old[j] || "");
   for (let j = 0; j < 3; j++) if (v && p[j] === v) p[j] = "";
   p[i] = v || "";
@@ -152,12 +195,20 @@ export function pickChange(st, i, v) {
 }
 
 /* ---------- console card ---------- */
+// 🌳 Dec 8: which clubs are running. Fall = this quarter's clubs; January = the new clubs (old progress stays saved).
+function seasonHTML(season) {
+  const jan = season === "jan";
+  return '<div class="clubseason"><b>Club season:</b> <button class="btn small' + (jan ? " ghost" : "") + '" data-act="clubSeason" data-v="fall"' + (jan ? "" : " disabled") + '>\u{1F342} Fall clubs</button> ' +
+    '<button class="btn small' + (jan ? "" : " ghost") + '" data-act="clubSeason" data-v="jan"' + (jan ? " disabled" : "") + '>\u2744\uFE0F January clubs</button> <span class="muted small">' +
+    (jan ? "January clubs are on: students see the 10 new clubs. Choose everyone’s clubs again below." : "Switch when the January clubs start. Students keep everything they earned this quarter.") + "</span></div>";
+}
 export function clubsAdmin(students, cls, busy) {
+  const season = useSeason(cls);
   const kids = students.filter(s => s.companionId), inClub = kids.filter(s => s.clubs && Object.keys(s.clubs).length);
   let h = '<div class="card" id="clubCard"><div class="card-head"><h2>\u{1F3A8} Clubs</h2><span class="fact">' + (inClub.length ? inClub.length + " students in clubs" : "no uploads yet") + "</span></div>" +
     '<p class="lede" style="font-size:13.5px;">After each club day, upload the <b>clubs progress</b> spreadsheet (CSV or XLSX). It reads <b>student_name</b>, <b>club_name</b>, <b>step_name</b> and <b>status</b>. ' +
     "Students not on your roster are skipped. Every step marked <b>done</b> gives that student a club sticker + an egg (Language Club: an egg every 2 steps); halfway through a club = a Rare+ egg; finishing a club <b>or getting its Final Challenge approved</b> (marked done) = that club’s own \u{1F308} Ultra Legendary. Steps are only ever added, so uploading the same file twice is safe.</p>" +
-    '<label class="btn" style="cursor:pointer;">\u{1F4C4} Upload club progress<input id="clubFile" type="file" accept=".csv,.xlsx,.xls" hidden></label>';
+    seasonHTML(season) + '<label class="btn" style="cursor:pointer;">\u{1F4C4} Upload club progress<input id="clubFile" type="file" accept=".csv,.xlsx,.xls" hidden></label>';
   const P = busy.clubPreview;
   if (P) {
     h += '<div class="banner info" style="margin-top:10px;display:block;"><b>' + P.ups.length + "</b> student" + (P.ups.length === 1 ? "" : "s") + " get new steps from " + P.rows + " rows." +
@@ -171,7 +222,7 @@ export function clubsAdmin(students, cls, busy) {
   h += pickerHTML(kids, busy);
   // per-club overview + steps per club
   const by = {}; inClub.forEach(s => Object.keys(s.clubs).forEach(k => { (by[k] = by[k] || []).push(s); }));
-  const keys = Object.keys(CLUBS).filter(k => by[k]);
+  const keys = seasonKeys().filter(k => by[k]);
   if (keys.length) h += '<details style="margin-top:12px;"' + (busy.clubList ? " open" : "") + '><summary data-act="clubList"><b>Clubs</b> <span class="muted small">(' + keys.length + ")</span></summary>" +
     keys.map(k => { const C = CLUBS[k], tot = clubSteps(cls, k), list = by[k].slice().sort((a, b) => doneCount(b.clubs[k]) - doneCount(a.clubs[k]));
       return '<div style="margin:10px 0;"><b>' + C.icon + " " + esc(C.name) + '</b> <span class="muted small">' + list.length + ' students · steps: </span><input type="number" min="1" max="40" value="' + tot + '" data-clubsteps="' + k + '" style="width:60px;"> ' +
@@ -226,23 +277,26 @@ function treeHTML(k, C, c, tot, st, seenN) {
   // 🥚 Dec 8 (Ms. Ariana): the club's own egg sits in the crown and cracks as the tree grows; it hatches into the Ultra
   const stg = got ? 4 : eggStage(doneCount(c), tot);
   h += '<div class="skcrown st' + stg + (got ? " on" : "") + '">' + (got ? (fam ? '<img class="skult" src="' + esc(creature(fam.forms[0]).img) + '" alt="">' : '<img class="skult" src="assets/planet/ultra/ultra-egg.webp" alt="">')
-    : '<span class="skeggwrap"><img class="skclubegg" src="assets/clubs/egg-' + k + '.webp" alt="" onerror="this.src=\'assets/egg-common.webp\'">' + (stg >= 2 ? CRACK(stg) : "") + "</span>") +
+    : '<span class="skeggwrap"><img class="skclubegg" src="assets/clubs/egg-' + eggOf(k) + '.webp" alt="" onerror="this.src=\'assets/egg-common.webp\'">' + (stg >= 2 ? CRACK(stg) : "") + "</span>") +
     "<small>" + (got ? (f ? "\u{1F308} Your " + esc(C.name) + " Ultra hatched!" : "\u{1F308} Your Ultra is on its way!") : EGG_LINES[stg]) + "</small></div></div>";
   return h;
 }
 export function clubsTab(st, cls) {
-  const ks = [...new Set(clubPicks(st).concat(Object.keys((st && st.clubs) || {})))].filter(k => CLUBS[k]);
-  let h = '<div class="card myclubs"><div class="card-head"><h2><img class="kdi" src="assets/ui/ck/paint-magic.webp" alt=""> My Skill Trees</h2></div><p class="lede">Every step you finish lights up a branch of your club’s tree and earns an <b>egg</b>' + (clubPicks(st).includes(LANG) ? " (Language Club: an egg every 2 steps)" : "") + '. The halfway branch has a <img class="kdi" src="assets/egg-rare.webp" alt=""> <b>Rare+ egg</b>. Get your <b>⭐ Final Challenge</b> approved and the club’s own <b>\u{1F308} Ultra</b> at the top is yours!</p></div>';
+  useSeason(cls); const LANG = langKey(), ok = seasonKeys();
+  const ks = [...new Set(clubPicks(st).concat(Object.keys((st && st.clubs) || {})))].filter(k => ok.includes(k));
+  let h = '<div class="card myclubs"><div class="card-head"><h2><img class="kdi" src="assets/ui/ck/paint-magic.webp" alt=""> My Skill Trees</h2></div><p class="lede">Every step you finish lights up a branch of your club’s tree and earns an <b>egg</b>' + (clubPicks(st).includes(LANG) ? " (" + esc(CLUBS[LANG].name) + ": an egg every 2 steps)" : "") + '. The halfway branch has a <img class="kdi" src="assets/egg-rare.webp" alt=""> <b>Rare+ egg</b>. Get your <b>⭐ Final Challenge</b> approved and the club’s own <b>\u{1F308} Ultra</b> at the top is yours!</p></div>';
   if (!ks.length) return h + '<div class="card"><p class="lede">Your clubs show up here once Ms. Ariana sets them. Keep working on your clubs!</p></div>';
   const seen = (st && st.clubSeen) || {};
   h += '<div class="sktrees">';
   ks.forEach(k => {
     const C = CLUBS[k], c = (st.clubs && st.clubs[k]) || { done: {}, wip: "" }, tot = clubSteps(cls, k), n = doneCount(c), seenN = Number(seen[k]) || 0, fresh = n > seenN;
-    h += '<div class="card skcard club-' + k + (fresh ? " fresh" : "") + '" style="--cc:' + C.color + '"><div class="clubhead"><span class="clubic"><img src="assets/clubs/egg-' + k + '.webp" alt="" onerror="this.outerHTML=\'' + C.icon + '\'"></span><div><h3>' + esc(C.name) + '</h3><small>' + esc(C.goal) + "</small></div><b class=\"clubn\">" + n + " / " + tot + "</b></div>" +
+    // 🎨 Dec 8: each club can have its own tree art (assets/clubs/sk-<club>-bg / -paper / -node / -lock .webp); missing files fall back to the shared look
+    const A = (typeof document !== "undefined" ? new URL("assets/clubs/", document.baseURI).href : "assets/clubs/") + "sk-" + k + "-";   // a full address: a url() inside a CSS variable is read from css/, not from the page
+    h += '<div class="card skcard club-' + k + (C.jan ? " hasart" : "") + (fresh ? " fresh" : "") + '" style="--cc:' + C.color + ";--skbg:url(" + A + "bg.webp);--skpaper:url(" + A + "paper.webp);--sknode:url(" + A + "node.webp);--sklock:url(" + A + 'lock.webp)"><div class="clubhead"><span class="clubic"><img src="assets/clubs/egg-' + eggOf(k) + '.webp" alt="" onerror="this.outerHTML=\'' + C.icon + '\'"></span><div><h3>' + esc(C.name) + '</h3><small>' + esc(C.goal) + "</small></div><b class=\"clubn\">" + n + " / " + tot + "</b></div>" +
       treeHTML(k, C, c, tot, st, seenN) + '<p class="skskill">\u{1F4AA} ' + esc(C.skill) + "</p>" +
       (c.wip ? '<p class="small muted" style="margin:4px 0 0;">Working on: ' + esc(c.wip) + "</p>" : "") +
       (fresh ? '<div class="row" style="margin-top:8px;"><span class="clubnew">New branch' + (n - seenN === 1 ? "" : "es") + " lit!" + (eggsFor(k, n) - eggsFor(k, seenN) ? " +" + (eggsFor(k, n) - eggsFor(k, seenN)) + " egg" + (eggsFor(k, n) - eggsFor(k, seenN) === 1 ? "" : "s") + " added to your Collector." : " One more step for your next egg!") + '</span><button class="btn small" data-clubseen="' + k + '">Yay!</button></div>' : "") + "</div>";
   });
   return h + "</div>";
 }
-export const clubsNew = st => Object.keys((st && st.clubs) || {}).filter(k => CLUBS[k] && doneCount(st.clubs[k]) > (Number(((st.clubSeen) || {})[k]) || 0)).length;
+export const clubsNew = (st, cls) => { useSeason(cls); const ok = seasonKeys(); return Object.keys((st && st.clubs) || {}).filter(k => ok.includes(k) && doneCount(st.clubs[k]) > (Number(((st.clubSeen) || {})[k]) || 0)).length; };

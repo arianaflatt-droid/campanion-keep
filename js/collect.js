@@ -1,5 +1,6 @@
 // Creature Collector: pulls, XP bank, levels, evolutions, lorebook and arena battles.
-import { CREATURES, FAMILIES, TYPE_WEAK } from "./creatures.js?v=20261208q";
+import { CREATURES, FAMILIES, TYPE_WEAK } from "./creatures.js?v=20261208t";
+import * as J from "./jmech.js?v=20261208t";   // 🌳 Dec 8: January club Ultra mechanics
 
 export const PULL_XP = 120;          // every 120 XP (all-time since the collector started) = 1 pull
 export const LEVEL_XP = 120;         // 120 banked XP = 1 level
@@ -452,7 +453,7 @@ function fighterBase(st, fam) {
   const c = formOf(fam, e.lvl || 1), s = statsOf(c, e.lvl || 1);
   return { fam, id: c.id, lvl: e.lvl || 1, name: e.nick || c.name, species: c.name, img: e.sparkle ? sparkleImg(c) : c.img, sparkle: !!e.sparkle, face: c.face || "R", type: c.atkType || c.types[0], ux: c.ux ? JSON.parse(JSON.stringify(c.ux)) : null, types: c.types, weak: c.weak, attack: c.attack, hp: s.hp, df: s.df, dmg: s.dmg, cur: s.hp, dodge: c.dodge || 0,
     daze: c.daze || 0, dazePct: c.dazePct || 0, poison: c.poison || 0, atkHeal: c.atkHeal || 0, brewFx: !!c.brewFx, candyFx: !!c.candyFx, atkDefDown: c.atkDefDown || 0, atkDefPct: c.atkDefPct || 0, pierce: c.atkPierce || 0, sp: BOSS2_LIST.filter(B => st && st[B.move] === fam).map(B => B.mv).concat(((st && st.vaultMoves) || []).includes(fam) ? ["vault"] : []), spUsed: {}, teamHeal: c.teamHeal || 0, cheer: c.cheer || 0,
-    alt: c.alt ? { name: c.alt.name, mult: c.alt.mult || 1, heal: c.alt.heal || 0, type: c.alt.type || "", defDown: c.alt.defDown || 0, defPct: c.alt.defPct || 0, defTemp: !!c.alt.defTemp, evade: c.alt.evade || 0, daze: c.alt.daze || 0, dazePct: c.alt.dazePct || 0, crit: c.alt.crit || 0, shield: c.alt.shield || 0, teamHeal: c.alt.teamHeal || 0 } : null, more: c.more ? JSON.parse(JSON.stringify(c.more)) : null };
+    alt: c.alt ? { name: c.alt.name, mult: c.alt.mult || 1, heal: c.alt.heal || 0, type: c.alt.type || "", defDown: c.alt.defDown || 0, defPct: c.alt.defPct || 0, defTemp: !!c.alt.defTemp, evade: c.alt.evade || 0, daze: c.alt.daze || 0, dazePct: c.alt.dazePct || 0, crit: c.alt.crit || 0, shield: c.alt.shield || 0, teamHeal: c.alt.teamHeal || 0 } : null, more: c.more ? JSON.parse(JSON.stringify(c.more)) : null, mech: c.mech || null, jm: c.jm ? JSON.parse(JSON.stringify(c.jm)) : null };
 }
 export function teamSize(a, b) { return Math.max(0, Math.min(TEAM_MAX, ownedFams(a).length, ownedFams(b).length)); }
 export function hitDamage(att, def, crit) {
@@ -580,9 +581,12 @@ export function resolveRound(bt) {
     const m = xm ? { m: "alt" } : m0, o = other(s); if (!m || (m.m !== "attack" && m.m !== "power" && m.m !== "alt" && !(MOVES[m.m] && MOVES[m.m].special))) continue;
     const att = bt.team[s][bt.active[s]], def = bt.team[o][bt.active[o]];
     if (!att || !def || att.cur <= 0 || def.cur <= 0) continue;
+    if (att.jStun && att.jStun === bt.round) { att.jStun = 0; bt.log.push({ k: "ux", s, t: "\u{1F4AB} " + att.name + " is stunned and can't attack this turn!" }); continue; }   // 🌳 January Ultras
+    const jslot = !m0 ? -1 : m0.m === "alt" ? 1 : m0.m === "alt2" ? 2 : m0.m === "alt3" ? 3 : 0;
     const SP = MOVES[m.m] && MOVES[m.m].special ? MOVES[m.m] : null, spook = !!SP && (att.sp || []).includes(m.m) && !(att.spUsed || {})[m.m];
     if (spook) att.spUsed = Object.assign({}, att.spUsed || {}, { [m.m]: true });
-    const sure = spook && !SP.hit;   // boss moves never miss; Vault Breaker can
+    const sure = spook && !SP.hit;
+    const jp = att.mech && !spook && jslot >= 0 && (m.m === "attack" || m.m === "power" || m.m === "alt") ? J.pre(bt, s, att, def, jslot, m0) : null;   // 🌳 coins, momentum, notes, stars, chapters, words…   // boss moves never miss; Vault Breaker can
     // 👽 Radiant Cheer (Starbloop): the first time it acts in a battle, a chance its whole team aims better for a few rounds
     { const ep = att.ux && att.ux.pass; if (ep && ep.fx === "enterAcc" && !att.uxEnter) { att.uxEnter = true; if (Math.random() < (ep.ch || 0)) { (bt.team[s] || []).forEach(f => { if (f && f.cur > 0) { f.accB = ep.pct; f.accT = (ep.turns || 2) + 1; } }); bt.log.push({ k: "ux", s, t: "\u2B50 " + ep.name + "! " + att.name + "'s team aims " + Math.round(ep.pct * 100) + "% better for " + (ep.turns || 2) + " rounds." }); } } }
     const acc = att.accT > 0 ? att.accB || 0 : 0, blindMiss = !!att.blind && Math.random() < Math.max(0, att.blind.p - acc);
@@ -590,13 +594,14 @@ export function resolveRound(bt) {
     if (portal) def.evade = 0;
     const dodged = !sure && !pmiss && (portal || (!!def.dodge && Math.random() < Math.max(0, def.dodge - acc)));   // speedy creatures (Jett) dodge some hits
     const alt = m.m === "alt" && att.alt;
-    const power = m.m === "power", miss = pmiss || dodged, crit = !miss && Math.random() < Math.max(CRIT_CHANCE, alt && att.alt.crit || 0) + (att.uxCrit || 0);   // Confetti Comet: 20% crit; Record Breaker: +crit chance once
+    const power = m.m === "power", miss = pmiss || dodged, crit = !miss && (!!(jp && jp.crit) || Math.random() < Math.max(CRIT_CHANCE, alt && att.alt.crit || 0) + (att.uxCrit || 0));   // Confetti Comet: 20% crit; Record Breaker: +crit chance once
     // Boo-nanza (Ghost-olotl): 20% of its normal hits go right through the opponent's Defense
     const pierced = !miss && ((m.m === "attack" && att.pierce && Math.random() < att.pierce) || (spook && SP.pierce));
     let { dmg, weak } = hitDamage(spook ? Object.assign({}, att, { type: SP.type }) : alt && att.alt.type ? Object.assign({}, att, { type: att.alt.type }) : att, pierced ? Object.assign({}, def, { df: 0 }) : def, crit);   // a second attack can have its own type
     if (spook) dmg = Math.round(dmg * SP.mult);
     if (power) dmg = Math.round(dmg * MOVES.power.mult);
-    if (alt) dmg = att.alt.mult === 0 ? 0 : Math.max(1, Math.round(dmg * (att.alt.mult || 1)));   // a move with no damage (Starlit Support: a heal)
+    if (alt) dmg = att.alt.mult === 0 ? 0 : Math.max(1, Math.round(dmg * (att.alt.mult || 1)));
+    if (jp && jp.mult !== 1 && dmg > 0) dmg = Math.max(1, Math.round(dmg * jp.mult));   // a move with no damage (Starlit Support: a heal)
     // Candy Crush (Candivora): each landed hit picks one candy: chocolate (heal), a conversation heart (Defense down) or hard candy (+20% damage)
     const candyPick = !miss && m.m === "attack" && att.candyFx ? ["choc", "heart", "hard"][Math.floor(Math.random() * 3)] : null;
     if (candyPick === "hard") dmg = Math.round(dmg * 1.2);
@@ -609,6 +614,7 @@ export function resolveRound(bt) {
     // 🌈 Ultra passive (Glaciera, Lumirath, Monolyth): the first hit it takes in a battle does less damage
     const dp = def.ux && def.ux.pass;
     if (dp && dp.fx === "first" && !def.uxFirst && !miss) { dmg = Math.max(1, Math.round(dmg * (1 - dp.pct))); def.uxFirst = true; bt.log.push({ k: "ux", s: o, t: def.name + "'s " + dp.name + " blocks " + Math.round(dp.pct * 100) + "% of the first hit!" }); }
+    if (def.mech && !miss) dmg = J.defHit(bt, s, o, att, def, atkType, weak, dmg);
     if (def.shielded && !miss) { dmg = Math.max(1, Math.round(dmg * (1 - def.shielded))); if (def.shN > 1) def.shN -= 1; else { def.shielded = 0; def.shN = 0; } }   // Wishful Winter snow barrier: this hit does 20% less
     const cheered = !!att.cheered;
     if (cheered) { dmg = Math.max(1, Math.round(dmg * (1 + att.cheered))); att.cheered = 0; }   // Midnight Finale cheer from a teammate: +10% this attack
@@ -621,6 +627,7 @@ export function resolveRound(bt) {
     def.cur = Math.max(0, def.cur - dmg);
     bt.log.push({ k: "hit", s, ai: bt.active[s], di: bt.active[o], a: att.name, atk: spook ? SP.name : power ? att.attack + " (Power)" : alt ? att.alt.name : att.attack, pierced: !!pierced, d: def.name, dmg, crit, weak: weak && !miss, miss, dodged, portal, power, dazedHit: wasDazed, guarded: !!guard[o], left: def.cur, max: def.hp });
     if (uxFx && !miss) uxAfterHit(bt, s, o, att, def, uxFx, alt);
+    if (jp) J.post(bt, s, o, att, def, jslot, jp, miss, dmg, s === order[0]);
     if (att.uxCrit && !miss) att.uxCrit = 0;   // Record Breaker's crit chance is for one attack
     // 🌈 Sprintaur's Unstoppable Momentum: the first critical hit charges its next attack
     if (crit && !miss && att.ux && att.ux.pass && att.ux.pass.fx === "critBoost" && !att.uxCritDone) { att.uxCritDone = true; att.uxB = { p: att.ux.pass.pct }; bt.log.push({ k: "ux", s, t: "\u26A1 " + att.ux.pass.name + "! " + att.name + "'s next attack does +" + Math.round(att.ux.pass.pct * 100) + "%!" }); }
@@ -664,6 +671,8 @@ export function resolveRound(bt) {
     if (!miss && alt && att.alt.teamHeal) (bt.team[s] || []).forEach((f, i) => { if (f && f !== att && f.cur > 0 && f.cur < f.hp) { const amt = Math.min(f.hp - f.cur, Math.round(f.hp * att.alt.teamHeal)); f.cur += amt; bt.log.push({ k: "heal", s, i, n: f.name, amt, left: f.cur, max: f.hp, alt: true, team: true }); } });   // Rainbow Bridge (Prismalotl)
     if (alt && att.alt.heal && att.cur < att.hp) { const amt = Math.min(att.hp - att.cur, Math.round(att.hp * att.alt.heal)); att.cur += amt; bt.log.push({ k: "heal", s, i: bt.active[s], n: att.name, amt, left: att.cur, max: att.hp, alt: true }); }
     if (!miss && dmg > 0) uxHurt(bt, o, bt.active[o], def);
+    if (def.cur <= 0 && def.mech) J.ko(bt, o, bt.active[o], def);
+    if (def.mech && !miss && dmg > 0) J.hurt(bt, o, bt.active[o], def);
     if (def.cur <= 0) {
       bt.log.push({ k: "faint", s: o, i: bt.active[o], n: def.name });
       bt.active[o] = null;
@@ -683,7 +692,8 @@ export function resolveRound(bt) {
   order.forEach(s => { const f = bt.team[s][bt.active[s]]; if (!f || !(f.psn > 0) || f.cur <= 1) { if (f && f.cur <= 1) f.psn = 0; return; }
     const amt = Math.min(f.cur - 1, Math.max(1, Math.round(f.hp * 0.06))); f.cur -= amt; f.psn -= 1;
     bt.log.push(Object.assign({ k: "psn", s, i: bt.active[s], n: f.name, amt, left: f.cur, max: f.hp }, f.burn ? { burn: true } : {})); if (!f.psn) f.burn = false;
-    uxHurt(bt, s, bt.active[s], f); });
+    uxHurt(bt, s, bt.active[s], f); if (f.mech) J.hurt(bt, s, bt.active[s], f); });
+  J.endRound(bt);
   bt.moves = { A: null, B: null };
   bt.turn = other(first);   // the other player goes first next round
   bt.status = bt.active.A != null && bt.active.B != null ? "fight" : "lead";

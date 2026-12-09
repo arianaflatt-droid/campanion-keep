@@ -1,5 +1,6 @@
-import { ALIEN_CREATURES, ALIEN_FAMILIES, PJ_ULTRA_CREATURES, PJ_ULTRA_FAMILIES } from "./aliens.js?v=20261208q";
-import { KD_ULTRA_CREATURES, KD_ULTRA_FAMILIES } from "./kd-ultra.js?v=20261208q";
+import { ALIEN_CREATURES, ALIEN_FAMILIES, PJ_ULTRA_CREATURES, PJ_ULTRA_FAMILIES } from "./aliens.js?v=20261208t";
+import { KD_ULTRA_CREATURES, KD_ULTRA_FAMILIES } from "./kd-ultra.js?v=20261208t";
+import { JAN_ULTRA_CREATURES, JAN_ULTRA_FAMILIES } from "./jan-ultra.js?v=20261208t";
 // face: "L" = the picture faces left (default faces right). Battles flip creatures so they face each other.
 // Generated from Creature_Collector_410_Compact.xlsx + the creature sheets. Stats: level stat = round(Lv1 + growth x (level - 1)).
 export const TYPE_WEAK = {"Fire": ["Water", "Rock", "Earth"], "Water": ["Electric", "Nature"], "Nature": ["Fire", "Ice", "Poison"], "Rock": ["Water", "Nature", "Steel"], "Earth": ["Water", "Nature", "Ice"], "Air": ["Electric", "Ice", "Rock"], "Electric": ["Rock", "Earth"], "Ice": ["Fire", "Steel", "Rock"], "Light": ["Dark", "Arcane"], "Dark": ["Light", "Ghost"], "Ghost": ["Arcane", "Dark"], "Poison": ["Earth", "Arcane"], "Steel": ["Fire", "Electric", "Earth"], "Normal": ["Steel", "Rock"], "Arcane": ["Steel", "Dark"], "Crystal": ["Steel", "Earth"], "Dragon": ["Ice", "Dragon", "Crystal"]};
@@ -9,3 +10,4 @@ export const FAMILIES = [{"id":"C-01","rarity":"Common","forms":[1,2,3]},{"id":"
 CREATURES.push(...ALIEN_CREATURES); FAMILIES.push(...ALIEN_FAMILIES);
 CREATURES.push(...PJ_ULTRA_CREATURES); FAMILIES.push(...PJ_ULTRA_FAMILIES);
 CREATURES.push(...KD_ULTRA_CREATURES); FAMILIES.push(...KD_ULTRA_FAMILIES);   // 🌊 Nov 17: the Kingdom Ultra   // 🪐 Nov 12: the Planet JP Ultra
+CREATURES.push(...JAN_ULTRA_CREATURES); FAMILIES.push(...JAN_ULTRA_FAMILIES);   // 🌳 Dec 8: the January club Ultras

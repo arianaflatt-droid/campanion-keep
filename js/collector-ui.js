@@ -1,19 +1,20 @@
 // Student side of the Creature Collector: the tab, egg hatching, the lorebook and arena battles.
+import { meter as jMeter, moveNote as jNote, spellable as jWords, WORDS as J_WORDS } from "./jmech.js?v=20261208t";   // 🌳 January club Ultras
 import {
   CREATURES, FAMILIES, creature, family, xpTotal, pullsLeft, legendaryLeft, bankXP, xpToNextPull, owned, ownedFams, hasStarter,
   formIndex, formOf, statsOf, seenSet, rollRarity, doPull, arenaOpen, arenaOpenFor, lunchHour, hitGoalToday, LUNCH_ARENA, ARENA_HOURS, fighterFrom, teamSize, alive, resolve, resolveRound, moveOk, MOVES, hitDamage,
   birthdayLeft, pickleLeft, PICKLE_FAM, brewLegLeft, BREW_FAM, feastLegLeft, HARVEST_FAM, gingerLegLeft, GINGER_FAM, snowLegLeft, SNOW_FAM, candyLegLeft, CANDY_FAM, ghostEggLeft, GHOST_FAM, BOSS2_LIST, boss2EggLeft, vaultLegLeft, revengeLegLeft, heistLegLeft, goalLeft, nextGoal, rollRareUp, themeLeft, nextTheme, THEME_TYPES, THEME_EGG, WISH_FAM, spares, spareId, releaseXP, releaseProblem, isStarterFam, STARTERS, RARITY_COLOR, LEVEL_XP, MAX_LEVEL, PULL_XP, ODDS, isSparkle, sparkleImg, hasSparkleArt,
   EVENTS, eventOpen, eventWindow, eventStreak, hasEvent, eventUnlocked, azToday, rollTeacherRarity, teacherPull, TEACHER_ODDS, LIVE, staleBattle
-} from "./collect.js?v=20261208q";
-import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261208q";
+} from "./collect.js?v=20261208t";
+import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261208t";
 // every change to a battle is stamped with the time (upd), so a battle nobody has touched in a while can be ended
 let locking = null, leaving = null;   // battle id while "Lock in team" is saving
 const changeBattle = (id, fn) => changeBattleRaw(id, bt => { const n = fn(bt); if (n) n.upd = new Date().toISOString(); return n; });
 
-import { tradeCard } from "./trade-ui.js?v=20261208q";
-import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261208q";
-import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261208q";
-import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261208q";
+import { tradeCard } from "./trade-ui.js?v=20261208t";
+import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261208t";
+import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261208t";
+import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261208t";
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PER_PAGE = 20;
@@ -635,9 +636,13 @@ function movePanel(bt, me, them, thN) {
   let hint = "";
   if (dmg.weak) hint += '<span class="bhint good">\u2B50 Your ' + esc(f.type) + " attack is super effective!</span>";
   if (back.weak) hint += '<span class="bhint bad">\u26A0\uFE0F Their ' + esc(o.type) + " attack is super effective on " + esc(f.name) + "! Maybe swap?</span>";
-  const btn = (m, label, sub, ok) => '<button class="mvbtn mv-' + m + '" data-cc="move" data-m="' + m + '"' + (ok ? "" : " disabled") + ">" + MOVES[m].icon + " <b>" + label + "</b><small>" + sub + "</small></button>";
+  const jn = (slot, sub) => { if (!f.mech) return sub; const n = jNote(f, slot); return n ? sub.split(" \u00b7 ")[0] + " \u00b7 " + n : sub.split(" \u00b7 ")[0]; };   // 🌳 January Ultras: their own notes
+  const btn0 = (m, label, sub, ok, w) => '<button class="mvbtn mv-' + m + '" data-cc="move" data-m="' + m + '"' + (w ? ' data-w="' + w + '"' : "") + (ok ? "" : " disabled") + ">" + MOVES[m].icon + " <b>" + label + "</b><small>" + sub + "</small></button>";
+  const btn = (m, label, sub, ok) => { const sl = { attack: 0, alt: 1, alt2: 2, alt3: 3 }[m];
+    if (f.mech === "lexicorn" && m === "alt3") { const ws = jWords(f); return ws.length ? ws.map(w => btn0(m, label + ": " + w, sub.split(" \u00b7 ")[0] + " \u00b7 " + J_WORDS[w], ok, w)).join("") : btn0(m, label, sub.split(" \u00b7 ")[0] + " \u00b7 no word to spell yet (normal damage)", ok); }
+    return btn0(m, label, sl != null ? jn(sl, sub) : sub, ok); };
   const bench = bt.team[me].map((x, i) => ({ x, i })).filter(r => r.i !== bt.active[me] && r.x.cur > 0);
-  return '<div class="bpanel"><h3>What will ' + esc(f.name) + " do?</h3>" + (theirs ? '<p class="muted small" style="margin:-4px 0 8px;color:#CFC3E6;">' + esc(thN) + " has picked a move!</p>" : "") +
+  return '<div class="bpanel"><h3>What will ' + esc(f.name) + " do?</h3>" + jMeter(f) + (theirs ? '<p class="muted small" style="margin:-4px 0 8px;color:#CFC3E6;">' + esc(thN) + " has picked a move!</p>" : "") +
     (hint ? '<div class="bhints">' + hint + "</div>" : "") +
     '<div class="mvgrid">' +
       btn("attack", esc(f.attack), "about " + dmg.dmg + " damage" + (f.daze ? " \u00b7 " + Math.round(f.daze * 100) + "% chance to dazzle" : "") + (f.poison ? " \u00b7 " + Math.round(f.poison * 100) + "% chance to poison" : "") + (f.atkHeal ? " \u00b7 heals +" + Math.round(f.hp * f.atkHeal) + " HP" : "") + (f.brewFx ? " \u00b7 surprise: poison, Defense down or heal" : "") + (f.atkDefDown ? " \u00b7 " + Math.round(f.atkDefDown * 100) + "% chance to lower Defense" : "") + (f.teamHeal ? " \u00b7 heals the team" : "") + (f.cheer ? " \u00b7 boosts the team" : ""), true) +
@@ -1032,7 +1037,7 @@ export async function onClick(el, c) {
     // screen right away (no server round trip first), and two players picking at the same time no longer fight over the
     // battle (a transaction clash made the SDK wait and retry, sometimes for many seconds). The round itself is played by
     // one page in a transaction once both moves are in (resolveSoon).
-    const mv = { m: el.dataset.m }; if (mv.m === "swap") mv.to = Number(el.dataset.to);
+    const mv = { m: el.dataset.m }; if (mv.m === "swap") mv.to = Number(el.dataset.to); if (el.dataset.w) mv.w = el.dataset.w;
     busyForfeit = false;
     const bt = (c.battles || []).find(b => b.id === battleOpen); if (!bt) return;
     const me = sideOf(bt);

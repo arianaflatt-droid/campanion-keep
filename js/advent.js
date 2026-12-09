@@ -6,12 +6,12 @@
    It counts the day from the XP history, so the console's ⭐ Full day and the single-ring buttons count too.
    Saved on the student: advent = { "2026-12-01": 1, ... } plus the prize fields (all student-writable, within the rules' limits).
    Shows on My Companion and as a Checklist step from Dec 1 to Dec 31. A teacher preview can try it early with ?advent=1. */
-import { esc, goalXP } from "./game.js?v=20261208q";
-import { azToday } from "./collect.js?v=20261208q";
-import { ringDay, SUB_REQ } from "./doors.js?v=20261208q";
-import { subFor } from "./teams.js?v=20261208q";
-import { kdOf } from "./kingdom.js?v=20261208q";
-import { planetNow } from "./safari.js?v=20261208q";
+import { esc, goalXP } from "./game.js?v=20261208t";
+import { azToday } from "./collect.js?v=20261208t";
+import { ringDay, SUB_REQ } from "./doors.js?v=20261208t";
+import { subFor } from "./teams.js?v=20261208t";
+import { kdOf } from "./kingdom.js?v=20261208t";
+import { planetNow } from "./safari.js?v=20261208t";
 
 export const ADVENT_DAYS = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
   "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
