@@ -12,16 +12,16 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261208u";
-import { azToday, azNow } from "./collect.js?v=20261208u";
-import { addDays, vaultGift, wkGoalOf } from "./doors.js?v=20261208u";
-import { dailyPool } from "./wheel.js?v=20261208u";
+import { esc, weekKey } from "./game.js?v=20261208v";
+import { azToday, azNow } from "./collect.js?v=20261208v";
+import { addDays, vaultGift, wkGoalOf } from "./doors.js?v=20261208v";
+import { dailyPool } from "./wheel.js?v=20261208v";
 
 export const INC = {
-  survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 120 XP day with all your rings, and then 600 XP for the week). Catch up on the weekend to come back! Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors spin for 2 winners!" },
-  pb: { ic: "\u{1F4C8}", name: "Personal Best Champion", short: "Beat YOUR OWN usual week! Your XP this week (weekend included) compared to your average week. The 2 biggest jumps win, pulled next Monday." },
-  bounty: { ic: "\u{1F5FA}️", name: "Bounty Board", short: "3 new missions every day, weekends too. Each one you finish earns bounty points. The 2 top bounty hunters win, pulled next Monday!" },
-  king: { ic: "\u{1F451}", name: "Dethrone the King", short: "The crown goes to whoever earns the most XP each day (with 120 + rings). Next Monday: the King at the end of the week + the runner-up win!" }
+  survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close ALL your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 120 XP day with all your rings, and then 600 XP for the week). Catch up on the weekend to come back! Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors (with 600 XP for the week) spin for 2 winners!" },
+  pb: { ic: "\u{1F4C8}", name: "Personal Best Champion", short: "Beat YOUR OWN usual week! Your XP this week (weekend included) compared to your average week. The 2 biggest jumps win, pulled next Monday. You need 600 XP for the week to win, and weekend work counts!" },
+  bounty: { ic: "\u{1F5FA}️", name: "Bounty Board", short: "3 new missions every day, weekends too. Each one you finish earns bounty points. The 2 top bounty hunters win, pulled next Monday! You need 600 XP for the week to win, and weekend work counts." },
+  king: { ic: "\u{1F451}", name: "Dethrone the King", short: "The crown goes to whoever earns the most XP each day (with 120 XP + ALL rings). Next Monday: the King at the end of the week + the runner-up win! You need 600 XP for the week to win, and weekend work counts." }
 };
 // 🗺️ Every mission the Bounty Board can use. Ms. Ariana ticks which ones are allowed (cls.inc.bm = [keys]; none ticked = the ★ starters).
 // The Keep checks every one of them by itself from what it already saves (XP, rings, the Daily Challenge, Planet JP, Morning Quests, the vault).
@@ -160,11 +160,13 @@ function king(students, cls, wk) {
 export function incBoard(students, cls, wk, final) {
   wk = wk || weekKey(cls); const k = incKey(cls, wk);
   const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : [];
-  L.forEach(r => { r.out = sitsOut(r.s, cls, wk); }); return L;
+  // 📅 Dec 9 (Ms. Ariana): EVERY incentive needs the week's goal (600 XP, or their own lower goal) to be in Monday's pull.
+  // During the week it's shown as a goal to reach; at the final count, anyone short can't win (they still played).
+  L.forEach(r => { r.out = sitsOut(r.s, cls, wk); r.wkNeed = wkGoalOf(r.s, cls); r.wkHave = Math.round(weekXP(r.s, wk)); r.wkShort = r.wkHave < r.wkNeed; r.noWk = !!final && r.wkShort; }); return L;
 }
 // who can win right now: the top score among those not sitting out (Survivor: every survivor; a tie = all of them → a wheel spin)
 export function incFinalists(students, cls, wk, final) {
-  const k = incKey(cls, wk), L = incBoard(students, cls, wk, final).filter(r => !r.out); if (!L.length) return [];
+  const k = incKey(cls, wk), L = incBoard(students, cls, wk, final).filter(r => !r.out && !r.noWk); if (!L.length) return [];
   if (k === "survivor") { const alive = L.filter(r => r.alive); if (alive.length) return alive; }
   if (k === "king") { const c = L.filter(r => r.crown); if (c.length) return c; }
   const top = L[0].score; return L.filter(r => r.score === top);
@@ -174,13 +176,13 @@ export function incFinalists(students, cls, wk, final) {
 /* 📜 Dec 7 (Ms. Ariana): the RULES, announced in Morning mode (and in the afternoon of a week whose morning didn't show them yet:
    cls.inc.ann = the week the rules were shown, saved by the console once per week) */
 const RULES = {
-  survivor: ["Everyone starts ON the island Monday morning.", "Every school day: hit <b>120 XP</b> and <b>close your rings</b> to stay on the island.", "Miss a school day and you’re <b>voted off</b> when the day is over.",
-    "\u{1F3E1} <b>Weekend work counts!</b> Still on the island? Every weekend day with 120 XP + rings = <b>one more spot on the wheel</b>.", "\u{1F513} <b>Open your Treasure Vault</b> (weekend work counts!) and it forgives <b>one missed day</b>: voted off? You're back on the island!", "\u{1F504} <b>One comeback:</b> voted off? A <b>120 XP</b> day with <b>ALL your rings closed</b> brings you back. <b>Catch up on the weekend</b> to come back, too!", "\u{1F4C5} Came back? You also need <b>600 XP for the week</b> to be in Monday's spin.", "\u{1F3A1} <b>Next Monday</b> we spin the survivors for <b>2 winners!</b>"],
-  pb: ["You’re racing <b>yourself</b>, not your classmates!", "We compare your XP <b>this week</b> to <b>your usual week</b> (your average of the last 3 weeks).", "The biggest jump wins. 120% of your usual beats 105%, even with less XP!",
+  survivor: ["Everyone starts ON the island Monday morning.", "Every school day: hit <b>120 XP</b> and close <b>ALL your rings</b> to stay on the island.", "Miss a school day and you’re <b>voted off</b> when the day is over.",
+    "\u{1F3E1} <b>Weekend work counts!</b> Still on the island? Every weekend day with 120 XP + ALL rings = <b>one more spot on the wheel</b>.", "\u{1F513} <b>Open your Treasure Vault</b> (weekend work counts!) and it forgives <b>one missed day</b>: voted off? You're back on the island!", "\u{1F504} <b>One comeback:</b> voted off? A <b>120 XP</b> day with <b>ALL your rings closed</b> brings you back. <b>Catch up on the weekend</b> to come back, too!", "\u{1F4C5} Everyone needs <b>600 XP for the week</b> (your weekly goal) to be in Monday's spin, and that goes for a comeback too!", "\u{1F3A1} <b>Next Monday</b> we spin the survivors for <b>2 winners!</b>"],
+  pb: ["You’re racing <b>yourself</b>, not your classmates!", "We compare your XP <b>this week</b> to <b>your usual week</b> (your average of the last 3 weeks).", "The biggest jump wins. 120% of your usual beats 105%, even with less XP!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal). Weekend work counts!",
     "\u{1F3E1} <b>Weekend work counts!</b> The week runs Monday to Sunday.", "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+10%</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 biggest jumps!"],
-  bounty: ["Every day there are <b>3 new missions</b> on the Bounty Board, <b>weekends too!</b>", "Each mission you finish earns <b>bounty points</b> (+1 to +4). The Keep checks them for you!", "Open your \u{1F3C6} Challenges tab to see today’s missions and your points.",
+  bounty: ["Every day there are <b>3 new missions</b> on the Bounty Board, <b>weekends too!</b>", "Each mission you finish earns <b>bounty points</b> (+1 to +4). The Keep checks them for you!", "Open your \u{1F3C6} Challenges tab to see today’s missions and your points.", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal). Weekend work counts!",
     "\u{1F3E1} Weekend missions count! The week runs Monday to Sunday.", "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+5 bounty points</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 most bounty points. Ties go to the wheel!"],
-  king: ["Every day, the student with the <b>most XP</b> (who also hit <b>120 + rings</b>) takes the \u{1F451} crown.", "The crown can change hands EVERY day. Knock the King off the throne!", "\u{1F3E1} <b>Weekend work counts!</b> Weekend crown days count too (the week runs Monday to Sunday).",
+  king: ["Every day, the student with the <b>most XP</b> (who also hit <b>120 XP + ALL rings</b>) takes the \u{1F451} crown.", "The crown can change hands EVERY day. Knock the King off the throne!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal). Weekend work counts!", "\u{1F3E1} <b>Weekend work counts!</b> Weekend crown days count too (the week runs Monday to Sunday).",
     "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+1 crown day</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the King at the end of Sunday + the runner-up.", "A tie goes to the wheel!"]
 };
 // was this week's rules announcement already done? (ann = { wk, d, m }) Stays put for the rest of the screen it was shown on, so the
@@ -281,7 +283,7 @@ export function incAdmin(students, cls) {
           return '<div class="incbmr' + (off ? " off" : "") + '"><label><input type="checkbox" data-incbm="' + b.k + '"' + (A.includes(b.k) ? " checked" : "") + (off ? " disabled" : "") + "> " + esc(b.t) + ' <span class="muted">+' + b.p + (b.star ? " ★" : "") + (off ? " · not on right now" : "") + "</span></label>" +
             (A.includes(b.k) ? '<button class="linkbtn" data-inc="today:' + b.k + '">' + (today.includes(b.k) ? "✅ today" : "＋ today") + "</button>" : "") + "</div>"; }).join("") + "</div>").join("") + "</details>"; }
     h += '<p class="small" style="margin:10px 0 4px;"><b>Standings</b> <span class="muted">(updates by itself from the XP the Keep already has)</span></p><ol class="incboardc">' +
-      L.map(r => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><b>' + esc(r.s.name) + "</b> <span>" + esc(r.lineT || r.line) + (r.out ? " · sits out" : "") + "</span></li>").join("") + "</ol>" +
+      L.map(r => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><b>' + esc(r.s.name) + "</b> <span>" + esc(r.lineT || r.line) + (r.out ? " · sits out" : "") + (r.wkShort ? " · " + r.wkHave + "/" + r.wkNeed + " XP week" : "") + "</span></li>").join("") + "</ol>" +
       '<p class="small" style="margin:8px 0 4px;">' + (F.length > 1 ? "\u{1F3A1} <b>" + F.length + " in the running</b>: the reveal spins between them." : F.length ? "\u{1F3C6} Winning right now: <b>" + esc(F[0].s.name) + "</b>" : "Nobody can win yet.") + "</p>";
   }
   h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' + (INC[incKey(cls, rw)] && !(W && W.wk === rw) && (rw !== wk || azToday() >= addDays(wk, 4)) ? btn("reveal", "\u{1F389} Reveal the 2 winners of " + (rw === wk ? "this week (early)" : "last week (" + INC[incKey(cls, rw)].name + ")") + " on every screen", "gold") : "") +
@@ -297,7 +299,7 @@ if (typeof document !== "undefined") {
       return TC.save({ ["incBm." + azToday()]: L }, L.length < 3 ? "Pick " + (3 - L.length) + " more for today." : "\u{1F5FA}️ Today’s bounties are set."); }
     if (a === "reroll") { const L = bountyAllowed(cls).map(o => o.k), out = []; while (out.length < 3 && L.length) out.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); return TC.save({ ["incBm." + azToday()]: out }); }
     if (a === "reveal") { const rw = incRevealWk(cls), k = incKey(cls, rw); if (!k) return TC.flash("No incentive to reveal.");
-      const all = incBoard(students, cls, rw, true).filter(r => !r.out), F = incFinalists(students, cls, rw, true); if (!all.length) return TC.flash("Nobody can win yet.");
+      const all = incBoard(students, cls, rw, true).filter(r => !r.out && !r.noWk), F = incFinalists(students, cls, rw, true); if (!all.length) return TC.flash("Nobody can win yet (to win, a student needs the week’s XP goal).");
       if (!confirm("Reveal the " + N_WIN + " winners of " + INC[k].name + " (week of " + new Date(rw + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ") on every screen now?")) return;
       // Survivor: a wheel with an extra spot for every weekend full day; ties spin; then the next best fill the rest
       const pool = []; (k === "survivor" ? F : F).forEach(r => { for (let n = 0; n < (k === "survivor" ? Math.max(1, r.spots || 1) : 1); n++) pool.push(r); });
@@ -373,6 +375,7 @@ export function incBig(st, cls, students) {
     '<div class="incmine">' + face(st) + "<b>You: #" + (i + 1) + " of " + L.length + "</b><small>" + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</small></div>" + mid +
     '<ol class="incmini">' + L.slice(0, 5).map((x, n) => '<li class="' + (x.s.id === st.id ? "you" : "") + (x.alive === false ? " off" : "") + '"><span class="n">' + (n + 1) + "</span>" + face(x.s) + "<b>" + esc(x.s.name) + "</b><small>" + esc(x.line) + "</small></li>").join("") + "</ol>" +
     (r.out ? '<p class="inctip">You won last week, so this week you’re playing for fun.</p>' : "") +
+    (!r.out && r.wkShort ? '<p class="inctip">\u{1F4C5} To be in Monday\u2019s pull you also need <b>' + r.wkNeed + " XP this week</b> (you have " + r.wkHave + "). Weekend work counts!</p>" : "") +
     '<details class="incrl"><summary>\u{1F4DC} How to win</summary><ol>' + (RULES[k] || []).map(x => "<li>" + x + "</li>").join("") + '</ol></details><p class="incprz">\u{1F381} TWO winners, pulled next Monday! Each picks 2,000 XP, a $20 gift card, or a prize up to $20.</p></div>';
 }
 let companionOfS = () => null;
