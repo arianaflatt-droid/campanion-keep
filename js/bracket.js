@@ -7,8 +7,8 @@
    Saved: the class doc cls.mmx.br = { on, id, q, ph: "submit" | "vote" | "done", e: [{ i: student id, t: answer }], m: matchup #, w: { matchup #: entry # } }
    Student: brs = { id, t } (their answer) and brv = { id, m, v } (their vote for matchup m). One small save per answer / vote.
    No new reads: the class doc + students the screens already watch. Names are never shown on the projector or student screens. */
-import { esc } from "./game.js?v=20261208t";
-import { azToday } from "./collect.js?v=20261208t";
+import { esc } from "./game.js?v=20261208u";
+import { azToday } from "./collect.js?v=20261208u";
 
 export const br = cls => ((cls && cls.mmx) || {}).br || {};
 /* 🗓️ Dec 2 (Ms. Ariana): plan it ahead, day by day. cls.mmx.brp = { "YYYY-MM-DD": { q, on } } (set the afternoon before).
@@ -73,6 +73,8 @@ function treeHTML(B, cur, just) {   // just = { r, i, n }: the answer that just 
   h += '<div class="brchamp2' + (champ != null ? " won" : "") + (just && just.r === R ? " just" : "") + '" style="left:' + cx0.toFixed(2) + "%;width:" + (cx1 - cx0).toFixed(2) + '%"><img src="assets/bracket/trophy.webp" alt=""><b>' + (champ != null ? txt(B, Number(champ)) : "?") + "</b></div>";
   return h + '<svg class="brlines" viewBox="0 0 100 100" preserveAspectRatio="none">' + lines + "</svg></div>";
 }
+// 🔤 Dec 9: long answers get a smaller font so the card (and the vote bar under it) stays on the screen
+const fitCls = t => { const n = String(t || "").replace(/<[^>]*>|&[a-z#0-9]+;/gi, "x").length; return n > 70 ? ' class="brlong3"' : n > 44 ? ' class="brlong2"' : n > 24 ? ' class="brlong1"' : ""; };
 /* 🎚️ the vote bar: two sparkly fills (like the Checklist tubes) pushing against each other from both ends, a glowing star where they meet */
 const voteBar = (pa, tot) => '<div class="brbar2"><span class="brfa" style="width:' + pa + '%"><i class="tshine"></i></span><span class="brfb" style="width:' + (100 - pa) + '%"><i class="tshine"></i></span>' +
   '<img class="brmeet" src="assets/ui/ck/twinkle.webp" alt="" style="left:' + pa + '%"><b class="brpa">' + (tot ? pa + "%" : "") + '</b><b class="brpb">' + (tot ? 100 - pa + "%" : "") + "</b></div>";
@@ -93,7 +95,7 @@ export function brScreen(cls, students) {
       treeHTML(B, nx ? nx.n : -1, wi == null ? null : { r: (L.r || 0) + 1, i: wi, n: lw }) + "</div>"; }
   const m = M[B.m || 0] || M[0], V = votes(cls, students), tot = V.a + V.b, pa = tot ? Math.round(V.a / tot * 100) : 50;
   return '<div class="mxscreen brscreen"><div class="brhead"><span class="mxwtag">\u{1F3C6} BRACKET BATTLE · ' + roundName(m.r, total) + " · MATCHUP " + ((B.m || 0) + 1) + " OF " + M.length + '</span><h1><span class="brttl">' + q + "</span></h1></div>" +
-    '<div class="brduel"><div class="brside a"><b>' + txt(B, m.a) + "</b><em>" + V.a + " vote" + (V.a === 1 ? "" : "s") + '</em></div><img class="brvs" src="assets/bracket/vs.webp" alt="VS"><div class="brside b"><b>' + txt(B, m.b) + "</b><em>" + V.b + " vote" + (V.b === 1 ? "" : "s") + "</em></div></div>" +
+    '<div class="brduel"><div class="brside a"><b' + fitCls(txt(B, m.a)) + '>' + txt(B, m.a) + "</b><em>" + V.a + " vote" + (V.a === 1 ? "" : "s") + '</em></div><img class="brvs" src="assets/bracket/vs.webp" alt="VS"><div class="brside b"><b' + fitCls(txt(B, m.b)) + '>' + txt(B, m.b) + "</b><em>" + V.b + " vote" + (V.b === 1 ? "" : "s") + "</em></div></div>" +
     voteBar(pa, tot) + '<p class="brhint">Vote on your screen! ' + tot + " voted</p></div>";
 }
 

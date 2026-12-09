@@ -7758,7 +7758,7 @@ button.ckgoal.ckquest{ display:block; width:100%; text-align:left; font:inherit;
 .cqseg.st-done, .cqseg.st-battle, .cqseg.st-wait{ color:#3A2410; } .cqseg.st-done .cqlab b, .cqseg.st-done small, .cqseg.st-battle .cqlab b, .cqseg.st-battle small, .cqseg.st-wait b, .cqseg.st-wait small{ text-shadow:0 1px 0 rgba(255,255,255,.6); }
 .cqprize{ position:absolute; right:0; top:50%; width:min(104px,24%); aspect-ratio:1; transform:translateY(-50%); }
 .cqchest{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)); z-index:2; }
-.cqpic{ position:absolute; left:50%; top:-26%; width:62%; height:62%; transform:translateX(-50%); object-fit:cover; border-radius:50%; background:#fff; border:3px solid #FFD34D; box-shadow:0 3px 8px rgba(0,0,0,.35); z-index:3; animation:fxfloat 2s ease-in-out infinite; }
+.cqpic{ position:absolute; left:50%; top:-26%; width:62%; height:62%; transform:translateX(-50%); object-fit:cover; border-radius:50%; background:#fff; border:3px solid #FFD34D; box-shadow:0 3px 8px rgba(0,0,0,.35); z-index:3; }
 .cqglow{ position:absolute; inset:-20%; border-radius:50%; background:radial-gradient(circle,rgba(255,226,120,.8),rgba(255,226,120,0) 65%); opacity:.4; animation:chpulse 1.6s ease-in-out infinite; }
 .ckquest.open .cqglow{ opacity:.9; }
 @media (max-width:640px){ .cqseg small{ display:none; } .cqlab b{ font-size:12px; } }
@@ -9197,3 +9197,11 @@ body.chaltab #dcroot{ display:none !important; }
 @media (prefers-reduced-motion:reduce){ .fibait, .figold, .ghlantern, .ghin, .ghout, .ghparty, .whview.peek .whboss, .whhammer, .whgo{ animation:none; } }
 .whend[hidden]{ display:none !important; } .whgo{ white-space:nowrap; font-size:14px; }
 .fibait{ width:12% !important; top:calc(30% + var(--f, 0) * 24%) !important; } .filine{ height:calc(16% + var(--f) * 24%) !important; }
+.cqpic{ animation:none !important; }   /* Dec 9: the prize picture stays still */
+#dcroot{ display:none !important; }   /* Dec 9 (Ms. Ariana): the Daily Challenge lives only on the 🏆 Challenges tab now (#dcBig), not on the side of the page */
+.brbar2{ flex:none !important; min-height:34px; box-sizing:border-box; } .brbar2 > span{ min-height:24px; }   /* Dec 9: a long answer on a later round squeezed the bar flat, so its colors vanished */
+.brscreen:not(.brdone):not(.brtreeph) .brside b.brlong1{ font-size:clamp(24px,3vw,50px); }
+.brscreen:not(.brdone):not(.brtreeph) .brside b.brlong2{ font-size:clamp(20px,2.4vw,40px); }
+.brscreen:not(.brdone):not(.brtreeph) .brside b.brlong3{ font-size:clamp(17px,1.9vw,32px); }
+.brscreen:not(.brdone):not(.brtreeph) .brside{ max-height:52vh; overflow:hidden; }
+.incsub{ margin:.4vh auto 0; max-width:70vw; text-align:center; font:800 clamp(14px,1.5vw,22px) Karla,sans-serif; color:#fff; text-shadow:0 2px 4px rgba(0,0,0,.6); }

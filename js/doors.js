@@ -8,9 +8,9 @@
    Saved on the student: doors = { "YYYY-MM-DD": { "0": { st: "wait"|"ok"|"no"|"open", at, r }, g: { st: "open", r } } }
    plus lastDoor = "YYYY-MM-DD/<door>" (which door the last save touched; the save rules check it).
    Class: doorsOn (on/off), doorList (default list), doorDays = { "YYYY-MM-DD": [..] } (one-day lists). */
-import { azToday } from "./collect.js?v=20261208t";
-import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal } from "./game.js?v=20261208t";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261208t";
+import { azToday } from "./collect.js?v=20261208u";
+import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal } from "./game.js?v=20261208u";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261208u";
 
 // A door that starts with "!" is always open (not locked behind the first doors). The "!" isn't shown.
 export const DOOR_DEFAULT = [
@@ -245,7 +245,9 @@ export const SUB_DAY = 25, SUB_REQ = ["m", "r", "l"];
 // Their subject rings shrink by the same share: 480 of 600 = 20 a day (100 a week) in each subject.
 export const wkGoalOf = (st, cls) => Number(st && st.wkGoal) > 0 ? Number(st.wkGoal) : weekGoal(cls);
 export const wkShare = (st, cls) => Number(st && st.wkGoal) > 0 ? Math.min(1, Number(st.wkGoal) / (weekGoal(cls) || WEEK_DOOR_XP)) : 1;
-export const ringDay = (st, cls) => Math.max(1, Math.round(SUB_DAY * wkShare(st, cls)));
+// 🗓️ Dec 9 (Ms. Ariana): a lower weekly goal does NOT mean less work each day. The daily rings stay 25 in every subject;
+// only the week's subject total shrinks with the share (480 of 600 = 100 a week each), so they can skip a short day's rings.
+export const ringDay = (st, cls) => SUB_DAY;
 export const SUB_SINCE = "2026-10-19";   // weeks before this one had no subject numbers, so they skip the rule
 export const subRuleOn = cls => !(cls && cls.subRule === false);
 export function subReq(st, cls, wk) {
@@ -259,7 +261,7 @@ export function subReq(st, cls, wk) {
   // Any swap that sends two or three core subjects to the same subject adds them up (Oct 26): all three → Math = one Math row of 375 a week, not 125 three times
   const rows = [], by = {};
   SUB_REQ.forEach(k => { const src = subFor(cls, st, k);
-    const rd = ringDay(st, cls), add = Math.round(days * rd * share);
+    const rd = ringDay(st, cls), add = Math.round(days * rd * share * wkShare(st, cls));
     if (by[src]) { by[src].need += add; by[src].ks.push(k); return; }
     let have = 0; for (let i = 0; i < 7; i++) have += Number((((hist[addDays(wk, i)] || {}).sub) || {})[src]) || 0;
     rows.push(by[src] = { k, ks: [k], src, name: SUB_NAMES[src] || src, have: Math.round(have), need: add }); });
@@ -280,7 +282,8 @@ export function todayPlan(st, cls, today) {
   let soFar = 0; for (let i = 0; i <= Math.min(idx, 4); i++) if (!off[addDays(wk, i)]) soFar++;
   const rows = q.rows.map(r => {
     const per = r.ks.length * ringDay(st, cls), tdy = Math.round(Number((((hist[today] || {}).sub) || {})[r.src]) || 0), before = r.have - tdy;
-    const target = weekend ? Math.max(0, r.need - before) : Math.max(schoolToday ? per : 0, soFar * per - before);
+    const left = Math.max(0, r.need - before);   // never ask for more than the week still needs (a lower weekly goal)
+    const target = weekend ? left : Math.max(schoolToday ? per : 0, Math.min(left, soFar * per - before));   // a school day is always at least 25
     return { name: r.name, src: r.src, per, today: tdy, target, extra: Math.max(0, target - (schoolToday ? per : 0)), week: r.have, need: r.need };
   });
   return { rows, weekend, schoolToday };

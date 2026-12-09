@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261208t";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261208t";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261208t";
+import { esc } from "./game.js?v=20261208u";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261208u";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261208u";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261208t";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261208u";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -55,7 +55,7 @@ export function currentPrizeGrade(s) {
 }
 // 🎁 Dec 3 (Ms. Ariana): what the Checklist's Grade Level Quest bar needs: the grade prize showing now, its picture and the 3 tests
 export function questBarInfo(s) {
-  if (!s || s.questStart == null) return null;
+  if (!s) return null;   // 🩹 Dec 9: students whose start grade was never set (they start at K) get the bar too
   const g = currentPrizeGrade(s); if (g == null || !GRADES[g]) return null;
   const P = prizeOf(s, g), un = prizeUnlocked(s, g), pic = myQPics[g], rq = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
   const stale = pic && P && P.by === "student" && rq && String(rq.at || "") > String(pic.at || "");
