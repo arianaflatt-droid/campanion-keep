@@ -12,15 +12,21 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261208v";
-import { azToday, azNow } from "./collect.js?v=20261208v";
-import { addDays, vaultGift, wkGoalOf } from "./doors.js?v=20261208v";
-import { dailyPool } from "./wheel.js?v=20261208v";
+import { esc, weekKey } from "./game.js?v=20261209c";
+import { azToday, azNow } from "./collect.js?v=20261209c";
+import { addDays, vaultGift, wkGoalOf } from "./doors.js?v=20261209c";
+import { dailyPool } from "./wheel.js?v=20261209c";
+import { CREATURES } from "./creatures.js?v=20261209c";
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close ALL your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 120 XP day with all your rings, and then 600 XP for the week). Catch up on the weekend to come back! Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors (with 600 XP for the week) spin for 2 winners!" },
   pb: { ic: "\u{1F4C8}", name: "Personal Best Champion", short: "Beat YOUR OWN usual week! Your XP this week (weekend included) compared to your average week. The 2 biggest jumps win, pulled next Monday. You need 600 XP for the week to win, and weekend work counts!" },
   bounty: { ic: "\u{1F5FA}️", name: "Bounty Board", short: "3 new missions every day, weekends too. Each one you finish earns bounty points. The 2 top bounty hunters win, pulled next Monday! You need 600 XP for the week to win, and weekend work counts." },
+  tower: { ic: "\u{1F5FC}", name: "Climb the Tower", short: "Every day a new creature guards the stairs. Hit 120 XP + close ALL your rings to beat it and climb a floor (weekends too)! Reach floor 5 to be in Monday's spin; floors 6 and 7 add extra spots. You need 600 XP for the week to win." },
+  bingo: { ic: "\u{1F3B1}", name: "Bingo Week", short: "You get your own bingo card with 9 goals. The Keep stamps a square when you do it (weekends count!). 3 in a row puts you in Monday's spin; the WHOLE card = 3 spots on the wheel. Open your Treasure Vault for the free middle square! You need 600 XP for the week to win." },
+  chairs: { ic: "\u{1FA91}", name: "Musical Chairs", short: "Everyone gets a chair Monday. Every school day: hit 120 XP + close ALL your rings to keep it. Miss a day and the music stops: your chair is gone, no comebacks! Weekend days with 120 + ALL rings add a spot on the wheel. You need 600 XP for the week to be in the spin." },
+  duel: { ic: "\u2694\uFE0F", name: "Daily Duels", short: "Every day you get a new duel partner (weekends too). Hit 120 XP + ALL your rings to win your duel: 2 points! If you both do it, the most XP gets 2 and the other gets 1. Open your Vault for +2. The 2 most points win next Monday! You need 600 XP for the week to win." },
+  auction: { ic: "\u{1F528}", name: "Auction House", short: "Earn coins all week: 10 for every 120 XP + ALL rings day (weekends too), +5 for a 150 XP day, +10 for opening your Vault. Bid them in SECRET on 2 big prizes and 6 little prizes by Sunday night. Didn't win? You keep every coin for the next auction! You need 600 XP for the week to bid." },
   king: { ic: "\u{1F451}", name: "Dethrone the King", short: "The crown goes to whoever earns the most XP each day (with 120 XP + ALL rings). Next Monday: the King at the end of the week + the runner-up win! You need 600 XP for the week to win, and weekend work counts." }
 };
 // 🗺️ Every mission the Bounty Board can use. Ms. Ariana ticks which ones are allowed (cls.inc.bm = [keys]; none ticked = the ★ starters).
@@ -76,7 +82,7 @@ export const sitsOut = (st, cls, wk) => { const I = (cls && cls.inc) || {}; if (
    Survivor = forgives one missed school day (voted off? you're back on the island), Personal Best = +10%, Bounty Board = +5 bounty
    points, Dethrone the King = +1 crown day. */
 export const vaultOpen = (s, cls, wk) => ((s && s.vault) || {})[wk] === "open" || vaultGift(s, cls, wk);
-export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day" };
+export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day", tower: "+1 floor", auction: "+10 coins", bingo: "the free middle square", chairs: "", duel: "+2 duel points" };
 function survivor(students, cls, wk, final) {
   // 🏡 Dec 9 (Ms. Ariana): voted off? ONE 120 XP day with ALL rings (a school day or the weekend) brings you back, and then you need the
   // week's goal (600, or their own lower goal) to be in the spin. Weekend catch-up counts. still on the island? every full day = an extra spot on the wheel
@@ -157,18 +163,159 @@ function king(students, cls, wk) {
     lineT: (crownIds.has(s.id) ? "\u{1F451} has the crown! " : "") + (crowns[s.id] ? crowns[s.id] + " crown day" + (crowns[s.id] === 1 ? "" : "s") : "no crown yet") + " · " + dayTot(s, lastDay || today) + " XP " + (lastDay === today ? "today" : "") }))
     .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
+/* ----- 🗼 Climb the Tower (Dec 9, Ms. Ariana) -----
+   A 7-floor tower. Every day (weekends too) one random creature guards the stairs, the same one for the whole class (picked from
+   the date, rarer as the week goes on). Beat it = a 120 XP + ALL rings day = climb a floor. The Vault = +1 floor.
+   Floor 5 = in Monday's spin; floors 6 and 7 = an extra wheel spot each. No saves. */
+export const TW_TOP = 7, TW_IN = 5;
+const TW_R = ["Common", "Common", "Uncommon", "Uncommon", "Rare", "Super Rare", "Legendary"];
+let twPool = null;
+export function towerGuard(d) {
+  if (!twPool) { twPool = {}; CREATURES.forEach(c => { if (c.img && !c.event && TW_R.includes(c.rarity)) (twPool[c.rarity] = twPool[c.rarity] || []).push(c); }); }
+  const i = (new Date(d + "T12:00:00").getDay() + 6) % 7, L = twPool[TW_R[i]] || twPool.Common || []; return L.length ? L[hash("tower:" + d) % L.length] : null;
+}
+function tower(students, cls, wk) {
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), K = kids(students), full = {}; days.forEach(d => { full[d] = fullSet(students, cls, d); });
+  return K.map(s => { const log = {}; let fl = 0; days.forEach(d => { if (full[d].has(s.id)) { fl++; log[d] = "win"; } else log[d] = d === today ? "now" : "miss"; });
+    const V = vaultOpen(s, cls, wk); if (V) fl++; fl = Math.min(TW_TOP, fl); const spots = fl >= TW_IN ? 1 + fl - TW_IN : 0;
+    return { s, floor: fl, log, vault: V, spots, beatToday: !!(full[today] && full[today].has(s.id)), score: fl * 10 + Math.min(9, Math.floor(weekXP(s, wk) / 200)),
+      line: "floor " + fl + " of " + TW_TOP + (spots ? " · " + spots + " wheel spot" + (spots === 1 ? "" : "s") : "") + (V ? " (\u{1F513} +1 floor)" : "") }; })
+    .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
+}
+/* ----- 🔨 Auction House (Dec 9, Ms. Ariana) -----
+   Coins, earned in Auction weeks only: 10 for each 120 XP + ALL rings day (weekends too), +5 more for a 150+ day, +10 for opening the Vault.
+   Coins carry over ALL YEAR: unspent coins wait for the next Auction week (bank = everything earned − everything paid).
+   Lots: 2 BIG prizes (the winner picks 2,000 XP or a $20 prize, like every incentive) + 6 little prizes she names on the console
+   (cls.inc.auc.little = [6 names]). Secret bids from the Challenges tab until Sunday night: st.aucBid = { wk, b: { b1, b2, l0…l5 } }
+   (one save per "Place my bids"). The reveal (next Monday): big prizes first (at most 1 big per student), then the little ones;
+   highest bid wins, ties = a random pick; a winner pays their bid, everyone else keeps every coin. Results: incHist[wk].lots. */
+export const AUC_BIG = 2, AUC_LITTLE = 6;
+let aucDraft = { wk: "", b: {} };   // what they typed but haven't placed yet (survives a re-render)
+const AUC_IDS = ["b1", "b2", "l0", "l1", "l2", "l3", "l4", "l5"];
+export function aucLots(cls) { const L = ((((cls && cls.inc) || {}).auc) || {}).little || [];
+  return [{ id: "b1", big: 1, name: "BIG PRIZE: 2,000 XP or a $20 prize" }, { id: "b2", big: 1, name: "BIG PRIZE: 2,000 XP or a $20 prize" }]
+    .concat(Array.from({ length: AUC_LITTLE }, (_, i) => ({ id: "l" + i, name: String(L[i] || "").trim() || "Little prize " + (i + 1), unset: !String(L[i] || "").trim() }))); }
+const aucWeeks = cls => { const P = (((cls && cls.inc) || {}).plan) || {}, cur = weekKey(cls), W = new Set(Object.keys(P).filter(w => P[w] === "auction" && w <= cur)); if (incKey(cls, cur) === "auction") W.add(cur); return [...W].sort(); };
+const fsCache = new WeakMap();
+const fullOn = (students, cls, d) => { let M = fsCache.get(students); if (!M) { M = {}; fsCache.set(students, M); } return M[d] || (M[d] = fullSet(students, cls, d)); };
+export function aucCoins(s, cls, students, onlyWk) {
+  const today = azToday(); let earned = 0, wkE = 0;
+  aucWeeks(cls).forEach(w => { let e = 0; incDays(cls, w).filter(d => d <= today).forEach(d => { if (fullOn(students, cls, d).has(s.id)) e += 10 + (dayTot(s, d) >= 150 ? 5 : 0); });
+    if (vaultOpen(s, cls, w)) e += 10; earned += e; if (w === onlyWk) wkE = e; });
+  let spent = 0; Object.values((cls && cls.incHist) || {}).forEach(h => { if (h && h.k === "auction") (h.lots || []).forEach(l => { if (l.sid === s.id) spent += Number(l.paid) || 0; }); });
+  return { bank: Math.max(0, earned - spent), week: wkE, spent };
+}
+export const aucBidOf = (s, wk) => { const B = s && s.aucBid; return B && B.wk === wk && B.b ? B.b : {}; };
+const bidSum = b => AUC_IDS.reduce((t, k) => t + (Number(b[k]) || 0), 0);
+function auction(students, cls, wk) {
+  const K = kids(students);
+  return K.map(s => { const c = aucCoins(s, cls, students, wk), b = aucBidOf(s, wk), n = bidSum(b);
+    return { s, coins: c.bank, wkCoins: c.week, bid: n, score: c.bank, line: n ? "has placed secret bids \u{1F92B}" : "saving coins \u{1F437}", lineT: c.bank + " coins (" + c.week + " this week)" + (n ? " · bids " + n : " · no bids yet") }; })
+    .sort((a, b) => String(a.s.name).localeCompare(String(b.s.name)));   // 🤫 by name, so nobody can tell who has the most coins
+}
+// the reveal's results: big prizes first (one big per student), then little; highest bid wins, ties = random
+export function aucResults(students, cls, wk) {
+  const lots = aucLots(cls), K = kids(students).filter(s => { const n = Math.round(weekXP(s, wk)); return n >= wkGoalOf(s, cls); });
+  const ok = K.map(s => { const b = aucBidOf(s, wk); return { s, b, n: bidSum(b), bank: aucCoins(s, cls, students).bank }; }).filter(x => x.n > 0 && x.n <= x.bank);
+  const bigWon = new Set(), out = [];
+  lots.forEach(l => { const C = ok.filter(x => (Number(x.b[l.id]) || 0) > 0 && !(l.big && bigWon.has(x.s.id))); if (!C.length) { out.push({ id: l.id, name: l.name, big: !!l.big }); return; }
+    const top = Math.max(...C.map(x => Number(x.b[l.id]) || 0)), T = C.filter(x => (Number(x.b[l.id]) || 0) === top), w = T[Math.floor(Math.random() * T.length)];
+    if (l.big) bigWon.add(w.s.id); out.push({ id: l.id, name: l.name, big: !!l.big, sid: w.s.id, n: w.s.name || "?", paid: top, tie: T.length > 1 }); });
+  return out;
+}
+/* ----- 🎱 Bingo Week (Dec 9, Ms. Ariana) -----
+   Each student gets their own 3×3 card (picked from their id + the week, same on every screen). The middle square is
+   "Open your Treasure Vault" (a free square). The Keep stamps a square by itself when its goal happens any day this week.
+   3 in a row (any row, column or diagonal) = in Monday's spin. The whole card = 3 spots on the wheel. No saves. */
+const BG_POOL = [
+  { k: "full", t: "A 120 XP + ALL rings day" }, { k: "x150", t: "A 150 XP day" }, { k: "x180", t: "A 180 XP day" },
+  { k: "m40", t: "40 XP in Math in one day" }, { k: "r40", t: "40 XP in Reading in one day" }, { k: "l40", t: "40 XP in Language in one day" },
+  { k: "bal30", t: "30+ in Math, Reading AND Language in one day" }, { k: "wkend", t: "A weekend day with 120 XP + ALL rings" },
+  { k: "three", t: "3 full days this week" }, { k: "row3", t: "3 full days in a row" }, { k: "mo60", t: "60 XP before lunch" },
+  { k: "beat", t: "Beat your XP from the day before" }, { k: "wk600", t: "600 XP this week" }, { k: "five", t: "5 full days this week" },
+  { k: "dc", t: "Finish a Daily Challenge", need: cls => !!(cls && cls.dcp) }
+];
+const BG_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+export function bingoCard(s, cls, wk) {
+  const P = BG_POOL.filter(g => !g.need || g.need(cls)).slice(), out = []; let i = 0;
+  while (out.length < 8 && P.length) out.push(P.splice(hash(s.id + ":" + wk + ":bingo" + i++) % P.length, 1)[0]);
+  out.splice(4, 0, { k: "vault", t: "Open your Treasure Vault (FREE square!)" }); return out;
+}
+function bingoDone(g, s, cls, wk, students) {
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), full = d => fullOn(students, cls, d).has(s.id);
+  const H = d => ((s.xpHist || {})[d]) || {}, sub = d => H(d).sub || {};
+  if (g.k === "vault") return vaultOpen(s, cls, wk);
+  if (g.k === "full") return days.some(full);
+  if (/^x\d+$/.test(g.k)) return days.some(d => dayTot(s, d) >= Number(g.k.slice(1)));
+  if (/^[mrl]40$/.test(g.k)) return days.some(d => (Number(sub(d)[g.k[0]]) || 0) >= 40);
+  if (g.k === "bal30") return days.some(d => ["m", "r", "l"].every(x => (Number(sub(d)[x]) || 0) >= 30));
+  if (g.k === "wkend") return days.some(d => !isSchool(cls, d) && full(d));
+  if (g.k === "three") return days.filter(full).length >= 3;
+  if (g.k === "five") return days.filter(full).length >= 5;
+  if (g.k === "row3") { let run = 0; for (const d of days) { run = full(d) ? run + 1 : 0; if (run >= 3) return true; } return false; }
+  if (g.k === "mo60") return days.some(d => (Number(H(d).mo) || 0) >= 60);
+  if (g.k === "beat") return days.some(d => { const t = dayTot(s, d); return t > 0 && t > dayTot(s, addDays(d, -1)); });
+  if (g.k === "wk600") return weekXP(s, wk) >= 600;
+  if (g.k === "dc") return days.some(d => !!(s.dc && s.dc.d === d && s.dc.fin)) || !!(s.dcWins && days.some(d => s.dcWins[d]));
+  return false;
+}
+function bingo(students, cls, wk) {
+  return kids(students).map(s => { const C = bingoCard(s, cls, wk), got = C.map(g => bingoDone(g, s, cls, wk, students)), lines = BG_LINES.filter(L => L.every(i => got[i])).length, n = got.filter(Boolean).length, all = n === 9;
+    const spots = all ? 3 : lines ? 1 : 0;
+    return { s, card: C, got, lines, n, all, spots, vault: got[4], score: lines * 100 + n, line: all ? "BLACKOUT! the whole card \u{1F31F}" : lines ? lines + " bingo" + (lines === 1 ? "" : "s") + "! · " + n + "/9 squares" : n + "/9 squares" }; })
+    .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
+}
+/* ----- 🪑 Musical Chairs (Dec 9, Ms. Ariana) -----
+   Everyone has a chair Monday. Each school day: 120 XP + ALL rings keeps your chair; a missed school day (once it's over) = the
+   music stops and your chair is gone. NO comebacks. Still sitting? Every weekend day with 120 + ALL rings = an extra wheel spot. */
+function chairs(students, cls, wk, final) {
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today);
+  return kids(students).map(s => { let alive = true, outOn = "", spots = 1; const log = {};
+    days.forEach(d => { const ok = fullOn(students, cls, d).has(s.id), over = d < today || (final && d === today);
+      if (!alive) { log[d] = "off"; return; }
+      if (!isSchool(cls, d)) { if (ok) { spots++; log[d] = "bonus"; } else log[d] = "rest"; return; }
+      if (ok) log[d] = "ok"; else if (over) { alive = false; outOn = d; log[d] = "out"; } else log[d] = "now"; });
+    const lasted = days.filter(d => fullOn(students, cls, d).has(s.id)).length;
+    return { s, alive, outOn, log, spots: alive ? spots : 0, score: (alive ? 100 : 0) + lasted, line: alive ? "still in a chair \u{1FA91}" + (spots > 1 ? " · " + spots + " wheel spots" : "") : "out (the music stopped " + DAYW(outOn) + ")" }; })
+    .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
+}
+/* ----- ⚔️ Daily Duels (Dec 9, Ms. Ariana) -----
+   Every day (weekends too) everyone gets a random duel partner, the same pairs on every screen (picked from the date; with an odd
+   number, one group of 3). Only one of you hits 120 XP + ALL rings = 2 points. Both = the most XP gets 2, the other gets 1
+   (a tie at the top = 2 each). The Vault = +2 points. Most points by Sunday wins. No saves. */
+export function duelPairs(students, d) {
+  const K = kids(students).slice().sort((a, b) => hash(d + ":duel:" + a.id) - hash(d + ":duel:" + b.id) || String(a.id).localeCompare(String(b.id))), G = [];
+  for (let i = 0; i + 1 < K.length; i += 2) G.push([K[i], K[i + 1]]);
+  if (K.length % 2) { if (G.length) G[G.length - 1].push(K[K.length - 1]); else if (K.length) G.push([K[0]]); }
+  return G;
+}
+function duelDay(students, cls, d) {
+  const pts = {}, full = fullOn(students, cls, d);
+  duelPairs(students, d).forEach(G => { const F = G.filter(s => full.has(s.id)); if (!F.length) return; if (F.length === 1) { pts[F[0].id] = 2; return; }
+    const top = Math.max(...F.map(s => dayTot(s, d))); F.forEach(s => { pts[s.id] = dayTot(s, d) === top ? 2 : 1; }); });
+  return pts;
+}
+function duel(students, cls, wk) {
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), P = {}; days.forEach(d => { P[d] = duelDay(students, cls, d); });
+  return kids(students).map(s => { let pts = 0, wins = 0; days.forEach(d => { const p = P[d][s.id] || 0; pts += p; if (p === 2) wins++; }); const V = vaultOpen(s, cls, wk); if (V) pts += 2;
+    return { s, score: pts, wins, vault: V, todayPts: (P[today] || {})[s.id] || 0, line: pts + " duel point" + (pts === 1 ? "" : "s") + (V ? " (\u{1F513} +2)" : "") }; })
+    .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
+}
 export function incBoard(students, cls, wk, final) {
   wk = wk || weekKey(cls); const k = incKey(cls, wk);
-  const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : [];
+  const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : k === "tower" ? tower(students, cls, wk) : k === "auction" ? auction(students, cls, wk) : k === "bingo" ? bingo(students, cls, wk) : k === "chairs" ? chairs(students, cls, wk, final) : k === "duel" ? duel(students, cls, wk) : [];
   // 📅 Dec 9 (Ms. Ariana): EVERY incentive needs the week's goal (600 XP, or their own lower goal) to be in Monday's pull.
   // During the week it's shown as a goal to reach; at the final count, anyone short can't win (they still played).
-  L.forEach(r => { r.out = sitsOut(r.s, cls, wk); r.wkNeed = wkGoalOf(r.s, cls); r.wkHave = Math.round(weekXP(r.s, wk)); r.wkShort = r.wkHave < r.wkNeed; r.noWk = !!final && r.wkShort; }); return L;
+  L.forEach(r => { r.out = k !== "auction" && sitsOut(r.s, cls, wk); r.wkNeed = wkGoalOf(r.s, cls); r.wkHave = Math.round(weekXP(r.s, wk)); r.wkShort = r.wkHave < r.wkNeed; r.noWk = !!final && r.wkShort; }); return L;
 }
 // who can win right now: the top score among those not sitting out (Survivor: every survivor; a tie = all of them → a wheel spin)
 export function incFinalists(students, cls, wk, final) {
   const k = incKey(cls, wk), L = incBoard(students, cls, wk, final).filter(r => !r.out && !r.noWk); if (!L.length) return [];
   if (k === "survivor") { const alive = L.filter(r => r.alive); if (alive.length) return alive; }
   if (k === "king") { const c = L.filter(r => r.crown); if (c.length) return c; }
+  if (k === "tower") { const t = L.filter(r => r.floor >= TW_IN); if (t.length) return t; }
+  if (k === "bingo") { const t = L.filter(r => r.lines > 0); if (t.length) return t; }
+  if (k === "chairs") { const t = L.filter(r => r.alive); if (t.length) return t; }
   const top = L[0].score; return L.filter(r => r.score === top);
 }
 
@@ -183,7 +330,17 @@ const RULES = {
   bounty: ["Every day there are <b>3 new missions</b> on the Bounty Board, <b>weekends too!</b>", "Each mission you finish earns <b>bounty points</b> (+1 to +4). The Keep checks them for you!", "Open your \u{1F3C6} Challenges tab to see today’s missions and your points.", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal). Weekend work counts!",
     "\u{1F3E1} Weekend missions count! The week runs Monday to Sunday.", "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+5 bounty points</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the 2 most bounty points. Ties go to the wheel!"],
   king: ["Every day, the student with the <b>most XP</b> (who also hit <b>120 XP + ALL rings</b>) takes the \u{1F451} crown.", "The crown can change hands EVERY day. Knock the King off the throne!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal). Weekend work counts!", "\u{1F3E1} <b>Weekend work counts!</b> Weekend crown days count too (the week runs Monday to Sunday).",
-    "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+1 crown day</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the King at the end of Sunday + the runner-up.", "A tie goes to the wheel!"]
+    "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+1 crown day</b>!", "\u{1F3C6} <b>Next Monday</b> we pull the <b>2 winners</b>: the King at the end of Sunday + the runner-up.", "A tie goes to the wheel!"],
+  tower: ["Every day a <b>new creature</b> guards the stairs of the tower, <b>weekends too!</b> They get tougher as the week goes on.", "Hit <b>120 XP</b> and close <b>ALL your rings</b> to beat today's guardian and <b>climb a floor</b>!", "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+1 floor</b>!",
+    "\u{1F3A1} Reach <b>floor 5</b> to be in Monday's spin. <b>Floors 6 and 7</b> add an extra spot each!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal). Weekend work counts!", "\u{1F3C6} <b>Next Monday</b> we spin the climbers for <b>2 winners!</b>"],
+  bingo: ["You get your <b>own bingo card</b> with <b>9 goals</b>. Every card is different!", "The Keep <b>stamps a square by itself</b> when you do its goal, any day this week. <b>Weekends count!</b>", "\u{1F513} The middle square is <b>FREE</b> when you <b>open your Treasure Vault</b>.",
+    "\u{1F3B1} <b>3 in a row</b> (across, down or corner to corner) puts you in Monday's spin!", "\u{1F31F} Fill the <b>WHOLE card</b> for <b>3 spots</b> on the wheel!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal).", "\u{1F3C6} <b>Next Monday</b> we spin for <b>2 winners!</b>"],
+  chairs: ["Everyone gets a <b>chair</b> on Monday morning.", "Every school day: hit <b>120 XP</b> and close <b>ALL your rings</b> to <b>keep your chair</b>.", "Miss a school day and <b>the music stops</b>: your chair is gone when the day is over. <b>No comebacks!</b>",
+    "\u{1F3E1} Still in your chair? Every <b>weekend day</b> with 120 XP + ALL rings = <b>one more spot on the wheel</b>.", "\u{1F4C5} Everyone needs <b>600 XP for the week</b> (your weekly goal) to be in the spin.", "\u{1F3A1} <b>Next Monday</b> we spin everyone still sitting for <b>2 winners!</b>"],
+  duel: ["Every morning you get a <b>new duel partner</b>, <b>weekends too!</b>", "Hit <b>120 XP</b> and close <b>ALL your rings</b> to win your duel: <b>2 points!</b>", "If you <b>both</b> do it, the one with <b>more XP</b> gets 2 points and the other still gets <b>1</b>.",
+    "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+2 points</b>!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal).", "\u{1F3C6} <b>Next Monday</b> the <b>2 most points</b> win! Ties go to the wheel."],
+  auction: ["Earn <b>auction coins</b>: <b>10</b> for every day with 120 XP + ALL your rings, <b>weekends too!</b>", "A <b>150 XP</b> day earns <b>+5</b> more. \u{1F513} <b>Open your Treasure Vault</b> = <b>+10 coins</b>!", "Bid your coins in <b>SECRET</b> on <b>2 BIG prizes</b> and <b>6 little prizes</b> on your \u{1F3C6} Challenges tab, until Sunday night.",
+    "The <b>highest bid</b> wins each prize. You can win only <b>1 big prize</b>. A tie goes to a random pick.", "\u{1F437} Didn't win? You <b>keep every coin</b>! Coins save all year for the next auction.", "\u{1F4C5} You need <b>600 XP for the week</b> (your weekly goal) for your bids to count.", "\u{1F3C6} <b>Next Monday</b> we reveal who won each prize!"]
 };
 // was this week's rules announcement already done? (ann = { wk, d, m }) Stays put for the rest of the screen it was shown on, so the
 // step doesn't flip to the check-in the moment it's saved. Morning: done on an EARLIER day. Afternoon: done in this morning's mode or earlier.
@@ -192,19 +349,51 @@ export const incRulesShown = (cls, mode) => { const a = incAnn(cls); if (!a) ret
 export function incRules(cls) {
   const k = incKey(cls), I = INC[k]; if (!I) return "";
   return '<div class="incrules"><b class="incrt">\u{1F4DC} HOW TO WIN</b><ol>' + (RULES[k] || []).map(r => "<li>" + r + "</li>").join("") + "</ol>" +
-    '<div class="incprize">\u{1F381} <b>The prize:</b> <b>2 winners</b>, pulled next Monday! Each one picks 2,000 XP, a $20 gift card, or a prize up to $20.' + (((cls.inc || {}).sitout === false) ? "" : ' <small>(Last week\u2019s winners play for fun this week.)</small>') + "</div></div>";
+    (k === "auction" ? '<div class="incprize">\u{1F381} <b>Up for auction:</b> 2 BIG prizes (2,000 XP or a $20 prize) + 6 little prizes: ' + aucLots(cls).filter(l => !l.big).map(l => esc(l.name)).join(", ") + ".</div></div>" :
+    '<div class="incprize">\u{1F381} <b>The prize:</b> <b>2 winners</b>, pulled next Monday! Each one picks 2,000 XP, a $20 gift card, or a prize up to $20.' + (((cls.inc || {}).sitout === false) ? "" : ' <small>(Last week\u2019s winners play for fun this week.)</small>') + "</div></div>");
 }
+// 🗼 the guardian card + the 7 doors (student panel + projector)
+function twGuardHTML(d, beat, o) { const g = towerGuard(d); if (!g) return ""; o = o || {};
+  return '<div class="twguard' + (beat ? " beat" : "") + (o.cls ? " " + o.cls : "") + '"><img class="twvs" src="assets/incentive/tower-vs.webp" alt=""><img class="twmon" src="' + esc(g.img) + '" alt=""><span class="twgn"><small>' + (o.label || "TODAY’S GUARDIAN") + "</small><b>" + esc(g.name) + "</b><em>" + esc(g.rarity) + "</em></span>" + (beat ? '<i class="twbeat">BEATEN!</i>' : "") + "</div>"; }
+function twDoors(floor, face) { return '<div class="twdoors">' + Array.from({ length: TW_TOP }, (_, i) => { const n = TW_TOP - i, open = n <= floor;
+  return '<span class="twfl' + (open ? " open" : "") + (n === floor ? " me" : "") + (n >= TW_IN ? " spin" : "") + '"><img src="assets/incentive/tower-door' + (open ? "-open" : "") + '.webp" alt=""><b>' + n + "</b>" + (n === floor && face ? face : "") + "</span>"; }).join("") + "</div>"; }
+// 🔨 the 8 prizes
+function aucLotHTML(l, o) { o = o || {};
+  return '<div class="auclot' + (l.big ? " big" : "") + (l.unset ? " unset" : "") + '"><img src="assets/incentive/auction-' + (l.big ? "big" : "little") + '.webp" alt=""><b>' + esc(l.big ? "BIG PRIZE" : l.name) + "</b>" + (l.big ? "<small>2,000 XP or a $20 prize</small>" : "") + (o.extra || "") + "</div>"; }
+// 🎱 a bingo card · 🪑 the chairs · ⚔️ a duel line
+function bingoHTML(r, o) { o = o || {}; return '<div class="bgcard' + (o.cls ? " " + o.cls : "") + '"><img class="bgframe" src="assets/incentive/bingo-card.webp" alt=""><div class="bggrid">' + (r.card || []).map((g, i) => '<span class="bgsq' + (r.got[i] ? " on" : "") + (i === 4 ? " free" : "") + '"><b>' + esc(g.t) + "</b>" + (r.got[i] ? '<img class="bgstamp" src="assets/incentive/bingo-stamp.webp" alt="">' : "") + "</span>").join("") + "</div></div>"; }
+const chairHTML = (name, alive, me) => '<span class="chseat' + (alive ? "" : " out") + (me ? " me" : "") + '"><img src="assets/incentive/chairs-chair.webp" alt=""><small>' + esc(String(name || "").split(" ")[0]) + "</small></span>";
+// 🔥 the tiki torch (her torch art; the drawn one is the backup). Shared by the student card and the projector.
+const incTorch = (lit, n) => '<span class="tch" style="--n:' + n + '">' + '<img src="assets/incentive/torch-' + (lit ? "lit" : "out") + '.webp" alt="" onerror="this.remove()">' +
+      '<svg viewBox="0 0 40 84" style="--d:' + ((n * 137) % 900) + 'ms" aria-hidden="true">' +
+      (lit ? '<g class="fl"><path d="M20 2C26 10 31 15 31 22C31 28 26 31 20 31C14 31 9 28 9 22C9 17 13 14 15 8C16 13 18 14 19 14C19 9 18 6 20 2Z" fill="#FF6A1A"/>' +
+        '<path d="M20 10C24 15 26 18 26 23C26 27 23 29 20 29C17 29 14 27 14 23C14 20 16 18 17 15C18 18 19 19 20 19C20 16 19 13 20 10Z" fill="#FFB52E"/>' +
+        '<path d="M20 18C22 21 23 23 23 25C23 27 22 28 20 28C18 28 17 27 17 25C17 23 18 21 20 18Z" fill="#FFF3A6"/></g>'
+        : '<g class="sm"><path d="M20 26C17 22 23 19 20 15C18 12 21 9 20 6" fill="none" stroke="#B9B2C6" stroke-width="2.4" stroke-linecap="round"/></g>') +
+      '<path d="M10 28H30L28 46Q20 50 12 46Z" fill="#9A5E26"/><path d="M10 28H30L29.4 32H10.6Z" fill="#6E3E14"/>' +
+      '<rect x="13.5" y="34" width="4.5" height="3" rx="1.2" fill="#3E2008"/><rect x="22" y="34" width="4.5" height="3" rx="1.2" fill="#3E2008"/>' +
+      '<path d="M14 40Q20 45 26 40" fill="none" stroke="#3E2008" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="17" y="47" width="6" height="36" rx="2" fill="#B87A36"/><rect x="17" y="47" width="2" height="36" fill="#D69A52"/>' +
+      '<path d="M16 50H24M16 53H24" stroke="#E8C98A" stroke-width="2"/><path d="M16.5 64H23.5M16.5 76H23.5" stroke="#8A5520" stroke-width="1.6"/></svg></span>';
 export function incScreen(cls, students, view) {
   const k = incKey(cls), I = INC[k]; if (!I) return '<div class="mxscreen incscreen"><h1>No Weekly Incentive this week</h1></div>';
   const L = incBoard(students, cls), today = azToday();
-  if (view === "rules") return '<div class="mxscreen incscreen inc-' + k + ' rules"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} NEW THIS WEEK · TWO WINNERS</span><span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + I.ic + " " + esc(I.name) + "</h1></span></div>" + incRules(cls) +
+  if (view === "rules") return '<div class="mxscreen incscreen inc-' + k + ' rules"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} NEW THIS WEEK · TWO WINNERS</span><span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + esc(I.name) + "</h1></span></div>" + incRules(cls) +
     (k === "bounty" ? '<div class="incbounty"><b>\u{1F5FA}\uFE0F Today\u2019s bounties</b>' + bountyFor(cls, today).map(b => "<span>" + esc(b.t) + " <i>+" + b.p + "</i></span>").join("") + "</div>" : "") + "</div>";
   let mid = "";
   if (k === "bounty") mid += '<div class="incbounty"><b>\u{1F5FA}️ Today’s bounties</b>' + bountyFor(cls, today).map(b => "<span>" + esc(b.t) + " <i>+" + b.p + "</i></span>").join("") + "</div>";
-  if (k === "survivor") { const a = L.filter(r => r.alive).length; const bk = L.filter(r => r.alive && r.back).length; mid += '<div class="incbig">\u{1F3DD}️ <b>' + a + "</b> still on the island · " + (L.length - a) + " voted off" + (bk ? " · \u{1F504} " + bk + " came back" : "") + '</div><div class="incsub">Voted off? A 120 XP day with ALL your rings brings you back (weekends too!), then 600 XP for the week gets you in the spin.</div>'; }
+  if (k === "survivor") { const a = L.filter(r => r.alive).length; const bk = L.filter(r => r.alive && r.back).length; mid += '<div class="incbig"><img class="incbigic" src="assets/incentive/survivor-icon.webp" alt="" onerror="this.remove()"><b>' + a + "</b> still on the island · " + (L.length - a) + " voted off" + (bk ? " · \u{1F504} " + bk + " came back" : "") + '</div><div class="incsub">Voted off? A 120 XP day with ALL your rings brings you back (weekends too!), then 600 XP for the week gets you in the spin.</div>'; }
+  if (k === "tower") { const fl = n => L.filter(r => r.floor === n); mid += '<div class="twpj">' + twGuardHTML(today, false, { cls: "pj" }) + '<div class="twboard">' + Array.from({ length: TW_TOP + 1 }, (_, i) => { const n = TW_TOP - i, P = fl(n);
+      return '<div class="twrow' + (n >= TW_IN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n ? "Floor " + n : "Ground") + (n >= TW_IN ? " \u{1F3A1}" : "") + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div></div>"; }
+  if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += '<div class="aucpj">' + aucLots(cls).map(l => aucLotHTML(l)).join("") + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()"><b>' + nb + "</b> secret bid" + (nb === 1 ? "" : "s") + ' so far · bidding closes Sunday night!</div>'; }
+  if (k === "chairs") { const a = L.filter(r => r.alive).length, outT = L.filter(r => !r.alive && r.outOn === addDays(today, -1)).length;
+    mid += '<div class="incbig">' + (outT ? '<img class="incbigic" src="assets/incentive/chairs-stop.webp" alt="" onerror="this.remove()">' : '<img class="incbigic" src="assets/incentive/chairs-chair.webp" alt="" onerror="this.remove()">') + "<b>" + a + "</b> still in a chair · " + (L.length - a) + " out" + (outT ? " · the music stopped for " + outT + " yesterday!" : "") + '</div><div class="chring">' + L.slice().sort((x, y) => (y.alive ? 1 : 0) - (x.alive ? 1 : 0)).map(r => chairHTML(r.s.name, r.alive)).join("") + "</div>"; }
+  if (k === "duel") { const full = fullOn(students, cls, today);
+    mid += '<div class="dupj">' + duelPairs(students, today).map(G => '<span class="duel">' + G.map(x => '<b class="' + (full.has(x.id) ? "won" : "") + '">' + esc(String(x.name || "").split(" ")[0]) + (full.has(x.id) ? " \u2705" : "") + "</b>").join('<img class="duvs" src="assets/incentive/duel-icon.webp" alt="vs">') + "</span>").join("") + "</div>"; }
   if (k === "king") { const c = L.filter(r => r.crown); mid += '<div class="incbig">\u{1F451} ' + (c.length ? "The crown: <b>" + c.map(r => esc(r.s.name)).join(" & ") + "</b>" : "Nobody has the crown yet today!") + "</div>"; }
-  const out = '<div class="mxscreen incscreen inc-' + k + (view === "both" ? " both" : "") + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} THIS WEEK’S INCENTIVE · TWO WINNERS</span><span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + I.ic + " " + esc(I.name) + "</h1></span><p>" + esc(I.short) + "</p></div>" + (view === "both" ? '<div class="inccols">' + incRules(cls) + '<div class="incright">' : "") + mid +
-    '<ol class="incboard">' + L.slice(0, 10).map((r, i) => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><span class="n">' + (i + 1) + "</span><b>" + esc(r.s.name) + "</b><small>" + esc(r.line) + (r.out ? " · sitting out (last week’s winner)" : "") + "</small></li>").join("") + "</ol></div>";
+  const out = '<div class="mxscreen incscreen inc-' + k + (view === "both" ? " both" : "") + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} THIS WEEK’S INCENTIVE · TWO WINNERS</span><span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + esc(I.name) + "</h1></span><p>" + esc(I.short) + "</p></div>" + (view === "both" ? '<div class="inccols">' + incRules(cls) + '<div class="incright">' : "") + mid +
+    (k === "tower" || k === "auction" || k === "chairs" ? "" : k === "survivor" ? '<div class="incisle incpj">' + L.map((x, n) => [x, n]).sort((p, q) => (q[0].alive ? 1 : 0) - (p[0].alive ? 1 : 0)).map(([x, n]) => '<span class="inctorch' + (x.alive ? " lit" : " out") + '">' + incTorch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" :
+    '<ol class="incboard">' + L.slice(0, 10).map((r, i) => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><span class="n">' + (i + 1) + "</span><b>" + esc(r.s.name) + "</b><small>" + esc(r.line) + (r.out ? " · sitting out (last week’s winner)" : "") + "</small></li>").join("") + "</ol>") + "</div>";
   return view === "both" ? out.replace(/<\/div>$/, "</div></div></div>") : out;
 }
 // 🎉 the reveal: every screen (students + projector) until she closes it
@@ -215,6 +404,15 @@ export function incRevealSync(o) {
   if (rSig === W.id) return; rSig = W.id;
   if (!rRoot) { rRoot = document.createElement("div"); rRoot.id = "increveal"; document.body.appendChild(rRoot); }
   const I = INC[W.k] || { ic: "\u{1F3C6}", name: "Weekly Incentive" }, pool = (W.pool || []).slice(0, 30), me = o.me && incIsWinner(W, o.me), two = Array.isArray(W.winners) && W.winners.length > 1;
+  if (W.k === "auction") {   // 🔨 SOLD! one prize at a time
+    const myL = (W.lots || []).filter(l => l.sid && l.sid === o.me);
+    rRoot.innerHTML = '<div class="incrv"><div class="incrvbox aucrv"><span class="mxwtag">' + I.ic + " AUCTION HOUSE</span><h2>The auction results!</h2>" + '<img class="aucgavel" src="assets/incentive/auction-gavel.webp" alt="" onerror="this.remove()">' +
+      '<div class="aucsold">' + (W.lots || []).map((l, i) => '<div class="aucsl' + (l.big ? " big" : "") + '" style="animation-delay:' + (0.8 + i * 0.7).toFixed(1) + 's"><img src="assets/incentive/auction-' + (l.big ? "big" : "little") + '.webp" alt=""><span><small>' + esc(l.big ? "BIG PRIZE" : l.name) + "</small><b>" + (l.sid ? "SOLD to " + esc(l.n) + "!" : "No bids") + "</b>" + (l.sid ? "<em>" + l.paid + " coins" + (l.tie ? " (tie, picked at random)" : "") + "</em>" : "") + "</span></div>").join("") + "</div>" +
+      (myL.length ? '<p class="incme" style="animation-delay:' + (1.2 + (W.lots || []).length * 0.7).toFixed(1) + 's">You won ' + myL.map(l => esc(l.big ? "a BIG prize" : l.name)).join(" + ") + "! Check your page \u{1F381}</p>" : "") +
+      (o.teacher ? "" : '<button class="btn" data-incrv="close" style="animation-delay:7s">\u{1F389} Yay!</button>') + "</div></div>";
+    rRoot.onclick = e => { if (e.target.closest("[data-incrv]")) { if (o.closed) o.closed[W.id] = 1; rRoot.remove(); rRoot = null; } };
+    return;
+  }
   rRoot.innerHTML = '<div class="incrv"><div class="incrvbox"><span class="mxwtag">' + I.ic + " " + esc(I.name).toUpperCase() + '</span><h2>' + (two ? "And the winners are…" : "This week\u2019s winner is…") + "</h2>" +
     (pool.length > 1 ? (() => { const L = pool.concat(pool).concat([W.name]); return '<div class="incspin" style="--n:' + (L.length - 1) + '">' + L.map(n => "<span>" + esc(n) + "</span>").join("") + "</div>"; })() : "") +
     '<img class="inctrophy" src="assets/incentive/trophy.webp" alt="" onerror="this.remove()"><div class="incname' + (two ? " two" : "") + '" style="animation-delay:' + (pool.length > 1 ? 4.2 : 1.2) + 's">' + (two ? W.winners.map(x => "\u{1F3C6} " + esc(x.name)).join("<br>") : "\u{1F3C6} " + esc(W.name)) + "!</div>" +
@@ -233,17 +431,22 @@ export function incCard(st, cls, students) {
     '<button class="btn gold" data-incp="xp">⭐ 2,000 XP</button><button class="btn" data-incp="gift">\u{1F4B3} A gift card ($20)</button><button class="btn" data-incp="other">\u{1F381} Something else (up to $20)</button></div>' +
     '<div class="incpform" id="incPForm" hidden><input id="incPName" maxlength="40" placeholder="Which gift card? (like Target or Roblox)"><input id="incPLink" type="url" maxlength="500" placeholder="\u{1F517} Paste the link to your prize" hidden>' +
     '<button class="btn gold small" data-incp="send">\u{1F4E8} Send to Ms. Ariana</button></div></div>';
+  const myLittle = W && W.k === "auction" ? (W.lots || []).filter(l => !l.big && l.sid === st.id && !((st.aucGot || {})[W.id + ":" + l.id])) : [];
+  if (myLittle.length) h += '<div class="card inccard incwin"><div class="card-head"><h2>\u{1F528} You won in the Auction House!</h2></div>' + myLittle.map(l => '<p style="margin:0 0 6px;"><b>' + esc(l.name) + "</b> (" + l.paid + ' coins) <button class="btn gold small" data-incp="little:' + l.id + '">\u{1F4E8} Tell Ms. Ariana</button></p>').join("") + "</div>";
   if (!incOn(cls)) return h;
   const k = incKey(cls), I = INC[k], L = incBoard(students, cls), i = L.findIndex(r => r.s.id === st.id), r = L[i];
   if (!r) return h;
-  let line = k === "pb" ? r.lineT : k === "king" ? "your XP today: " + dayTot(st, azToday()) + " · " + r.line : r.line;
+  let line = k === "pb" || k === "auction" ? r.lineT : k === "king" ? "your XP today: " + dayTot(st, azToday()) + " · " + r.line : r.line;
   if (k === "bounty") line = '<span class="incbt">' + bountyFor(cls, azToday()).map((b, j) => '<span class="' + (r.today[j] ? "ok" : "") + '">' + (r.today[j] ? "✅ " : "⬜ ") + esc(b.t) + " (+" + b.p + ")</span>").join("") + "</span>" + r.line;
-  return h + '<div class="card inccard inc-' + k + '"><div class="card-head"><h2><img class="incic" src="assets/incentive/' + k + '-icon.webp" alt="" onerror="this.remove()"><span class="ince">' + I.ic + " </span>" + esc(I.name) + '</h2><span class="fact">#' + (i + 1) + " of " + L.length + "</span></div>" +
+  return h + '<div class="card inccard inc-' + k + '"><div class="card-head"><h2><img class="incic" src="assets/incentive/' + k + '-icon.webp" alt="" onerror="this.remove()"><span class="ince">' + I.ic + " </span>" + esc(I.name) + '</h2><span class="fact">' + (k === "auction" ? "" : "#" + (i + 1) + " of " + L.length) + "</span></div>" +
     '<p class="small" style="margin:0 0 6px;">' + esc(I.short) + "</p><p style=\"margin:0;\"><b>You:</b> " + (k === "bounty" ? line : esc(line)) + "</p>" +
     (r.out ? '<p class="small muted" style="margin:6px 0 0;">You won last week, so this week you’re playing for fun (you can’t win this one).</p>' : "") + "</div>";
 }
 if (typeof document !== "undefined") document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-incp]"); if (!b || !SC) return;
+  if (b.dataset.incp.startsWith("little:")) { const st = SC.st(), cls = SC.cls(), W = cls && cls.incWin, id = b.dataset.incp.slice(7), l = W && (W.lots || []).find(x => x.id === id && x.sid === st.id); if (!l) return;
+    const at = new Date().toISOString(); await SC.patch({ aucGot: Object.assign({}, st.aucGot || {}, { [W.id + ":" + id]: at }), spinLog: (st.spinLog || []).concat([{ id: "prize", src: "inc", wk: W.wk, prizeName: "\u{1F528} " + l.name + " (Auction House, " + l.paid + " coins)", at }]) });
+    SC.flash("\u{1F4E8} Sent! Ms. Ariana will get you your " + l.name + ".", true); return; }
   const a = b.dataset.incp, f = document.getElementById("incPForm"), nm = document.getElementById("incPName"), ln = document.getElementById("incPLink");
   if (a === "gift" || a === "other") { SC.kind = a; f.hidden = false; nm.placeholder = a === "gift" ? "Which gift card? (like Target or Roblox)" : "What is it? (a few words)"; ln.hidden = a !== "other"; nm.focus(); return; }
   const st = SC.st(), cls = SC.cls(), W = cls && cls.incWin; if (!st || !W || !incIsWinner(W, st.id)) return;
@@ -273,6 +476,8 @@ export function incAdmin(students, cls) {
   // plan the next 3 weeks
   h += '<p class="small" style="margin:10px 0 4px;"><b>\u{1F5D3}️ Next weeks</b></p><div class="incplan">' + [1, 2, 3].map(n => { const w = addDays(wk, 7 * n), v = incKey(cls, w);
     return '<label class="small">Week of ' + new Date(w + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ' <select data-incplan="' + w + '"><option value="">Off</option>' + Object.entries(INC).map(([x, o]) => '<option value="' + x + '"' + (v === x ? " selected" : "") + ">" + esc(o.name) + "</option>").join("") + "</select></label>"; }).join("") + "</div>";
+  if (k === "auction" || [1, 2, 3].some(n => incKey(cls, addDays(wk, 7 * n)) === "auction")) h += '<details class="incbm"' + (k === "auction" && aucLots(cls).some(l => l.unset) ? " open" : "") + '><summary><b>\u{1F528} Auction House: your 6 little prizes</b> <span class="muted small">(the 2 big prizes are always 2,000 XP or a $20 prize; coins carry over all year)</span></summary>' +
+    '<div class="aucset">' + aucLots(cls).filter(l => !l.big).map((l, i) => '<label class="small">Little prize ' + (i + 1) + ' <input data-incauc="' + i + '" maxlength="40" value="' + esc(l.unset ? "" : l.name) + '" placeholder="like Lunch with Ms. Ariana"></label>').join("") + "</div></details>";
   h += '<label class="small" style="display:block;margin-top:8px;"><input type="checkbox" data-inc="sitout"' + (I.sitout === false ? "" : " checked") + "> Last week’s winners sit out (still play, can’t win)</label>";
   if (INC[k]) {
     const L = incBoard(students, cls), F = incFinalists(students, cls);
@@ -284,9 +489,9 @@ export function incAdmin(students, cls) {
             (A.includes(b.k) ? '<button class="linkbtn" data-inc="today:' + b.k + '">' + (today.includes(b.k) ? "✅ today" : "＋ today") + "</button>" : "") + "</div>"; }).join("") + "</div>").join("") + "</details>"; }
     h += '<p class="small" style="margin:10px 0 4px;"><b>Standings</b> <span class="muted">(updates by itself from the XP the Keep already has)</span></p><ol class="incboardc">' +
       L.map(r => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><b>' + esc(r.s.name) + "</b> <span>" + esc(r.lineT || r.line) + (r.out ? " · sits out" : "") + (r.wkShort ? " · " + r.wkHave + "/" + r.wkNeed + " XP week" : "") + "</span></li>").join("") + "</ol>" +
-      '<p class="small" style="margin:8px 0 4px;">' + (F.length > 1 ? "\u{1F3A1} <b>" + F.length + " in the running</b>: the reveal spins between them." : F.length ? "\u{1F3C6} Winning right now: <b>" + esc(F[0].s.name) + "</b>" : "Nobody can win yet.") + "</p>";
+      '<p class="small" style="margin:8px 0 4px;">' + (k === "auction" ? "\u{1F528} <b>" + L.filter(r => r.bid > 0).length + " of " + L.length + "</b> have placed secret bids. The reveal gives each prize to its highest bid." : F.length > 1 ? "\u{1F3A1} <b>" + F.length + " in the running</b>: the reveal spins between them." : F.length ? "\u{1F3C6} Winning right now: <b>" + esc(F[0].s.name) + "</b>" : "Nobody can win yet.") + "</p>";
   }
-  h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' + (INC[incKey(cls, rw)] && !(W && W.wk === rw) && (rw !== wk || azToday() >= addDays(wk, 4)) ? btn("reveal", "\u{1F389} Reveal the 2 winners of " + (rw === wk ? "this week (early)" : "last week (" + INC[incKey(cls, rw)].name + ")") + " on every screen", "gold") : "") +
+  h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' + (INC[incKey(cls, rw)] && !(W && W.wk === rw) && (rw !== wk || azToday() >= addDays(wk, 4)) ? btn("reveal", "\u{1F389} Reveal " + (incKey(cls, rw) === "auction" ? "the auction results of " : "the 2 winners of ") + (rw === wk ? "this week (early)" : "last week (" + INC[incKey(cls, rw)].name + ")") + " on every screen", "gold") : "") +
     (W ? "<span class=\"small\">\u{1F3C6} " + (W.wk === wk ? "This week" : "Last week") + ": <b>" + esc(W.name) + "</b>" + (W.open ? " · \u{1F4FA} on every screen" : "") + "</span>" + (W.open ? btn("close", "✖ Close it on every screen") : "") + btn("undo", "↩ Undo the reveal", "ghost") : "") + "</div>";
   return h + "</div>";
 }
@@ -298,11 +503,17 @@ if (typeof document !== "undefined") {
     if (a === "today") { const cur = bountyFor(cls, azToday()).map(b => b.k); let L = cur.includes(x) ? cur.filter(y => y !== x) : cur.concat([x]); if (L.length > 3) L = L.slice(L.length - 3);
       return TC.save({ ["incBm." + azToday()]: L }, L.length < 3 ? "Pick " + (3 - L.length) + " more for today." : "\u{1F5FA}️ Today’s bounties are set."); }
     if (a === "reroll") { const L = bountyAllowed(cls).map(o => o.k), out = []; while (out.length < 3 && L.length) out.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); return TC.save({ ["incBm." + azToday()]: out }); }
+    if (a === "reveal" && incKey(cls, incRevealWk(cls)) === "auction") { const rw = incRevealWk(cls), R = aucResults(students, cls, rw), sold = R.filter(l => l.sid);
+      if (!sold.length) return TC.flash("No bids to reveal yet (bids count when a student has the week\u2019s XP goal and enough coins).");
+      if (!confirm("Reveal the Auction House results (week of " + new Date(rw + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ") on every screen now?\n\n" + sold.map(l => (l.big ? "BIG PRIZE" : l.name) + ": " + l.n + " (" + l.paid + " coins)").join("\n"))) return;
+      const id = "inc" + Date.now().toString(36), big = sold.filter(l => l.big).map(l => ({ sid: l.sid, name: l.n }));
+      return TC.save({ incWin: { id, wk: rw, k: "auction", sid: (big[0] || sold[0]).sid, name: sold.map(l => l.n).filter((v, i, A) => A.indexOf(v) === i).join(" & "), winners: big, lots: R, pool: [], at: new Date().toISOString(), open: true },
+        ["incHist." + rw]: { k: "auction", lots: R, sids: big.map(x => x.sid), sid: (big[0] || {}).sid || "", name: big.map(x => x.name).join(" & ") } }, "\u{1F528} SOLD! The auction results are on every screen."); }
     if (a === "reveal") { const rw = incRevealWk(cls), k = incKey(cls, rw); if (!k) return TC.flash("No incentive to reveal.");
       const all = incBoard(students, cls, rw, true).filter(r => !r.out && !r.noWk), F = incFinalists(students, cls, rw, true); if (!all.length) return TC.flash("Nobody can win yet (to win, a student needs the week’s XP goal).");
       if (!confirm("Reveal the " + N_WIN + " winners of " + INC[k].name + " (week of " + new Date(rw + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ") on every screen now?")) return;
       // Survivor: a wheel with an extra spot for every weekend full day; ties spin; then the next best fill the rest
-      const pool = []; (k === "survivor" ? F : F).forEach(r => { for (let n = 0; n < (k === "survivor" ? Math.max(1, r.spots || 1) : 1); n++) pool.push(r); });
+      const pool = []; (k === "survivor" ? F : F).forEach(r => { for (let n = 0; n < (k === "survivor" || k === "tower" || k === "bingo" || k === "chairs" ? Math.max(1, r.spots || 1) : 1); n++) pool.push(r); });
       const W2 = []; while (W2.length < N_WIN && pool.length) { const r = pool[Math.floor(Math.random() * pool.length)]; W2.push(r); for (let n = pool.length - 1; n >= 0; n--) if (pool[n] === r) pool.splice(n, 1); }
       all.forEach(r => { if (W2.length < N_WIN && !W2.some(x => x.s.id === r.s.id)) W2.push(r); });
       const id = "inc" + Date.now().toString(36), winners = W2.map(r => ({ sid: r.s.id, name: r.s.name || "?" }));
@@ -315,6 +526,7 @@ if (typeof document !== "undefined") {
     const el = ev.target; if (!TC || !el || !el.dataset) return;
     if (el.dataset.inc === "sitout") return TC.save({ "inc.sitout": !!el.checked });
     if (el.dataset.incbm) { const cls = TC.cls(), cur = bountyAllowed(cls).map(b => b.k); const L = el.checked ? [...new Set(cur.concat([el.dataset.incbm]))] : cur.filter(k => k !== el.dataset.incbm); return TC.save({ "inc.bm": L }); }
+    if (el.dataset.incauc != null) { const cls = TC.cls(), L = (((cls.inc || {}).auc || {}).little || []).slice(); while (L.length < AUC_LITTLE) L.push(""); L[Number(el.dataset.incauc)] = String(el.value || "").trim().slice(0, 40); return TC.save({ "inc.auc.little": L }, "\u{1F528} Little prize saved."); }
     if (el.dataset.incplan) return TC.save({ ["inc.plan." + el.dataset.incplan]: el.value || "" });
   });
 }
@@ -335,17 +547,7 @@ export function incBig(st, cls, students) {
     // 🔥 Dec 8 (Ms. Ariana): a drawn tiki torch for each student (her own torch art replaces it if assets/incentive/torch-lit.webp /
     // torch-out.webp are uploaded), the week as day tiles, and no emoji boxes
     const days = incDays(cls, wk), LOG = r.log || {};
-    const torch = (lit, n) => '<span class="tch" style="--n:' + n + '">' + '<img src="assets/incentive/torch-' + (lit ? "lit" : "out") + '.webp" alt="" onerror="this.remove()">' +
-      '<svg viewBox="0 0 40 84" style="--d:' + ((n * 137) % 900) + 'ms" aria-hidden="true">' +
-      (lit ? '<g class="fl"><path d="M20 2C26 10 31 15 31 22C31 28 26 31 20 31C14 31 9 28 9 22C9 17 13 14 15 8C16 13 18 14 19 14C19 9 18 6 20 2Z" fill="#FF6A1A"/>' +
-        '<path d="M20 10C24 15 26 18 26 23C26 27 23 29 20 29C17 29 14 27 14 23C14 20 16 18 17 15C18 18 19 19 20 19C20 16 19 13 20 10Z" fill="#FFB52E"/>' +
-        '<path d="M20 18C22 21 23 23 23 25C23 27 22 28 20 28C18 28 17 27 17 25C17 23 18 21 20 18Z" fill="#FFF3A6"/></g>'
-        : '<g class="sm"><path d="M20 26C17 22 23 19 20 15C18 12 21 9 20 6" fill="none" stroke="#B9B2C6" stroke-width="2.4" stroke-linecap="round"/></g>') +
-      '<path d="M10 28H30L28 46Q20 50 12 46Z" fill="#9A5E26"/><path d="M10 28H30L29.4 32H10.6Z" fill="#6E3E14"/>' +
-      '<rect x="13.5" y="34" width="4.5" height="3" rx="1.2" fill="#3E2008"/><rect x="22" y="34" width="4.5" height="3" rx="1.2" fill="#3E2008"/>' +
-      '<path d="M14 40Q20 45 26 40" fill="none" stroke="#3E2008" stroke-width="2" stroke-linecap="round"/>' +
-      '<rect x="17" y="47" width="6" height="36" rx="2" fill="#B87A36"/><rect x="17" y="47" width="2" height="36" fill="#D69A52"/>' +
-      '<path d="M16 50H24M16 53H24" stroke="#E8C98A" stroke-width="2"/><path d="M16.5 64H23.5M16.5 76H23.5" stroke="#8A5520" stroke-width="1.6"/></svg></span>';
+    const torch = incTorch;
     mid = '<div class="incisle">' + L.map((x, n) => '<span class="inctorch' + (x.alive ? " lit" : " out") + (x.s.id === st.id ? " me" : "") + '"' + (x.s.id === st.id ? ' data-incx="torch"' : "") + ">" + torch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" +
       '<div class="incdays">' + days.map(d => { const school = isSchool(cls, d), v = d > today ? "later" : LOG[d] || (school ? "later" : "rest"),
           T = { vault: ["✓", "Saved by the vault"], ok: ["✓", "Made it"], bonus: ["+1", "Wheel spot"], out: ["✕", "Voted off"], back: ["↺", "Comeback"], rest: ["–", "Day off"], now: ["", "Today"], off: ["✕", "Out"], later: ["", ""] }[v] || ["", ""];
@@ -364,6 +566,37 @@ export function incBig(st, cls, students) {
       return '<button class="incwanted' + (done ? " done" : "") + (got ? " got" : "") + '"' + (done && !got ? ' data-incx="stamp:' + b.k + '"' : "") + '><small>WANTED</small><b>' + esc(b.t) + "</b><em>+" + b.p + " pts</em>" + (got ? '<i class="incstamp">CLAIMED!</i>' : done ? '<span class="incclaim">Tap to claim! ⭐</span>' : "") + "</button>"; }).join("") + "</div>" +
       '<p class="inctip">\u{1F3C6} <b>' + (r.score || 0) + " bounty points</b> this week. Finish a mission and tap its poster to stamp it!</p>";
   }
+  if (k === "tower") {
+    const days = incDays(cls, wk), LOG = r.log || {}, fl = r.floor || 0;
+    mid = '<div class="twbig">' + twDoors(fl, '<button class="twme" data-incx="run">' + face(st) + "</button>") + "<div>" + twGuardHTML(today, r.beatToday) +
+      '<p class="inctip">' + (r.beatToday ? "\u{1F389} You beat today\u2019s guardian and climbed a floor!" : "\u2694\uFE0F Hit <b>120 XP + ALL your rings</b> today to beat it and climb!") + "</p>" +
+      '<div class="incdays">' + days.map(d => { const v = d > today ? "later" : LOG[d] || "later", T = { win: ["\u2B06", "Climbed!"], miss: ["\u2715", "Missed"], now: ["", "Today"], later: ["", ""] }[v] || ["", ""];
+        return '<span class="dt ' + (v === "win" ? "ok" : v === "miss" ? "off" : v) + (d === today ? " today" : "") + '" title="' + esc(T[1]) + '"><small>' + DAYW(d) + "</small><b>" + T[0] + "</b></span>"; }).join("") + "</div>" +
+      '<p class="inctip">' + (fl >= TW_IN ? "\u{1F3A1} You have <b>" + r.spots + " spot" + (r.spots === 1 ? "" : "s") + "</b> on Monday\u2019s wheel!" + (fl < TW_TOP ? " Keep climbing for more!" : " You reached the TOP! \u{1F31F}") : "<b>" + (TW_IN - fl) + " more floor" + (TW_IN - fl === 1 ? "" : "s") + "</b> to reach floor 5 and the spin!") + (r.vault ? " \u{1F513} Your vault added a floor!" : "") + "</p></div></div>";
+  }
+  if (k === "auction") {
+    const lots = aucLots(cls), b = aucBidOf(st, wk), tot = bidSum(b), c = { bank: r.coins || 0, week: r.wkCoins || 0 };
+    mid = '<div class="aucme"><img src="assets/incentive/auction-bank.webp" alt=""><span><b>' + c.bank + " coins</b><small>" + c.week + " earned this week · saved coins carry over all year</small></span></div>" +
+      '<div class="aucgrid">' + lots.map(l => aucLotHTML(l, { extra: '<label class="aucbid"><img src="assets/incentive/auction-coin.webp" alt=""><input type="number" min="0" step="1" inputmode="numeric" data-aucbid="' + l.id + '" value="' + (aucDraft.wk === wk && aucDraft.b[l.id] != null ? esc(aucDraft.b[l.id]) : (Number(b[l.id]) || "")) + '" placeholder="0"></label>' })).join("") + "</div>" +
+      '<div class="aucfoot"><span id="aucLeft">Your bids: <b>' + tot + "</b> of " + c.bank + " coins</span>" + '<button class="btn gold" data-incx="aucsave">\u{1F92B} Place my secret bids</button></div>' +
+      '<p class="inctip">Bids are secret and you can change them until Sunday night. You can win only 1 big prize. If you don\u2019t win, you keep every coin!</p>';
+  }
+  if (k === "bingo") {
+    mid = '<div class="bgwrap">' + bingoHTML(r) + '<p class="inctip">' + (r.all ? "\u{1F31F} <b>BLACKOUT!</b> The whole card: <b>3 spots</b> on Monday\u2019s wheel!" : r.lines ? "\u{1F3B1} <b>BINGO!</b> You\u2019re in Monday\u2019s spin! Fill the whole card for 3 spots." : "Get <b>3 in a row</b> (across, down or corner to corner) to be in the spin!") + (r.got && !r.got[4] ? " \u{1F513} Open your Treasure Vault for the free middle square." : "") + "</p></div>";
+  }
+  if (k === "chairs") {
+    const days = incDays(cls, wk), LOG = r.log || {};
+    mid = '<div class="chring mine">' + L.map(x => chairHTML(x.s.name, x.alive, x.s.id === st.id)).join("") + "</div>" +
+      '<div class="incdays">' + days.map(d => { const v = d > today ? "later" : LOG[d] || "later", T = { ok: ["\u2713", "Kept my chair"], bonus: ["+1", "Wheel spot"], out: ["\u2715", "The music stopped"], off: ["", "Out"], rest: ["\u2013", "Day off"], now: ["", "Today"], later: ["", ""] }[v] || ["", ""];
+        return '<span class="dt ' + v + (d === today ? " today" : "") + (isSchool(cls, d) ? "" : " wkend") + '" title="' + esc(T[1]) + '"><small>' + DAYW(d) + "</small><b>" + T[0] + "</b></span>"; }).join("") + "</div>" +
+      '<p class="inctip">' + (r.alive ? (r.spots > 1 ? "\u{1F3A1} You have <b>" + r.spots + " spots</b> on Monday\u2019s wheel! " : "") + "\u{1FA91} Keep your chair: <b>120 XP + ALL your rings</b> every school day!" : "\u{1F3B5} The music stopped for you this week. You can still earn XP for everything else, and next week is a new game!") + "</p>";
+  }
+  if (k === "duel") {
+    const G = (duelPairs(students, today).find(g => g.some(x => x.id === st.id)) || []).filter(x => x.id !== st.id), full = fullOn(students, cls, today), me = full.has(st.id);
+    mid = '<div class="duelme"><span class="dside me">' + face(st) + "<b>YOU</b><small>" + (me ? "\u2705 done!" : "not yet") + '</small></span><img class="duvs big" src="assets/incentive/duel-icon.webp" alt="vs">' +
+      (G.length ? G.map(x => '<span class="dside">' + face(x) + "<b>" + esc(String(x.name || "").split(" ")[0]) + "</b><small>" + (full.has(x.id) ? "\u2705 done!" : "not yet") + "</small></span>").join("") : '<span class="dside"><b>No partner today</b></span>') + "</div>" +
+      '<p class="inctip">' + (me ? (r.todayPts === 2 ? "\u{1F3C6} You\u2019re winning today\u2019s duel: <b>2 points</b>!" : "\u2705 You did it: <b>1 point</b> so far. More XP than your partner = 2!") : "\u2694\uFE0F Hit <b>120 XP + ALL your rings</b> today to win your duel!") + " You have <b>" + (r.score || 0) + " points</b> this week.</p>";
+  }
   if (k === "king") {
     const K = L.filter(x => x.crown), kx = K[0], my = dayTot(st, today), top = kx ? dayTot(kx.s, today) : 0, gap = Math.max(0, top - my + 1);
     mid = '<div class="incthrone"><img class="incthr" src="assets/incentive/king-icon.webp" alt=""><div class="incking">' + (kx ? K.map(x => face(x.s) + "<b>" + esc(x.s.name) + "</b>").join("") + '<small class="incbeat">\u{1F3AF} ' + top + " XP to beat</small>" : "<b>The throne is empty!</b>") + "</div>" +
@@ -372,17 +605,28 @@ export function incBig(st, cls, students) {
   }
   return won + '<div class="incx inc-' + k + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div>' +
     '<span class="inctitle sm"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.remove()"><b>' + esc(I.name) + "</b></span>" +
-    '<div class="incmine">' + face(st) + "<b>You: #" + (i + 1) + " of " + L.length + "</b><small>" + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</small></div>" + mid +
+    '<div class="incmine">' + face(st) + "<b>" + (k === "auction" ? "You" : "You: #" + (i + 1) + " of " + L.length) + "</b><small>" + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</small></div>" + mid +
     '<ol class="incmini">' + L.slice(0, 5).map((x, n) => '<li class="' + (x.s.id === st.id ? "you" : "") + (x.alive === false ? " off" : "") + '"><span class="n">' + (n + 1) + "</span>" + face(x.s) + "<b>" + esc(x.s.name) + "</b><small>" + esc(x.line) + "</small></li>").join("") + "</ol>" +
     (r.out ? '<p class="inctip">You won last week, so this week you’re playing for fun.</p>' : "") +
     (!r.out && r.wkShort ? '<p class="inctip">\u{1F4C5} To be in Monday\u2019s pull you also need <b>' + r.wkNeed + " XP this week</b> (you have " + r.wkHave + "). Weekend work counts!</p>" : "") +
-    '<details class="incrl"><summary>\u{1F4DC} How to win</summary><ol>' + (RULES[k] || []).map(x => "<li>" + x + "</li>").join("") + '</ol></details><p class="incprz">\u{1F381} TWO winners, pulled next Monday! Each picks 2,000 XP, a $20 gift card, or a prize up to $20.</p></div>';
+    '<details class="incrl"><summary>\u{1F4DC} How to win</summary><ol>' + (RULES[k] || []).map(x => "<li>" + x + "</li>").join("") + '</ol></details><p class="incprz">' + (k === "auction" ? "\u{1F528} Results revealed next Monday: the highest bid wins each prize!" : "\u{1F381} TWO winners, pulled next Monday! Each picks 2,000 XP, a $20 gift card, or a prize up to $20.") + "</p></div>";
 }
 let companionOfS = () => null;
 export function incSetCompanion(f) { companionOfS = f; }
+if (typeof document !== "undefined") document.addEventListener("input", ev => {
+  const el = ev.target; if (!el || !el.dataset || el.dataset.aucbid == null) return; try { const c = SC && SC.cls(), wk = c && weekKey(c); if (aucDraft.wk !== wk) aucDraft = { wk, b: {} }; aucDraft.b[el.dataset.aucbid] = el.value; } catch (e) {}
+  const L = document.getElementById("aucLeft"); if (!L) return;
+  let t = 0; document.querySelectorAll("[data-aucbid]").forEach(i => { t += Math.max(0, Math.floor(Number(i.value) || 0)); }); const m = /of (\d+)/.exec(L.textContent), bank = m ? Number(m[1]) : 0;
+  L.innerHTML = "Your bids: <b>" + t + "</b> of " + bank + " coins" + (t > bank ? ' <em class="aucover">too many!</em>' : "");
+});
 if (typeof document !== "undefined") document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-incx]"); if (!b) return; const a = b.dataset.incx;
   if (a === "torch" || a === "run") { b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); return; }
+  if (a === "aucsave" && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || incKey(cls) !== "auction") return; const wk = weekKey(cls), out = {};
+    document.querySelectorAll("[data-aucbid]").forEach(i => { const n = Math.max(0, Math.floor(Number(i.value) || 0)); if (n) out[i.dataset.aucbid] = n; });
+    const bank = aucCoins(st, cls, SC.students ? SC.students() : [st]).bank, tot = bidSum(out);
+    if (tot > bank) { SC.flash("You only have " + bank + " coins. Lower your bids (they add up to " + tot + ")."); return; }
+    SC.patch({ aucBid: { wk, b: out, at: new Date().toISOString() } }).then(() => SC.flash(tot ? "\u{1F92B} Your secret bids are in! (" + tot + " coins)" : "Your bids are cleared.", true)); return; }
   if (a === "duel") { const g = document.getElementById("incGap"); if (g) { g.hidden = false; g.classList.remove("go"); void g.offsetWidth; g.classList.add("go"); } b.classList.add("go"); return; }
   if (a.startsWith("stamp:") && SC) { const st = SC.st(); if (!st) return; const d = azToday(), L = stamps(st.id, d); if (!L.includes(a.slice(6))) L.push(a.slice(6));
     try { localStorage.setItem(stampKey(st.id, d), JSON.stringify(L)); } catch (e) {}

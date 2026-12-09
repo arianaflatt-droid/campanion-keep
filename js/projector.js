@@ -13,11 +13,11 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261208v";
-import { azToday, azNow } from "./collect.js?v=20261208v";
-import { dailyPool } from "./wheel.js?v=20261208v";
-import { shownNews } from "./news.js?v=20261208v";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261208v";   // ⚔️ Dec 7: Monday Class Games
+import { esc } from "./game.js?v=20261209c";
+import { azToday, azNow } from "./collect.js?v=20261209c";
+import { dailyPool } from "./wheel.js?v=20261209c";
+import { shownNews } from "./news.js?v=20261209c";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261209c";   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -370,14 +370,15 @@ export function rkStudentSync(o) {
   const went = st.rkw && st.rkw.d === azToday(), s2 = (went ? 1 : 0) + "|" + cls.rkLink;
   if (sR && s2 === sSig2) return; sSig2 = s2;
   if (!sR) { sR = document.createElement("div"); sR.id = "rkroot"; document.body.appendChild(sR);
-    sR.addEventListener("click", e => { const b = e.target.closest("[data-rk]"); if (!b || !sR._o) return; const O = sR._o;
-      if (!rkShow(O.cls, O.st, O.full)) { clearInterval(sR._mt); sR.remove(); sR = null; return; }
-      try { window.open(O.cls.rkLink, "_blank", "noopener"); } catch (err) {}
-      if (!(O.st.rkw && O.st.rkw.d === azToday())) { const rkw = { d: azToday(), t: new Date().toISOString() }; O.st.rkw = rkw; if (O.patch) O.patch({ rkw }); sSig2 = ""; rkStudentSync(O); } }); }
+    // 🔗 Dec 9 (Ms. Ariana): "the link doesn't work for some students": it's a real link now (a tap on a link is never blocked
+    // the way a pop-up can be), and it always opens, even if the button was about to go away
+    sR.addEventListener("click", e => { const b = e.target.closest("[data-rk]"); if (!b || !sR || !sR._o) return; const O = sR._o;
+      if (!(O.st.rkw && O.st.rkw.d === azToday())) { const rkw = { d: azToday(), t: new Date().toISOString() }; setTimeout(() => { O.st.rkw = rkw; if (O.patch) O.patch({ rkw }); sSig2 = ""; rkStudentSync(O); }, 400); } }); }   // the link opens first, then the button updates
   sR._o = o;
   // 🚀 Dec 7 (Ms. Ariana): after they've opened it, or while a full-screen view is up (Planet JP and the like), it shrinks to a little
   // 🚀 tab on the left edge so it never covers anything; not opened yet + no full-screen view = the big button at the bottom
   sR.classList.toggle("went", !!went); rkMini();
   if (!sR._mt) sR._mt = setInterval(rkMini, 700);
-  sR.innerHTML = '<button class="rkgo" data-rk="go"><span class="rkic">\u{1F680}</span><span><b>Go to Rocketship!</b><small>' + (went ? "Open it again" : "120 XP and your rings: you made it!") + "</small></span></button>";
+  const url = /^https?:\/\//i.test(String(cls.rkLink || "").trim()) ? String(cls.rkLink).trim() : "https://" + String(cls.rkLink || "").trim().replace(/^\/+/, "");
+  sR.innerHTML = '<a class="rkgo" data-rk="go" href="' + esc(url) + '" target="_blank" rel="noopener"><span class="rkic">\u{1F680}</span><span><b>Go to Rocketship!</b><small>' + (went ? "Open it again" : "120 XP and your rings: you made it!") + "</small></span></a>";
 }

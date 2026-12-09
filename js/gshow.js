@@ -10,11 +10,11 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261208v";
-import { azToday } from "./collect.js?v=20261208v";
-import { subFor } from "./teams.js?v=20261208v";
-import { adventEarned } from "./advent.js?v=20261208v";
-import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261208v";
+import { esc, SEASON, companionOf } from "./game.js?v=20261209c";
+import { azToday } from "./collect.js?v=20261209c";
+import { subFor } from "./teams.js?v=20261209c";
+import { adventEarned } from "./advent.js?v=20261209c";
+import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261209c";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -69,9 +69,19 @@ const fullDay = (st, cls, d) => { const h = ((st && st.xpHist) || {})[d]; if (!h
    the end ("🧝 The Christmas Elves helped! +X"). Fast tappers past the floor get nothing extra. Off with cls.gshow.elf = false. */
 const EST_PER_DAY = 4;   // a 120 XP full day = 4 rounds
 export const gsElfOn = cls => !(cls && cls.gshow && cls.gshow.elf === false);
+/* 🦆 Dec 9 (Ms. Ariana): "the Grinch-a-Duck still isn't being beaten within 17 attacks; some students just click not a lot".
+   A hard promise on top of the elves: EVERY student beats theirs by their 17th round, however slowly they tap. Each round does at
+   least (HP left ÷ rounds left of the 17); the 17th round always finishes him. This one stays on even if the elves are off. */
+export const GS_MAX_ROUNDS = 17;
+const roundsDone = r => Math.max(0, Number(r.rounds) || 0);
 export function gsElfFloor(st, cls) {
-  if (!gsElfOn(cls)) return 0; const r = gsOf(st, cls); if (r.beat) return 0;
+  const r = gsOf(st, cls); if (r.beat) return 0;
   const hp = GS_HP - done0(r); if (hp <= 0) return 0;
+  const cap = Math.ceil(hp / Math.max(1, GS_MAX_ROUNDS - roundsDone(r)) / 10) * 10;
+  return Math.max(cap, gsElfOld(st, cls, r, hp));
+}
+function gsElfOld(st, cls, r, hp) {
+  if (!gsElfOn(cls)) return 0;
   const today = azToday(), to = win(cls).to; let days = 0;
   for (let d = today; d <= to && days < 40; d = shiftDay(d, 1)) { const w = new Date(d + "T12:00:00").getDay(); if (!w || w === 6 || ((cls.offDays || {})[d])) continue; if (d === today && fullDay(st, cls, d)) continue; days++; }
   const est = Math.max(1, gsStock(st, cls).energy + EST_PER_DAY * days);
@@ -206,7 +216,7 @@ function drawHub() {
   const ms = [25, 50, 75, 100].map(m => '<i class="' + (pct >= m ? "on" : "") + '" style="left:' + m + '%">' + (m === 100 ? pic(G + "ms-outfit.webp", "assets/xmas/outfit-holly.webp") : pct >= m ? pic(MS_ITEMS[m][1], "assets/xmas/ic-present.webp") : pic(G + "p-" + (m / 25) + ".webp", "assets/xmas/ic-present.webp")) +
     (m < 100 && gsMsPrize(cls, m) ? '<small class="gshmsl">' + (pct >= m ? esc(gsMsPrize(cls, m)) : "?") + "</small>" : "") + "</i>").join("");   // 🎁 Dec 3: the milestone's prize shows once it's reached
   let h = '<div class="rvover gshub" style="background-image:linear-gradient(180deg,rgba(6,20,40,.55),rgba(6,16,30,.92) 70%),url(' + BG + "),url(" + BG_FB + ')"><div class="rvtop"><b>\u{1F384} Grinch-a-Duck Showdown</b><button class="btn ghost small" data-gs="close">✕</button></div><div class="gshwrap">';
-  { const ef = gsElfFloor(st, cls); if (ef && !gsEnded(cls)) h += '<div class="gsbudnote gself"><span class="gselfic">\u{1F9DD}</span><div><b>The Christmas Elves are helping you!</b><small>Every round does at least <b>' + ef.toLocaleString() + " damage</b>, even if you can\u2019t tap super fast. Keep getting 120 XP + your 3 rings every day and you\u2019ll beat him by the last day!</small></div></div>"; }
+  { const ef = gsElfFloor(st, cls); if (ef && !gsEnded(cls)) h += '<div class="gsbudnote gself"><span class="gselfic">\u{1F9DD}</span><div><b>The Christmas Elves are helping you!</b><small>Every round does at least <b>' + ef.toLocaleString() + " damage</b>, even if you can\u2019t tap super fast. You\u2019ll beat him by your <b>" + GS_MAX_ROUNDS + "th round</b> at the latest (" + Math.max(1, GS_MAX_ROUNDS - roundsDone(gsOf(st, cls))) + " to go)!</small></div></div>"; }
   { const B = r.beat ? [] : buddiesFor(st, cls, C.students); if (B.length) h += '<div class="gsbudnote"><img src="' + BUDDY + '" alt=""><div><b>\u{1F96A} ' + esc(B[0].name) + " sent their Lunch Buddy to help you!</b><small>Your next round, the Lunch Buddy jumps in with Snack Smacks and every tap hits harder." + (B.length > 1 ? " (" + B.length + " buddies waiting: one per round)" : "") + "</small></div></div>"; }
   h += '<div class="gshhero"><div class="gshboss"><div class="gshbubble">“' + esc(p.say) + "”</div>" + boss + "</div>";
   h += '<div class="gshpanel">' + (r.beat
@@ -472,7 +482,7 @@ export function gshowAdmin(students, cls) {
     '<div class="field"><label for="gsGoalIn">Class goal (presents)</label><input id="gsGoalIn" type="number" min="1" step="50" value="' + gsGoal(cls) + '" style="width:110px"></div>' +
     '<button class="btn' + (on ? " ghost" : "") + '" data-act="gsToggle">' + (on ? "Turn off" : "\u{1F384} Turn on") + "</button>" + (on ? '<button class="btn ghost small" data-act="gsDates">Save dates + goal</button><button class="btn ghost small" data-act="gsLook">Present Meter look: ' + ((cls.gshow && cls.gshow.look) === "pile" ? "\u{1F381} Pile of presents" : "\u{1F36C} Candy cane") + " (tap to switch)</button>" : "") + "</div>";
   if (on) {
-    h += '<p class="small" style="margin:4px 0;">\u{1F9DD} <b>Elf Helpers ' + (gsElfOn(cls) ? "are ON" : "are off") + "</b>: every round does at least enough damage that a student who keeps having full days (120 XP + 3 rings) beats their Grinch-a-Duck by the last day, however fast they tap. The \u{1F9DD} column shows each student\u2019s floor right now. " +
+    h += '<p class="small" style="margin:4px 0;">\u{1F9DD} <b>Elf Helpers ' + (gsElfOn(cls) ? "are ON" : "are off") + "</b>: every round does at least enough damage that a student who keeps having full days (120 XP + 3 rings) beats their Grinch-a-Duck by the last day, however fast they tap. And EVERY student beats theirs by their 17th round, even with the elves off. The \u{1F9DD} column shows each student\u2019s floor right now. " +
       '<button class="btn small ' + (gsElfOn(cls) ? "ghost" : "gold") + '" data-act="gsElf">' + (gsElfOn(cls) ? "Turn Elf Helpers off" : "\u{1F9DD} Turn Elf Helpers on") + "</button></p>";
     h += '<p><b>\u{1F381} Class: ' + c.total.toLocaleString() + " / " + c.goal.toLocaleString() + " presents</b> · " + c.beat + " of " + c.n + " beat their Grinch-a-Duck" + (c.done ? " · \u{1F389} <b>Goal reached!</b>" : "") + "</p>";
     h += '<div style="overflow-x:auto;"><table class="mini"><thead><tr><th>Student</th><th>⚡ left</th><th>HP left</th><th>Beaten</th><th>\u{1F381} rescued</th><th>Rounds</th><th>Days (✅ = rounds earned)</th><th title="Each round does at least this much (the elves help)">\u{1F9DD} Elf floor</th><th></th></tr></thead><tbody>' +
