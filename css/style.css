@@ -9458,3 +9458,15 @@ button.sqbox{ cursor:pointer; } .sqslot.ready button.sqbox{ animation:sqwig 1.4s
 .incscreen.inc-race .inchead > p{ display:none; }
 .incscreen .rcpj{ width:min(1200px,94vw); height:34vh; margin:1vh auto; flex:none; }
 .rcside{ max-width:28%; overflow:hidden; } .rcbig{ font-size:clamp(14px,1.2vw,22px); } .rcbig b{ font-size:clamp(28px,3vw,56px); color:#ffd34d; margin-right:6px; }
+/* 🎄 Dec 10 (Ms. Ariana): the Heist Hat (from beating the Grinch-a-Duck) was too small on the head */
+.phat.cos.o-hs-heisthat{ width:1.35em; }
+.phat.cos.o-orn-santa{ width:1.3em; }   /* the Santa Hat was tiny next to the other hats */
+/* 🔒 Dec 10: the Daily Challenge is ready to finish: its panel fills the screen until it's done (no way out but finishing it) */
+body.dcforce{ overflow:hidden; }
+body.dcforce #dcroot{ display:none; }
+body.dcforce .chalcols > .chalpanel:first-child{ position:fixed; inset:0; z-index:9800; border-radius:0; box-shadow:none; overflow:auto; }
+body.dcforce .chalcols > .chalpanel:first-child .chalph{ font-size:clamp(18px,2.4vw,30px); text-align:center; padding:12px; }
+body.dcforce .chalcols > .chalpanel:first-child .chalph::after{ content:" \2014  Finish it to keep going!"; color:#FFD34D; }
+body.dcforce .chalcols > .chalpanel:first-child .dcbig{ flex:1; display:flex; align-items:center; justify-content:center; padding:2vh 2vw; }
+body.dcforce .chalcols > .chalpanel:first-child .dcbig > *{ width:min(720px,96vw); }
+body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:none !important; }

@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261209k";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261209k";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261209k";
+import { esc } from "./game.js?v=20261209m";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261209m";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261209m";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261209k";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261209m";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
