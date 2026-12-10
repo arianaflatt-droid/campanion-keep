@@ -11,13 +11,13 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261209h";
-import { wcOn, wcPage } from "./wcup.js?v=20261209h";
-import { esc } from "./game.js?v=20261209h";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261209h";
-import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261209h";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261209h";
-import { incOn, incScreen, INC, incKey, incRulesShown } from "./incentive.js?v=20261209h";   // 🏆 Dec 7: Weekly Incentive check-in
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261209i";
+import { wcOn, wcPage } from "./wcup.js?v=20261209i";
+import { esc } from "./game.js?v=20261209i";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261209i";
+import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261209i";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261209i";
+import { incOn, incScreen, INC, incKey, incRulesShown } from "./incentive.js?v=20261209i";   // 🏆 Dec 7: Weekly Incentive check-in
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -73,13 +73,15 @@ const incStep = (cls, k) => { const v = k === "am" ? (incRulesShown(cls, "am") ?
   return { k: "inc", v, ic: (INC[incKey(cls)] || {}).ic || "\u{1F3C6}", t: v === "rules" ? "Incentive rules" : "Incentive check-in", tab: "inc", card: "incCard",
     tip: v === "rules" ? "The rules for " + N + " are on the student screen. Read them together!" : v === "both" ? "The rules for " + N + " (first time this week) and the standings are on the student screen." : "How everyone is doing in " + N + ". On Friday, reveal the winner from the card." }; };
 function addInc(cls, out, after) { if (!incOn(cls)) return out; let i = -1; after.forEach(k => { const j = out.map(x => x.k).lastIndexOf(k); if (j > i) i = j; }); out.splice(i >= 0 ? i + 1 : Math.min(out.length, 2), 0, incStep(cls, out.k)); return out; }
-export function extraSteps(cls, k, base) { const o = extraSteps0(cls, k, base); o.k = k; return addInc(cls, o, k === "pm" ? ["sd", "wcup"] : ["news", "wcup"]); }
+export function extraSteps(cls, k, base) { const o = extraSteps0(cls, k, base); o.k = k; return addInc(cls, o, k === "pm" ? ["dchal", "wcup", "news"] : ["news", "wcup"]); }
 function extraSteps0(cls, k, base) {
   // 🎬 Nov 30: as many videos as she adds, each its own step, in her order (none = no video steps)
   const V = videosOf(cls, k).map((v, i) => ({ k: "video", vid: v.id, vi: i, ic: "\u{1F3AC}", t: v.t || "Video " + (i + 1), tab: "daily", card: "mxVideoCard", tip: "Playing on the student screen (the projector tab). Students see \u201CLook at the teacher\u2019s screen!\u201D" }));
   // 🏆 Dec 3 (Ms. Ariana): Afternoon mode shows the updated Winter Cup right after the Duck Showdown
   if (k === "pm") { const out = V.concat(base), d = azToday();
-    if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") { const i = out.findIndex(x => x.k === "sd"), W = { k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The updated Winter Class Cup on the big screen: how today's match is going and the standings." };
+    // 🏁 Dec 10 (Ms. Ariana): the Daily Challenge in Afternoon mode too (right after the Announcements): how everyone did today
+    if (dcToday(cls)) { const ni = out.findIndex(x => x.k === "news"); out.splice(ni >= 0 ? ni + 1 : out.length, 0, { k: "dchal", ic: "\u{1F3C1}", t: "Daily Challenge", tab: "daily", card: "dcCard", tip: "Today\u2019s challenge: " + CHALLENGES[dcToday(cls)].name + ". Everyone\u2019s Challenges tab is open so they can finish it and open their prize." }); }
+    if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") { const i = Math.max(out.findIndex(x => x.k === "dchal"), out.findIndex(x => x.k === "news")), W = { k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The updated Winter Class Cup on the big screen: how today's match is going and the standings." };
       out.splice(i >= 0 ? i + 1 : out.length, 0, W); }
     return out; }
   const out = [{ k: "music", ic: "\u{1F3B5}", t: "Music", tab: "daily", card: "mxMusicCard", tip: "Tap \u25B6 Play the song. Students rate it out of 5 stars on their screens." },

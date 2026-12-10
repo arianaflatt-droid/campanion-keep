@@ -7,15 +7,15 @@
    The step lives on the class doc (cls.mm = { on, k, i, id }), one small write per step.
    📰 "Pop it open on every screen": cls.newsShow = { id, open } puts the announcements over every student's page until
    she closes it (students can tap "Got it" to close it on their own screen). */
-import { esc, battleOn } from "./game.js?v=20261209h";
-import { soloOn } from "./solobrew.js?v=20261209h";
-import { azToday } from "./collect.js?v=20261209h";
-import { newsPage, shownNews } from "./news.js?v=20261209h";
-import { secretBanner } from "./secret.js?v=20261209h";
-import { p120On, p60On } from "./party.js?v=20261209h";
-import { extraSteps } from "./mmextra.js?v=20261209h";
-import { domeNews } from "./dome.js?v=20261209h";
-import { fsNews, fsRevealed, fsRevealInfo } from "./fashion.js?v=20261209h";
+import { esc, battleOn } from "./game.js?v=20261209i";
+import { soloOn } from "./solobrew.js?v=20261209i";
+import { azToday } from "./collect.js?v=20261209i";
+import { newsPage, shownNews } from "./news.js?v=20261209i";
+import { secretBanner } from "./secret.js?v=20261209i";
+import { p120On, p60On } from "./party.js?v=20261209i";
+import { extraSteps } from "./mmextra.js?v=20261209i";
+import { domeNews } from "./dome.js?v=20261209i";
+import { fsNews, fsRevealed, fsRevealInfo } from "./fashion.js?v=20261209i";
 
 export const MM_STEPS = {
   am: [
@@ -24,7 +24,6 @@ export const MM_STEPS = {
     { k: "shout", ic: "\u{1F4E3}", t: "Shoutouts", tab: "daily", card: "shoutCard", tip: "Check the names, then tap “Show on every screen”." },
     { k: "news", ic: "\u{1F4F0}", t: "Announcements", tab: "daily", card: "newsCard", tip: "Pop the announcements open on every screen to read them together." },
     { k: "spin", ic: "\u{1F3A1}", t: "Spin wheel", tab: "daily", card: "spinCard", tip: "Pick the spin, then spin it on everyone’s screen." },
-    { k: "sd", ic: "\u{1F986}", t: "Duck Showdown", tab: "daily", card: "sdCard", tip: "Turn on Show to students, then open the Duck Showdown." },
     { k: "battle", ic: "⚔️", t: "Battle", tab: "events", card: "", tip: "" },
     { k: "party", ic: "\u{1F451}", t: "120 XP Party", tab: "daily", card: "partyCard", party: "120", tip: "Start the VIP Party. The student screen opens the party when it starts." },
     { k: "check", ic: "\u2705", t: "Checklist", tab: "daily", card: "", pop: "check", tip: "Open everyone\u2019s Checklist on their own screen so they see what to do today." },
@@ -32,7 +31,6 @@ export const MM_STEPS = {
   pm: [
     { k: "shout", ic: "\u{1F4E3}", t: "Shoutouts", tab: "daily", card: "shoutCard", rockets: true, tip: "Show the shoutouts, then blast off today’s rockets." },
     { k: "news", ic: "\u{1F4F0}", t: "Announcements", tab: "daily", card: "newsCard", tip: "Pop the announcements open on every screen to read them together." },
-    { k: "sd", ic: "\u{1F986}", t: "Duck Showdown", tab: "daily", card: "sdCard", tip: "Turn on Show to students, then open the Duck Showdown." },
     { k: "battle", ic: "⚔️", t: "Boss attacks", tab: "events", card: "", tip: "" },
     { k: "party", ic: "\u{1F388}", t: "60 XP Party", tab: "daily", card: "partyCard", party: "60", tip: "Start the 60 XP Party. The student screen opens the party when it starts." }]
 };
