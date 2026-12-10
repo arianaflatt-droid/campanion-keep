@@ -7,8 +7,8 @@
    Saved: the class doc cls.mmx.br = { on, id, q, ph: "submit" | "vote" | "done", e: [{ i: student id, t: answer }], m: matchup #, w: { matchup #: entry # } }
    Student: brs = { id, t } (their answer) and brv = { id, m, v } (their vote for matchup m). One small save per answer / vote.
    No new reads: the class doc + students the screens already watch. Names are never shown on the projector or student screens. */
-import { esc } from "./game.js?v=20261209g";
-import { azToday } from "./collect.js?v=20261209g";
+import { esc } from "./game.js?v=20261209h";
+import { azToday } from "./collect.js?v=20261209h";
 
 export const br = cls => ((cls && cls.mmx) || {}).br || {};
 /* 🗓️ Dec 2 (Ms. Ariana): plan it ahead, day by day. cls.mmx.brp = { "YYYY-MM-DD": { q, on } } (set the afternoon before).
