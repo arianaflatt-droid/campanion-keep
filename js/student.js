@@ -1,60 +1,60 @@
 import {
   checkVersion, hitOn, gearInSeason, applyDisplayNames, companionOf, petCreatures, pinnedBadgeHTML, DAYS, SHORT, ROSTER, GEAR, SIDEKICKS, BANNER, bannerFor, newsHTML, boostHTML, vipToday, countdownHTML, countdownLeft, isHaunt, battleOn, candyOf, basketHTML, CANDY_FULL, bossState, attacksReady, bossBarHTML, GHOST_IMG, ghostUnlocked, turkeyUnlocked, grinchUnlocked, isJingle, isFrost, isHeart, heartUnlocked, isLucky, luckyUnlocked, attackRefusal, saveProblems, yetiUnlocked, eventMode, isGobble, setSeason, SEASON, seasonOf, STORE, candyLeft, candySpent, ownedCount, ownsItem, storeArt, nextAttack, dmgOf, HAT_BONUS, BREW_BONUS, teamHTML, wallHTML, WHEEL, pickSlice, wheelHTML, spinTo, PRIZES, prizeSlices, bucketState, bucketHTML, baseDamage, EAT_PER_DAY, dayEaten, dayXP, byId, esc, arr5, recordedDays, goalXP,
   simulate, wornItem, tier, boardDay, sidekickToday, sidekickSVG, petHTML as petBase, vipStage, withVipHat, vipWorn, petWithHead, OUTFITS, itemArt, potionFx, bondLevel,
-  ghost2Unlocked, starterFam, boss2Of, BOSS2, BOSS2_LIST, creditCompanion, compKey, compLevel, compFill, COMP_DAYS, creatureCompanion, win1HTML, SEASONS, setGrinchMe, grinchMineDone } from "./game.js?v=20261209h";
-import { EVENT_LIST, TEAM_EVENTS, eventOn, teamCard, teamOf as tevTeamOf } from "./teams.js?v=20261209h";
-import { lockOf, lockScreen } from "./lock.js?v=20261209h";
-import { revengeCard, revengeSync, rvOn } from "./revenge.js?v=20261209h";
-import { heistCard, heistSync } from "./heist.js?v=20261209h";
-import { gshowCard, gshowSync, gsOn, gsOf, gsOpenNow } from "./gshow.js?v=20261209h";
-import { ultraSync, vaultUltra } from "./ultra.js?v=20261209h";
-import { secretBanner, secretOverlay, secretOpen } from "./secret.js?v=20261209h";
-import { questTab, questOverlay, questClick, questBusy, setQpEdit, setMyQuestPics } from "./quest-ui.js?v=20261209h";
-import { kindCard, gotKindToday } from "./kindness.js?v=20261209h";
-import { partyCards, partyOverlay, partyClick, partyBusy, partyTicker, partySync, albumPage, albumCount, p60On, p120On } from "./party.js?v=20261209h";
-import { kitchenCard, kitchenOverlay, kitchenClick, kitchenBusy, kitchenPointer } from "./meals.js?v=20261209h";
-import { miniCard, miniOverlay, miniClick, miniBusy, miniSync, miniWhy } from "./mini.js?v=20261209h";
-import { songReqHTML, setSongEdit } from "./mmextra.js?v=20261209h";
-import { adventCard, adventSync } from "./advent.js?v=20261209h";
-import { paintCard, paintClick } from "./paint.js?v=20261209h";
-import { surpriseCards, surpriseOverlay, surpriseClick, surpriseBusy, visitorCard } from "./surprise.js?v=20261209h";
-import { hofTab, hofParty, hofClick } from "./hof.js?v=20261209h";
-import { passTab, passOverlay, passClick, passBusy, passReady } from "./pass.js?v=20261209h";
-import { bondHTML, moodBubble, playTrick, burst, unlockAt } from "./bond.js?v=20261209h";
-import { morningTab, morningOverlay, morningClick, morningBusy, mqReady } from "./morning.js?v=20261209h";
-import { readyTests, heldWeapon, weaponsOwned, weapon } from "./quest.js?v=20261209h";
-import { cardOf, sameData } from "./card.js?v=20261209h";
-import { mapOn, mapTab, mapClick, mapReady } from "./readmap.js?v=20261209h";
-import { tbCard, tbLeft, tbSetTrades } from "./teachbattle.js?v=20261209h";
-import { wheelBanner, wheelWinOverlay, wheelSeen } from "./subwheel.js?v=20261209h";
-import { axoOn, axoSync } from "./axolotl.js?v=20261209h";
-import { wheelSync } from "./wheel.js?v=20261209h";
-import { showdownSync, sdPill } from "./showdown.js?v=20261209h";
-import { shoutSync } from "./shout.js?v=20261209h";
-import { newsPopSync, mmState } from "./modes.js?v=20261209h";
-import { mxStudentSync } from "./mmextra.js?v=20261209h";
-import { lvlSync } from "./lvlup.js?v=20261209h";
-import { kdOn, kdSync, kingdomTab, kdTodo, kdUnlocked, kdOf, kdPass } from "./kingdom.js?v=20261209h";
-import { clubsTab, clubsNew, doneCount, clubPageSet } from "./clubs.js?v=20261209h";
-import { planetBar, planetSync, planetBusy, planetTab, planetZone, planetZoneNow, pjOpen, planetOn, nebbleOut, rocketSync, fuel as pjFuel } from "./planet.js?v=20261209h";
-import { rkStudentSync } from "./projector.js?v=20261209h";
-import { mgStudent, mgSetup } from "./mgame.js?v=20261209h";   // ⚔️ Dec 7: Monday Class Games
-import { incCard, incStudent, incRevealSync, incBig, incOn, incSetCompanion } from "./incentive.js?v=20261209h";   // 🏆 Dec 7: Weekly Incentive   // 🚀 Dec 4: the Rocketship button
-import { missionsHTML, missionList } from "./missions.js?v=20261209h";
-import { freeOverlay, freeReady, freeDoneCard, showFree } from "./pets.js?v=20261209h";
-import { nebbleSync, nebbleCard } from "./pets.js?v=20261209h";
-import { nebbleCorner } from "./petpark.js?v=20261209h";
-import { playSync } from "./playground.js?v=20261209h";
-import { checklistTab, todoCount, markSeen, newsKey, newsRead } from "./checklist.js?v=20261209h";
-import { rewardSync } from "./reward.js?v=20261209h";
-import { domeNews, domeBusy } from "./dome.js?v=20261209h";
-import { fsNews } from "./fashion.js?v=20261209h";
-import { dcSync, dcBusy, dcBigOn } from "./dchal.js?v=20261209h";   // 🏁 Dec 2: Daily Challenge card (left margin)
-import { wcBanner, wcSync } from "./wcup.js?v=20261209h";
-import { newsPage, shownNews, reactSave, pinnedNews, newsCard, likesFor } from "./news.js?v=20261209h";
-import { PREVIEW, configured, auth, googleStudentSignIn, seatInfo, googleReseat, signOut as gSignOut, SCHOOL_DOMAIN, studentRef, watchClass, watchStudents, watchMyBattles, watchMyTrades, anonSignIn, onAuthStateChanged, updateDoc as saveDoc, watchRewardPic, watchNewsPics, claimSeat, mySeat, watchCards, watchMe, saveCard, ck } from "./db.js?v=20261209h";
-import { rewardTab, rewardBadge, rgOf, rgProgress, RG_SUBS, prizeWeek, nameFromLink, prizeLinkOk } from "./weekgoal.js?v=20261209h";
-import { soloOn, soloSwap, soloCard, brewOne, freeIngredient, soloReady, soloCfg, potNaming, potNameData } from "./solobrew.js?v=20261209h";
+  ghost2Unlocked, starterFam, boss2Of, BOSS2, BOSS2_LIST, creditCompanion, compKey, compLevel, compFill, COMP_DAYS, creatureCompanion, win1HTML, SEASONS, setGrinchMe, grinchMineDone } from "./game.js?v=20261209i";
+import { EVENT_LIST, TEAM_EVENTS, eventOn, teamCard, teamOf as tevTeamOf } from "./teams.js?v=20261209i";
+import { lockOf, lockScreen } from "./lock.js?v=20261209i";
+import { revengeCard, revengeSync, rvOn } from "./revenge.js?v=20261209i";
+import { heistCard, heistSync } from "./heist.js?v=20261209i";
+import { gshowCard, gshowSync, gsOn, gsOf, gsOpenNow } from "./gshow.js?v=20261209i";
+import { ultraSync, vaultUltra } from "./ultra.js?v=20261209i";
+import { secretBanner, secretOverlay, secretOpen } from "./secret.js?v=20261209i";
+import { questTab, questOverlay, questClick, questBusy, setQpEdit, setMyQuestPics } from "./quest-ui.js?v=20261209i";
+import { kindCard, gotKindToday } from "./kindness.js?v=20261209i";
+import { partyCards, partyOverlay, partyClick, partyBusy, partyTicker, partySync, albumPage, albumCount, p60On, p120On } from "./party.js?v=20261209i";
+import { kitchenCard, kitchenOverlay, kitchenClick, kitchenBusy, kitchenPointer } from "./meals.js?v=20261209i";
+import { miniCard, miniOverlay, miniClick, miniBusy, miniSync, miniWhy } from "./mini.js?v=20261209i";
+import { songReqHTML, setSongEdit } from "./mmextra.js?v=20261209i";
+import { adventCard, adventSync } from "./advent.js?v=20261209i";
+import { paintCard, paintClick } from "./paint.js?v=20261209i";
+import { surpriseCards, surpriseOverlay, surpriseClick, surpriseBusy, visitorCard } from "./surprise.js?v=20261209i";
+import { hofTab, hofParty, hofClick } from "./hof.js?v=20261209i";
+import { passTab, passOverlay, passClick, passBusy, passReady } from "./pass.js?v=20261209i";
+import { bondHTML, moodBubble, playTrick, burst, unlockAt } from "./bond.js?v=20261209i";
+import { morningTab, morningOverlay, morningClick, morningBusy, mqReady } from "./morning.js?v=20261209i";
+import { readyTests, heldWeapon, weaponsOwned, weapon } from "./quest.js?v=20261209i";
+import { cardOf, sameData } from "./card.js?v=20261209i";
+import { mapOn, mapTab, mapClick, mapReady } from "./readmap.js?v=20261209i";
+import { tbCard, tbLeft, tbSetTrades } from "./teachbattle.js?v=20261209i";
+import { wheelBanner, wheelWinOverlay, wheelSeen } from "./subwheel.js?v=20261209i";
+import { axoOn, axoSync } from "./axolotl.js?v=20261209i";
+import { wheelSync } from "./wheel.js?v=20261209i";
+import { showdownSync, sdPill } from "./showdown.js?v=20261209i";
+import { shoutSync } from "./shout.js?v=20261209i";
+import { newsPopSync, mmState } from "./modes.js?v=20261209i";
+import { mxStudentSync } from "./mmextra.js?v=20261209i";
+import { lvlSync } from "./lvlup.js?v=20261209i";
+import { kdOn, kdSync, kingdomTab, kdTodo, kdUnlocked, kdOf, kdPass } from "./kingdom.js?v=20261209i";
+import { clubsTab, clubsNew, doneCount, clubPageSet } from "./clubs.js?v=20261209i";
+import { planetBar, planetSync, planetBusy, planetTab, planetZone, planetZoneNow, pjOpen, planetOn, nebbleOut, rocketSync, fuel as pjFuel } from "./planet.js?v=20261209i";
+import { rkStudentSync } from "./projector.js?v=20261209i";
+import { mgStudent, mgSetup } from "./mgame.js?v=20261209i";   // ⚔️ Dec 7: Monday Class Games
+import { incCard, incStudent, incRevealSync, incBig, incOn, incSetCompanion } from "./incentive.js?v=20261209i";   // 🏆 Dec 7: Weekly Incentive   // 🚀 Dec 4: the Rocketship button
+import { missionsHTML, missionList } from "./missions.js?v=20261209i";
+import { freeOverlay, freeReady, freeDoneCard, showFree } from "./pets.js?v=20261209i";
+import { nebbleSync, nebbleCard } from "./pets.js?v=20261209i";
+import { nebbleCorner } from "./petpark.js?v=20261209i";
+import { playSync } from "./playground.js?v=20261209i";
+import { checklistTab, todoCount, markSeen, newsKey, newsRead } from "./checklist.js?v=20261209i";
+import { rewardSync } from "./reward.js?v=20261209i";
+import { domeNews, domeBusy } from "./dome.js?v=20261209i";
+import { fsNews } from "./fashion.js?v=20261209i";
+import { dcSync, dcBusy, dcBigOn } from "./dchal.js?v=20261209i";   // 🏁 Dec 2: Daily Challenge card (left margin)
+import { wcBanner, wcSync } from "./wcup.js?v=20261209i";
+import { newsPage, shownNews, reactSave, pinnedNews, newsCard, likesFor } from "./news.js?v=20261209i";
+import { PREVIEW, configured, auth, googleStudentSignIn, seatInfo, googleReseat, signOut as gSignOut, SCHOOL_DOMAIN, studentRef, watchClass, watchStudents, watchMyBattles, watchMyTrades, anonSignIn, onAuthStateChanged, updateDoc as saveDoc, watchRewardPic, watchNewsPics, claimSeat, mySeat, watchCards, watchMe, saveCard, ck } from "./db.js?v=20261209i";
+import { rewardTab, rewardBadge, rgOf, rgProgress, RG_SUBS, prizeWeek, nameFromLink, prizeLinkOk } from "./weekgoal.js?v=20261209i";
+import { soloOn, soloSwap, soloCard, brewOne, freeIngredient, soloReady, soloCfg, potNaming, potNameData } from "./solobrew.js?v=20261209i";
 let rpic = null, npic = null, npics = {};
 // The wheel's slices; with Solo Potion Brewing on, Free Attack becomes Free Ingredient (same slice id, so saves still pass)
 const slicesNow0 = () => soloOn(cls) ? SEASON.slices.map(x => x.id === "attack" ? Object.assign({}, x, { label: "Free Ingredient", icon: soloCfg(cls).icon, note: "A free " + (soloCfg(cls).ingFor || soloCfg(cls).one) + " ingredient!" }) : x) : SEASON.slices;
@@ -63,18 +63,18 @@ const slicesNow = () => { const L = slicesNow0(); if (!planetOn(cls)) return L; 
   return L.map(x => x.id === "nothing" && n++ === 1 ? Object.assign({}, x, { id: "dust50", label: WHEEL_DUST + " Stardust", icon: "\u2B50", note: "+" + WHEEL_DUST + " Planet JP Stardust!" }) : x); };
 // ⭐ adds Stardust to the student's Planet JP save (the whole planet object, like every Planet JP save, so nothing is lost)
 function plusDust(s, n, data) { const pl = JSON.parse(JSON.stringify(((pjFresh(s) || {}).planet) || {})); pl.dust = (Number(pl.dust) || 0) + n; pl.sv = (Number(pl.sv) || 0) + 1; data.planet = pl; }
-import { nudgeCard } from "./nudges.js?v=20261209h";
-import { badgesTab, newlyEarned, badgeParty, unseenBadges } from "./badges.js?v=20261209h";
-import { teacherPlayer, hasStarter, MOVES, formOf, STARTERS as CR_STARTERS, family as crFamily, creature as crCreature } from "./collect.js?v=20261209h";
-import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261209h";
-import { vaultPrizeFor, fullBreakWeek, addDays, wkGoalOf, wkShare, ringDay, vaultMet, goalTier, GOAL_CANDY, SEASON_LEGENDARY, doorsLive, doorsFor, dayDoors, doorState, doorLocked, gateOpen, allDone, goldenReady, rollPresent, rewardText, REWARD_XP, DOOR_GATE, DOOR_ART, doorName, isFree, doorText, gateLabel, hasLocked, weekGoal, weekKey, weekTotal, weekDoorState, vaultState, vaultGoal, rewardFor, oldReady, vaultLessonsLeft, VAULT_XP, VAULT_BONUS_XP, VAULT_EGGS, VAULT_MIN, vaultMinOk, vaultNeedsMin, subReq, subReqHTML, DOOR_DUST, WEEK_DOOR_DUST, WHEEL_DUST, DOOR_OPEN_DUST, SECRET_DUST, CHECK_DUST } from "./doors.js?v=20261209h";
-import { freshSt as pjFresh } from "./safari.js?v=20261209h";
-import { azToday } from "./collect.js?v=20261209h";
-import { tourSync } from "./tour.js?v=20261209h";
+import { nudgeCard } from "./nudges.js?v=20261209i";
+import { badgesTab, newlyEarned, badgeParty, unseenBadges } from "./badges.js?v=20261209i";
+import { teacherPlayer, hasStarter, MOVES, formOf, STARTERS as CR_STARTERS, family as crFamily, creature as crCreature } from "./collect.js?v=20261209i";
+import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261209i";
+import { vaultPrizeFor, fullBreakWeek, addDays, wkGoalOf, wkShare, ringDay, vaultMet, goalTier, GOAL_CANDY, SEASON_LEGENDARY, doorsLive, doorsFor, dayDoors, doorState, doorLocked, gateOpen, allDone, goldenReady, rollPresent, rewardText, REWARD_XP, DOOR_GATE, DOOR_ART, doorName, isFree, doorText, gateLabel, hasLocked, weekGoal, weekKey, weekTotal, weekDoorState, vaultState, vaultGoal, rewardFor, oldReady, vaultLessonsLeft, VAULT_XP, VAULT_BONUS_XP, VAULT_EGGS, VAULT_MIN, vaultMinOk, vaultNeedsMin, subReq, subReqHTML, DOOR_DUST, WEEK_DOOR_DUST, WHEEL_DUST, DOOR_OPEN_DUST, SECRET_DUST, CHECK_DUST } from "./doors.js?v=20261209i";
+import { freshSt as pjFresh } from "./safari.js?v=20261209i";
+import { azToday } from "./collect.js?v=20261209i";
+import { tourSync } from "./tour.js?v=20261209i";
 import { roomHTML, FIT_SLOTS, slotKind, KIND_NAMES, KIND_ICON, EVERYDAY_PRICE, THEMED_PRICE, TROPHY_PRICE, TYPE_THEMES, SEASON_THEMES, THEME_NAMES, TROPHIES,
   itemArt as roomArt, itemName, parseItem, owned as roomOwned, bought as roomBought, STARTERS as ROOM_STARTERS, fitOf, cpLeft, cpEarned, everydayItems, setItems, setPrice, liveSeason, trophyUnlocked, itemId,
-  ROOMS, EXTRA_ROOMS, ROOM_PRICE, hasRoom, roomStarters, fitIn, slotTakes, roomExtras, PET_SPOT_KEYS, petSpotLabel, petSpotOf, ACTIVITY_IDS, ACTIVITY_PRICE } from "./room.js?v=20261209h";
-import { collectorTab, collView, resetCollView, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing, endMyBattle } from "./collector-ui.js?v=20261209h";
+  ROOMS, EXTRA_ROOMS, ROOM_PRICE, hasRoom, roomStarters, fitIn, slotTakes, roomExtras, PET_SPOT_KEYS, petSpotLabel, petSpotOf, ACTIVITY_IDS, ACTIVITY_PRICE } from "./room.js?v=20261209i";
+import { collectorTab, collView, resetCollView, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing, endMyBattle } from "./collector-ui.js?v=20261209i";
 
 let fxFor = null;   // the student whose companion is being drawn (for the potion glow)
 const petHTML = (c, worn, held) => { const h = petBase(c, worn, held), fx = fxFor ? potionFx(fxFor) : ""; return fx ? h.replace('class="petwrap', 'class="petwrap' + fx) : h; };
@@ -348,6 +348,7 @@ function popFollow() {
   if (tab === "planet" || tab === "kd" || document.getElementById("kdgame") || document.getElementById("pjroot")) return;   // not in the middle of Planet JP / the Kingdom
   if (P.page === "gshow") { if (gsOn(cls)) { tab = "haunt"; setTimeout(() => gsOpenNow(), 300); } return; }
   if (P.page === "solo") { if (soloOn(cls)) { tab = "haunt"; setTimeout(() => { const c = document.querySelector(".solobrew"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300); } return; }
+  if (P.page === "chal") { tab = "chal"; setTimeout(() => scrollTo({ top: 0, behavior: "smooth" }), 80); return; }   // 🏆 Dec 10
   if (P.page === "check") { tab = "check"; setTimeout(() => scrollTo({ top: 0, behavior: "smooth" }), 80); }
   else if (P.page === "vault") { tab = doorsLive(cls) ? "doors" : "pet"; setTimeout(() => { const v = document.querySelector(".vaultcard"); if (v) v.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }
 }

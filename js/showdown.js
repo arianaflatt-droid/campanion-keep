@@ -26,7 +26,11 @@ export function sdLine(st) {
   return w.a === w.e ? "White Ducks and Teal Ducks are tied " + w.a + "–" + w.e : w.a > w.e ? "White Ducks lead " + w.a + "–" + w.e : "Teal Ducks lead " + w.e + "–" + w.a;
 }
 // the pill students tap to look any time (only once the teacher has started a board)
+/* 🦆 Dec 10 (Ms. Ariana): "we can now turn off Duck Showdown from the Keep entirely". SD_OFF hides it everywhere (student pill,
+   the pop-up window, the console card, the projector frame and the Morning/Afternoon mode steps). Set it to false to bring it back. */
+export const SD_OFF = true;
 export function sdPill(cls) {
+  if (SD_OFF) return "";
   const st = sdState(cls); if (!st) return "";
   return '<button class="sdpill" data-sdopen="1"><i class="bic bic-duck">\u{1F986}</i> <b>Duck Showdown:</b> ' + sdLine(st) + " <span>Watch →</span></button>";
 }
@@ -55,6 +59,7 @@ function paintBar() {
 }
 // called from every render (teacher.js and student.js)
 export function showdownSync(o) {
+  if (SD_OFF) { try { close(); } catch (e) {} return; }
   ctx = o || {};
   const d = (ctx.cls && ctx.cls.duckSD) || {};
   const want = ctx.teacher ? userOpen : (!!d.show || userOpen);
