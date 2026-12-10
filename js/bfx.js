@@ -4,8 +4,8 @@
    Art: bg-dome / bg-arena / bg-quest, vs-banner, hp-frame, move-button, your-turn, win-banner, lose-banner,
    faint-burst, crit-burst, fx-<type> (17 types), st-<burn|poison|freeze|stun|shield|heal>,
    sp-cutin / sp-ultra / sp-legend, super-effective, not-effective, miss. */
-import { esc } from "./game.js?v=20261209f";
-import { MOVES } from "./collect.js?v=20261209f";
+import { esc } from "./game.js?v=20261209g";
+import { MOVES } from "./collect.js?v=20261209g";
 
 export const BA = "assets/battle/";
 export const BG = { dome: BA + "bg-dome.webp", arena: BA + "bg-arena.webp", quest: BA + "bg-quest.webp" };

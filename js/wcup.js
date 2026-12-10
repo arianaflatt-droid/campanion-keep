@@ -7,9 +7,9 @@
    Data: the console reads the shared Google Sheet (gviz CSV, public link) and saves only the daily numbers on the class doc:
    cls.wcup = { at, d: { "2026-12-01": { Kennedy: [roster, fullAMPM, at120, schoolXP, weekendXP] } } }  (one write when they change).
    Everything else (scores, seeds, bracket, champion) is worked out on each screen from those numbers. */
-import { esc } from "./game.js?v=20261209f";
-import { azToday } from "./collect.js?v=20261209f";
-import { realDay } from "./doors.js?v=20261209f";   // Dec 2: a teacher-marked "Full day" counts its REAL XP here
+import { esc } from "./game.js?v=20261209g";
+import { azToday } from "./collect.js?v=20261209g";
+import { realDay } from "./doors.js?v=20261209g";   // Dec 2: a teacher-marked "Full day" counts its REAL XP here
 
 export const WC_SHEET = "1Nm8huiKnOxO85wgn6qhlim0jEWX6k_n3FqSMMVVEkaE";
 export const WC_CLASSES = ["Kennedy", "Kameryn", "Ariana", "Kristen", "Hasina", "Katy", "Erica", "Paola"];
@@ -46,7 +46,11 @@ const num = v => { const n = Number(String(v || "").replace(/[,%\s]/g, "")); ret
 export function parseSheet(text) {
   const d = {}, rows = /\t/.test(text) ? String(text).split(/\r?\n/).map(l => l.split("\t")) : csv(text);   // pasted from the sheet = tabs
   rows.forEach(r => { const iso = isoOf(r[0]), c = String(r[1] || "").trim(); if (!iso || !WC_CLASSES.includes(c)) return;
-    const v = [num(r[2]), num(r[3]), num(r[4]), num(r[5]), num(r[6])]; if (v[0] == null) return;
+    // 🩹 Dec 10 (Ms. Ariana): "the attendance looked off". The sheet's own Attendance % leaves out EXCUSED students
+    // (Full AM+PM ÷ roster − excused, and there's no excused column), and from Dec 8 its XP category is the AVERAGE XP per
+    // student. So we read the sheet's own worked-out columns too: H = attendance (0–1), I = 120+ rate, J = the XP it scores.
+    const v = [num(r[2]), num(r[3]), num(r[4]), num(r[5]), num(r[6]), num(r[7]), num(r[8]), num(r[9])]; if (v[0] == null) return;
+    while (v.length > 5 && v[v.length - 1] == null) v.pop();
     (d[iso] = d[iso] || {})[c] = v; });
   return d;
 }
@@ -56,9 +60,11 @@ export async function fetchSheet() {
 }
 
 /* ---------- scoring ---------- */
+const pct = x => x == null ? null : (Math.abs(x) <= 1.5 ? x * 100 : x);   // the sheet sends 0.8 (or "80%" when pasted)
 const stats = (W, d, c) => { const v = (((W && W.d) || {})[d] || {})[c]; if (!v || !v[0] || v[1] == null || v[2] == null || v[3] == null) return null;
+  if (v[5] != null && v[6] != null && v[7] != null) return { att: pct(v[5]), x120: pct(v[6]), xp: v[7], roster: v[0], off: true };   // the sheet's own numbers
   return { att: v[1] / v[0] * 100, x120: v[2] / v[0] * 100, xp: v[3] + (FRIDAYS[d] ? (v[4] || 0) : 0), roster: v[0] }; };
-const CATS = [["att", "\u{1F64B} Show up", s => Math.round(s.att) + "%"], ["x120", "⭐ Hit 120 XP", s => Math.round(s.x120) + "%"], ["xp", "\u{1F4AA} Class XP", s => Math.round(s.xp).toLocaleString() + " XP"]];
+const CATS = [["att", "\u{1F64B} Show up", s => Math.round(s.att) + "%"], ["x120", "⭐ Hit 120 XP", s => Math.round(s.x120) + "%"], ["xp", "\u{1F4AA} Class XP", s => s.xp < 1000 ? (Math.round(s.xp * 10) / 10) + " XP each" : Math.round(s.xp).toLocaleString() + " XP"]];
 function scoreMatch(W, d, list) {
   const S = list.map(c => ({ c, s: stats(W, d, c) })); if (S.some(x => !x.s)) return { d, list, ready: false };
   const P = list.length === 3 ? [2, 1, 0] : [2, 0], pts = {}, cat = {}; list.forEach(c => { pts[c] = 0; cat[c] = {}; });
