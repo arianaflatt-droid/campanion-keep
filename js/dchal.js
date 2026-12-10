@@ -19,15 +19,15 @@
      · No Nebble yet on race day: the free starter picker opens and stays open until they pick one.
      · Beat it: 50 Stardust (Friday: 50 Pearls) and the NEXT school day your Nebble wears the Star Racer Crown everywhere
        and follows you around your Keep all day. First win: the Space Snack Jar for My Room. Finish after it: 20. */
-import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261209c";
-import { azToday, azNow, BOSS2_LIST, family, creature } from "./collect.js?v=20261209c";
-import { portalDay, addDays } from "./doors.js?v=20261209c";
-import { chestHTML } from "./chest.js?v=20261209c";
-import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261209c";
-import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261209c";
-import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261209c";
-import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261209c";
-import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261209c";
+import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261209f";
+import { azToday, azNow, BOSS2_LIST, family, creature } from "./collect.js?v=20261209f";
+import { portalDay, addDays } from "./doors.js?v=20261209f";
+import { chestHTML } from "./chest.js?v=20261209f";
+import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261209f";
+import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261209f";
+import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261209f";
+import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261209f";
+import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261209f";
 
 const CA = "assets/challenge/";
 export const CHALLENGES = {
@@ -1733,7 +1733,9 @@ function nebScene(st, mine, stage) {
 /* 🎬 Dec 3 (Ms. Ariana): the announcement plays like a short movie first (about 8 seconds: two shots + the title slam), then the
    rules board settles in. All CSS timing, so it plays once each time the step (or "Announce it now") opens on the big screen. */
 export function dcScreen(cls, kids) {
-  const html = dcBoard(cls, kids); if (!html) return "";
+  let html = dcBoard(cls, kids); if (!html) return "";
+  // 💎 Dec 10 (Ms. Ariana): every board says what they earn (Stardust, or Pearls on Fridays). A few boards were missing that line.
+  if (!/(Finish|Win): <b>\+/.test(html)) { const c0 = CHALLENGES[dcToday(cls)], fr = isFri(azToday()); if (c0) html = html.replace("</ul>", "<li>Finish: <b>+" + c0.win + (fr ? " Pearls" : " Stardust") + "</b></li></ul>"); }
   const k = dcToday(cls), i = html.indexOf(">") + 1;
   return html.slice(0, i).replace("dcscreen", "dcscreen dcintro") + dcIntro(k) + html.slice(i);
 }

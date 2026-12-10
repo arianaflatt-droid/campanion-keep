@@ -1,6 +1,6 @@
 // Creature Collector: pulls, XP bank, levels, evolutions, lorebook and arena battles.
-import { CREATURES, FAMILIES, TYPE_WEAK } from "./creatures.js?v=20261209c";
-import * as J from "./jmech.js?v=20261209c";   // 🌳 Dec 8: January club Ultra mechanics
+import { CREATURES, FAMILIES, TYPE_WEAK } from "./creatures.js?v=20261209f";
+import * as J from "./jmech.js?v=20261209f";   // 🌳 Dec 8: January club Ultra mechanics
 
 export const PULL_XP = 120;          // every 120 XP (all-time since the collector started) = 1 pull
 export const LEVEL_XP = 120;         // 120 banked XP = 1 level
@@ -291,8 +291,14 @@ export const hasDuck = st => hasEvent(DUCK, st);
 // Boss events (Hexaduck, Thanksolotl) unlock for everyone once the class has defeated that event's boss (no streak needed).
 // The others (Duckarune) unlock with a 5-day 120 XP streak during the event.
 export const bossLocked = (ev, cls) => !!ev.boss && !(cls && cls[ev.boss]);
+/* 🎄 Dec 10 (Ms. Ariana): "some students caught the Jinglotl without beating their Grinch-a-Duck". While the one-on-one
+   Grinch-a-Duck Showdown is on, Jinglotl is PERSONAL: it unlocks only for a student who beat their OWN Grinch-a-Duck
+   (gs.beat), not for the whole class when the class present goal is reached. (Anyone who already caught it keeps it.) */
+export const personalBoss = (ev, cls) => ev.key === "jingle" && !!(cls && cls.gshow && cls.gshow.id);
+const beatOwn = (st, cls) => { const g = st && st.gs; return !!(g && g.id === cls.gshow.id && g.beat); };
 export function eventUnlocked(ev, st, cls) {
   if (!eventOpen(ev, cls)) return false;
+  if (personalBoss(ev, cls)) return beatOwn(st, cls);
   if (ev.boss) return !bossLocked(ev, cls);
   return eventStreak(ev, st, cls).best >= ev.streak;
 }

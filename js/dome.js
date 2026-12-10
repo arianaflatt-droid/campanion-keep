@@ -11,12 +11,12 @@
      the Hall of Fame + the Announcements. Dome battles vs her count toward the teacher badges.
    Saved on the student (one save when a battle ends): dome = { b, s:{n:1|2}, t:{wk:used}, w, ws, best, em:{}, ab, aw:[wks], as, asb, av, aWins }
    and the rewards in the same write (planet.dust, doorEggs, eggBoost, legendaryPulls, outfits, roomOwned, coll + collTouch). */
-import { esc, weekKey } from "./game.js?v=20261209c";
-import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261209c";
-import { CREATURES } from "./creatures.js?v=20261209c";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261209c";
-import { domeVaultLeft } from "./teachbattle.js?v=20261209c";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261209c";
+import { esc, weekKey } from "./game.js?v=20261209f";
+import { azToday, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, owned, ownedFams } from "./collect.js?v=20261209f";
+import { CREATURES } from "./creatures.js?v=20261209f";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261209f";
+import { domeVaultLeft } from "./teachbattle.js?v=20261209f";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261209f";
 
 const D = "assets/planet/dome/", BG = "assets/badges/";
 export const TICKET_XP = 30;

@@ -1,14 +1,14 @@
 // Nudge messages: short, friendly "you're close!" notes at the top of a student's page.
 // Each rule returns a nudge or null; the most useful few are shown (lower pri = shown first).
-import { seasonOf, dayXP, simulate, GEAR, goalXP, arr5, esc, isHaunt, battleOn, nextAttack, companionOf, bossState } from "./game.js?v=20261209c";
-import { azToday, brewLegLeft, feastLegLeft, gingerLegLeft, snowLegLeft, candyLegLeft, ghostEggLeft, BOSS2_LIST, boss2EggLeft, vaultLegLeft, pickleLeft, birthdayLeft, EVENTS, eventOpen, eventUnlocked, hasEvent, eventStreak, creature, family, azNow, pullsLeft, legendaryLeft, bankXP, LEVEL_XP, PULL_XP, hasStarter, owned, MAX_LEVEL } from "./collect.js?v=20261209c";
-import { badgeState } from "./badges.js?v=20261209c";
-import { mqReady } from "./morning.js?v=20261209c";
-import { unthanked } from "./kindness.js?v=20261209c";
-import { pettedToday } from "./bond.js?v=20261209c";
-import { mealsReady } from "./meals.js?v=20261209c";
-import { passReady } from "./pass.js?v=20261209c";
-import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261209c";
+import { seasonOf, dayXP, simulate, GEAR, goalXP, arr5, esc, isHaunt, battleOn, nextAttack, companionOf, bossState } from "./game.js?v=20261209f";
+import { azToday, brewLegLeft, feastLegLeft, gingerLegLeft, snowLegLeft, candyLegLeft, ghostEggLeft, BOSS2_LIST, boss2EggLeft, vaultLegLeft, pickleLeft, birthdayLeft, EVENTS, eventOpen, eventUnlocked, hasEvent, eventStreak, creature, family, azNow, pullsLeft, legendaryLeft, bankXP, LEVEL_XP, PULL_XP, hasStarter, owned, MAX_LEVEL, personalBoss } from "./collect.js?v=20261209f";
+import { badgeState } from "./badges.js?v=20261209f";
+import { mqReady } from "./morning.js?v=20261209f";
+import { unthanked } from "./kindness.js?v=20261209f";
+import { pettedToday } from "./bond.js?v=20261209f";
+import { mealsReady } from "./meals.js?v=20261209f";
+import { passReady } from "./pass.js?v=20261209f";
+import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261209f";
 
 const MAX_SHOWN = 3;
 const WEEKDAY = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4 };
@@ -85,6 +85,7 @@ export function nudges(st, cls, battles, students) {
     const nm = esc(creature(family(ev.fam).forms[0]).name);
     const evImg = creature(family(ev.fam).forms[0]).img;
     if (eventUnlocked(ev, st, cls)) add(1, ev.icon, "<b>" + nm + " is unlocked!</b> Your next egg has a 95% chance to be it.", "collect", 0, { img: evImg });
+    else if (personalBoss(ev, cls)) add(2, ev.icon, "\u{1F512} Beat <b>your own Grinch-a-Duck</b> to unlock the limited <b>" + nm + "</b>!", "haunt", 0, { img: evImg, sil: 1 });
     else if (ev.boss) add(2, ev.icon, "\u{1F512} Defeat the <b>" + esc(ev.bossName) + "</b> with your class to unlock the limited <b>" + nm + "</b>!", "haunt", 0, { img: evImg, sil: 1 });
     else { const need = Math.max(1, ev.streak - eventStreak(ev, st, cls).current); add(1, ev.icon, "<b>" + plural(need, "more " + goal + " XP day") + "</b> in a row unlocks the limited <b>" + nm + "</b>!", "collect", 0, { img: evImg, sil: 1, n: eventStreak(ev, st, cls).current, of: ev.streak, streak: 1 }); }
   });
