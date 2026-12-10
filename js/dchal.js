@@ -19,15 +19,15 @@
      · No Nebble yet on race day: the free starter picker opens and stays open until they pick one.
      · Beat it: 50 Stardust (Friday: 50 Pearls) and the NEXT school day your Nebble wears the Star Racer Crown everywhere
        and follows you around your Keep all day. First win: the Space Snack Jar for My Room. Finish after it: 20. */
-import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261209k";
-import { azToday, azNow, BOSS2_LIST, family, creature } from "./collect.js?v=20261209k";
-import { portalDay, addDays } from "./doors.js?v=20261209k";
-import { chestHTML } from "./chest.js?v=20261209k";
-import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261209k";
-import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261209k";
-import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261209k";
-import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261209k";
-import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261209k";
+import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261209m";
+import { azToday, azNow, BOSS2_LIST, family, creature } from "./collect.js?v=20261209m";
+import { portalDay, addDays } from "./doors.js?v=20261209m";
+import { chestHTML } from "./chest.js?v=20261209m";
+import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261209m";
+import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261209m";
+import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261209m";
+import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261209m";
+import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261209m";
 
 const CA = "assets/challenge/";
 export const CHALLENGES = {
@@ -118,16 +118,23 @@ function bigSync() { const b = typeof document !== "undefined" && document.getEl
 export const dcBigOn = cls => !!dcToday(cls);
 let root = null, sig = "", open = false, C = null, cheer = 0, claimBusy = "", lastRings = -1, slipUntil = 0;   // 🍌/🍪 the rival shows its slip / munch picture for 2.5 s after a new ring
 const racerImg = st => { const c = companionOf(st) || {}, m = /src="([^"]+)"/.exec(c.glyph || ""); return m ? m[1] : ""; };
+/* 🔒 Dec 10 (Ms. Ariana): once a student has the XP + rings for today's challenge but still has to do their part (a pick, a choice…),
+   the Challenges tab opens full screen and stays open until they finish it (or it's a new day). dcMust() tells student.js. */
+let must = false;
+export const dcMust = () => must;
+const setMust = m => { must = m; if (typeof document !== "undefined") document.body.classList.toggle("dcforce", m); };
 export function dcSync(o) {   // o = { st, cls, patch, preview }
   C = o; const k = o && o.cls && o.st ? dcToday(o.cls) : "";
   // 👑 / 🎁 tell pets.js about the crown (the day after a Nebble Race win) and the must-pick starter (race day, no Nebble)
   try { const st0 = o && o.st, w = st0 && st0.dcWear, cr = DC_ON() && w && w.k === "neb" && w.d === azToday() && w.nb ? w.nb : "";
     setNebRace({ crown: cr, force: k === "neb" && !!st0 && !nebOf(st0) && !(o && o.preview) }); } catch (e) {}
-  if (!k) { if (root) { root.remove(); root = null; sig = ""; } lastH = ""; setTimeout(bigSync, 0); finaleSync(null); return; }
+  if (!k) { setMust(false); if (root) { root.remove(); root = null; sig = ""; } lastH = ""; setTimeout(bigSync, 0); finaleSync(null); return; }
   if (!root) { root = document.createElement("div"); root.id = "dcroot"; document.body.appendChild(root); root.addEventListener("click", onClick); dcMinWatch(); }
   const st = o.st, R = raceState(st, o.cls), mine = st.dc && st.dc.d === R.d ? st.dc : null;
   const pend = !mine ? pickNeed(k, st, R) : null;   // 🍦🌋 Dec 3 (Ms. Ariana): a pick they still have to make holds the finish and prompts them
-  if (pend && pend !== "g" && pendSig !== k + pend) { pendSig = k + pend; if (!open) { open = true; sig = ""; } }
+  setMust(!!(R.done && !mine && pend && pend !== "g" && R.d === azToday()));
+  if (must && open) open = false;   // the big full-screen card replaces the little pop-out
+  if (pend && pend !== "g" && pendSig !== k + pend && !must) { pendSig = k + pend; if (!open) { open = true; sig = ""; } }
   if (R.done && !mine && !pend && claimBusy !== R.d && !o.preview) claim(R, k);
   finaleSync(mine && !mine.cel && !o.preview ? mine : null);
   if (lastRings >= 0 && R.rings > lastRings) { if (k === "balloon") { hbDrop = R.rings - 1; setTimeout(() => { hbDrop = -1; sig = ""; dcSync(C); }, 1600); } slipUntil = Date.now() + 2500; setTimeout(() => { sig = ""; dcSync(C); }, 2600); } lastRings = R.rings;

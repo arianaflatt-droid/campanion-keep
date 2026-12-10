@@ -12,12 +12,12 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261209k";
-import { azToday, azNow } from "./collect.js?v=20261209k";
-import { addDays, vaultGift, wkGoalOf } from "./doors.js?v=20261209k";
-import { dailyPool } from "./wheel.js?v=20261209k";
-import { CREATURES } from "./creatures.js?v=20261209k";
-import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261209k";   // 🌍 Dec 10
+import { esc, weekKey } from "./game.js?v=20261209m";
+import { azToday, azNow } from "./collect.js?v=20261209m";
+import { addDays, vaultGift, wkGoalOf } from "./doors.js?v=20261209m";
+import { dailyPool } from "./wheel.js?v=20261209m";
+import { CREATURES } from "./creatures.js?v=20261209m";
+import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261209m";   // 🌍 Dec 10
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close ALL your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 120 XP day with all your rings, and then 600 XP for the week). Catch up on the weekend to come back! Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors (with 600 XP for the week) spin for 2 winners!" },

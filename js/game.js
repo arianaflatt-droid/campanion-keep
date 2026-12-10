@@ -1,10 +1,10 @@
-import { PARTY_SPOT } from "./party-spot.js?v=20261209k";
-import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261209k";
-import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261209k";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261209k";
-import { heldWeapon } from "./quest.js?v=20261209k";
-import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261209k";
-import { orbitImgOf } from "./shop-data.js?v=20261209k";
+import { PARTY_SPOT } from "./party-spot.js?v=20261209m";
+import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261209m";
+import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261209m";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261209m";
+import { heldWeapon } from "./quest.js?v=20261209m";
+import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261209m";
+import { orbitImgOf } from "./shop-data.js?v=20261209m";
 // Shared rules + drawing for the teacher console and the student page.
 // The code version. Bump it with every update (it matches the ?v= tags). The teacher console saves it on the class;
 // any page still running older code (a tab left open all day) reloads itself so everyone plays with the same rules.
@@ -478,7 +478,7 @@ export function sidekickSVG(kind, big) {
 }
 
 // Hats sit on the head (anchored at their bottom-centre); shades centre on the eyes.
-const HAT_SCALE = { phat: 1.1, pcrown: 0.95, cap: 1, hat: 1.05, crown: 0.95, witch: 1.25, pilgrim: 1.2, antlers: 1.35, xmashat: 1.35, hat67: 1.3, earmuffs: 1.25, cupidcrown: 1.2, tacohat: 1.2 };
+const HAT_SCALE = { phat: 1.1, pcrown: 0.95, cap: 1, hat: 1.05, crown: 0.95, witch: 1.25, pilgrim: 1.2, antlers: 1.35, xmashat: 1.0, hat67: 1.3, earmuffs: 1.25, cupidcrown: 1.2, tacohat: 1.2 };
 // How far up each hat is lifted from its anchor point (the cap emoji has empty space under its brim, so it sits lower).
 const HAT_LIFT = { phat: 90, pcrown: 86, cap: 72, hat: 88, crown: 88, witch: 88, pilgrim: 88, antlers: 70, xmashat: 78, hat67: 76, earmuffs: 45, cupidcrown: 80, tacohat: 80 };
 const GLYPH_W = 1.25;   // emoji box is 1.25em wide x 1em tall
@@ -758,7 +758,7 @@ export const headImg = (c, img) => { const o = outfitByImg(img);
     return '<span class="phat cos sal sal-' + k + (nk ? " neck" : "") + '" style="' + (c ? salonStyle(c, k) : "") + '"><img src="' + im2 + '" alt=""></span>'; }
   if (o && o.back) return '<span class="phat cos back b-' + o.id + '"><img src="' + img + '" alt=""></span>';
   return o && o.neck ? '<span class="phat cos neck" style="' + (c ? neckStyle(c) : "") + '"><img src="' + img + '" alt=""></span>'
-    : '<span class="phat cos" style="' + (c ? partyStyle(c, "hat") : "") + '"><img src="' + img + '" alt=""></span>'; };
+    : '<span class="phat cos' + (o ? " o-" + o.id : "") + '" style="' + (c ? partyStyle(c, "hat") : "") + '"><img src="' + img + '" alt=""></span>'; };
 export const HEAD_FNS = [st => (st && st.planet && st.planet.mb && st.planet.mb.cr === azToday() ? "assets/planet/moon/palace-crown.webp" : ""), st => { const o = st && st.outfitOn && ((st.outfits || {})[st.outfitOn]) ? outfitOf(st.outfitOn) : null; return o ? o.img : ""; }];
 // Something extra on the head (a bought outfit, then an event costume). The shop hat comes off while it's on.
 export function headExtra(st, c) { if (vipHat(st)) return ""; for (const f of HEAD_FNS) { const img = f(st, c); if (img) return headImg(c, img); } return ""; }
