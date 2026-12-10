@@ -10,11 +10,11 @@
      "🦆 holiday outfit for our class Duck" on her prize list.
    Class switch: cls.gshow = { on, id, from, to, goal, goalAt, outfitDone }. Student save: gs = { id, used, hp, beat, pr, pw{}, rounds }.
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
-import { esc, SEASON, companionOf } from "./game.js?v=20261209i";
-import { azToday } from "./collect.js?v=20261209i";
-import { subFor } from "./teams.js?v=20261209i";
-import { adventEarned } from "./advent.js?v=20261209i";
-import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261209i";
+import { esc, SEASON, companionOf } from "./game.js?v=20261209k";
+import { azToday } from "./collect.js?v=20261209k";
+import { subFor } from "./teams.js?v=20261209k";
+import { adventEarned } from "./advent.js?v=20261209k";
+import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261209k";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -161,7 +161,7 @@ let C = null, view = null, root = null;
 export const gshowBusy = () => !!view;
 function rootEl() { if (!root) { root = document.createElement("div"); root.id = "gsroot"; root.insertAdjacentHTML("beforeend", ""); document.body.appendChild(root); root.addEventListener("pointerdown", onDown); root.addEventListener("click", onClick); } return root; }
 // 📺 Morning / Afternoon mode's Battle step: open the student's own Showdown (never interrupts a fight that's already going)
-export function gsOpenNow() { if (!C || !gsStarted(C.cls) || view || C.pause) return false; if (C.st && !seenOpen(C.st, C.cls)) playCut("open"); else { view = "hub"; drawHub(); } return true; }
+export function gsOpenNow() { if (!C || !gsStarted(C.cls) || view || isPaused()) return false; if (C.st && !seenOpen(C.st, C.cls)) playCut("open"); else { view = "hub"; drawHub(); } return true; }
 /* ⏸️ Dec 4 (Ms. Ariana): while Morning or Afternoon mode is on (any step but the Battle step), the Showdown pauses on the student's
    screen: a round in progress freezes (the clock and the Grinch-a-Duck stop) and the Showdown is hidden so they see her screen, and
    the BATTLE buttons wait (a tap says it's paused). When she ends the mode (or reaches the Battle step) the round picks up right where it stopped. */
@@ -173,13 +173,18 @@ function setPause(on) {
   if (!on && pausedAt) { const dt = now() - pausedAt + 1200; pausedAt = 0; if (root) root.classList.remove("gspaused");   // + 1.2 s to get ready
     if (F && !F.over) { T_KEYS.forEach(k => { if (Number(F[k]) > 0) F[k] += dt; }); (F.splats || []).forEach(x => { if (x && Number(x.t) > 0) x.t += dt; }); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } }
 }
+/* 🐞 Dec 10 (Ms. Ariana): a student was told "paused" after she had ended Morning/Afternoon mode. The paused flag was only refreshed when the
+   whole page redrew, and some screens skip that redraw, so it could get stuck. Now it's checked fresh from the class every time (C.isPaused),
+   and a 3-second check un-freezes a round as soon as the mode ends. */
+const isPaused = () => { if (!C) return false; try { return C.isPaused ? !!C.isPaused() : !!C.pause; } catch (e) { return !!C.pause; } };
+if (typeof window !== "undefined") setInterval(() => { if (C && view) setPause(isPaused()); else if (pausedAt && !isPaused()) setPause(false); }, 3000);
 export function gshowSync(c) {
-  C = c; setPause(!!c.pause && !!view);
+  C = c; setPause(isPaused() && !!view);
   if (view && !gsOn(c.cls)) { view = null; F = null; }
   if (view === "hub") drawHub();
   if (!view && root) root.innerHTML = "";
 }
-if (typeof document !== "undefined") document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-gs="open"]'); if (b && C && C.pause) { if (C.flash) C.flash("\u23F8\uFE0F The Showdown is paused while Ms. Ariana has Morning/Afternoon mode on. Look at the big screen!"); return; } if (b && C && gsStarted(C.cls)) { if (C.st && !seenOpen(C.st, C.cls)) playCut("open"); else { view = "hub"; drawHub(); } } });
+if (typeof document !== "undefined") document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-gs="open"]'); if (b && C && isPaused()) { if (C.flash) C.flash("\u23F8\uFE0F The Showdown is paused while Ms. Ariana has Morning/Afternoon mode on. Look at the big screen!"); return; } if (b && C && gsStarted(C.cls)) { if (C.st && !seenOpen(C.st, C.cls)) playCut("open"); else { view = "hub"; drawHub(); } } });
 
 function stockRow(k) {
   return '<div class="rvstock"><span title="Energy">⚡ <b>' + k.energy + "</b></span><span title=\"Snowball Bombs (25 Math each)\">❄️ <b>" + k.pie + "</b></span>" +
