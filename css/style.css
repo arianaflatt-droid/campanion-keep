@@ -9531,3 +9531,16 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .sqpj .sqvil img{ width:min(14vw,20vh); } .sqpj .sqvil b{ font-size:clamp(14px,1.5vw,26px); } .sqpj .sqvil small{ letter-spacing:0; color:#fff; font-size:clamp(11px,1vw,16px); }
 .sqteam{ flex:1; display:flex; justify-content:space-around; align-items:flex-end; }
 .sqteam span{ display:flex; flex-direction:column; align-items:center; width:16%; } .sqteam img{ width:100%; max-height:20vh; object-fit:contain; } .sqteam small{ font-weight:800; font-size:clamp(10px,.95vw,16px); text-align:center; }
+
+/* ===== 📿 Bead Bracelet (Dec 11) ===== */
+.bdring{ position:relative; width:min(360px,86vw); aspect-ratio:700/715; margin:6px auto; }
+.bdstr{ position:absolute; inset:0; width:100%; height:100%; }
+.bdb{ position:absolute; width:13%; height:auto; z-index:2; }
+.bdb.sp{ width:13%; }
+.bdch{ position:absolute; width:11%; height:auto; transform-origin:50% 8%; z-index:3; filter:drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.bdcount{ display:flex; gap:12px; justify-content:center; }
+.bdcount span{ display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:30px; background:rgba(255,255,255,.12); } .bdcount span.ok{ background:rgba(94,224,122,.25); }
+.bdcount img{ width:28px; } .bdcount b{ font-size:18px; } .bdcount small{ opacity:.8; }
+.bdpj{ width:min(1150px,94vw); margin:0 auto; display:grid; grid-template-columns:repeat(8,1fr); gap:.6vw; }
+.bdmini{ display:flex; flex-direction:column; align-items:center; background:rgba(40,20,70,.55); border-radius:14px; padding:.6vh .4vw; }
+.bdring.mini{ width:100%; } .bdmini b{ font-size:clamp(12px,1.1vw,20px); } .bdmini small{ font-size:clamp(10px,.85vw,15px); }
