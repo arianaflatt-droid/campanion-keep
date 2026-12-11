@@ -9470,3 +9470,34 @@ body.dcforce .chalcols > .chalpanel:first-child .chalph::after{ content:" \2014 
 body.dcforce .chalcols > .chalpanel:first-child .dcbig{ flex:1; display:flex; align-items:center; justify-content:center; padding:2vh 2vw; }
 body.dcforce .chalcols > .chalpanel:first-child .dcbig > *{ width:min(720px,96vw); }
 body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:none !important; }
+/* ✕ on Reward Time (Dec 10) */
+.rwx{ position:absolute; top:6px; right:6px; z-index:5; width:40px; height:40px; border-radius:50%; border:3px solid #E6B23A; background:#FFF8E6; color:#7A4A12; font:900 20px Karla,sans-serif; cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,.35); }
+.rwconf, .rwburst{ pointer-events:none; }
+.rwlater{ position:relative; z-index:4; }
+
+/* ===== 👩‍🍳 Chef Cook-Off (Dec 10) ===== */
+.chpick .cobtn img{ width:72px; }
+.chkit{ position:relative; width:min(360px,90%); margin:6px auto 0; }
+.chstove{ width:100%; height:auto; display:block; }
+.chdish{ position:absolute; left:50%; top:-8%; width:34%; transform:translateX(-50%); filter:grayscale(.6) brightness(.9); transition:.4s; }
+.chdish.served{ filter:drop-shadow(0 0 10px #ffd34d); animation:cobob 1.6s ease-in-out infinite; }
+.chjudges{ display:flex; gap:8px; justify-content:center; margin:8px 0; }
+.chj{ position:relative; width:30%; max-width:120px; display:flex; flex-direction:column; align-items:center; }
+.chj > img:first-child{ width:100%; height:auto; filter:grayscale(.5) brightness(.85); }
+.chj.on > img:first-child{ filter:none; }
+.chjs{ position:absolute; top:4%; right:2%; width:34%; opacity:0; transform:scale(.3) rotate(-30deg); transition:.4s cubic-bezier(.3,1.7,.5,1); }
+.chj.on .chjs{ opacity:1; transform:none; }
+.chj small{ font-size:11px; font-weight:800; }
+.chjudges.big .chj{ max-width:min(16vw,24vh); } .chjudges.big .chj > img:first-child{ filter:none; } .chjudges.big .chjs{ display:none; } .chjudges.big small{ font-size:clamp(12px,1.1vw,18px); }
+.chtw{ display:flex; gap:10px; align-items:center; background:linear-gradient(90deg,#1b1b1b,#3a2a0a); color:#fff; border:3px solid #E6B23A; border-radius:14px; padding:8px 12px; margin:6px 0; }
+.chtw > span{ font-size:30px; } .chtw small{ display:block; font-size:10px; letter-spacing:.12em; color:#ffd34d; } .chtw b{ display:block; font-size:18px; } .chtw em{ font-style:normal; font-size:14px; opacity:.9; }
+.chlist{ list-style:none; padding:0; margin:6px 0; display:flex; flex-direction:column; gap:4px; }
+.chlist li{ padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.1); opacity:.75; font-size:14px; } .chlist li.on{ background:rgba(94,224,122,.2); opacity:1; } .chlist li.on::after{ content:" \2705"; }
+.chweek{ display:flex; gap:4px; justify-content:center; flex-wrap:wrap; margin:6px 0; }
+.chweek span{ min-width:52px; text-align:center; padding:4px; border-radius:8px; background:rgba(255,255,255,.08); } .chweek span.now{ box-shadow:0 0 0 2px #ffd34d; }
+.chweek small{ display:block; font-size:10px; opacity:.8; } .chweek b{ font-size:12px; letter-spacing:-2px; }
+.chpj{ display:flex; flex-direction:column; align-items:center; gap:1vh; width:min(1100px,94vw); margin:0 auto; }
+.chpj .chtw{ width:100%; } .chpj .chtw b{ font-size:clamp(18px,2vw,34px); } .chpj .chtw em{ font-size:clamp(13px,1.2vw,20px); } .chpj .chtw > span{ font-size:clamp(28px,3vw,52px); }
+.chj{ transition:.3s; } .chj:not(.on){ opacity:.7; } .chj.on > img:first-child{ filter:drop-shadow(0 0 10px rgba(255,211,77,.9)); }
+.incscreen.inc-chef .inchead > p{ display:none; }
+.chjudges.big .chj{ max-width:min(11vw,19vh); } .chpj{ gap:.6vh; } .chpj .incbig{ margin:0; }

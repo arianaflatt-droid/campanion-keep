@@ -7,9 +7,9 @@
    Data: the console reads the shared Google Sheet (gviz CSV, public link) and saves only the daily numbers on the class doc:
    cls.wcup = { at, d: { "2026-12-01": { Kennedy: [roster, fullAMPM, at120, schoolXP, weekendXP] } } }  (one write when they change).
    Everything else (scores, seeds, bracket, champion) is worked out on each screen from those numbers. */
-import { esc } from "./game.js?v=20261209m";
-import { azToday } from "./collect.js?v=20261209m";
-import { realDay } from "./doors.js?v=20261209m";   // Dec 2: a teacher-marked "Full day" counts its REAL XP here
+import { esc } from "./game.js?v=20261209o";
+import { azToday } from "./collect.js?v=20261209o";
+import { realDay } from "./doors.js?v=20261209o";   // Dec 2: a teacher-marked "Full day" counts its REAL XP here
 
 export const WC_SHEET = "1Nm8huiKnOxO85wgn6qhlim0jEWX6k_n3FqSMMVVEkaE";
 export const WC_CLASSES = ["Kennedy", "Kameryn", "Ariana", "Kristen", "Hasina", "Katy", "Erica", "Paola"];
@@ -27,7 +27,10 @@ const BR = [["A", "2026-12-08", "S1", "S8"], ["B", "2026-12-08", "S4", "S5"], ["
   ["M", "2026-12-14", "WL", "LK"], ["N", "2026-12-15", "WK", "WM"], ["O", "2026-12-16", "WK", "WM"]];
 const BR_NAME = { A: "Upper round 1", B: "Upper round 1", C: "Upper round 1", D: "Upper round 1", E: "Upper semifinal", F: "Upper semifinal",
   G: "Lower round 1", H: "Lower round 1", I: "Lower round 2", J: "Lower round 2", K: "Upper final", L: "Lower semifinal", M: "Lower final", N: "Grand final", O: "Deciding final" };
-export const wcOn = d => { d = d || azToday(); return d >= "2026-11-30" && d <= "2026-12-18"; };
+// 🛑 Dec 11 (Ms. Ariana): the Winter Cup is over: turned off everywhere (console card, Morning/Afternoon mode step, student banner,
+// projector, and the sheet pull). Saved results stay in cls.wcup untouched. Set WC_OFF = false to bring it back.
+export const WC_OFF = true;
+export const wcOn = d => { if (WC_OFF) return false; d = d || azToday(); return d >= "2026-11-30" && d <= "2026-12-18"; };
 const MON = { Nov: 11, Dec: 12, Jan: 1 };
 const isoOf = s => { const m = String(s || "").match(/([A-Z][a-z]{2})\s+(\d{1,2})/); if (!m || !MON[m[1]]) return ""; return "2026-" + String(MON[m[1]]).padStart(2, "0") + "-" + m[2].padStart(2, "0"); };
 const nice = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
