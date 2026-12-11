@@ -9362,7 +9362,7 @@ button.sqbox{ cursor:pointer; } .sqslot.ready button.sqbox{ animation:sqwig 1.4s
 .copc img{ width:100%; height:auto; opacity:.28; filter:grayscale(1) brightness(1.6); transition:.3s; }
 .copc.on img{ opacity:1; filter:none; } .copc.gold img{ filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.1) drop-shadow(0 0 6px #ffd34d); }
 .copc small{ font-size:11px; color:#fff; font-weight:700; text-shadow:0 1px 2px #000; }
-.cocar{ position:absolute; bottom:2px; left:calc(4% + var(--p) * 19%); width:56px; height:auto; animation:cobob 1.2s ease-in-out infinite; }
+.cocar{ position:absolute; bottom:2px; left:calc(4% + var(--p) * (95% / var(--n, 5))); width:56px; height:auto; animation:cobob 1.2s ease-in-out infinite; }
 .cotrack.done .cocar{ animation:coride 3s linear infinite; }
 @keyframes cobob{ 50%{ transform:translateY(-4px); } } @keyframes coride{ 0%{ left:2%; } 100%{ left:86%; } }
 .copj .twrow.spin{ background:rgba(255,211,77,.25); }
@@ -9501,3 +9501,33 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .chj{ transition:.3s; } .chj:not(.on){ opacity:.7; } .chj.on > img:first-child{ filter:drop-shadow(0 0 10px rgba(255,211,77,.9)); }
 .incscreen.inc-chef .inchead > p{ display:none; }
 .chjudges.big .chj{ max-width:min(11vw,19vh); } .chpj{ gap:.6vh; } .chpj .incbig{ margin:0; }
+
+/* ===== 🌿 The Maze (Dec 11) ===== */
+.mzbig{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+.mzfork{ text-align:center; width:100%; } .mzfork > b{ display:block; font-size:20px; } .mzfork > small{ display:block; opacity:.85; }
+.mzforkpic{ position:relative; width:min(340px,90%); margin:6px auto 0; } .mzforkpic img{ width:100%; display:block; }
+.mzgo{ position:absolute; top:16%; padding:10px 14px; border-radius:14px; border:3px solid #fff; font:900 18px Karla,sans-serif; color:#fff; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.35); animation:cobob 1.4s ease-in-out infinite; }
+.mzgo.l{ left:2%; background:#E0533A; } .mzgo.r{ right:2%; background:#2E7FD6; animation-delay:-.7s; } .mzgo:hover{ transform:scale(1.06); }
+.mzwait{ padding:10px 14px; border-radius:12px; background:rgba(255,255,255,.1); text-align:center; }
+.mzkeys{ display:flex; gap:8px; align-items:center; justify-content:center; }
+.mzkeys span{ width:58px; height:58px; border-radius:50%; background:rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 3px rgba(255,211,77,.4); }
+.mzkeys span img{ width:80%; filter:grayscale(1) brightness(.5); opacity:.6; } .mzkeys span.on img{ filter:drop-shadow(0 0 6px #ffd34d); opacity:1; }
+.mzkeys .mztre{ width:auto; padding:0 8px; border-radius:30px; gap:2px; } .mzkeys .mztre img{ width:44px; filter:none; opacity:1; }
+.mzbig .mzgate{ width:min(240px,60%); }
+.mzpj{ display:flex; gap:2vw; align-items:center; width:min(1100px,94vw); margin:0 auto; } .mzpj .mzgate{ width:min(20vw,30vh); } .mzpj .twboard{ flex:1; }
+/* ===== 🦸 Super Duck Squad (Dec 11) ===== */
+.sqbig{ display:flex; flex-direction:column; gap:8px; }
+.sqvil.small{ display:flex; gap:10px; align-items:center; background:linear-gradient(90deg,#3a1d5c,#1d2a5c); border:3px solid #E6B23A; border-radius:14px; padding:8px 12px; color:#fff; }
+.sqvil.small img{ width:84px; } .sqvil small{ display:block; font-size:10px; letter-spacing:.12em; color:#ffd34d; } .sqvil b{ display:block; font-size:18px; } .sqvil em{ font-style:normal; font-size:13px; opacity:.85; } .sqvil p{ margin:4px 0 0; font-size:14px; }
+.sqpick{ text-align:center; } .sqpick > b{ font-size:17px; } .sqpick > div{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; }
+.sqbtn{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px; border-radius:12px; border:2px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff; cursor:pointer; }
+.sqbtn img{ width:72px; height:72px; object-fit:contain; } .sqbtn b{ font-size:13px; } .sqbtn small{ font-size:10px; opacity:.8; } .sqbtn:hover{ border-color:#ffd34d; transform:translateY(-2px); }
+.sqmine{ display:grid; grid-template-columns:repeat(6,1fr); gap:4px; }
+.sqmine span{ display:flex; flex-direction:column; align-items:center; } .sqmine img{ width:100%; max-width:80px; aspect-ratio:1; object-fit:contain; filter:brightness(0) opacity(.35); transition:.4s; }
+.sqmine span.on img{ filter:drop-shadow(0 0 6px rgba(255,211,77,.8)); } .sqmine small{ font-size:10px; font-weight:800; text-align:center; }
+.sqpj{ width:min(1150px,94vw); margin:0 auto; display:flex; flex-direction:column; gap:1vh; }
+.sqvs{ display:flex; align-items:center; gap:2vw; }
+.sqpj .sqvil{ display:flex; flex-direction:column; align-items:center; text-align:center; width:24%; background:rgba(40,20,70,.6); border-radius:16px; padding:1vh; box-shadow:inset 0 0 0 3px #E0533A; }
+.sqpj .sqvil img{ width:min(14vw,20vh); } .sqpj .sqvil b{ font-size:clamp(14px,1.5vw,26px); } .sqpj .sqvil small{ letter-spacing:0; color:#fff; font-size:clamp(11px,1vw,16px); }
+.sqteam{ flex:1; display:flex; justify-content:space-around; align-items:flex-end; }
+.sqteam span{ display:flex; flex-direction:column; align-items:center; width:16%; } .sqteam img{ width:100%; max-height:20vh; object-fit:contain; } .sqteam small{ font-weight:800; font-size:clamp(10px,.95vw,16px); text-align:center; }
