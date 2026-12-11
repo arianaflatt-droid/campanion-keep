@@ -4,12 +4,12 @@
    has photographed an animal, so there is something in the zoo).  Optional: 🛍️ a Swap Shop deal is waiting (never required: buying costs Stardust).
    All required done = a "Claim +5 ⭐" button (ONE save: planet.ml = { d: date claimed, n: days claimed }; it was planet.mb before Nov 12).
    The map shows a bouncing "!" on a place while it has something to do today (placeBang).  */
-import { azToday } from "./collect.js?v=20261209o";
-import { freshSt, planetSave, planetNow, planetCtx, filmLeft } from "./safari.js?v=20261209o";
-import { zooPicks } from "./zoo.js?v=20261209o";
-import { swapDeal } from "./spaceshop.js?v=20261209o";
-import { careDone, hasNebble } from "./petpark.js?v=20261209o";
-import { boardWaiting, boardLeft, missionPic } from "./board.js?v=20261209o";
+import { azToday } from "./collect.js?v=20261209p";
+import { freshSt, planetSave, planetNow, planetCtx, filmLeft } from "./safari.js?v=20261209p";
+import { zooPicks } from "./zoo.js?v=20261209p";
+import { swapDeal } from "./spaceshop.js?v=20261209p";
+import { careDone, hasNebble } from "./petpark.js?v=20261209p";
+import { boardWaiting, boardLeft, missionPic } from "./board.js?v=20261209p";
 
 export const MISSION_BONUS = 5;
 const plOf = st => (st && st.planet) || {};

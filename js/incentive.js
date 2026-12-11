@@ -12,12 +12,12 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261209o";
-import { azToday, azNow } from "./collect.js?v=20261209o";
-import { addDays, vaultGift, wkGoalOf } from "./doors.js?v=20261209o";
-import { dailyPool } from "./wheel.js?v=20261209o";
-import { CREATURES } from "./creatures.js?v=20261209o";
-import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261209o";   // 🌍 Dec 10
+import { esc, weekKey } from "./game.js?v=20261209p";
+import { azToday, azNow } from "./collect.js?v=20261209p";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt } from "./doors.js?v=20261209p";
+import { dailyPool } from "./wheel.js?v=20261209p";
+import { CREATURES } from "./creatures.js?v=20261209p";
+import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261209p";   // 🌍 Dec 10
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close ALL your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 120 XP day with all your rings, and then 600 XP for the week). Catch up on the weekend to come back! Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors (with 600 XP for the week) spin for 2 winners!" },
@@ -28,6 +28,8 @@ export const INC = {
   chairs: { ic: "\u{1FA91}", name: "Musical Chairs", short: "Everyone gets a chair Monday. Every school day: hit 120 XP + close ALL your rings to keep it. Miss a day and the music stops: your chair is gone, no comebacks! Weekend days with 120 + ALL rings add a spot on the wheel. You need 600 XP for the week to be in the spin." },
   duel: { ic: "\u2694\uFE0F", name: "Daily Duels", short: "Every day you get a new duel partner (weekends too). Hit 120 XP + ALL your rings to win your duel: 2 points! If you both do it, the most XP gets 2 and the other gets 1. Open your Vault for +2. The 2 most points win next Monday! You need 600 XP for the week to win." },
   coaster: { ic: "\u{1F3A2}", name: "Coaster Builder", short: "Pick your coaster car color! Every day with 120 XP + ALL your rings builds the next track piece (weekends too). A 150 XP day makes it GOLD. Finish all 5 pieces to be in Monday's spin; every full day after that is a test ride = an extra spot. Your Vault = a bonus piece! You need 600 XP for the week to win." },
+  maze: { ic: "\u{1F33F}", name: "The Maze", short: "Every day with 120 XP + ALL your rings brings you to a fork in the maze (weekends too). Pick left or right: one way hides a gold key, the other a treasure! Find 3 gold keys to open the exit gate and be in Monday's spin; every key or treasure after that = an extra spot. Your Vault = a shortcut key! You need 600 XP for the week to win." },
+  hero: { ic: "\u{1F9B8}", name: "Super Duck Squad", short: "A silly villain attacks Duck City every day (weekends too)! Hit 120 XP + ALL your rings to save the city and pick a hero duck to join your squad. A 150 XP day = 2 heroes! Recruit all 6 heroes to be in Monday's spin; every hero after that = an extra spot. Your Vault = a bonus hero! You need 600 XP for the week to win." },
   chef: { ic: "\u{1F469}\u200D\u{1F373}", name: "Chef Cook-Off", short: "Pick your signature dish! Every day the 3 judges give up to 3 stars: one for serving your dish (120 XP + ALL rings), one for 150 XP, and one for the day's twist. Weekend Bake Sale: a full day = 2 stars. Your Vault = +2 stars. The 2 chefs with the most stars win the Golden Apron! You need 600 XP for the week to win." },
   race: { ic: "\u{1F30D}", name: "Race Around the World", short: "Every day is a new country (weekends too)! Solve the Route Info clue, play the Roadblock game at 60 XP, pick your Detour at 90 XP, and hit 120 XP + ALL rings to check in at the Pit Stop and get your passport stamp. The 2 racers with the most points win! You need 600 XP for the week to win." },
   auction: { ic: "\u{1F528}", name: "Auction House", short: "Earn coins all week: 10 for every 120 XP + ALL rings day (weekends too), +5 for a 150 XP day, +10 for opening your Vault. Bid them in SECRET on 2 big prizes and 6 little prizes by Sunday night. Didn't win? You keep every coin for the next auction! You need 600 XP for the week to bid." },
@@ -86,7 +88,7 @@ export const sitsOut = (st, cls, wk) => { const I = (cls && cls.inc) || {}; if (
    Survivor = forgives one missed school day (voted off? you're back on the island), Personal Best = +10%, Bounty Board = +5 bounty
    points, Dethrone the King = +1 crown day. */
 export const vaultOpen = (s, cls, wk) => ((s && s.vault) || {})[wk] === "open" || vaultGift(s, cls, wk);
-export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day", tower: "+1 floor", auction: "+10 coins", bingo: "the free middle square", chairs: "", duel: "+2 duel points", coaster: "a bonus track piece", chef: "+2 stars", race: "a Fast Forward: +3 points" };
+export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day", tower: "+1 floor", auction: "+10 coins", bingo: "the free middle square", chairs: "", duel: "+2 duel points", coaster: "a bonus track piece", maze: "a shortcut: 1 gold key", hero: "a bonus hero", chef: "+2 stars", race: "a Fast Forward: +3 points" };
 function survivor(students, cls, wk, final) {
   // 🏡 Dec 9 (Ms. Ariana): voted off? ONE 120 XP day with ALL rings (a school day or the weekend) brings you back, and then you need the
   // week's goal (600, or their own lower goal) to be in the spin. Weekend catch-up counts. still on the island? every full day = an extra spot on the wheel
@@ -172,6 +174,14 @@ function king(students, cls, wk) {
    the date, rarer as the week goes on). Beat it = a 120 XP + ALL rings day = climb a floor. The Vault = +1 floor.
    Floor 5 = in Monday's spin; floors 6 and 7 = an extra wheel spot each. No saves. */
 export const TW_TOP = 7, TW_IN = 5;
+/* 🗓️ Dec 11 (Ms. Ariana): short weeks. Goals with a fixed count shrink to the number of school days that week
+   (Mon–Fri minus the day-off boxes in the console's school calendar): a 4-day week needs 4, a 3-day week needs 3.
+   Every extra full day after that still adds a wheel spot. */
+export const schoolN = (cls, wk) => { const n = weekDays(cls, wk || weekKey(cls)).length; return n > 0 ? n : 5; };
+export const twIn = (cls, wk) => Math.min(TW_IN, schoolN(cls, wk));
+export const coNeed = (cls, wk) => Math.min(5, schoolN(cls, wk));
+// which track pictures a shorter coaster uses (always starts with the lift hill and ends at the station)
+const CO_SET = { 5: [0, 1, 2, 3, 4], 4: [0, 1, 2, 4], 3: [0, 2, 4], 2: [0, 4], 1: [4] };
 const TW_R = ["Common", "Common", "Uncommon", "Uncommon", "Rare", "Super Rare", "Legendary"];
 let twPool = null;
 export function towerGuard(d) {
@@ -181,7 +191,7 @@ export function towerGuard(d) {
 function tower(students, cls, wk) {
   const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), K = kids(students), full = {}; days.forEach(d => { full[d] = fullSet(students, cls, d); });
   return K.map(s => { const log = {}; let fl = 0; days.forEach(d => { if (full[d].has(s.id)) { fl++; log[d] = "win"; } else log[d] = d === today ? "now" : "miss"; });
-    const V = vaultOpen(s, cls, wk); if (V) fl++; fl = Math.min(TW_TOP, fl); const spots = fl >= TW_IN ? 1 + fl - TW_IN : 0;
+    const V = vaultOpen(s, cls, wk); if (V) fl++; fl = Math.min(TW_TOP, fl); const IN = twIn(cls, wk), spots = fl >= IN ? 1 + fl - IN : 0;
     return { s, floor: fl, log, vault: V, spots, beatToday: !!(full[today] && full[today].has(s.id)), score: fl * 10 + Math.min(9, Math.floor(weekXP(s, wk) / 200)),
       line: "floor " + fl + " of " + TW_TOP + (spots ? " · " + spots + " wheel spot" + (spots === 1 ? "" : "s") : "") + (V ? " (\u{1F513} +1 floor)" : "") }; })
     .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
@@ -314,14 +324,16 @@ export const CO_COLORS = { pink: ["Pink", 0], blue: ["Blue", 190], green: ["Gree
 const coCar = (s, wk) => { const c = s && s.coaster; return c && c.wk === wk && CO_COLORS[c.c] ? c.c : ""; };
 function coaster(students, cls, wk) {
   const today = azToday(), days = incDays(cls, wk).filter(d => d <= today);
-  return kids(students).map(s => { const F = days.filter(d => fullOn(students, cls, d).has(s.id)), V = vaultOpen(s, cls, wk), n = F.length + (V ? 1 : 0), pieces = Math.min(5, n);
-    const gold = F.slice(0, 5).map(d => dayTot(s, d) >= 150); const extra = Math.max(0, n - 5), spots = pieces >= 5 ? 1 + extra : 0;
-    return { s, pieces, gold, extra, spots, vault: V, car: coCar(s, wk), score: pieces * 10 + extra, line: pieces >= 5 ? "\u{1F3A2} coaster finished!" + (extra ? " · " + extra + " test ride" + (extra === 1 ? "" : "s") : "") : pieces + " of 5 track pieces" }; })
+  const N = coNeed(cls, wk);
+  return kids(students).map(s => { const F = days.filter(d => fullOn(students, cls, d).has(s.id)), V = vaultOpen(s, cls, wk), n = F.length + (V ? 1 : 0), pieces = Math.min(N, n);
+    const gold = F.slice(0, N).map(d => dayTot(s, d) >= 150); const extra = Math.max(0, n - N), spots = pieces >= N ? 1 + extra : 0;
+    return { s, pieces, need: N, done: pieces >= N, gold, extra, spots, vault: V, car: coCar(s, wk), score: pieces * 10 + extra, line: pieces >= N ? "\u{1F3A2} coaster finished!" + (extra ? " · " + extra + " test ride" + (extra === 1 ? "" : "s") : "") : pieces + " of " + N + " track pieces" }; })
     .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
 function coasterHTML(r, o) { o = o || {}; const f = CO_COLORS[r.car || "pink"][1];
-  return '<div class="cotrack' + (r.pieces >= 5 ? " done" : "") + '">' + [0, 1, 2, 3, 4].map(i => '<span class="copc' + (i < r.pieces ? " on" : "") + (r.gold && r.gold[i] ? " gold" : "") + '"><img src="assets/incentive/coaster-p' + (i + 1) + '.webp" alt=""><small>' + CO_PIECES[i] + "</small></span>").join("") +
-    '<img class="cocar" src="assets/incentive/coaster-car.webp" alt="" style="filter:hue-rotate(' + f + 'deg);--p:' + Math.max(0, r.pieces - 1) + '">' + "</div>"; }
+  const SET = CO_SET[r.need || 5] || CO_SET[5];
+  return '<div class="cotrack' + (r.done ? " done" : "") + '">' + SET.map((pi, i) => '<span class="copc' + (i < r.pieces ? " on" : "") + (r.gold && r.gold[i] ? " gold" : "") + '"><img src="assets/incentive/coaster-p' + (pi + 1) + '.webp" alt=""><small>' + CO_PIECES[pi] + "</small></span>").join("") +
+    '<img class="cocar" src="assets/incentive/coaster-car.webp" alt="" style="filter:hue-rotate(' + f + 'deg);--p:' + Math.max(0, r.pieces - 1) + ';--n:' + SET.length + '">' + "</div>"; }
 /* ----- 🌍 Race Around the World (Dec 10): js/race.js has the games; the scoring lives here ----- */
 const RH = () => ({ fullOn, dayTot, vaultOpen });
 function race(students, cls, wk) {
@@ -360,9 +372,44 @@ function chef(students, cls, wk) {
 }
 const CJ = ["Chef Raccoon", "Chef Cat", "Chef Bear"];
 function chefJudges(n, big) { return '<div class="chjudges' + (big ? " big" : "") + '">' + [0, 1, 2].map(i => '<span class="chj' + (i < n ? " on" : "") + '"><img src="assets/incentive/chef-judge' + (i + 1) + '.webp" alt=""><small>' + (i < n ? "\u2B50 " : "") + CJ[i] + "</small></span>").join("") + "</div>"; }
+/* ----- 🌿 The Maze (Dec 11, Ms. Ariana) -----
+   Every full day (120 XP + ALL rings, weekends too) brings you to a fork: pick left or right. One way hides a gold key, the other a
+   treasure. Two treasures in a row and the next fork is always a key. Keys open the exit gate (3 keys; fewer on a short week).
+   Out of the maze = in Monday's spin; every key or treasure after that = one more spot. The Vault = a shortcut = 1 key.
+   Missed picking on a day? The fork waits for you (any day this week). Student save: maze = { wk, p: { date: "L" | "R" } }. */
+export const mzNeed = (cls, wk) => Math.max(1, Math.round(3 * schoolN(cls, wk) / 5));
+const mzPicks = (s, wk) => { const m = s && s.maze; return m && m.wk === wk ? (m.p || {}) : {}; };
+function maze(students, cls, wk) {
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), N = mzNeed(cls, wk);
+  return kids(students).map(s => { const P = mzPicks(s, wk), F = days.filter(d => fullOn(students, cls, d).has(s.id)); let keys = 0, tre = 0, dry = 0; const log = {};
+    F.forEach(d => { const p = P[d]; if (!p) return; const keySide = dry >= 2 ? p : (hash(s.id + d + "mz") % 2 ? "L" : "R"); if (p === keySide) { keys++; dry = 0; log[d] = "key"; } else { tre++; dry++; log[d] = "tre"; } });
+    const V = vaultOpen(s, cls, wk), K = keys + (V ? 1 : 0), out = K >= N, extra = out ? (K - N) + tre : 0, wait = F.filter(d => !P[d]);
+    return { s, keys: K, need: N, tre, out, spots: out ? 1 + extra : 0, wait, log, vault: V, score: Math.min(K, N) * 10 + extra,
+      line: out ? "\u{1F6AA} out of the maze!" + (extra ? " · " + (1 + extra) + " spots" : "") : K + " of " + N + " keys" + (tre ? " · " + tre + " treasure" + (tre === 1 ? "" : "s") : "") }; })
+    .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
+}
+/* ----- 🦸 Super Duck Squad (Dec 11, revised: a TEAM of 6 original hero ducks) -----
+   A silly villain attacks Duck City every day (weekends too). 120 XP + ALL rings saves the city and recruits a hero: the student
+   PICKS who joins. A 150 XP day = 2 heroes. The Vault = a bonus hero. All 6 (fewer on a short week) = in Monday's spin; every hero
+   earned after the squad is full = one more spot. Student save: squad = { wk, h: [hero numbers in the order they joined] }. */
+export const SQ_HEROES = [["Captain Quack", "the leader with the star shield"], ["Thunder Bill", "super strength"], ["Zip Feather", "super speed"], ["Sky Paddle", "flight"], ["Mega Mallard", "giant power"], ["Shadow Drake", "sneaky stealth"]];
+export const SQ_VILLAINS = [["Baron Bread-Snatch", "a grumpy goose stealing all the bread"], ["Robo-Croak", "a cranky robot frog pushing every button"], ["Rocket Raccoon-y", "a sneaky raccoon swiping the rubber ducks"], ["Captain Drizzle", "a grumpy storm cloud raining on the park"], ["King Pinch", "a crab boss pinching everything in sight"]];
+export const sqNeed = (cls, wk) => Math.min(6, Math.max(1, Math.round(6 * schoolN(cls, wk) / 5)));
+export const sqVillain = d => (new Date(d + "T12:00:00").getDay() + 6) % 7 % 5;
+const sqList = (s, wk) => { const q = s && s.squad; return q && q.wk === wk && Array.isArray(q.h) ? q.h.filter(n => n >= 0 && n < 6) : []; };
+function squad(students, cls, wk) {
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), N = sqNeed(cls, wk);
+  return kids(students).map(s => { const F = days.filter(d => fullOn(students, cls, d).has(s.id)), V = vaultOpen(s, cls, wk);
+    const earned = F.reduce((n, d) => n + (dayTot(s, d) >= 150 ? 2 : 1), 0) + (V ? 1 : 0), H = sqList(s, wk).slice(0, Math.min(6, earned)), have = Math.max(H.length, Math.min(earned, 6) >= N && H.length >= N ? H.length : H.length);
+    const full = Math.min(earned, 6) >= N && H.length >= N, extra = full ? Math.max(0, earned - N) : 0, toPick = Math.min(6, earned) - H.length;
+    return { s, heroes: H, earned, need: N, full, toPick, saves: F.length, savedToday: F.includes(today), spots: full ? 1 + extra : 0, vault: V, score: Math.min(H.length, N) * 10 + extra,
+      line: full ? "\u{1F9B8} squad assembled!" + (extra ? " · " + (1 + extra) + " spots" : "") : H.length + " of " + N + " heroes" + (toPick > 0 ? " · " + toPick + " to pick" : "") }; })
+    .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
+}
+const heroImg = (i, cl) => '<img class="' + (cl || "") + '" src="assets/incentive/hero-duck' + (i + 1) + '.webp" alt="">';
 export function incBoard(students, cls, wk, final) {
   wk = wk || weekKey(cls); const k = incKey(cls, wk);
-  const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : k === "tower" ? tower(students, cls, wk) : k === "auction" ? auction(students, cls, wk) : k === "bingo" ? bingo(students, cls, wk) : k === "chairs" ? chairs(students, cls, wk, final) : k === "duel" ? duel(students, cls, wk) : k === "coaster" ? coaster(students, cls, wk) : k === "race" ? race(students, cls, wk) : k === "chef" ? chef(students, cls, wk) : [];
+  const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : k === "tower" ? tower(students, cls, wk) : k === "auction" ? auction(students, cls, wk) : k === "bingo" ? bingo(students, cls, wk) : k === "chairs" ? chairs(students, cls, wk, final) : k === "duel" ? duel(students, cls, wk) : k === "coaster" ? coaster(students, cls, wk) : k === "race" ? race(students, cls, wk) : k === "chef" ? chef(students, cls, wk) : k === "maze" ? maze(students, cls, wk) : k === "hero" ? squad(students, cls, wk) : [];
   // 📅 Dec 9 (Ms. Ariana): EVERY incentive needs the week's goal (600 XP, or their own lower goal) to be in Monday's pull.
   // During the week it's shown as a goal to reach; at the final count, anyone short can't win (they still played).
   L.forEach(r => { r.out = k !== "auction" && sitsOut(r.s, cls, wk); r.wkNeed = wkGoalOf(r.s, cls); r.wkHave = Math.round(weekXP(r.s, wk)); r.wkShort = r.wkHave < r.wkNeed; r.noWk = !!final && r.wkShort; }); return L;
@@ -372,10 +419,12 @@ export function incFinalists(students, cls, wk, final) {
   const k = incKey(cls, wk), L = incBoard(students, cls, wk, final).filter(r => !r.out && !r.noWk); if (!L.length) return [];
   if (k === "survivor") { const alive = L.filter(r => r.alive); if (alive.length) return alive; }
   if (k === "king") { const c = L.filter(r => r.crown); if (c.length) return c; }
-  if (k === "tower") { const t = L.filter(r => r.floor >= TW_IN); if (t.length) return t; }
+  if (k === "tower") { const t = L.filter(r => r.floor >= twIn(cls, wk)); if (t.length) return t; }
   if (k === "bingo") { const t = L.filter(r => r.lines > 0); if (t.length) return t; }
   if (k === "chairs") { const t = L.filter(r => r.alive); if (t.length) return t; }
-  if (k === "coaster") { const t = L.filter(r => r.pieces >= 5); if (t.length) return t; }
+  if (k === "coaster") { const t = L.filter(r => r.done); if (t.length) return t; }
+  if (k === "maze") { const t = L.filter(r => r.out); if (t.length) return t; }
+  if (k === "hero") { const t = L.filter(r => r.full); if (t.length) return t; }
   const top = L[0].score; return L.filter(r => r.score === top);
 }
 
@@ -401,6 +450,10 @@ const RULES = {
     "\u{1F513} <b>Open your Treasure Vault</b> this week = <b>+2 points</b>!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal).", "\u{1F3C6} <b>Next Monday</b> the <b>2 most points</b> win! Ties go to the wheel."],
   coaster: ["<b>Pick your coaster car color</b> on your \u{1F3C6} Challenges tab!", "Every day with <b>120 XP</b> and <b>ALL your rings</b> builds the next <b>track piece</b>, <b>weekends too!</b>", "A <b>150 XP</b> day makes that piece <b>GOLD</b>! \u{1F513} Your <b>Treasure Vault</b> = a bonus piece.",
     "\u{1F3A2} Finish all <b>5 pieces</b> (lift hill, big drop, loop, corkscrew, station) to be in Monday's spin!", "\u{1F39F}\uFE0F Every full day after that is a <b>test ride</b> = one more spot on the wheel.", "\u{1F4C5} You also need <b>600 XP for the week</b>. <b>Next Monday</b> we spin for <b>2 winners!</b>"],
+  maze: ["Every day with <b>120 XP</b> and <b>ALL your rings</b> brings you to a <b>fork</b> in the maze, <b>weekends too!</b>", "\u{1F449} Pick <b>left or right</b> on your \u{1F3C6} Challenges tab: one way hides a <b>gold key</b>, the other a <b>treasure</b>. Two treasures in a row? The next fork is always a key!",
+    "\u{1F511} Find <b>3 gold keys</b> to open the <b>exit gate</b> and be in Monday's spin!", "\u{1F4B0} Out of the maze? Every key or treasure after that = <b>one more spot</b> on the wheel.", "\u{1F513} Your <b>Treasure Vault</b> = a shortcut: <b>1 gold key</b>!", "\u{1F4C5} You also need <b>600 XP for the week</b>. <b>Next Monday</b> we spin for <b>2 winners!</b>"],
+  hero: ["Every day a <b>silly villain</b> attacks Duck City, <b>weekends too!</b>", "Hit <b>120 XP</b> and close <b>ALL your rings</b> to <b>save the city</b> and <b>pick a hero duck</b> to join your squad!", "\u{1F4AA} A <b>150 XP</b> day recruits <b>2 heroes</b>! \u{1F513} Your <b>Treasure Vault</b> = a <b>bonus hero</b>.",
+    "\u{1F9B8} Recruit all <b>6 heroes</b>: Captain Quack, Thunder Bill, Zip Feather, Sky Paddle, Mega Mallard and Shadow Drake, to be in Monday's spin!", "\u2B50 Every hero you earn after your squad is full = <b>one more spot</b> on the wheel.", "\u{1F4C5} You also need <b>600 XP for the week</b>. <b>Next Monday</b> we spin for <b>2 winners!</b>"],
   chef: ["<b>Pick your signature dish</b> on your \u{1F3C6} Challenges tab: pizza, cupcakes, ramen, tacos or pancakes!", "Every day the <b>3 judges</b> give up to <b>3 stars</b>: \u2B50 serve your dish (<b>120 XP + ALL rings</b>), \u2B50 <b>150 XP</b>, \u2B50 beat the <b>daily twist</b>.",
     "Twists: <b>Mon</b> Mystery Box (40 in a surprise subject) \u00b7 <b>Tue</b> Breakfast Rush (60 before lunch) \u00b7 <b>Wed</b> Dessert Day (40 Reading) \u00b7 <b>Thu</b> Pressure Test (30+ in all 3) \u00b7 <b>Fri</b> Grand Finale (180 XP)",
     "\u{1F370} <b>Weekend Bake Sale:</b> a full day = <b>2 stars</b>! \u{1F513} Your <b>Treasure Vault</b> = <b>+2 stars</b>.", "\u{1F4C5} You need <b>600 XP for the week</b>. The <b>2 chefs with the most stars</b> win the <b>Golden Apron</b> next Monday! Ties go to the wheel."],
@@ -413,17 +466,28 @@ const RULES = {
 // step doesn't flip to the check-in the moment it's saved. Morning: done on an EARLIER day. Afternoon: done in this morning's mode or earlier.
 export const incAnn = cls => { const a = ((cls && cls.inc) || {}).ann; return a && typeof a === "object" && a.wk === weekKey(cls) ? a : null; };
 export const incRulesShown = (cls, mode) => { const a = incAnn(cls); if (!a) return false; return a.d < azToday() || (mode === "pm" && a.m === "am"); };
+// 🗓️ Dec 11: the rules and the one-line summary say this week's real numbers (short weeks, a lowered weekly goal)
+function weekText(t, k, cls, wk) { wk = wk || weekKey(cls); const G = weekGoalAt(cls, wk), n = schoolN(cls, wk); t = String(t);
+  if (G !== 600) t = t.replace(/600 XP/g, G + " XP");
+  if (k === "coaster" && coNeed(cls, wk) < 5) { const N = coNeed(cls, wk), names = (CO_SET[N] || []).map(i => CO_PIECES[i].toLowerCase()).join(", ");
+    t = t.replace("all <b>5 pieces</b> (lift hill, big drop, loop, corkscrew, station)", "all <b>" + N + " pieces</b> (" + names + "; it\u2019s a short " + n + "-day week)").replace("all 5 pieces", "all " + N + " pieces"); }
+  if (k === "tower" && twIn(cls, wk) < TW_IN) { const N = twIn(cls, wk);
+    t = t.replace("<b>floor 5</b>", "<b>floor " + N + "</b> (a short " + n + "-day week)").replace("<b>Floors 6 and 7</b> add an extra spot each", "<b>Every floor above it</b> adds an extra spot").replace("Reach floor 5", "Reach floor " + N).replace("floors 6 and 7 add extra spots", "every floor above it adds a spot"); }
+  if (k === "hero" && sqNeed(cls, wk) < 6) { const N = sqNeed(cls, wk); t = t.replace("all <b>6 heroes</b>: Captain Quack, Thunder Bill, Zip Feather, Sky Paddle, Mega Mallard and Shadow Drake,", "<b>" + N + " heroes</b> (a short " + n + "-day week)").replace("all 6 heroes", N + " heroes"); }
+  if (k === "maze" && mzNeed(cls, wk) < 3) { const N = mzNeed(cls, wk); t = t.replace(/3 gold keys/g, N + " gold key" + (N === 1 ? "" : "s")).replace(/3 keys/g, N + " key" + (N === 1 ? "" : "s")); }
+  return t; }
+export const incShort = (cls, k, wk) => { const I = INC[k || incKey(cls)]; return I ? weekText(I.short, k || incKey(cls), cls, wk) : ""; };
 export function incRules(cls) {
   const k = incKey(cls), I = INC[k]; if (!I) return "";
-  return '<div class="incrules"><b class="incrt">\u{1F4DC} HOW TO WIN</b><ol>' + (RULES[k] || []).map(r => "<li>" + r + "</li>").join("") + "</ol>" +
+  return '<div class="incrules"><b class="incrt">\u{1F4DC} HOW TO WIN</b><ol>' + (RULES[k] || []).map(r => "<li>" + weekText(r, k, cls) + "</li>").join("") + "</ol>" +
     (k === "auction" ? '<div class="incprize">\u{1F381} <b>Up for auction:</b> 2 BIG prizes (2,000 XP or a $20 prize) + 6 little prizes: ' + aucLots(cls).filter(l => !l.big).map(l => esc(l.name)).join(", ") + ".</div></div>" :
     '<div class="incprize">\u{1F381} <b>The prize:</b> <b>2 winners</b>, pulled next Monday! Each one picks 2,000 XP, a $20 gift card, or a prize up to $20.' + (((cls.inc || {}).sitout === false) ? "" : ' <small>(Last week\u2019s winners play for fun this week.)</small>') + "</div></div>");
 }
 // 🗼 the guardian card + the 7 doors (student panel + projector)
 function twGuardHTML(d, beat, o) { const g = towerGuard(d); if (!g) return ""; o = o || {};
   return '<div class="twguard' + (beat ? " beat" : "") + (o.cls ? " " + o.cls : "") + '"><img class="twvs" src="assets/incentive/tower-vs.webp" alt=""><img class="twmon" src="' + esc(g.img) + '" alt=""><span class="twgn"><small>' + (o.label || "TODAY’S GUARDIAN") + "</small><b>" + esc(g.name) + "</b><em>" + esc(g.rarity) + "</em></span>" + (beat ? '<i class="twbeat">BEATEN!</i>' : "") + "</div>"; }
-function twDoors(floor, face) { return '<div class="twdoors">' + Array.from({ length: TW_TOP }, (_, i) => { const n = TW_TOP - i, open = n <= floor;
-  return '<span class="twfl' + (open ? " open" : "") + (n === floor ? " me" : "") + (n >= TW_IN ? " spin" : "") + '"><img src="assets/incentive/tower-door' + (open ? "-open" : "") + '.webp" alt=""><b>' + n + "</b>" + (n === floor && face ? face : "") + "</span>"; }).join("") + "</div>"; }
+function twDoors(floor, face, IN) { IN = IN || TW_IN; return '<div class="twdoors">' + Array.from({ length: TW_TOP }, (_, i) => { const n = TW_TOP - i, open = n <= floor;
+  return '<span class="twfl' + (open ? " open" : "") + (n === floor ? " me" : "") + (n >= IN ? " spin" : "") + '"><img src="assets/incentive/tower-door' + (open ? "-open" : "") + '.webp" alt=""><b>' + n + "</b>" + (n === floor && face ? face : "") + "</span>"; }).join("") + "</div>"; }
 // 🔨 the 8 prizes
 function aucLotHTML(l, o) { o = o || {};
   return '<div class="auclot' + (l.big ? " big" : "") + (l.unset ? " unset" : "") + '"><img src="assets/incentive/auction-' + (l.big ? "big" : "little") + '.webp" alt=""><b>' + esc(l.big ? "BIG PRIZE" : l.name) + "</b>" + (l.big ? "<small>2,000 XP or a $20 prize</small>" : "") + (o.extra || "") + "</div>"; }
@@ -450,11 +514,16 @@ export function incScreen(cls, students, view) {
   let mid = "";
   if (k === "bounty") mid += '<div class="incbounty"><b>\u{1F5FA}️ Today’s bounties</b>' + bountyFor(cls, today).map(b => "<span>" + esc(b.t) + " <i>+" + b.p + "</i></span>").join("") + "</div>";
   if (k === "survivor") { const a = L.filter(r => r.alive).length; const bk = L.filter(r => r.alive && r.back).length; mid += '<div class="incbig"><img class="incbigic" src="assets/incentive/survivor-icon.webp" alt="" onerror="this.remove()"><b>' + a + "</b> still on the island · " + (L.length - a) + " voted off" + (bk ? " · \u{1F504} " + bk + " came back" : "") + '</div><div class="incsub">Voted off? A 120 XP day with ALL your rings brings you back (weekends too!), then 600 XP for the week gets you in the spin.</div>'; }
-  if (k === "tower") { const fl = n => L.filter(r => r.floor === n); mid += '<div class="twpj">' + twGuardHTML(today, false, { cls: "pj" }) + '<div class="twboard">' + Array.from({ length: TW_TOP + 1 }, (_, i) => { const n = TW_TOP - i, P = fl(n);
-      return '<div class="twrow' + (n >= TW_IN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n ? "Floor " + n : "Ground") + (n >= TW_IN ? " \u{1F3A1}" : "") + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div></div>"; }
+  if (k === "tower") { const fl = n => L.filter(r => r.floor === n), IN = twIn(cls, weekKey(cls)); mid += '<div class="twpj">' + twGuardHTML(today, false, { cls: "pj" }) + '<div class="twboard">' + Array.from({ length: TW_TOP + 1 }, (_, i) => { const n = TW_TOP - i, P = fl(n);
+      return '<div class="twrow' + (n >= IN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n ? "Floor " + n : "Ground") + (n >= IN ? " \u{1F3A1}" : "") + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div></div>"; }
   if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += '<div class="aucpj">' + aucLots(cls).map(l => aucLotHTML(l)).join("") + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()"><b>' + nb + "</b> secret bid" + (nb === 1 ? "" : "s") + ' so far · bidding closes Sunday night!</div>'; }
-  if (k === "coaster") { const at = n => L.filter(r => r.pieces === n);
-    mid += '<div class="twboard copj">' + [5, 4, 3, 2, 1, 0].map(n => { const P = at(n); return '<div class="twrow' + (n >= 5 ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n >= 5 ? "\u{1F3A2} Finished!" : n + " piece" + (n === 1 ? "" : "s")) + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + (r.extra ? " +" + r.extra : "") + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div>"; }
+  if (k === "coaster") { const at = n => L.filter(r => r.pieces === n), CN = coNeed(cls, weekKey(cls));
+    mid += '<div class="twboard copj">' + Array.from({ length: CN + 1 }, (_, i) => CN - i).map(n => { const P = at(n); return '<div class="twrow' + (n >= CN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n >= CN ? "\u{1F3A2} Finished!" : n + " piece" + (n === 1 ? "" : "s")) + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + (r.extra ? " +" + r.extra : "") + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div>"; }
+  if (k === "maze") { const MN = mzNeed(cls, weekKey(cls)), at = n => L.filter(r => Math.min(r.keys, MN) === n), outN = L.filter(r => r.out).length;
+    mid += '<div class="mzpj"><img class="mzgate" src="assets/incentive/maze-gate' + (outN ? "-open" : "") + '.webp" alt=""><div class="twboard">' + Array.from({ length: MN + 1 }, (_, i) => MN - i).map(n => { const P = at(n); return '<div class="twrow' + (n >= MN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n >= MN ? "\u{1F6AA} Out!" : "\u{1F511}".repeat(n) || "Start") + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + (r.spots > 1 ? " \u00d7" + r.spots : "") + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div></div>"; }
+  if (k === "hero") { const v = sqVillain(today), V = SQ_VILLAINS[v], sv = L.filter(r => r.savedToday).length, SN = sqNeed(cls, weekKey(cls));
+    mid += '<div class="sqpj"><div class="sqvs"><div class="sqvil"><img src="assets/incentive/hero-villain' + (v + 1) + '.webp" alt=""><b>' + esc(V[0]) + "</b><small>" + esc(V[1]) + '</small></div><div class="sqteam">' + SQ_HEROES.map((h, i) => '<span>' + heroImg(i) + "<small>" + esc(h[0]) + "</small></span>").join("") + "</div></div>" +
+      '<div class="incbig"><img class="incbigic" src="assets/incentive/hero-saved.webp" alt="" onerror="this.remove()"><b>' + sv + "</b> hero" + (sv === 1 ? "" : "es") + " saved the city today \u00b7 <b>" + L.filter(r => r.full).length + "</b> full squad" + (L.filter(r => r.full).length === 1 ? "" : "s") + " (" + SN + " heroes)</div></div>"; }
   if (k === "chef") { const T = chefTwist(today, weekKey(cls)), srv = L.filter(r => r.today && r.today.full).length;
     mid += '<div class="chpj"><div class="chtw"><span>' + T.ic + '</span><div><small>TODAY\u2019S TWIST</small><b>' + esc(T.n) + "</b><em>" + esc(T.t) + "</em></div></div>" + chefJudges(3, true) + '<div class="incbig"><b>' + srv + "</b> dish" + (srv === 1 ? "" : "es") + " served today</div></div>"; }
   if (k === "race") { const C = raceCountry(today), wk0 = weekKey(cls), days = incDays(cls, wk0), inT = L.filter(r => r.today && r.today.full), top = L.filter(r => r.today && r.today.rs).sort((a, b) => b.today.rs - a.today.rs).slice(0, 5);
@@ -467,7 +536,7 @@ export function incScreen(cls, students, view) {
   if (k === "duel") { const full = fullOn(students, cls, today);
     mid += '<div class="dupj">' + duelPairs(students, today).map(G => '<span class="duel">' + G.map(x => '<b class="' + (full.has(x.id) ? "won" : "") + '">' + esc(String(x.name || "").split(" ")[0]) + (full.has(x.id) ? " \u2705" : "") + "</b>").join('<img class="duvs" src="assets/incentive/duel-icon.webp" alt="vs">') + "</span>").join("") + "</div>"; }
   if (k === "king") { const c = L.filter(r => r.crown); mid += '<div class="incbig">\u{1F451} ' + (c.length ? "The crown: <b>" + c.map(r => esc(r.s.name)).join(" & ") + "</b>" : "Nobody has the crown yet today!") + "</div>"; }
-  const out = '<div class="mxscreen incscreen inc-' + k + (view === "both" ? " both" : "") + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} THIS WEEK’S INCENTIVE · TWO WINNERS</span><span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + esc(I.name) + "</h1></span><p>" + esc(I.short) + "</p></div>" + (view === "both" ? '<div class="inccols">' + incRules(cls) + '<div class="incright">' : "") + mid +
+  const out = '<div class="mxscreen incscreen inc-' + k + (view === "both" ? " both" : "") + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} THIS WEEK’S INCENTIVE · TWO WINNERS</span><span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + esc(I.name) + "</h1></span><p>" + esc(incShort(cls, k)) + "</p></div>" + (view === "both" ? '<div class="inccols">' + incRules(cls) + '<div class="incright">' : "") + mid +
     (k === "tower" || k === "auction" || k === "chairs" || k === "coaster" ? "" : k === "survivor" ? '<div class="incisle incpj">' + L.map((x, n) => [x, n]).sort((p, q) => (q[0].alive ? 1 : 0) - (p[0].alive ? 1 : 0)).map(([x, n]) => '<span class="inctorch' + (x.alive ? " lit" : " out") + '">' + incTorch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" :
     '<ol class="incboard">' + L.slice(0, 10).map((r, i) => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><span class="n">' + (i + 1) + "</span><b>" + esc(r.s.name) + "</b><small>" + esc(r.line) + (r.out ? " · sitting out (last week’s winner)" : "") + "</small></li>").join("") + "</ol>") + "</div>";
   return view === "both" ? out.replace(/<\/div>$/, "</div></div></div>") : out;
@@ -515,7 +584,7 @@ export function incCard(st, cls, students) {
   let line = k === "pb" || k === "auction" ? r.lineT : k === "king" ? "your XP today: " + dayTot(st, azToday()) + " · " + r.line : r.line;
   if (k === "bounty") line = '<span class="incbt">' + bountyFor(cls, azToday()).map((b, j) => '<span class="' + (r.today[j] ? "ok" : "") + '">' + (r.today[j] ? "✅ " : "⬜ ") + esc(b.t) + " (+" + b.p + ")</span>").join("") + "</span>" + r.line;
   return h + '<div class="card inccard inc-' + k + '"><div class="card-head"><h2><img class="incic" src="assets/incentive/' + k + '-icon.webp" alt="" onerror="this.remove()"><span class="ince">' + I.ic + " </span>" + esc(I.name) + '</h2><span class="fact">' + (k === "auction" ? "" : "#" + (i + 1) + " of " + L.length) + "</span></div>" +
-    '<p class="small" style="margin:0 0 6px;">' + esc(I.short) + "</p><p style=\"margin:0;\"><b>You:</b> " + (k === "bounty" ? line : esc(line)) + "</p>" +
+    '<p class="small" style="margin:0 0 6px;">' + esc(incShort(cls, k)) + "</p><p style=\"margin:0;\"><b>You:</b> " + (k === "bounty" ? line : esc(line)) + "</p>" +
     (r.out ? '<p class="small muted" style="margin:6px 0 0;">You won last week, so this week you’re playing for fun (you can’t win this one).</p>' : "") + "</div>";
 }
 if (typeof document !== "undefined") document.addEventListener("click", async ev => {
@@ -589,7 +658,7 @@ if (typeof document !== "undefined") {
       const all = incBoard(students, cls, rw, true).filter(r => !r.out && !r.noWk), F = incFinalists(students, cls, rw, true); if (!all.length) return TC.flash("Nobody can win yet (to win, a student needs the week’s XP goal).");
       if (!confirm("Reveal the " + N_WIN + " winners of " + INC[k].name + " (week of " + new Date(rw + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ") on every screen now?")) return;
       // Survivor: a wheel with an extra spot for every weekend full day; ties spin; then the next best fill the rest
-      const pool = []; (k === "survivor" ? F : F).forEach(r => { for (let n = 0; n < (k === "survivor" || k === "tower" || k === "bingo" || k === "chairs" || k === "coaster" ? Math.max(1, r.spots || 1) : 1); n++) pool.push(r); });
+      const pool = []; (k === "survivor" ? F : F).forEach(r => { for (let n = 0; n < (k === "survivor" || k === "tower" || k === "bingo" || k === "chairs" || k === "coaster" || k === "maze" || k === "hero" ? Math.max(1, r.spots || 1) : 1); n++) pool.push(r); });
       const W2 = []; while (W2.length < N_WIN && pool.length) { const r = pool[Math.floor(Math.random() * pool.length)]; W2.push(r); for (let n = pool.length - 1; n >= 0; n--) if (pool[n] === r) pool.splice(n, 1); }
       all.forEach(r => { if (W2.length < N_WIN && !W2.some(x => x.s.id === r.s.id)) W2.push(r); });
       const id = "inc" + Date.now().toString(36), winners = W2.map(r => ({ sid: r.s.id, name: r.s.name || "?" }));
@@ -643,8 +712,8 @@ export function incBig(st, cls, students) {
       '<p class="inctip">\u{1F3C6} <b>' + (r.score || 0) + " bounty points</b> this week. Finish a mission and tap its poster to stamp it!</p>";
   }
   if (k === "tower") {
-    const days = incDays(cls, wk), LOG = r.log || {}, fl = r.floor || 0;
-    mid = '<div class="twbig">' + twDoors(fl, '<button class="twme" data-incx="run">' + face(st) + "</button>") + "<div>" + twGuardHTML(today, r.beatToday) +
+    const days = incDays(cls, wk), LOG = r.log || {}, fl = r.floor || 0, TW_IN = twIn(cls, wk);
+    mid = '<div class="twbig">' + twDoors(fl, '<button class="twme" data-incx="run">' + face(st) + "</button>", TW_IN) + "<div>" + twGuardHTML(today, r.beatToday) +
       '<p class="inctip">' + (r.beatToday ? "\u{1F389} You beat today\u2019s guardian and climbed a floor!" : "\u2694\uFE0F Hit <b>120 XP + ALL your rings</b> today to beat it and climb!") + "</p>" +
       '<div class="incdays">' + days.map(d => { const v = d > today ? "later" : LOG[d] || "later", T = { win: ["\u2B06", "Climbed!"], miss: ["\u2715", "Missed"], now: ["", "Today"], later: ["", ""] }[v] || ["", ""];
         return '<span class="dt ' + (v === "win" ? "ok" : v === "miss" ? "off" : v) + (d === today ? " today" : "") + '" title="' + esc(T[1]) + '"><small>' + DAYW(d) + "</small><b>" + T[0] + "</b></span>"; }).join("") + "</div>" +
@@ -660,7 +729,23 @@ export function incBig(st, cls, students) {
   if (k === "coaster") {
     const picked = !!r.car;
     mid = (picked ? "" : '<div class="copick"><b>\u{1F3A2} Pick your coaster car color!</b><div>' + Object.entries(CO_COLORS).map(([c, v]) => '<button class="cobtn" data-incx="coast:' + c + '"><img src="assets/incentive/coaster-car.webp" alt="" style="filter:hue-rotate(' + v[1] + 'deg)"><small>' + v[0] + "</small></button>").join("") + "</div></div>") +
-      coasterHTML(r) + '<p class="inctip">' + (r.pieces >= 5 ? "\u{1F389} Your coaster is finished! You\u2019re in Monday\u2019s spin" + (r.extra ? " with <b>" + (1 + r.extra) + " spots</b>" : "") + ". Every full day now is a test ride (+1 spot)!" : "<b>" + (5 - r.pieces) + " more piece" + (5 - r.pieces === 1 ? "" : "s") + "</b> to finish your coaster! Next: the <b>" + CO_PIECES[r.pieces] + "</b>. 120 XP + ALL rings builds it (150 XP makes it gold).") + "</p>";
+      coasterHTML(r) + '<p class="inctip">' + (r.done ? "\u{1F389} Your coaster is finished! You\u2019re in Monday\u2019s spin" + (r.extra ? " with <b>" + (1 + r.extra) + " spots</b>" : "") + ". Every full day now is a test ride (+1 spot)!" : "<b>" + (r.need - r.pieces) + " more piece" + (r.need - r.pieces === 1 ? "" : "s") + "</b> to finish your coaster! Next: the <b>" + CO_PIECES[(CO_SET[r.need] || CO_SET[5])[r.pieces]] + "</b>. 120 XP + ALL rings builds it (150 XP makes it gold).") + "</p>";
+  }
+  if (k === "maze") {
+    const P = mzPicks(st, wk), next = (r.wait || [])[0];
+    mid = '<div class="mzbig">' + (next ? '<div class="mzfork"><b>\u{1F33F} A fork in the maze!' + (r.wait.length > 1 ? " <small>(" + r.wait.length + " forks waiting)</small>" : "") + '</b><small>' + (next === today ? "Today" : DAYW(next)) + ': which way?</small><div class="mzforkpic"><img src="assets/incentive/maze-fork.webp" alt=""><button class="mzgo l" data-incx="maze:L:' + next + '">\u2B05 Left</button><button class="mzgo r" data-incx="maze:R:' + next + '">Right \u27A1</button></div></div>'
+        : '<div class="mzwait">' + (fullOn(students, cls, today).has(st.id) ? "\u2705 You picked today\u2019s path. Come back tomorrow for a new fork!" : "\u{1F33F} Hit <b>120 XP + ALL your rings</b> to reach today\u2019s fork!") + "</div>") +
+      '<div class="mzkeys">' + Array.from({ length: r.need }, (_, i) => '<span class="' + (i < r.keys ? "on" : "") + '"><img src="assets/incentive/maze-key.webp" alt=""></span>').join("") + (r.tre ? '<span class="mztre"><img src="assets/incentive/maze-treasure.webp" alt=""><b>\u00d7' + r.tre + "</b></span>" : "") + "</div>" +
+      '<img class="mzgate" src="assets/incentive/maze-gate' + (r.out ? "-open" : "") + '.webp" alt="">' +
+      '<div class="chweek">' + incDays(cls, wk).map(d => '<span class="' + (d === today ? "now" : "") + '"><small>' + DAYW(d) + "</small><b>" + ((r.log || {})[d] === "key" ? "\u{1F511}" : (r.log || {})[d] === "tre" ? "\u{1F4B0}" : (r.wait || []).includes(d) ? "\u2753" : "\u00b7") + "</b></span>").join("") + "</div>" +
+      '<p class="inctip">' + (r.out ? "\u{1F389} You\u2019re out of the maze! You have <b>" + r.spots + " spot" + (r.spots === 1 ? "" : "s") + "</b> on Monday\u2019s wheel. Every key or treasure now adds one more!" : "<b>" + (r.need - r.keys) + " more key" + (r.need - r.keys === 1 ? "" : "s") + "</b> to open the gate!" + (r.vault ? "" : " Open your Vault for a shortcut key.")) + "</p></div>";
+  }
+  if (k === "hero") {
+    const v = sqVillain(today), V = SQ_VILLAINS[v], H = r.heroes || [];
+    mid = '<div class="sqbig"><div class="sqvil small"><img src="assets/incentive/hero-villain' + (v + 1) + '.webp" alt=""><div><small>TODAY\u2019S VILLAIN</small><b>' + esc(V[0]) + "</b><em>" + esc(V[1]) + "</em><p>" + (r.savedToday ? "\u{1F4A5} You saved the city today!" : "Hit <b>120 XP + ALL your rings</b> to stop " + esc(V[0].split(" ")[0] === "King" ? V[0] : V[0]) + "!") + "</p></div></div>" +
+      (r.toPick > 0 && H.length < 6 ? '<div class="sqpick"><b>\u{1F9B8} Pick ' + (r.toPick > 1 ? r.toPick + " heroes" : "a hero") + " to join your squad!</b><div>" + SQ_HEROES.map((h, i) => H.includes(i) ? "" : '<button class="sqbtn" data-incx="squad:' + i + '">' + heroImg(i) + "<b>" + esc(h[0]) + "</b><small>" + esc(h[1]) + "</small></button>").join("") + "</div></div>" : "") +
+      '<div class="sqmine">' + SQ_HEROES.map((h, i) => { const on = H.includes(i); return '<span class="' + (on ? "on" : "") + '">' + heroImg(i) + "<small>" + (on ? esc(h[0]) : "?") + "</small></span>"; }).join("") + "</div>" +
+      '<p class="inctip">' + (r.full ? "\u{1F389} Your squad is assembled! You have <b>" + r.spots + " spot" + (r.spots === 1 ? "" : "s") + "</b> on Monday\u2019s wheel." : "<b>" + H.length + " of " + r.need + "</b> heroes recruited. " + (r.need - Math.min(r.need, r.earned)) + " more save" + (r.need - Math.min(r.need, r.earned) === 1 ? "" : "s") + " to go (150 XP days count double)!") + "</p></div>";
   }
   if (k === "chef") {
     const t = r.today || { stars: 0, full: false, xp150: false, tw: false, T: chefTwist(today, wk) }, T = t.T, xp = dayTot(st, today);
@@ -725,6 +810,11 @@ if (typeof document !== "undefined") document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-incx]"); if (!b) return; const a = b.dataset.incx;
   if (a === "torch" || a === "run") { b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); return; }
   if (a.startsWith("coast:") && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls) return; SC.patch({ coaster: { wk: weekKey(cls), c: a.slice(6) } }); return; }
+  if (a.startsWith("maze:") && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || incKey(cls) !== "maze") return; const [, side, d] = a.split(":"), wk = weekKey(cls);
+    if (!incDays(cls, wk).includes(d) || d > azToday() || !fullOn(SC.students(), cls, d).has(st.id)) return; const P = Object.assign({}, mzPicks(st, wk)); if (P[d]) return; P[d] = side === "L" ? "L" : "R";
+    SC.patch({ maze: { wk, p: P } }); setTimeout(() => { const r = maze(SC.students(), SC.cls(), wk).find(x => x.s.id === st.id); if (r && r.log[d]) SC.flash(r.log[d] === "key" ? "\u{1F511} You found a GOLD KEY!" : "\u{1F4B0} You found a treasure!", true); }, 600); return; }
+  if (a.startsWith("squad:") && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || incKey(cls) !== "hero") return; const wk = weekKey(cls), i = Number(a.slice(6)), r = squad(SC.students(), cls, wk).find(x => x.s.id === st.id);
+    if (!r || r.toPick <= 0 || !(i >= 0 && i < 6) || r.heroes.includes(i)) return; SC.patch({ squad: { wk, h: r.heroes.concat([i]) } }); SC.flash("\u{1F9B8} " + SQ_HEROES[i][0] + " joined your squad!", true); return; }
   if (a.startsWith("chef:") && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || !CHEF_DISHES[a.slice(5)]) return; SC.patch({ chef: { wk: weekKey(cls), dish: a.slice(5) } }); return; }
   if (a.startsWith("race:") && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || incKey(cls) !== "race") return; const wk = weekKey(cls), d = azToday(), R = JSON.parse(JSON.stringify(raceOf(st, wk))), D = (R.d = R.d || {})[d] = R.d[d] || {}, [, act, v] = a.split(":");
     const save = () => SC.patch({ race: R });

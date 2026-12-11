@@ -6,10 +6,10 @@
    The prize is in-game only: bonus egg pulls for everyone who hits 120 XP + closes their rings that day (no student-doc writes:
    cls.mgWins[day].ok is the list, and collect.js counts it). The console starts the game on Go (cls.mg = the XP everyone had then)
    and writes the result once when the boss/duck goes down or the timer ends. */
-import { esc, companionOf } from "./game.js?v=20261209o";
-import { azToday } from "./collect.js?v=20261209o";
-import { CREATURES } from "./creatures.js?v=20261209o";
-import { dailyPool } from "./wheel.js?v=20261209o";
+import { esc, companionOf } from "./game.js?v=20261209p";
+import { azToday } from "./collect.js?v=20261209p";
+import { CREATURES } from "./creatures.js?v=20261209p";
+import { dailyPool } from "./wheel.js?v=20261209p";
 
 const A = "assets/monday/";
 export const MG = {
