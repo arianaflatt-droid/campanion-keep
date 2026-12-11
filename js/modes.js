@@ -7,15 +7,15 @@
    The step lives on the class doc (cls.mm = { on, k, i, id }), one small write per step.
    📰 "Pop it open on every screen": cls.newsShow = { id, open } puts the announcements over every student's page until
    she closes it (students can tap "Got it" to close it on their own screen). */
-import { esc, battleOn } from "./game.js?v=20261209p";
-import { soloOn } from "./solobrew.js?v=20261209p";
-import { azToday } from "./collect.js?v=20261209p";
-import { newsPage, shownNews } from "./news.js?v=20261209p";
-import { secretBanner } from "./secret.js?v=20261209p";
-import { p120On, p60On } from "./party.js?v=20261209p";
-import { extraSteps } from "./mmextra.js?v=20261209p";
-import { domeNews } from "./dome.js?v=20261209p";
-import { fsNews, fsRevealed, fsRevealInfo } from "./fashion.js?v=20261209p";
+import { esc, battleOn } from "./game.js?v=20261209q";
+import { soloOn } from "./solobrew.js?v=20261209q";
+import { azToday } from "./collect.js?v=20261209q";
+import { newsPage, shownNews } from "./news.js?v=20261209q";
+import { secretBanner } from "./secret.js?v=20261209q";
+import { p120On, p60On } from "./party.js?v=20261209q";
+import { extraSteps } from "./mmextra.js?v=20261209q";
+import { domeNews } from "./dome.js?v=20261209q";
+import { fsNews, fsRevealed, fsRevealInfo } from "./fashion.js?v=20261209q";
 
 export const MM_STEPS = {
   am: [

@@ -3,28 +3,28 @@
    Each step checks itself off from the student's save; tapping a step opens the tab where it's done.
    The Treasure Vault step is "check your progress", so it counts as done once the student opens it today
    (remembered on this computer only). */
-import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261209p";
-import { heistTodo } from "./heist.js?v=20261209p";
-import { gshowTodo } from "./gshow.js?v=20261209p";
-import { axoOn } from "./axolotl.js?v=20261209p";
-import { newsKeyOf, shownNews } from "./news.js?v=20261209p";
-import { freeReady } from "./pets.js?v=20261209p";
-import { tbLeft, tbLive } from "./teachbattle.js?v=20261209p";
-import { arFree } from "./dome.js?v=20261209p";
-import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261209p";
+import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261209q";
+import { heistTodo } from "./heist.js?v=20261209q";
+import { gshowTodo } from "./gshow.js?v=20261209q";
+import { axoOn } from "./axolotl.js?v=20261209q";
+import { newsKeyOf, shownNews } from "./news.js?v=20261209q";
+import { freeReady } from "./pets.js?v=20261209q";
+import { tbLeft, tbLive } from "./teachbattle.js?v=20261209q";
+import { arFree } from "./dome.js?v=20261209q";
+import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261209q";
 import { azToday, azNow, todayXP, pullsLeft, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft, BOSS2_LIST, boss2EggLeft, candyLegLeft, snowLegLeft,
-  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261209p";
-import { mqReady } from "./morning.js?v=20261209p";
-import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261209p";
-import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261209p";
-import { passReady } from "./pass.js?v=20261209p";
-import { pettedToday } from "./bond.js?v=20261209p";
-import { mealsReady } from "./meals.js?v=20261209p";
-import { readyTests } from "./quest.js?v=20261209p";
-import { questBarInfo } from "./quest-ui.js?v=20261209p";
-import { unthanked } from "./kindness.js?v=20261209p";
-import { kdTodo } from "./kingdom.js?v=20261209p";
-import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261209p";
+  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261209q";
+import { mqReady } from "./morning.js?v=20261209q";
+import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261209q";
+import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261209q";
+import { passReady } from "./pass.js?v=20261209q";
+import { pettedToday } from "./bond.js?v=20261209q";
+import { mealsReady } from "./meals.js?v=20261209q";
+import { readyTests } from "./quest.js?v=20261209q";
+import { questBarInfo } from "./quest-ui.js?v=20261209q";
+import { unthanked } from "./kindness.js?v=20261209q";
+import { kdTodo } from "./kingdom.js?v=20261209q";
+import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261209q";
 
 const seenKey = (id, what) => "ck-seen-" + azToday() + "-" + id + "-" + what;
 // 📣 the class announcement (Nov 9): a new one gets a new key, so it shows up on the list again
