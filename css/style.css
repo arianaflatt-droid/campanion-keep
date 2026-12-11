@@ -9544,3 +9544,25 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .bdpj{ width:min(1150px,94vw); margin:0 auto; display:grid; grid-template-columns:repeat(8,1fr); gap:.6vw; }
 .bdmini{ display:flex; flex-direction:column; align-items:center; background:rgba(40,20,70,.55); border-radius:14px; padding:.6vh .4vw; }
 .bdring.mini{ width:100%; } .bdmini b{ font-size:clamp(12px,1.1vw,20px); } .bdmini small{ font-size:clamp(10px,.85vw,15px); }
+
+/* ===== 🪐 Planet Hopping (Dec 11) ===== */
+.hopbig{ padding:4px 0; }
+.hoptrack{ position:relative; height:150px; margin:10px 34px 0; }
+.hopline{ position:absolute; left:0; right:0; top:48px; border-top:4px dashed rgba(255,255,255,.55); }
+.hopst{ position:absolute; top:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; width:70px; }
+.hopst .hopp{ width:64px; height:64px; object-fit:contain; filter:grayscale(.6) brightness(.75); transition:.4s; } .hopst .remo.hopp{ font-size:44px; }
+.hopst.on .hopp{ filter:drop-shadow(0 0 8px rgba(255,211,77,.8)); } .hopst.jp .hopp{ width:78px; height:78px; }
+.hopst small{ font-size:10px; font-weight:800; text-align:center; line-height:1.1; }
+.hoprk{ position:absolute; top:84px; width:62px; transform:translateX(-50%) rotate(-12deg); transition:left .8s; filter:drop-shadow(0 3px 6px rgba(0,0,0,.4)); animation:cobob 1.4s ease-in-out infinite; }
+.hoprk.landed{ top:60px; }
+.hoppj{ position:relative; width:min(1150px,94vw); height:44vh; margin:0 auto; }
+.hopstop{ position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; width:16%; }
+.hopstop .hopp{ width:min(8vw,12vh); height:min(8vw,12vh); object-fit:contain; } .hopstop.jp .hopp{ width:min(11vw,16vh); height:min(11vw,16vh); } .hopstop .remo.hopp{ font-size:min(6vw,9vh); }
+.hopstop b{ font-size:clamp(11px,1vw,18px); text-shadow:0 2px 4px #000; } .hopstop p{ margin:2px 0 0; display:flex; flex-wrap:wrap; gap:3px; justify-content:center; }
+.hopstop i{ font-style:normal; background:rgba(255,255,255,.9); color:#2a1660; border-radius:999px; padding:1px 7px; font-size:clamp(10px,.85vw,15px); font-weight:800; }
+.incscreen.inc-hop .inchead > p{ display:none; }
+.hoppj{ height:40vh; margin:3vh auto 2vh; }
+.hopst, .hopstop{ position:absolute; } .hopflag{ position:absolute; top:-30%; right:-4%; width:44%; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4)); animation:cobob 1.6s ease-in-out infinite; }
+/* 📅 next-week planning toggle (Dec 11) */
+.mxwkmode{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 4px; padding:8px 10px; border-radius:12px; background:#FFF6DA; border:2px solid #F2C94C; }
+.mxwkmode > span{ font-weight:800; } .mxwkmode small{ flex-basis:100%; color:#7a5a12; }

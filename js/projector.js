@@ -13,11 +13,11 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261209q";
-import { azToday, azNow } from "./collect.js?v=20261209q";
-import { dailyPool } from "./wheel.js?v=20261209q";
-import { shownNews } from "./news.js?v=20261209q";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261209q";   // ⚔️ Dec 7: Monday Class Games
+import { esc } from "./game.js?v=20261209s";
+import { azToday, azNow } from "./collect.js?v=20261209s";
+import { dailyPool } from "./wheel.js?v=20261209s";
+import { shownNews } from "./news.js?v=20261209s";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261209s";   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
