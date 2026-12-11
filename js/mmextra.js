@@ -11,13 +11,13 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261209q";
-import { wcOn, wcPage } from "./wcup.js?v=20261209q";
-import { esc } from "./game.js?v=20261209q";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261209q";
-import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261209q";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261209q";
-import { incOn, incScreen, INC, incKey, incRulesShown } from "./incentive.js?v=20261209q";   // 🏆 Dec 7: Weekly Incentive check-in
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261209s";
+import { wcOn, wcPage } from "./wcup.js?v=20261209s";
+import { esc } from "./game.js?v=20261209s";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261209s";
+import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261209s";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261209s";
+import { incOn, incScreen, INC, incKey, incRulesShown } from "./incentive.js?v=20261209s";   // 🏆 Dec 7: Weekly Incentive check-in
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -210,7 +210,7 @@ export function mxCards(cls, students, pics, S) {
    (she can add her own and reorder), and "Use next song". After 1 pm, once today's song has played, the console loads
    the next song in the line-up for the next school day (link blank, she adds it that afternoon). */
 const isoD = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-export const songWeek = () => { const t = new Date(azToday() + "T12:00:00"), w = t.getDay(); t.setDate(t.getDate() - (w === 0 ? 6 : w - 1)); return isoD(t); };
+export const songWeek = () => { if (planNextOk()) return nxWeek(); const t = new Date(azToday() + "T12:00:00"), w = t.getDay(); t.setDate(t.getDate() - (w === 0 ? 6 : w - 1)); return isoD(t); };   // 📅 Dec 11: after Friday 1 pm, requests are for next week
 function nextDay(cls) { const t = new Date(azToday() + "T12:00:00"); for (let i = 0; i < 14; i++) { t.setDate(t.getDate() + 1); const iso = isoD(t), w = t.getDay(); if (w && w < 6 && !((cls && cls.offDays) || {})[iso]) return iso; } return azToday(); }
 const songQ = cls => (mx(cls).songQ || []).slice();
 const songSeen = cls => mx(cls).songSeen || {};
@@ -290,7 +290,7 @@ function warmCard(cls, students, live, pics) {
         return '<button class="btn small ghost" data-mx="wclue:' + (i - 1) + '"' + (i ? "" : " disabled") + '>\u25C0 Back</button><span class="mxcluen">Clue ' + (i + 1) + " of " + n + '</span><button class="btn small" data-mx="wclue:' + (i + 1) + '"' + (i < n - 1 ? "" : " disabled") + ">Next clue \u25B6</button>"; })() : "") +
       (warmRevealed(cls) ? '<button class="btn small ghost" data-mx="wunreveal">\u21A9\uFE0F Back to the question</button>' : '<button class="btn small gold" data-mx="wreveal"' + (warmAns(cls, pics) ? "" : " disabled") + ">\u{1F440} Reveal the answer" + (warmKind(cls) === "guess" ? " (picture 4)" : "") + "</button>") + "</div></div></div></div>" +
     // 📅 the whole week at once: a question picture + (optional) answer picture for each day
-    '<div class="mxweek"><b>\u{1F4C5} This week\u2019s warm-ups</b> <small class="muted">add the whole week at once · each day keeps its pictures until you change them</small><div class="mxwgrid">' + [1, 2, 3, 4, 5].map(d => { const q = pics && pics["wk-q-" + d], an = pics && pics["wk-a-" + d], on = d === warmWd(cls);
+    '<div class="mxweek"><b>\u{1F4C5} ' + (nextOn() ? "Next week\u2019s" : "This week\u2019s") + ' warm-ups</b> <small class="muted">add the whole week at once · each day keeps its pictures until you change them</small><div class="mxwgrid">' + [1, 2, 3, 4, 5].map(d => { const q = pics && pics["wk-q-" + d], an = pics && pics["wk-a-" + d], on = d === warmWd(cls);
       const slot = (k, img, lab) => '<label class="mxwslot' + (img ? " has" : "") + '"' + (img ? ' style="background-image:url(' + img + ')"' : "") + '><span>' + (img ? "" : "\u2795 ") + lab + '</span><input type="file" accept="image/*" data-mxwk="' + k + "-" + d + '" hidden></label>' + (img ? '<button class="mxwx" data-mx="wkdel:' + k + "-" + d + '" title="Remove">\u2716</button>' : "");
       return '<div class="mxwday' + (on ? " on" : "") + '"><b>' + WD[d] + '</b><small>' + esc(WKINDS[warmKind(cls, d)] || "") + '</small>' + (warmKind(cls, d) === "guess" ? '<div class="mxwpair four">' + [["q", "Picture 1"], ["c2", "Picture 2"], ["c3", "Picture 3"], ["a", "4 = Answer"]].map(([k, lab]) => '<div class="mxwcell">' + slot(k, pics && pics["wk-" + k + "-" + d], lab) + "</div>").join("") + "</div>"
           : '<div class="mxwpair"><div class="mxwcell">' + slot("q", q, "Question") + '</div><div class="mxwcell">' + slot("a", an, "Answer") + "</div></div>") +
@@ -349,21 +349,65 @@ export function mxReminder(cls) {
     '<span class="row" style="gap:6px;"><button class="btn small gold" data-mxgo="1">Set it up</button><button class="btn small ghost" data-mxok="' + k + '">All set \u2714</button></span></div>';
 }
 let setupOpen = false;
-export function mxSetup(cls, students, pics, S) {
+export function mxSetup(cls0, students, pics0, S0x) {
+  const nxt = nextOn(), cls = nxt ? viewCls(cls0) : cls0, pics = nxt ? viewPics(pics0) : pics0, S = nxt ? null : S0x;
+  const nd = new Date(nxWeek() + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const tog = planNextOk() ? '<div class="mxwkmode"><span>\u{1F4C5} Editing:</span><button class="btn small' + (nxt ? " ghost" : " gold") + '" data-mxwkmode="0">This week</button><button class="btn small' + (nxt ? " gold" : " ghost") + '" data-mxwkmode="1">Next week (Mon ' + nd + ')</button>' +
+    (nxt ? '<small>Changes here are saved for next week only. This week (and this afternoon) stay the same. They move into place on Monday when the console opens.</small>' : "") + "</div>" : "";
   const M = music(cls), am = videosOf(cls, "am").length, pm = videosOf(cls, "pm").length, sl = slidesOf(cls).length;
   return '<details id="mxSetup" class="card mxsetup"' + (S || setupOpen ? " open" : "") + ' data-mxsetup="1"><summary class="mxsetuphead"><span>\u{1F5D3}\uFE0F <b>Get ready: Morning + Afternoon mode</b></span><span class="small muted">' +
     (M.song ? "\u{1F3B5} " + esc(M.song) : "\u{1F3B5} no song yet") + " \u00b7 " + sl + " slide" + (sl === 1 ? "" : "s") + " \u00b7 \u{1F3AC} " + am + " morning \u00b7 " + pm + " afternoon</span></summary>" +
-    '<p class="small muted" style="margin:4px 0 8px;">Set these up ahead of time (the afternoon before works great). When you start the mode they show up as steps: Music \u2192 Warm-up \u2192 Slides \u2192 \u2026 \u2192 Announcements \u2192 Videos. Afternoon: Videos first.</p>' + mxCards(cls, students, pics, S) + "</details>";
+    tog + '<p class="small muted" style="margin:4px 0 8px;">Set these up ahead of time (the afternoon before works great). When you start the mode they show up as steps: Music \u2192 Warm-up \u2192 Slides \u2192 \u2026 \u2192 Announcements \u2192 Videos. Afternoon: Videos first.</p>' + mxCards(cls, students, pics, S) + "</details>";
 }
 if (typeof document !== "undefined") document.addEventListener("click", ev => {
+  const wm = ev.target.closest && ev.target.closest("[data-mxwkmode]"); if (wm) { editNext = wm.dataset.mxwkmode === "1"; setupOpen = true; if (C0 && C0.rerender) C0.rerender(); return; }
   const g = ev.target.closest && ev.target.closest("[data-mxgo],[data-mxok]"); if (!g) return;
   if (g.dataset.mxok) { try { localStorage.setItem(RKEY + g.dataset.mxok, azToday()); } catch (e) {} const b = g.closest(".mxremind"); if (b) b.remove(); return; }
   setupOpen = true; const el = document.getElementById("mxSetup"); if (el) { el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
 
 /* ---------- console actions. c = { cls, save(fields) → Promise, upload(file, docId) → Promise, remove(docId), flash(msg, ok) } ---------- */
-let C = null;
-export function mxConsole(c) { C = c; }
+/* 📅 Dec 11 (Ms. Ariana): plan NEXT week's Morning/Afternoon mode from Friday 1 pm (and all weekend).
+   A toggle on the Get-ready card switches between This week and Next week. Next week's changes go into cls.mmx.nx = { wk: next Monday,
+   warm, vid, slides, pmt, … } and next week's warm-up pictures are saved as "nx-wk-…", so this week (and this Friday afternoon) stays
+   exactly as it is. The first time the console opens on or after that Monday, it moves everything into place (one save).
+   Song requests: after Friday 1 pm students' requests count for next week. */
+const azNowD = () => new Date(azToday() + "T12:00:00");
+export const planNextOk = () => { const n = new Date(), w = azNowD().getDay(); return w === 6 || w === 0 || (w === 5 && n.getHours() * 60 + n.getMinutes() >= 13 * 60); };
+export const nxWeek = () => { const t = azNowD(), w = t.getDay(); t.setDate(t.getDate() + (w === 0 ? 1 : 8 - w)); return isoD(t); };
+let editNext = false;
+// the console also watches next week's warm-up pictures while planning (Fri 1 pm – Sun) and on Mon/Tue (to move them into place)
+export const nxWatch = () => planNextOk() || [1, 2].includes(azNowD().getDay());
+const nxOf = cls => { const n = mx(cls).nx; return n && n.wk === nxWeek() ? n : null; };
+const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+const deepMerge = (a, b) => { const o = Object.assign({}, a); Object.keys(b || {}).forEach(k => { o[k] = isObj(o[k]) && isObj(b[k]) ? deepMerge(o[k], b[k]) : b[k]; }); return o; };
+const nextOn = () => editNext && planNextOk();
+export const viewCls = cls => { if (!cls || !nextOn()) return cls; const n = Object.assign({}, nxOf(cls) || {}); delete n.wk; return Object.assign({}, cls, { mmx: deepMerge(mx(cls), n) }); };
+export const viewPics = pics => { if (!nextOn()) return pics; const o = Object.assign({}, pics || {}); Object.keys(pics || {}).forEach(k => { if (k.startsWith("nx-wk-")) o[k.slice(3)] = pics[k]; }); return o; };
+const RUNTIME = /^mmx\.(music|songQ|songSeen|warmHide|warm\.rv|warm\.pi|nx)(\.|$)/;
+let C0 = null, promoting = "";
+const C = {
+  get cls() { return C0 ? viewCls(C0.cls) : null; },
+  flash: (...a) => C0 && C0.flash && C0.flash(...a),
+  async save(d, msg) { if (!C0) return; if (!nextOn()) return C0.save(d, msg);
+    const out = {}, wk = nxWeek(), cur = mx(C0.cls).nx; if (cur && cur.wk !== wk) await C0.save({ "mmx.nx": { wk } });
+    Object.keys(d).forEach(k => { out[!RUNTIME.test(k) && k.startsWith("mmx.") ? "mmx.nx." + k.slice(4) : k] = d[k]; }); out["mmx.nx.wk"] = wk;
+    return C0.save(out, msg ? "\u{1F4C5} Next week: " + msg : msg); },
+  upload: (...a) => C0.upload(...a),
+  remove: id => { if (nextOn() && /^mx-/.test(id) && (mx(C0.cls).slides || []).some(x => "mx-" + x.id === id)) return; return C0.remove && C0.remove(id); },   // this week's slide still uses it
+  get uploadWeek() { return C0 && C0.uploadWeek ? (f, id) => C0.uploadWeek(f, nextOn() ? "nx-" + id : id) : null; },
+  get removeWeek() { return C0 && C0.removeWeek ? id => C0.removeWeek(nextOn() ? "nx-" + id : id) : null; }
+};
+export function mxConsole(c) { C0 = c; mxPromote(); }
+// on or after next week's Monday: move next week's plan into place (once)
+async function mxPromote() {
+  const cls = C0 && C0.cls, n = cls && mx(cls).nx; if (!n || !n.wk || azToday() < n.wk || promoting === n.wk) return; promoting = n.wk;
+  const up = {}, flat = (o, p) => Object.keys(o).forEach(k => { if (p === "" && k === "wk") return; const v = o[k], key = p + k; if (isObj(v)) flat(v, key + "."); else up["mmx." + key] = v; });
+  flat(n, ""); up["mmx.nx"] = null;
+  if (C0.weekReady && !C0.weekReady() && nxWatch()) { promoting = ""; return; }   // wait until next week's pictures have loaded
+  try { if (C0.weekIds && C0.copyWeek) for (const id of C0.weekIds().filter(x => x.startsWith("nx-wk-"))) await C0.copyWeek(id, id.slice(3));
+    await C0.save(up, "\u{1F4C5} Next week\u2019s Morning + Afternoon mode plan is now this week\u2019s."); } catch (e) { promoting = ""; }
+}
 const val = sel => { const e = document.querySelector(sel); return e ? String(e.value || "").trim() : ""; };
 const nid = () => Math.random().toString(36).slice(2, 8);
 if (typeof document !== "undefined") {
