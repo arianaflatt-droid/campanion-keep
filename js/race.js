@@ -17,7 +17,7 @@ export const RACE_CT = [
   { k: "iceland", n: "Iceland", f: "\u{1F1EE}\u{1F1F8}", lm: "\u{1F30C}", g: "memory", gn: "Northern Lights Memory", clue: "Find the land of ice, waterfalls and glowing northern lights!" },
   { k: "kenya", n: "Kenya", f: "\u{1F1F0}\u{1F1EA}", lm: "\u{1F418}", g: "safari", gn: "Safari Snapshot", clue: "Find the land of the savanna, elephants and lions!" }
 ];
-export const RACE_MAP = { japan: [85, 34], egypt: [57, 45], brazil: [28, 68], france: [47, 30], australia: [84, 74], iceland: [36, 14], kenya: [60, 70] };
+export const RACE_MAP = { japan: [84, 30], egypt: [53, 48], brazil: [29, 60], france: [69, 21], australia: [86, 75], iceland: [39, 11], kenya: [61, 64] };   // Dec 11: spots on her world map (race-bg)
 export const RB_AT = 60, DT_AT = 90;
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 export const raceCountry = d => RACE_CT[(new Date(d + "T12:00:00").getDay() + 6) % 7];

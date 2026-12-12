@@ -13,11 +13,11 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261209s";
-import { azToday, azNow } from "./collect.js?v=20261209s";
-import { dailyPool } from "./wheel.js?v=20261209s";
-import { shownNews } from "./news.js?v=20261209s";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261209s";   // ⚔️ Dec 7: Monday Class Games
+import { esc } from "./game.js?v=20261209v";
+import { azToday, azNow } from "./collect.js?v=20261209v";
+import { dailyPool } from "./wheel.js?v=20261209v";
+import { shownNews } from "./news.js?v=20261209v";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, mgNextMon, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261209v";   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -201,6 +201,9 @@ function chime() {
 /* ---------- 🧑‍🏫 the console card ---------- */
 let TC = null, edDay = "", draft = null, open = false;
 export function pjConsole(c) { TC = c; }
+// ⚔️ Dec 11: the Monday Class Game set-up, also on the Morning & Afternoon tab (today if it's Monday and today has the block, otherwise next Monday)
+export function mgSetupCard(cls) { if (!cls || !TC || !TC.students) return ""; const N = pjNow(cls), now = N.B.some(x => x.mg);
+  return '<details class="card mgsetup" open><summary class="mxsetuphead"><span>⚔️ <b>Monday Class Game</b></span><span class="small muted">' + (now ? "today" : "next Monday") + "</span></summary>" + mgPanel(cls, TC.students(), now ? N : null, now ? undefined : mgNextMon()) + "</details>"; }
 export function pjCard(cls, evs) {
   if (!cls) return "";
   const N = pjNow(cls), on = pjOn(cls), b = N.b, nx = N.B[N.i + 1], P = N.P;
@@ -236,7 +239,7 @@ export function pjCard(cls, evs) {
   // 📅 schedule
   h += '<p class="small" style="margin:12px 0 4px;"><b>\u{1F4C5} Today’s schedule</b> <span class="muted">(only you see this list · tap one to jump to it)</span></p><ol class="pjsched">' +
     N.B.map((x, k) => '<li class="' + (k === N.i ? "on" : k < N.i ? "dn" : "") + '"><button data-pjx="jump:' + k + '">' + esc(x.ic + " " + x.t) + (x.rk ? " \u{1F680}" : "") + (x.mg ? " ⚔️" : "") + "</button><span>" + x.m + " min</span></li>").join("") + "</ol>" +
-    (N.B.some(x => x.mg) && TC && TC.students ? mgPanel(cls, TC.students(), N) : "");
+    (N.B.some(x => x.mg) && TC && TC.students ? mgPanel(cls, TC.students(), N) : TC && TC.students ? '<details class="mgplan"><summary class="small"><b>⚔️ Set up next Monday\u2019s Class Game</b></summary>' + mgPanel(cls, TC.students(), null, mgNextMon()) + "</details>" : "");
   h += '<details class="pjedit"' + (open ? " open" : "") + '><summary data-pjx="edtog">✏️ Edit the weekly schedule and Rocketship lines</summary>' + editor(cls) + "</details>";
   return h + "</div>";
 }
@@ -277,11 +280,11 @@ if (typeof document !== "undefined") {
       const startMg = b.mg && TC.students && !(cls.mg && cls.mg.d === d && cls.mg.i === i);
       if (startMg && N.today) o.mg = mgStart(cls, TC.students(), i);
       await up(o); if (startMg && !N.today) await TC.save({ mg: mgStart(TC.cls(), TC.students(), i) }); return; }
-    if (a === "mg") { const [m, v] = String(x).split(":"), T = mgToday(cls, d);
-      if (m === "pick") return TC.save({ ["mgc.pick." + d]: v, mg: null }, MG[v].ic + " Today\u2019s game: " + MG[v].name + (N.b && N.b.mg && N.state !== "wait" ? ". Press \u25B6 Start to begin it." : "."));
-      if (m === "boss") { const L = MG_BOSSES.filter(z => z.id !== (T.boss && T.boss.id)), nb = L[Math.floor(Math.random() * L.length)]; return TC.save({ ["mgc.boss." + d]: nb.id, mg: null }, "\u{1F409} Today\u2019s boss: " + nb.name); }
+    if (a === "mg") { const [m, v] = String(x).split(":"), pd = (el.closest("[data-mgd]") || {}).dataset ? el.closest("[data-mgd]").dataset.mgd : d, plan = pd && pd !== d, dd = plan ? pd : d, T = mgToday(cls, dd), day = plan ? "Monday\u2019s" : "Today\u2019s", clr = plan ? {} : { mg: null };
+      if (m === "pick") return TC.save(Object.assign({ ["mgc.pick." + dd]: v }, clr), MG[v].ic + " " + day + " game: " + MG[v].name + (!plan && N.b && N.b.mg && N.state !== "wait" ? ". Press \u25B6 Start to begin it." : "."));
+      if (m === "boss") { const L = MG_BOSSES.filter(z => z.id !== (T.boss && T.boss.id)), nb = L[Math.floor(Math.random() * L.length)]; return TC.save(Object.assign({ ["mgc.boss." + dd]: nb.id }, clr), "\u{1F409} " + day + " boss: " + nb.name); }
+      if (m === "case") return TC.save({ ["mgc.esc." + dd]: Number(v) }, "\u{1F510} " + day + " room is set.");
       if (m === "str") return TC.save({ "mgc.str": Number(v), mg: null });
-      if (m === "case") return TC.save({ ["mgc.esc." + d]: Number(v) }, "\u{1F510} Today\u2019s room is set.");
       if (m === "open") return TC.save({ "mg.open": true }, "\u{1F6AA} The door is open! \u{1F389}");
       if (m === "restart") return TC.save({ mg: mgStart(cls, TC.students(), N.i) }, "⚔️ The game is counting XP from now."); }
     if (a === "pause" && N.state === "run") return up({ "pj.pz": left });
@@ -316,7 +319,8 @@ if (typeof document !== "undefined") {
   });
   document.addEventListener("change", async ev => {
     const el0 = ev.target; if (el0 && el0.dataset && TC) {
-      if (el0.dataset.mgboss != null) return TC.save({ ["mgc.boss." + azToday()]: Number(el0.value), mg: null }, "\u{1F409} Today\u2019s boss is set.");
+      if (el0.dataset.mgboss != null) { const pd = el0.closest("[data-mgd]") ? el0.closest("[data-mgd]").dataset.mgd : azToday(), plan = pd !== azToday();
+        return TC.save(Object.assign({ ["mgc.boss." + pd]: Number(el0.value) }, plan ? {} : { mg: null }), "\u{1F409} " + (plan ? "Monday\u2019s" : "Today\u2019s") + " boss is set."); }
       if (el0.dataset.mgon) { const off = ((TC.cls().mgc || {}).off || []).filter(k => k !== el0.dataset.mgon); if (!el0.checked) off.push(el0.dataset.mgon); return TC.save({ "mgc.off": off }); } }
     const el = ev.target; if (!el || !el.dataset || !el.dataset.pjup || !TC) return; const f = el.files && el.files[0]; if (!f) return;
     const id = el.dataset.pjup, cls = TC.cls();
