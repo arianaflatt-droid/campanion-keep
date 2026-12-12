@@ -12,13 +12,13 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261209s";
-import { azToday, azNow } from "./collect.js?v=20261209s";
-import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay } from "./doors.js?v=20261209s";
-import { dailyPool } from "./wheel.js?v=20261209s";
-import { CREATURES } from "./creatures.js?v=20261209s";
-import { duckImgOf } from "./shop-data.js?v=20261209s";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
-import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261209s";   // 🌍 Dec 10
+import { esc, weekKey } from "./game.js?v=20261209v";
+import { azToday, azNow } from "./collect.js?v=20261209v";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay } from "./doors.js?v=20261209v";
+import { dailyPool } from "./wheel.js?v=20261209v";
+import { CREATURES } from "./creatures.js?v=20261209v";
+import { duckImgOf } from "./shop-data.js?v=20261209v";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
+import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261209v";   // 🌍 Dec 10
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close ALL your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 120 XP day with all your rings, and then 600 XP for the week). Catch up on the weekend to come back! Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors (with 600 XP for the week) spin for 2 winners!" },
@@ -78,6 +78,20 @@ const fullSet = (students, cls, d) => new Set(dailyPool(students, cls, d).map(r 
 const incDays = (cls, wk) => [0, 1, 2, 3, 4, 5, 6].map(i => addDays(wk, i));
 export const N_WIN = 2;   // 🏆🏆 two winners every week
 // the week the reveal is for: last week (on/after the next Monday) if it had an incentive and hasn't been revealed, else this week
+/* 🏆 Dec 11 (Ms. Ariana): a "Last week's winners" step in Morning mode, right before the new rules, on the morning(s) until last week's
+   winners are revealed (and for the rest of the reveal day). The Reveal button is on the step's card (the Weekly Incentive card). */
+export const incLastWk = cls => addDays(weekKey(cls), -7);
+export const incWinStepOn = cls => { const lw = incLastWk(cls); if (!incKey(cls, lw)) return false; if (!((cls && cls.incHist) || {})[lw]) return true;
+  const W = cls.incWin; return !!(W && W.wk === lw && String(W.at || "").slice(0, 10) === new Date().toISOString().slice(0, 10)); };
+export function incWinScreen(cls, students) {
+  const lw = incLastWk(cls), k = incKey(cls, lw), I = INC[k] || { ic: "\u{1F3C6}", name: "Weekly Incentive" }, H = ((cls && cls.incHist) || {})[lw], W = cls && cls.incWin && cls.incWin.wk === lw ? cls.incWin : null;
+  const names = W && Array.isArray(W.winners) && W.winners.length ? W.winners.map(x => x.name) : H && H.name ? String(H.name).split(" & ") : [];
+  const F = names.length ? [] : incFinalists(students || [], cls, lw, true);
+  return '<div class="mxscreen incscreen incwinscr inc-' + k + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} LAST WEEK\u2019S WINNERS</span>' +
+    '<span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + esc(I.name) + "</h1></span></div>" +
+    (names.length ? '<div class="iwnames">' + names.map((n, i) => '<div class="iwn" style="animation-delay:' + (0.2 + i * 0.5) + 's"><span>\u{1F3C6}</span><b>' + esc(n) + "</b></div>").join("") + '</div><p class="iwsub">Congratulations! Pick your prize: 2,000 XP, a $20 gift card, or a prize up to $20.</p>'
+      : '<div class="iwdrum">\u{1F941}</div><p class="iwsub">Who won? <b>' + F.length + "</b> " + (F.length === 1 ? "student is" : "students are") + " in the running" + (k === "auction" ? " for the auction prizes" : "") + "\u2026 Ms. Ariana is about to reveal the winners!</p>") + "</div>";
+}
 export const incRevealWk = cls => { const wk = weekKey(cls), lw = addDays(wk, -7); const P = (((cls && cls.inc) || {}).plan) || {}; return P[lw] && !((cls && cls.incHist) || {})[lw] ? lw : wk; };
 const winIds = W => W ? (Array.isArray(W.winners) ? W.winners.map(x => x.sid) : [W.sid]).filter(Boolean) : [];
 export const incIsWinner = (W, sid) => winIds(W).includes(sid);
@@ -587,8 +601,8 @@ export function incScreen(cls, students, view) {
   if (k === "chef") { const T = chefTwist(today, weekKey(cls)), srv = L.filter(r => r.today && r.today.full).length;
     mid += '<div class="chpj"><div class="chtw"><span>' + T.ic + '</span><div><small>TODAY\u2019S TWIST</small><b>' + esc(T.n) + "</b><em>" + esc(T.t) + "</em></div></div>" + chefJudges(3, true) + '<div class="incbig"><b>' + srv + "</b> dish" + (srv === 1 ? "" : "es") + " served today</div></div>"; }
   if (k === "race") { const C = raceCountry(today), wk0 = weekKey(cls), days = incDays(cls, wk0), inT = L.filter(r => r.today && r.today.full), top = L.filter(r => r.today && r.today.rs).sort((a, b) => b.today.rs - a.today.rs).slice(0, 5);
-    mid += '<div class="rcpj"><div class="rcmap">' + days.map((d, i) => { const c = raceCountry(d), xy = RACE_MAP[c.k]; return '<span class="rcstop' + (d === today ? " now" : d < today ? " past" : "") + '" style="left:' + xy[0] + "%;top:" + xy[1] + '%"><b>' + c.f + "</b><small>" + c.n + "</small></span>"; }).join("") + "</div>" +
-      '<div class="rcside"><div class="rcnow"><small>TODAY\u2019S LEG</small><b>' + C.f + " " + C.n + "</b><em>Roadblock: " + C.gn + "</em></div>" +
+    mid += '<div class="rcpj"><div class="rcmap">' + days.map((d, i) => { const c = raceCountry(d), xy = RACE_MAP[c.k]; return '<span class="rcstop' + (d === today ? " now" : d < today ? " past" : "") + '" style="left:' + xy[0] + "%;top:" + xy[1] + '%">' + (d === today ? rimg("plane", "\u2708\uFE0F", "rcplane") : "") + "<b>" + c.f + "</b><small>" + c.n + "</small></span>"; }).join("") + "</div>" +
+      '<div class="rcside"><div class="rcnow">' + rimg("host", "\u{1F986}", "rchost") + '<small>TODAY\u2019S LEG</small><b>' + C.f + " " + C.n + "</b><em>Roadblock: " + C.gn + "</em></div>" +
       '<div class="rcbox"><b>\u{1F3C1} Checked in today</b><p class="rcbig"><b>' + inT.length + "</b> of " + L.length + "</p></div>" +
       '<div class="rcbox"><b>\u{1F6A7} Roadblock top scores</b><p>' + (top.length ? top.map((r, i) => "<i>" + (i + 1) + ". " + esc(String(r.s.name || "").split(" ")[0]) + " \u00b7 " + r.today.rs + "</i>").join("") : "<em>no scores yet</em>") + "</p></div></div></div>"; }
   if (k === "chairs") { const a = L.filter(r => r.alive).length, outT = L.filter(r => !r.alive && r.outOn === addDays(today, -1)).length;
@@ -832,12 +846,12 @@ export function incBig(st, cls, students) {
   if (k === "race") {
     const C = raceCountry(today), p = r.today || {}, xp = dayTot(st, today), rd = raceDay(st, wk, today), days = incDays(cls, wk);
     const step = (ic, t, state, body) => '<div class="rcstep ' + state + '"><span class="rcsic">' + ic + '</span><div><b>' + t + "</b>" + body + "</div></div>";
-    mid = '<div class="rcpass">' + days.map(d => { const c = raceCountry(d), pp = (r.per || {})[d]; return '<span class="rcslot' + (pp && pp.full ? " on" : "") + (d === today ? " now" : "") + '">' + (pp && pp.full ? rimg("stamp-" + c.k, c.f, "rcst") : '<em>' + c.f + "</em>") + "<small>" + DAYW(d) + "</small></span>"; }).join("") + "</div>" +
+    mid = '<div class="rcpass">' + rimg("passport", "\u{1F6C2}", "rcpassimg") + days.map(d => { const c = raceCountry(d), pp = (r.per || {})[d]; return '<span class="rcslot' + (pp && pp.full ? " on" : "") + (d === today ? " now" : "") + '">' + (pp && pp.full ? rimg("stamp-" + c.k, c.f, "rcst") : '<em>' + c.f + "</em>") + "<small>" + DAYW(d) + "</small></span>"; }).join("") + "</div>" +
       '<div class="rcleg"><div class="rclegh">' + (rd.ri ? rimg("lm-" + C.k, C.lm, "rclm") : '<span class="remo rclm">\u{1F30D}</span>') + "<div><small>TODAY\u2019S LEG</small><b>" + (rd.ri ? C.f + " " + C.n : "\u2753 Mystery country") + "</b><em>" + (raceSum(p) || 0) + " points today \u00b7 " + (r.score || 0) + " this week</em></div></div>" +
-      step("\u{1F5FA}\uFE0F", "Route Info", rd.ri ? "done" : "now", rd.ri ? "<p>\u2705 You found " + C.n + "! +1</p>" : '<p class="rcclue">\u201C' + esc(C.clue) + '\u201D</p><div class="rccards">' + routeCards(st.id, today).map(c => '<button class="rccard" data-incx="race:ri:' + c.k + '">' + rimg("lm-" + c.k, c.lm, "rcci") + "<small>" + c.n + "</small></button>").join("") + "</div>") +
+      step(rimg(rd.ri ? "envelope-open" : "envelope", "\u{1F5FA}\uFE0F", "rcsimg"), "Route Info", rd.ri ? "done" : "now", rd.ri ? "<p>\u2705 You found " + C.n + "! +1</p>" : '<p class="rcclue">\u201C' + esc(C.clue) + '\u201D</p><div class="rccards">' + routeCards(st.id, today).map(c => '<button class="rccard" data-incx="race:ri:' + c.k + '">' + rimg("lm-" + c.k, c.lm, "rcci") + "<small>" + c.n + "</small></button>").join("") + "</div>") +
       step("\u{1F6A7}", "Roadblock: " + C.gn, xp >= RB_AT ? (rd.t >= 3 ? "done" : "now") : "lock", xp < RB_AT ? "<p>\u{1F512} Unlocks at <b>" + RB_AT + " XP</b> (you have " + xp + ").</p>" : "<p>" + (rd.t ? "Best: <b>+" + (rd.rb || 0) + "</b> (score " + (rd.rs || 0) + ") \u00b7 " : "") + (3 - (rd.t || 0)) + " tr" + (3 - (rd.t || 0) === 1 ? "y" : "ies") + " left</p>" + (rd.t >= 3 ? "" : '<button class="btn gold small" data-incx="race:play">\u25B6 Play ' + esc(C.gn) + "</button>")) +
-      step("\u{1F500}", "Detour", rd.dt ? (p.dtDone ? "done" : "now") : xp >= DT_AT ? "now" : "lock", xp < DT_AT && !rd.dt ? "<p>\u{1F512} Unlocks at <b>" + DT_AT + " XP</b>.</p>" : rd.dt ? "<p>" + (rd.dt === "m" ? "\u{1F9E0} Brain Power: 40 Math" : "\u{1F4D6} Word Power: 40 Reading or Language") + (p.dtDone ? " \u2705 +1" : " \u00b7 keep going!") + "</p>" : '<div class="rcdt"><button class="btn small" data-incx="race:dt:m">\u{1F9E0} Brain Power<br><small>40 Math</small></button><button class="btn small" data-incx="race:dt:r">\u{1F4D6} Word Power<br><small>40 Reading or Language</small></button></div>') +
-      step("\u{1F3C1}", "Pit Stop", p.full ? "done" : "now", p.full ? "<p>\u2705 Checked in! Passport stamp +3" + (p.ex ? " \u00b7 \u26A1 Express +2" : "") + "</p>" : "<p>Hit <b>120 XP + ALL your rings</b> to check in (" + xp + " XP so far). Before lunch = Express +2!</p>") + "</div>";
+      step(rimg("detour", "\u{1F500}", "rcsimg"), "Detour", rd.dt ? (p.dtDone ? "done" : "now") : xp >= DT_AT ? "now" : "lock", xp < DT_AT && !rd.dt ? "<p>\u{1F512} Unlocks at <b>" + DT_AT + " XP</b>.</p>" : rd.dt ? "<p>" + (rd.dt === "m" ? "\u{1F9E0} Brain Power: 40 Math" : "\u{1F4D6} Word Power: 40 Reading or Language") + (p.dtDone ? " \u2705 +1" : " \u00b7 keep going!") + "</p>" : '<div class="rcdt"><button class="btn small" data-incx="race:dt:m">\u{1F9E0} Brain Power<br><small>40 Math</small></button><button class="btn small" data-incx="race:dt:r">\u{1F4D6} Word Power<br><small>40 Reading or Language</small></button></div>') +
+      step(rimg("pitstop", "\u{1F3C1}", "rcsimg"), "Pit Stop", p.full ? "done" : "now", p.full ? "<p>\u2705 Checked in! Passport stamp +3" + (p.ex ? " \u00b7 " + rimg("express", "\u26A1", "rcexp") + " Express +2" : "") + "</p>" : "<p>Hit <b>120 XP + ALL your rings</b> to check in (" + xp + " XP so far). Before lunch = Express +2!</p>") + "</div>";
   }
   if (k === "bingo") {
     mid = '<div class="bgwrap">' + bingoHTML(r) + '<p class="inctip">' + (r.all ? "\u{1F31F} <b>BLACKOUT!</b> The whole card: <b>3 spots</b> on Monday\u2019s wheel!" : r.lines ? "\u{1F3B1} <b>BINGO!</b> You\u2019re in Monday\u2019s spin! Fill the whole card for 3 spots." : "Get <b>3 in a row</b> (across, down or corner to corner) to be in the spin!") + (r.got && !r.got[4] ? " \u{1F513} Open your Treasure Vault for the free middle square." : "") + "</p></div>";

@@ -6,10 +6,10 @@
    The prize is in-game only: bonus egg pulls for everyone who hits 120 XP + closes their rings that day (no student-doc writes:
    cls.mgWins[day].ok is the list, and collect.js counts it). The console starts the game on Go (cls.mg = the XP everyone had then)
    and writes the result once when the boss/duck goes down or the timer ends. */
-import { esc, companionOf } from "./game.js?v=20261209s";
-import { azToday } from "./collect.js?v=20261209s";
-import { CREATURES } from "./creatures.js?v=20261209s";
-import { dailyPool } from "./wheel.js?v=20261209s";
+import { esc, companionOf } from "./game.js?v=20261209v";
+import { azToday } from "./collect.js?v=20261209v";
+import { CREATURES } from "./creatures.js?v=20261209v";
+import { dailyPool } from "./wheel.js?v=20261209v";
 
 const A = "assets/monday/";
 export const MG = {
@@ -200,10 +200,13 @@ export function mgScene(host, cls, students, N) {
 }
 
 /* ---------- 🧑‍🏫 the console panel (inside Projector mode) ---------- */
-export function mgPanel(cls, students, N) {
-  const T = mgToday(cls), C = cls.mgc || {}, off = C.off || [], S = mgState(cls, students, N), W = (cls.mgWins || {})[azToday()];
+/* 📅 Dec 11 (Ms. Ariana): plan next Monday's game ahead of time (any day): mgPanel(…, d) with d = next Monday. Picks are saved by date. */
+export const mgNextMon = () => { const t = new Date(azToday() + "T12:00:00"), w = t.getDay(); if (w !== 1) t.setDate(t.getDate() + ((8 - w) % 7 || 7)); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); };
+export function mgPanel(cls, students, N, d0) {
+  const d = d0 || azToday(), plan = d !== azToday(), T = mgToday(cls, d), C = cls.mgc || {}, off = C.off || [], S = plan ? null : mgState(cls, students, N), W = plan ? null : (cls.mgWins || {})[azToday()];
+  const dn = new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   const b = (a, l, on) => '<button class="btn small ' + (on ? "gold" : "ghost") + '" data-pjx="mg:' + a + '">' + l + "</button>";
-  let h = '<div class="mgpanel"><p class="small" style="margin:12px 0 4px;"><b>⚔️ Monday Class Game</b> <span class="muted">(today · it starts when you press ▶ Go on its block · the XP earned in the block counts)</span></p>' +
+  let h = '<div class="mgpanel" data-mgd="' + d + '"><p class="small" style="margin:12px 0 4px;"><b>⚔️ Monday Class Game</b> <span class="muted">(' + (plan ? "setting up <b>" + dn + "</b> · it starts when you press ▶ Go on its block that afternoon" : "today · it starts when you press ▶ Go on its block · the XP earned in the block counts") + ")</span></p>" +
     '<div class="row" style="gap:6px;flex-wrap:wrap;">' + MG_KEYS.map(k => b("pick:" + k, MG[k].ic + " " + MG[k].name, T.k === k)).join("") + "</div>";
   if (T.k === "raid") h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;"><span class="small">Boss:</span><select data-mgboss class="mxin">' +
     MG_BOSSES.map(x => '<option value="' + x.id + '"' + (T.boss && x.id === T.boss.id ? " selected" : "") + ">" + esc(x.name) + (x.rarity === "Ultra" ? " (Ultra)" : "") + "</option>").join("") + "</select>" + b("boss", "\u{1F3B2} Another boss") + "</div>";
@@ -216,7 +219,7 @@ export function mgPanel(cls, students, N) {
     '<span class="small muted">(' + PER[T.str] + " XP per student" + (T.k === "raid" && T.boss && T.boss.rarity === "Ultra" ? ", +30% for an Ultra" : "") + ")</span></div>";
   if (S) h += '<p class="small" style="margin:6px 0 0;">\u{1F4FA} Live: <b>' + S.total + "</b> XP earned in the block" + (S.k === "gp" ? " · <b>" + S.L.filter(r => r.e >= S.target).length + "</b> across the line (" + S.target + " XP)" : " of <b>" + S.target + "</b>") + (S.win ? " · \u{1F389} WON!" : "") + "</p>" +
     '<div class="row" style="gap:6px;margin-top:4px;">' + b("restart", "↺ Restart the count from now") + "</div>";
-  else if (N && N.b && N.b.mg && N.state !== "wait") h += '<div class="row" style="gap:6px;margin-top:6px;">' + b("restart", "▶ Start the game now (counts XP from now)", true) + "</div>";
+  else if (!plan && N && N.b && N.b.mg && N.state !== "wait") h += '<div class="row" style="gap:6px;margin-top:6px;">' + b("restart", "▶ Start the game now (counts XP from now)", true) + "</div>";
   if (W) h += '<p class="small" style="margin:6px 0 0;">' + (W.win ? "\u{1F389} Won! <b>" + (W.ok || []).length + "</b> students at 120 + rings got " + W.eggs + " bonus eggs" + (W.top && W.top.length ? " (top 3 got 1 more)" : "") + ". Students who get there later today get them too." : "No win today. No eggs.") + "</p>";
   h += '<p class="small muted" style="margin:8px 0 2px;">Takes turns each Monday (untick one to skip it):</p><div class="row" style="gap:10px;flex-wrap:wrap;">' +
     MG_KEYS.map(k => '<label class="small"><input type="checkbox" data-mgon="' + k + '"' + (off.includes(k) ? "" : " checked") + "> " + MG[k].ic + " " + MG[k].name + "</label>").join("") + "</div>" +

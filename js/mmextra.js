@@ -11,13 +11,13 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261209s";
-import { wcOn, wcPage } from "./wcup.js?v=20261209s";
-import { esc } from "./game.js?v=20261209s";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261209s";
-import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261209s";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261209s";
-import { incOn, incScreen, INC, incKey, incRulesShown } from "./incentive.js?v=20261209s";   // 🏆 Dec 7: Weekly Incentive check-in
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261209v";
+import { wcOn, wcPage } from "./wcup.js?v=20261209v";
+import { esc } from "./game.js?v=20261209v";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261209v";
+import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261209v";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261209v";
+import { incOn, incScreen, INC, incKey, incRulesShown, incWinStepOn, incWinScreen, incLastWk } from "./incentive.js?v=20261209v";   // 🏆 Dec 7: Weekly Incentive check-in
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -73,7 +73,11 @@ const incStep = (cls, k) => { const v = k === "am" ? (incRulesShown(cls, "am") ?
   return { k: "inc", v, ic: (INC[incKey(cls)] || {}).ic || "\u{1F3C6}", t: v === "rules" ? "Incentive rules" : "Incentive check-in", tab: "inc", card: "incCard",
     tip: v === "rules" ? "The rules for " + N + " are on the student screen. Read them together!" : v === "both" ? "The rules for " + N + " (first time this week) and the standings are on the student screen." : "How everyone is doing in " + N + ". On Friday, reveal the winner from the card." }; };
 function addInc(cls, out, after) { if (!incOn(cls)) return out; let i = -1; after.forEach(k => { const j = out.map(x => x.k).lastIndexOf(k); if (j > i) i = j; }); out.splice(i >= 0 ? i + 1 : Math.min(out.length, 2), 0, incStep(cls, out.k)); return out; }
-export function extraSteps(cls, k, base) { const o = extraSteps0(cls, k, base); o.k = k; return addInc(cls, o, k === "pm" ? ["dchal", "wcup", "news"] : ["news", "wcup"]); }
+export function extraSteps(cls, k, base) { const o = extraSteps0(cls, k, base); o.k = k; const out = addInc(cls, o, k === "pm" ? ["dchal", "wcup", "news"] : ["news", "wcup"]);
+  if (k === "am" && incWinStepOn(cls)) { const N = (INC[incKey(cls, incLastWk(cls))] || {}).name || "last week\u2019s incentive", W = { k: "incwin", ic: "\u{1F3C6}", t: "Last week\u2019s winners", tab: "inc", card: "incCard",
+      tip: "Who won " + N + "? Press \u{1F389} Reveal on the Weekly Incentive card: the winners pop up on every screen. Then Next for this week\u2019s rules." };
+    let i = out.findIndex(x => x.k === "inc"); if (i < 0) { i = Math.max(out.map(x => x.k).lastIndexOf("news"), out.map(x => x.k).lastIndexOf("wcup")) + 1; if (i <= 0) i = Math.min(out.length, 2); } out.splice(i, 0, W); }
+  return out; }   // 🏆 Dec 11: Monday's "Last week's winners" step
 function extraSteps0(cls, k, base) {
   // 🎬 Nov 30: as many videos as she adds, each its own step, in her order (none = no video steps)
   const V = videosOf(cls, k).map((v, i) => ({ k: "video", vid: v.id, vi: i, ic: "\u{1F3AC}", t: v.t || "Video " + (i + 1), tab: "daily", card: "mxVideoCard", tip: "Playing on the student screen (the projector tab). Students see \u201CLook at the teacher\u2019s screen!\u201D" }));
@@ -157,6 +161,7 @@ export function mxScreen(step, cls, students, pics) {
   if (step && step.k === "bracket") return brScreen(cls, students);
   if (step && step.k === "dchal") return dcScreen(cls, students);
   if (step && step.k === "inc") return incScreen(cls, students, step.v);
+  if (step && step.k === "incwin") return incWinScreen(cls, students);
   if (!step) return "";
   if (step.k === "music") {
     const V = musicVotes(cls, students), link = safeUrl(music(cls).link);
