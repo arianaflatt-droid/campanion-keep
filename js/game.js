@@ -1,10 +1,10 @@
-import { PARTY_SPOT } from "./party-spot.js?v=20261209v";
-import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261209v";
-import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261209v";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261209v";
-import { heldWeapon } from "./quest.js?v=20261209v";
-import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261209v";
-import { orbitImgOf } from "./shop-data.js?v=20261209v";
+import { PARTY_SPOT } from "./party-spot.js?v=20261209w";
+import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261209w";
+import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261209w";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261209w";
+import { heldWeapon } from "./quest.js?v=20261209w";
+import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261209w";
+import { orbitImgOf } from "./shop-data.js?v=20261209w";
 // Shared rules + drawing for the teacher console and the student page.
 // The code version. Bump it with every update (it matches the ?v= tags). The teacher console saves it on the class;
 // any page still running older code (a tab left open all day) reloads itself so everyone plays with the same rules.
@@ -34,7 +34,13 @@ export const JINGLE_BANNER = '<div class="hero haunt jingle"><p class="haunt-tag
 // The Weekly Door goal: 600 XP on a normal week; the teacher can set a different number for this week only (short weeks).
 export const WEEK_DOOR_XP = 600;
 export const weekKey = cls => (cls && cls.weekStart) || dateOfDay(0);
-export function weekGoal(cls) { const o = cls && cls.weekGoal; return o && o.week === weekKey(cls) && Number(o.xp) > 0 ? Number(o.xp) : WEEK_DOOR_XP; }
+/* 🗓️ Dec 14 (Ms. Ariana): a day off on the break calendar (cls.offDays) lowers the week's XP goal by 120 by itself: 600 → 480 for one day off.
+   Every school day is still 120 XP with 25 in each ring. A goal she types in for the week still wins. Starts with the week of Dec 14 (older weeks keep what they had). */
+export const AUTO_GOAL_FROM = "2026-12-14";
+export function autoWeekGoal(cls, wk) { if (!wk || wk < AUTO_GOAL_FROM) return WEEK_DOOR_XP; const off = (cls && cls.offDays) || {}, t = new Date(wk + "T12:00:00"); let n = 0;
+  for (let i = 0; i < 5; i++) { const d = new Date(t); d.setDate(t.getDate() + i); const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (off[iso]) n++; }
+  return Math.max(120, WEEK_DOOR_XP - 120 * n); }
+export function weekGoal(cls) { const o = cls && cls.weekGoal; return o && o.week === weekKey(cls) && Number(o.xp) > 0 ? Number(o.xp) : autoWeekGoal(cls, weekKey(cls)); }
 export const FROST_BANNER = '<div class="hero haunt frost"><p class="haunt-tag">\u2744\uFE0F Frostbite Festival \u26C4</p><h2>' + BANNER_TEXT +
   '</h2><p class="haunt-sub">Every 120 XP day packs a snowball for the Snowlotl \u2014 every XP over 120 is a snowflake for your snow globe!</p></div>';
 export const HEART_BANNER = '<div class="hero haunt heart"><p class="haunt-tag">\u{1F498} Sweetheart Showdown \u{1F36C}</p><h2>' + BANNER_TEXT +

@@ -8,9 +8,9 @@
    Saved on the student: doors = { "YYYY-MM-DD": { "0": { st: "wait"|"ok"|"no"|"open", at, r }, g: { st: "open", r } } }
    plus lastDoor = "YYYY-MM-DD/<door>" (which door the last save touched; the save rules check it).
    Class: doorsOn (on/off), doorList (default list), doorDays = { "YYYY-MM-DD": [..] } (one-day lists). */
-import { azToday } from "./collect.js?v=20261209v";
-import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal } from "./game.js?v=20261209v";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261209v";
+import { azToday } from "./collect.js?v=20261209w";
+import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal, AUTO_GOAL_FROM } from "./game.js?v=20261209w";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261209w";
 
 // A door that starts with "!" is always open (not locked behind the first doors). The "!" isn't shown.
 export const DOOR_DEFAULT = [
@@ -223,7 +223,7 @@ export function autoDoors(st, cls, date, sub, total) {
    One extra door each week, separate from the daily doors: reach WEEK_DOOR_XP XP this week (Mon–Fri) and it unlocks.
    When the teacher pastes XP that puts a student at the goal, the console marks it ready (weekDoor[week] = "ready");
    the student opens it for a Legendary egg (weekDoor[week] = "open", legendaryPulls + 1). week = the Monday the week's XP belongs to. */
-export { WEEK_DOOR_XP, weekKey, weekGoal };
+export { WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal };
 // Weekend work (pasted on Monday as "Last Sat" / "Last Sun") counts toward the week just finished: it lives only in
 // xpHist, on the Saturday and Sunday after that week's Monday.
 export function addDays(iso, n) { const [y, m, d] = String(iso).split("-").map(Number), x = new Date(y, m - 1, d + n);
@@ -257,7 +257,8 @@ export function subReq(st, cls, wk) {
   for (let i = 0; i < 5; i++) if (!off[addDays(wk, i)]) days++;
   // 🗓️ Nov 16 (Ms. Ariana): a short week set only by lowering the week's XP goal (480 of 600) with no day-off box checked
   // shrinks the rings the same way: 125 → 100 in each subject. A week with day-off boxes already counts fewer days.
-  const wg = weekGoalAt(cls, wk), share = days === 5 && wg > 0 && wg < WEEK_DOOR_XP ? wg / WEEK_DOOR_XP : 1;
+  // Dec 14 (Ms. Ariana): rings stay 25 a school day no matter the weekly goal (the old "lower goal = smaller rings" share is off from this week on)
+  const wg = weekGoalAt(cls, wk), share = wk < AUTO_GOAL_FROM && days === 5 && wg > 0 && wg < WEEK_DOOR_XP ? wg / WEEK_DOOR_XP : 1;
   // Any swap that sends two or three core subjects to the same subject adds them up (Oct 26): all three → Math = one Math row of 375 a week, not 125 three times
   const rows = [], by = {};
   SUB_REQ.forEach(k => { const src = subFor(cls, st, k);
@@ -358,7 +359,7 @@ export function vaultPrizeFor(st, cls, wk) {
   const r = st && st.reward; return wk < weekKey(cls) && r && r.week > wk && (r.name || r.link) ? r : null;
 }
 // The class XP goal a week had: saved per week (weekGoals) when Ms. Ariana changes it, otherwise 600
-export function weekGoalAt(cls, wk) { const g = Number(((cls && cls.weekGoals) || {})[wk]); if (g > 0) return g; return wk === weekKey(cls) ? weekGoal(cls) : VAULT_XP; }
+export function weekGoalAt(cls, wk) { const g = Number(((cls && cls.weekGoals) || {})[wk]); if (g > 0) return g; return wk === weekKey(cls) ? weekGoal(cls) : wk >= AUTO_GOAL_FROM ? autoWeekGoal(cls, wk) : VAULT_XP; }
 // 🔓 Nov 16: Ms. Ariana can let a student open a week's vault by hand (saved on the CLASS: cls.vaultGift[week][studentId] = true)
 export const vaultGift = (st, cls, wk) => !!(st && cls && ((cls.vaultGift || {})[wk || weekKey(cls)] || {})[st.id]);
 export function vaultGoal(st, cls, wk) {
