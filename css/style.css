@@ -9584,3 +9584,16 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .iwsub{ text-align:center; font-size:clamp(18px,1.8vw,32px); font-weight:800; color:#fff; text-shadow:0 3px 8px #000; margin:3vh auto 0; max-width:80%; }
 .iwdrum{ text-align:center; font-size:clamp(90px,12vw,220px); margin-top:3vh; animation:iwdrum .35s ease-in-out infinite alternate; } @keyframes iwdrum{ to{ transform:rotate(8deg) scale(1.06); } }
 .mgsetup summary.mxsetuphead{ display:flex; gap:10px; align-items:center; } .mgsetup summary .muted{ margin-left:8px; }
+
+/* ⚔️ Dec 14: Monday Class Game intros */
+.ci-mg .dcicap{ background:linear-gradient(90deg,#7A1A1A 0%,#E0702E 80%,transparent); } .ci-mg .dcitoday{ background:#FFD34D; color:#4A2A00; }
+.ci-mg .dcislam b{ color:#FFE38A; text-shadow:0 4px 0 #6A1A1A; } .ci-mg .dcirays{ background:repeating-conic-gradient(rgba(255,170,70,.5) 0 7deg,rgba(255,255,255,0) 7deg 18deg); }
+.ci-mg-duck .dcicap{ background:linear-gradient(90deg,#3A6A1A 0%,#9AC23A 80%,transparent); } .ci-mg-gp .dcicap{ background:linear-gradient(90deg,#123E7A 0%,#E0302E 80%,transparent); }
+.ci-mg-esc .dcicap{ background:linear-gradient(90deg,#2A1A5A 0%,#7B3BE0 80%,transparent); } .ci-mg-ns .dcicap{ background:linear-gradient(90deg,#1A1030 0%,#C9302C 80%,transparent); }
+.ci-mg-ns .dcirays{ background:repeating-conic-gradient(rgba(255,60,60,.45) 0 7deg,rgba(255,255,255,0) 7deg 18deg); }
+.cia.cimgboss{ height:62vh; }
+.cia.vs.big.citall{ width:auto; height:52vh; top:20vh; margin-left:-16vh; } .cia.slidel.citall{ height:56vh; }
+/* 🗳️ Dec 14: the fashion vote in the studio (Planet JP) */
+.fsvchamp{ display:flex; align-items:center; gap:12px; margin:8px 0; padding:8px 12px; border-radius:14px; background:linear-gradient(90deg,#FFF4C2,#FFE3F3); position:relative; }
+.fsvchamp .fsvcrown{ position:absolute; left:8px; top:-6px; font-size:24px; } .fsvchamp > :not(.fsvcrown):not(p){ width:90px; flex:none; } .fsvchamp p{ margin:0; }
+.fsdaily{ display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; }

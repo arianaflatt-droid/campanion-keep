@@ -13,11 +13,12 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261209w";
-import { azToday, azNow } from "./collect.js?v=20261209w";
-import { dailyPool } from "./wheel.js?v=20261209w";
-import { shownNews } from "./news.js?v=20261209w";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, mgNextMon, MG, MG_BOSSES, escCracked } from "./mgame.js?v=20261209w";   // ⚔️ Dec 7: Monday Class Games
+import { esc } from "./game.js?v=20261209x";
+import { azToday, azNow } from "./collect.js?v=20261209x";
+import { dailyPool } from "./wheel.js?v=20261209x";
+import { shownNews } from "./news.js?v=20261209x";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, mgNextMon, MG, MG_BOSSES, escCracked, mgWords } from "./mgame.js?v=20261209x";
+import { playIntro } from "./intro.js?v=20261209x";   // 🎬 Dec 14: Monday Class Game intros   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -52,8 +53,12 @@ const clock = at => { const v = hhmm(at); if (v == null) return ""; const h = Ma
 // where today's run is: { d, day, B, i, b, w, state: wait | run | pause | up, left, dur, P }
 export function pjNow(cls) {
   const P = (cls && cls.pj) || {}, d = azToday(), day = pjDay(d), B = pjBlocks(cls, day), today = P.d === d;
-  const i = today ? Math.max(0, Math.min(B.length - 1, Number(P.i) || 0)) : 0, b = B[i] || null;
-  const w = today && P.w && P.w[i] != null ? String(P.w[i]) : b ? b.w : "";
+  const i = today ? Math.max(0, Math.min(B.length - 1, Number(P.i) || 0)) : 0;
+  let b = B[i] || null;
+  // 🎯 Dec 14: the Monday Class Game block shows today's game (name + its goal), not the general words
+  let bw = b ? b.w : "";
+  if (b && b.mg) { try { const k = mgToday(cls, d).k, G = MG[k]; if (G) { b = Object.assign({}, b, { ic: G.ic, t: G.name, mgk: k }); bw = mgWords(cls, d); } } catch (e) {} }
+  const w = today && P.w && P.w[i] != null ? String(P.w[i]) : bw;
   let state = "wait", dur = b ? b.m * 60000 : 0, left = dur;
   if (today && P.s) {
     dur = Number(P.dur) || dur;
@@ -145,6 +150,8 @@ function draw() {
   else { setHTML("pjWh", "wh", ""); R.classList.remove("haswh"); }
   // the big bottom: an event, or the pictures
   // ⚔️ the Monday Class Game: its block takes the whole bottom (over the event and the pictures)
+  // 🎬 Dec 14: the first time the game is running on this projector today, its intro plays (once per day + game)
+  if (b.mg && b.mgk && N.today && N.state === "run") { try { const T = mgToday(C.cls, N.d); playIntro("mg-" + b.mgk, "mg:" + N.d + ":" + N.i + ":" + b.mgk, T); } catch (er) {} }
   if (b.mg) { R.classList.remove("hasside"); setHTML("pjSide", "side", ""); const e = document.getElementById("pjEv");
     if (sig.ev !== "mg") { sig.ev = "mg"; e.innerHTML = '<div class="pjmg"></div>'; }
     try { mgScene(e.firstChild, C.cls, C.students, N); } catch (er) { console.error(er); } return; }
