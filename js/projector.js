@@ -13,12 +13,12 @@
    pjs = { mon: [blocks], … } (her schedule, built-in until she edits it), pjr = { mon: { t, at, tag } } (Rocketship lines),
    pjp = [{ id, on }] (pictures; the pictures themselves live in /private/pic-pj-N, teacher-only), rkLink.
    No new reads for students: the class doc they already watch. */
-import { esc } from "./game.js?v=20261209x";
-import { azToday, azNow } from "./collect.js?v=20261209x";
-import { dailyPool } from "./wheel.js?v=20261209x";
-import { shownNews } from "./news.js?v=20261209x";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, mgNextMon, MG, MG_BOSSES, escCracked, mgWords } from "./mgame.js?v=20261209x";
-import { playIntro } from "./intro.js?v=20261209x";   // 🎬 Dec 14: Monday Class Game intros   // ⚔️ Dec 7: Monday Class Games
+import { esc } from "./game.js?v=20261214c";
+import { azToday, azNow } from "./collect.js?v=20261214c";
+import { dailyPool } from "./wheel.js?v=20261214c";
+import { shownNews } from "./news.js?v=20261214c";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, mgNextMon, MG, MG_BOSSES, escCracked, mgWords } from "./mgame.js?v=20261214c";
+import { playIntro } from "./intro.js?v=20261214c";   // 🎬 Dec 14: Monday Class Game intros   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], DAYN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday" };
@@ -35,7 +35,10 @@ const WHEEL = { ic: "\u{1F3A1}", t: "Challenge Mode", m: 90, w: "Get to 120 XP a
 // ⚔️ Dec 7 (Ms. Ariana): Challenge Mode is off Mondays. The Monday Class Game takes its block (Boss Raid / Class vs. the Duck / Grand Prix)
 const MGB = { ic: "⚔️", t: "Monday Class Game", m: 90, w: "Monday Class Game! Every XP you earn right now counts for the whole class. Hit 120 XP + close your rings to share the prize!", mg: true };
 const RKB = { ic: "\u{1F680}", t: "Rocketship", m: 30, w: RK_WORDS, rk: true };
-const DEF = { mon: AM.concat([MGB, RKB]), tue: AM.concat([RKB]), wed: AM.concat([RKB]), thu: AM.concat([RKB]), fri: AM.concat([RKB]) };
+// 🚀 Dec 14 (Ms. Ariana): on Mondays the class game keeps going through Rocketship time: one 120-min block (its 90 + Rocketship's 30).
+// A block marked both ⚔️ and 🚀 = the game, with the Rocketship button opening for its last 30 minutes.
+const RK_LAST = 30;
+const DEF = { mon: AM.concat([Object.assign({}, MGB, { m: MGB.m + RKB.m, rk: true })]), tue: AM.concat([RKB]), wed: AM.concat([RKB]), thu: AM.concat([RKB]), fri: AM.concat([RKB]) };
 const DEF_RK = { mon: { t: "Today: Rocketship is at 1:30!", at: "13:30" }, tue: { t: "Today: Rocketship is after lunch!", tag: "\u{1F34E} After lunch" },
   wed: { t: "Today: Rocketship is after Town Hall and Math Block!", tag: "\u{1F3DB}️ After Town Hall" }, thu: { t: "Today: Rocketship is after lunch!", tag: "\u{1F34E} After lunch" }, fri: { t: "Today: Rocketship is after lunch!", tag: "\u{1F34E} After lunch" } };
 const RK_CUTOFF = 14 * 60;   // 2:00 pm Arizona: no Rocketship button after this
@@ -43,7 +46,8 @@ const RK_CUTOFF = 14 * 60;   // 2:00 pm Arizona: no Rocketship button after this
 export const pjDay = d => DAYS[new Date((d || azToday()) + "T12:00:00").getDay()];
 export const pjOn = cls => !!(cls && cls.pj && cls.pj.on);
 // a saved schedule's old Challenge Mode block (wh) is the Monday Class Game now (same minutes)
-export const pjBlocks = (cls, day) => { const S = (cls && cls.pjs) || {}; return Array.isArray(S[day]) && S[day].length ? S[day].map(x => x && x.wh ? Object.assign({}, MGB, { m: x.m || MGB.m }) : x) : (DEF[day] || DEF.fri); };
+const mgMerge = B => { const o = []; B.forEach(x => { const p = o[o.length - 1]; if (x && x.rk && !x.mg && p && p.mg && !p.rk) o[o.length - 1] = Object.assign({}, p, { m: (Number(p.m) || 90) + (Number(x.m) || 30), rk: true }); else o.push(x); }); return o; };   // 🚀 Dec 14: a saved Monday game + Rocketship = one block
+export const pjBlocks = (cls, day) => { const S = (cls && cls.pjs) || {}; return Array.isArray(S[day]) && S[day].length ? mgMerge(S[day].map(x => x && x.wh ? Object.assign({}, MGB, { m: x.m || MGB.m }) : x)) : (DEF[day] || DEF.fri); };
 const rkBase = (cls, day) => Object.assign({}, DEF_RK[day] || DEF_RK.fri, ((cls && cls.pjr) || {})[day] || {});
 const minsNow = () => { const t = azNow(); return t.h * 60 + t.m; };
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };   // 90:00, not 1:30:00
@@ -57,7 +61,7 @@ export function pjNow(cls) {
   let b = B[i] || null;
   // 🎯 Dec 14: the Monday Class Game block shows today's game (name + its goal), not the general words
   let bw = b ? b.w : "";
-  if (b && b.mg) { try { const k = mgToday(cls, d).k, G = MG[k]; if (G) { b = Object.assign({}, b, { ic: G.ic, t: G.name, mgk: k }); bw = mgWords(cls, d); } } catch (e) {} }
+  if (b && b.mg) { try { const k = mgToday(cls, d).k, G = MG[k]; if (G) { b = Object.assign({}, b, { ic: G.ic, t: G.name, mgk: k }); bw = mgWords(cls, d) + (b.rk ? " \u{1F680} At 120? Rocketship opens for the last 30 minutes!" : ""); } } catch (e) {} }
   const w = today && P.w && P.w[i] != null ? String(P.w[i]) : bw;
   let state = "wait", dur = b ? b.m * 60000 : 0, left = dur;
   if (today && P.s) {
@@ -75,7 +79,8 @@ export const rkLinkToday = cls => !!(cls && cls.rkLink && cls.rkLinkD === azToda
 export const rkNeedsLink = cls => { const d = azToday(), w = new Date(d + "T12:00:00").getDay(); return !!cls && pjOn(cls) && w >= 1 && w <= 5 && !((cls.offDays || {})[d]) && !rkLinkToday(cls) && minsNow() < RK_CUTOFF; };
 export function pjRkLive(cls) {
   if (!pjOn(cls) || !rkLinkToday(cls)) return false;
-  const N = pjNow(cls); return !!(N.b && N.b.rk && (N.state === "run" || N.state === "pause") && minsNow() < RK_CUTOFF);
+  const N = pjNow(cls); if (!(N.b && N.b.rk && (N.state === "run" || N.state === "pause") && minsNow() < RK_CUTOFF)) return false;
+  return !N.b.mg || N.left <= RK_LAST * 60000;   // 🚀 the Monday game block: Rocketship opens for its last 30 minutes
 }
 function rkTag(R) {
   if (R.at) { const v = hhmm(R.at), now = minsNow(); if (v == null) return R.tag || ""; if (now >= v) return "\u{1F680} Rocketship time!";
@@ -370,7 +375,7 @@ let sR = null, sSig2 = "", sLast = null, sTick = null;
 // 🚀 Dec 7 (Ms. Ariana): once a Rocketship block has started today, a student with full tanks who hasn't opened the link yet keeps
 // the button on their page until they tap it (even after the block ends or 2:00 pm), so it can't get lost behind Planet JP and the like.
 const rkReached = cls => { if (!pjOn(cls) || !rkLinkToday(cls)) return false; const N = pjNow(cls);
-  return !!N.today && N.B.some((x, k) => x.rk && (k < N.i || (k === N.i && N.state !== "wait"))); };
+  return !!N.today && N.B.some((x, k) => x.rk && (k < N.i || (k === N.i && N.state !== "wait" && (!x.mg || N.state === "up" || N.left <= RK_LAST * 60000)))); };
 const rkShow = (cls, st, full) => !!(cls && st && full) && (pjRkLive(cls) || (rkReached(cls) && !(st.rkw && st.rkw.d === azToday())));
 const RK_FULL = ".hatchover, .battleover, .prizeover, .bookover, .qbover, .cafover, .rvover, .pjover, .pgover, .hgover, .dmover, .mbroomrover, .bparty, .cintro, .safover, .kdgame, .kdover";
 function rkMini() { if (!sR) return; const m = sR.classList.contains("went") || !!document.querySelector(RK_FULL); if (sR.classList.contains("mini") !== m) sR.classList.toggle("mini", m); }
