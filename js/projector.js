@@ -17,7 +17,7 @@ import { esc } from "./game.js?v=20261214c";
 import { azToday, azNow } from "./collect.js?v=20261214c";
 import { dailyPool } from "./wheel.js?v=20261214c";
 import { shownNews } from "./news.js?v=20261214c";
-import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, mgNextMon, MG, MG_BOSSES, escCracked, mgWords } from "./mgame.js?v=20261214j";
+import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, mgNextMon, MG, MG_BOSSES, escCracked, mgWords } from "./mgame.js?v=20261214k";
 import { playIntro } from "./intro.js?v=20261214j";   // 🎬 Dec 14: Monday Class Game intros   // ⚔️ Dec 7: Monday Class Games
 
 export const PJ_PIC_IDS = [1, 2, 3, 4, 5, 6].map(n => "pj-" + n);

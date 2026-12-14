@@ -40,9 +40,10 @@ MG.park = { ic: "\u{1F3A2}", name: "Magic Kingdom Day", bg: A + "park-bg.webp", 
   how: "Every XP you earn powers up the park! Open every ride, then light up the castle for the fireworks show!" };
 // spot = where the ride stands on the park picture (center x %, base y %, width %)
 export const PARK_RIDES = [   // 📐 Dec 14: measured from the park picture's circles (x = circle center, y = where the ride's base sits, w = ride width), all %
+  // built back to front (Dec 14, Ms. Ariana): the back ride first, so nothing new pops up behind a ride that's already there
+  { k: "haunted", n: "Silly Haunted House", x: 73.3, y: 46.6, w: 17.5 },
   { k: "teacups", n: "Spinning Teacups", x: 19, y: 66.5, w: 24 },
   { k: "pirate", n: "Pirate Ship", x: 81.1, y: 67, w: 23 },
-  { k: "haunted", n: "Silly Haunted House", x: 73.3, y: 46.6, w: 17.5 },
   { k: "coaster", n: "Star Coaster", x: 50, y: 84, w: 31 }
 ];
 /* 🌳 Dec 14 (Ms. Ariana): SPIRIT FOREST (round 2). The sleepy forest spirit needs help. Class XP grows the sapling on the mossy mound
@@ -188,7 +189,7 @@ export function mgScene(host, cls, students, N) {
       '<div class="spguard"><img class="zz" src="' + A + 'spirit-guardian.webp" alt=""><img class="up" src="' + A + 'spirit-guardian-awake.webp" alt=""></div>' +
       '<div class="spfloat"></div><div class="mgplate sp"><b>\u{1F333} Magic tree</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="spnext"></small></div></div>';
     else if (k === "park") mid = '<div class="mgpark"><div class="pkstage"><img class="pkfw" src="' + A + 'park-fireworks.webp" alt="">' +
-      PARK_RIDES.map((r, j) => '<div class="pkride r-' + r.k + '" data-n="' + j + '" style="left:' + r.x + "%;top:" + r.y + "%;width:" + r.w + '%"><img src="' + A + "park-" + r.k + '.webp" alt=""><i class="pkboom"></i><i class="pktw"><b></b><b></b><b></b><b></b></i><span class="pkchg"><i class="pksp"></i></span></div>').join("") + '<div class="pkfwx"></div>' +
+      PARK_RIDES.map((r, j) => '<div class="pkride r-' + r.k + '" data-n="' + j + '" style="left:' + r.x + "%;top:" + r.y + "%;width:" + r.w + "%;z-index:" + Math.round(r.y) + '"><img src="' + A + "park-" + r.k + '.webp" alt=""><i class="pkboom"></i><i class="pktw"><b></b><b></b><b></b><b></b></i><span class="pkchg"><i class="pksp"></i></span></div>').join("") + '<div class="pkfwx"></div>' +
       '</div><div class="mgplate pk"><b>\u{1F3A2} Park power</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="pknext"></small></div></div>';
     else if (k === "block") mid = '<div class="mgblk"><img class="blkn" src="' + A + 'block-bg-night.webp" alt="">' +
       [0, 1, 2, 3].map(j => '<img class="blksl s' + j + '" src="' + A + 'block-slime.webp" alt="">').join("") +
