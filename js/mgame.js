@@ -28,7 +28,12 @@ MG.esc = { ic: "\u{1F510}", name: "Escape Room", bg: A + "esc-bg.webp", title: A
    6 AM = WIN. Power hits 0 = lights out and the band throws a surprise concert (the class tries again next time). */
 MG.ns = { ic: "\u{1F355}", name: "Night Shift", bg: A + "ns-bg.webp", title: A + "ns-title.webp", word: "NIGHT SHIFT",
   how: "Keep the Pizza Palace's power on until 6 AM! The power drains all night, and every XP you earn recharges it." };
-export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns"];
+/* ⛏️ Dec 14 (Ms. Ariana): BLOCK BUILDERS (round 2). Class XP builds a blocky castle from the ground up (block cubes drop onto the build
+   line and the castle fills in from the bottom). Halfway through the block, night falls and silly slimes hop in from the sides.
+   Castle finished (class XP reaches the goal) = WIN at sunrise, and the slimes bounce away. Not finished when time's up = the slimes move in. */
+MG.block = { ic: "⛏️", name: "Block Builders", bg: A + "block-bg.webp", title: A + "block-title.webp", word: "BLOCK BUILDERS",
+  how: "Every XP you earn places a block on our castle! Night falls halfway and the slimes come out. Finish the castle before sunrise!" };
+export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block"];
 /* 🎯 Dec 14 (Ms. Ariana): the projector words for the Monday Class Game block match the game that's picked that day
    (her own typed words for today still win). Boss Raid names the boss, the Escape Room names the room. */
 const MG_GOAL = {
@@ -36,9 +41,10 @@ const MG_GOAL = {
   duck: () => "Class vs. the Duck! The giant duck is pulling the rope. Every XP you earn pulls it back. Drag the duck into the mud before time runs out!",
   gp: () => "Monday Grand Prix! Every XP you earn moves your kart. Race to the finish line before the timer runs out!",
   esc: T => "Escape Room" + (T.cs && T.cs.name ? ": " + T.cs.name : "") + "! Every XP opens a lock and each lock gives us a riddle. The first letters of the answers spell the password. Crack it to escape!",
+  block: () => "Block Builders! Every XP you earn places a block on our castle. Night falls halfway and the slimes come out. Finish the castle before sunrise!",
   ns: () => "Night Shift at the Pizza Palace! The power drains all night. Every XP you earn recharges it. Keep the lights on until 6 AM!"
 };
-export function mgWords(cls, d) { const T = mgToday(cls, d), f = MG_GOAL[T.k]; return (f ? f(T) : MG.raid.how) + " Hit 120 XP + close your rings to share the prize!"; }
+export function mgWords(cls, d) { const T = mgToday(cls, d), f = MG_GOAL[T.k]; return (f ? f(T) : MG.raid.how) + " ANY XP counts, in any subject! Prize: bonus eggs for everyone at 120 XP + rings today."; }   // 💬 Dec 14 (Ms. Ariana): any XP adds to the game, rings are only for the prize
 // 🔐 Dec 7: the Escape Room's 6 rooms. The first letters of the 5 answers spell the password. (Answers only show on her console.)
 export const ESC_CASES = [
   { id: "candy", name: "The Candy Factory", alt: "assets/heist/bg-factory.webp", pass: "CANDY", clues: [
@@ -144,6 +150,10 @@ export function mgScene(host, cls, students, N) {
       mid = '<div class="mgesc"><div class="escdoor' + (door ? " art" : "") + '">' + (door ? '<img class="d" src="' + A + 'esc-door.webp" alt=""><img class="o" src="' + A + 'esc-door-open.webp" alt="" onerror="this.remove()">' : "<i></i>") +
         '<div class="esclocks">' + [0, 1, 2, 3, 4].map(n => '<span class="lk" data-n="' + n + '"></span>').join("") + "</div></div>" +
         '<div class="escclues"><div class="escroom">\u{1F510} ' + esc(cs.name) + '</div><ol>' + cs.clues.map((c, n) => '<li data-n="' + n + '"><b>Lock ' + (n + 1) + "</b><span>" + esc(c[0]) + "</span></li>").join("") + '</ol><div class="escpw"></div></div></div>'; }
+    else if (k === "block") mid = '<div class="mgblk"><img class="blkn" src="' + A + 'block-bg-night.webp" alt="">' +
+      [0, 1, 2, 3].map(j => '<img class="blksl s' + j + '" src="' + A + 'block-slime.webp" alt="">').join("") +
+      '<div class="blkc"><img class="ghost" src="' + A + 'block-castle.webp" alt=""><div class="real"><img src="' + A + 'block-castle.webp" alt=""></div><i class="blkline"></i><div class="drops"></div></div>' +
+      '<div class="mgplate blk"><b>\u{1F3F0} Our castle</b><div class="mghp"><span></span><em></em></div><small class="blkt"></small></div></div>';
     else if (k === "duck") mid = '<div class="mgtug"><div class="mgrope"><img class="flag" src="' + A + 'duck-flag.webp" alt=""></div>' +
       '<div class="mgteam">' + (S ? S.L : kids(students)).slice(0, 8).map(r => { const s = r.s || r, p = petImg(s); return p ? '<img src="' + esc(p) + '" alt="">' : ""; }).join("") + "</div>" +
       '<img class="mgduck" src="' + A + 'duck-giant.webp" alt=""><i class="mgmud"></i></div><div class="mgplate tug"><b>Class</b><div class="mghp tug"><span></span><em></em></div><b>Duck</b></div>';
@@ -189,6 +199,19 @@ export function mgScene(host, cls, students, N) {
     set(msg, S.win ? "" : S.wait ? esc(I.how) : "\u{1F50E} " + S.locks + " of 5 locks open · every XP helps!");
     set(end, S.win ? "<b>\u{1F389} We escaped " + esc(S.cs.name) + "!</b><small>" + (S.G.by ? "\u{1F513} " + esc(S.G.by) + " cracked the code! " : "") + "The password was " + esc(S.cs.pass) + "! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F512} The door stayed locked… this time!</b><small>We’ll crack the next room next Monday!</small>" : "");
+  } else if (k === "block") {
+    const p = Math.min(1, S.total / S.target), night = !S.win && !S.wait && (S.frac >= 0.5 || S.over), t = night ? Math.min(1, Math.max(0, (S.frac - 0.5) / 0.5)) : 0;
+    const box = el.querySelector(".mgblk"); box.style.setProperty("--p", p.toFixed(3)); box.style.setProperty("--t", (S.over && !S.win ? 1 : t).toFixed(3));
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), Math.round(p * 100) + "% built");
+    el.classList.toggle("night", night); el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    if (S.total > last.total && !S.wait && !S.win) { const dr = el.querySelector(".drops"), n = Math.min(3, Math.ceil((S.total - last.total) / 10));
+      for (let j = 0; j < n; j++) { const c = document.createElement("img"); c.src = A + (Math.random() < 0.7 ? "block-stone" : "block-wood") + ".webp"; c.alt = ""; c.className = "cube";
+        c.style.left = (12 + Math.random() * 70) + "%"; c.style.animationDelay = (j * 0.18) + "s"; dr.appendChild(c); setTimeout(() => c.remove(), 1900); } }
+    const run = N && N.state === "run" && N.i === S.G.i, toNight = run ? Math.ceil((N.left - N.dur / 2) / 60000) : 0, toSun = run ? Math.ceil(N.left / 60000) : 0;
+    set(el.querySelector(".blkt"), S.win ? "\u{1F305} Finished!" : S.over ? "" : !run ? "" : toNight > 0 ? "\u{1F319} Night falls in " + toNight + " min" : "\u{1F305} Sunrise in " + toSun + " min");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : night ? "\u{1F319} Night has fallen! The slimes are coming. Finish the castle before sunrise!" : "⛏️ Every XP places a block! <b>" + S.L.filter(r => r.e > 0).length + "</b> builders at work");
+    set(end, S.win ? "<b>\u{1F3F0} The castle is finished!</b><small>The slimes bounce away at sunrise! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F7E2} The slimes moved in!</b><small>The castle wasn’t finished by sunrise. We’ll build it next Monday!</small>" : "");
   } else if (k === "duck") {
     const duck = S.target * S.frac, lead = S.total - duck, pos = S.win ? 1 : Math.max(-1, Math.min(1, lead / (S.target * 0.35)));
     el.querySelector(".mgtug").style.setProperty("--pos", pos.toFixed(3));

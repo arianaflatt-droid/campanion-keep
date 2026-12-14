@@ -24,14 +24,14 @@ import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261214c";
 import { talkCard, talkSync } from "./talk.js?v=20261214c";
 import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261214c";
 import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261214c";
-import { hasIntro, playIntro } from "./intro.js?v=20261214c";
+import { hasIntro, playIntro } from "./intro.js?v=20261214d";
 import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261214c";
 import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261214c";
 import { brConsole, brSync } from "./bracket.js?v=20261214c";
 import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261214c";
 import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261214c";
 import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey } from "./incentive.js?v=20261214c";   // 🏆 Dec 7: Weekly Incentive
-import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261214c";   // 📺 Dec 4: Projector mode
+import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261214e";   // 📺 Dec 4: Projector mode
 import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261214c";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261214c";
 import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261214c";
@@ -72,7 +72,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214c";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214c";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec14c";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec14e";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -999,7 +999,8 @@ function viewDaily() {
   }
   if (!students.length) return h + '<p class="lede">Add your roster in Class settings below.</p></div>';
 
-  h += '<div class="foldhead"><b>Students</b><span class="muted small">' + students.filter(x => arr5(x.status, "")[day] === "c").length + " of " + students.length + " hit " + goal + " XP on " + DAYS[day] + "</span>" + foldBtn("dailyStudents") + "</div>";
+  h += '<div class="foldhead"><b>Students</b><span class="muted small">' + students.filter(x => arr5(x.status, "")[day] === "c").length + " of " + students.length + " hit " + goal + " XP on " + DAYS[day] + "</span>" + (() => { const kids0 = students.filter(x => x.companionId && !x.isTeacher), dt = dateOfDay(day), allX = kids0.length && kids0.every(x => { const hx = ((x.xpHist || {})[dt]) || {}; return hx.full || RINGK.every(k => (hx.fix || []).includes(k)); });
+    return kids0.length ? ' <button class="btn small ' + (allX ? "gold" : "ghost") + '" data-act="ringAllClass" data-on="' + (allX ? "" : "1") + '" title="' + (allX ? "Everyone\u2019s rings are excused for " + DAYS[day] + ". Click to take it back." : "A tech problem with the rings for the whole class? Excuse everyone\u2019s 3 rings for " + DAYS[day] + ". They still need " + goal + " XP.") + '">\u{1F48D} ' + (allX ? "Everyone\u2019s rings excused \u2713" : "Excuse everyone\u2019s rings") + "</button>" : ""; })() + foldBtn("dailyStudents") + "</div>";
   if (folded("dailyStudents")) return h + "</div>";
   h += '<div class="scroll-x"><table class="checkin"><thead><tr><th>Student</th><th>By lunch</th><th>XP</th><th class="heavy">' + goal + " XP</th><th>Tech issue</th></tr></thead><tbody>";
   students.forEach(s => {
@@ -1027,6 +1028,9 @@ function viewDaily() {
           return '<div class="ringmenu"><b>' + RNAME[k] + " ring on " + DAYS[day] + ':</b> <button class="btn small" data-ringfix="' + s.id + ":" + k + ':fix">\u2714\uFE0F Close it (count ' + rd + ")</button> <span class=\"muted small\">or count another subject:</span> " +
             alts.map(([x, n, spare]) => '<button class="btn ghost small' + (spare >= need ? " rmok" : "") + '" data-ringfix="' + s.id + ":" + k + ":sw:" + x + '" title="' + (ringSubs.includes(x) ? SUB_NAMES[x] + " keeps " + rd + " for its own ring, so it has " + Math.max(0, spare) + " to give" : SUB_NAMES[x] + " has " + n + " XP that day") + " (" + RNAME[k] + " needs " + need + " more)" + '">' + SUB_NAMES[x] + " (" + n + (ringSubs.includes(x) ? ", " + Math.max(0, spare) + " spare" : "") + ")</button>").join(" ") +
             ' <button class="btn ghost small" data-ringfix="' + s.id + ":" + k + ':x">Cancel</button></div>'; })() : "") +
+        // 💍 Dec 14 (Ms. Ariana): tech trouble with the rings → excuse all 3 rings for the day in one click (they still need the XP goal)
+        (full ? "" : RINGK.every(k => fixL.includes(k)) ? ' <button class="btn small fullon" data-ringall="' + s.id + '" title="All 3 rings are excused for ' + DAYS[day] + '. They still need ' + goal + ' XP. Click to take it back.">\u{1F48D} Rings excused \u2713</button>'
+          : ' <button class="btn ghost small" data-ringall="' + s.id + '" title="Tech trouble with the rings? Excuse all 3 rings for ' + DAYS[day] + '. They still need ' + goal + ' XP.">\u{1F48D} Excuse rings</button>') +
         (full ? ' <button class="btn small fullon" data-fullday="' + s.id + '" title="Counted as a full ' + goal + ' XP day with all 3 rings. Click to take it back.">\u2B50 Full day \u2713</button>'
           : ' <button class="btn ghost small" data-fullday="' + s.id + '" title="The XP or a ring didn\u2019t record? Count this day as a full ' + goal + ' XP day with all 3 rings closed.">\u2B50 Full day</button>') + "</td></tr>";
   });
@@ -1049,6 +1053,21 @@ function swFloor(day, s, sw) {
   day.sub = sub; return day; }
 function realDay2(day) { if (!marked(day)) return day; const r = day.real || {}, o = Object.assign({}, day); delete o.real; delete o.full; delete o.fix; delete o.sw; if (day.full) delete o.h;
   if (r.d != null) o.d = r.d; else if (day.full) delete o.d; if (r.sub) o.sub = Object.assign({}, r.sub); else delete o.sub; return o; }
+// 💍 Dec 14: all 3 rings excused for one day = the same "closed by you" mark on every ring (xpHist[date].fix), real numbers kept in .real
+function ringAllData(s, date, on) {
+  const hist = Object.assign({}, s.xpHist || {}), cur = hist[date] || {}, sw = Object.assign({}, cur.sw || {});
+  const fix2 = on ? RINGK.slice() : []; if (on) RINGK.forEach(k => delete sw[k]);
+  const real = marked(cur) ? Object.assign({}, cur.real || {}) : (() => { const r = {}; if (cur.d != null) r.d = cur.d; if (cur.sub) r.sub = Object.assign({}, cur.sub); return r; })();
+  const hd = realDay2(cur);
+  if (cur.full || fix2.length || Object.keys(sw).length) { hd.real = real; if (cur.full) { hd.full = true; fullFloor(hd, s, cls, goalXP(cls)); } if (Object.keys(sw).length) { hd.sw = sw; swFloor(hd, s, sw); } if (fix2.length) { hd.fix = fix2; fixFloor(hd, s, fix2); } }
+  if (Object.keys(hd).length) hist[date] = hd; else delete hist[date];
+  const data = { xpHist: hist }, s2 = Object.assign({}, s, data), wk = weekKey(cls);
+  if (on && s.companionId) {
+    if (weekTotal(s2, cls) >= wkGoalOf(s2, cls) && subReq(s2, cls, wk).ok && !(s.weekDoor || {})[wk]) data.weekDoor = Object.assign({}, s.weekDoor || {}, { [wk]: "ready" });
+    if (vaultMet(s2, cls, wk) && !(s.vault || {})[wk]) data.vault = Object.assign({}, s.vault || {}, { [wk]: "ready" });
+  }
+  return data;
+}
 function fixFloor(day, s, keys) { const sub = Object.assign({}, day.sub || {}), rd = ringDay(s, cls); keys.forEach(k => { const src = subFor(cls, s, k); sub[src] = Math.max(Number(sub[src]) || 0, rd); }); day.sub = sub; return day; }
 /* ---------- standings ---------- */
 // Hover text for a day dot: what the game has saved for that day (helps check excused / streak questions).
@@ -2744,6 +2763,23 @@ document.addEventListener("click", async ev => {
     if (early[day]) h.lh = true; else delete h.lh;
     if (Object.keys(h).length) hist[date] = h; else delete hist[date];
     return patch(s.id, { early, status: st, xpHist: hist });
+  }
+  // 💍 Dec 14: excuse all 3 rings for one student (data-ringall) or the whole class (ringAllClass) for the day shown
+  if ((el = ev.target.closest("[data-ringall]"))) {
+    const s = sOf(el.dataset.ringall); if (!s) return; const date = dateOfDay(day), cur = ((s.xpHist || {})[date]) || {}, on = !RINGK.every(k => (cur.fix || []).includes(k));
+    const data = ringAllData(s, date, on); await patch(s.id, data);
+    flash(on ? "\u{1F48D} " + s.name + "\u2019s rings are excused for " + DAYS[day] + ". They still need " + goalXP(cls) + " XP." + (data.vault ? " Their Treasure Vault is ready!" : "") : "Took back " + s.name + "\u2019s excused rings for " + DAYS[day] + ".");
+    return;
+  }
+  if ((el = ev.target.closest('[data-act="ringAllClass"]'))) {
+    const on = !!el.dataset.on, date = dateOfDay(day), kids0 = students.filter(x => x.companionId && !x.isTeacher && !(((x.xpHist || {})[date]) || {}).full);
+    const todo = kids0.filter(x => { const f = ((((x.xpHist || {})[date]) || {}).fix) || []; return on ? !RINGK.every(k => f.includes(k)) : RINGK.every(k => f.includes(k)); });
+    if (!todo.length) return;
+    if (!confirm(on ? "Excuse all 3 rings for " + todo.length + " student" + (todo.length === 1 ? "" : "s") + " on " + DAYS[day] + "? They still need " + goalXP(cls) + " XP." : "Take back the excused rings for " + todo.length + " student" + (todo.length === 1 ? "" : "s") + " on " + DAYS[day] + "?")) return;
+    try { const batch = writeBatch(db); todo.forEach(x => batch.update(studentRef(x.id), ringAllData(x, date, on))); await batch.commit();
+      flash(on ? "\u{1F48D} Everyone\u2019s rings are excused for " + DAYS[day] + " (" + todo.length + " students). They still need " + goalXP(cls) + " XP." : "Took back everyone\u2019s excused rings for " + DAYS[day] + ".", true);
+    } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); }
+    return;
   }
   // 💍 Nov 19: one ring for one day. A grey ring opens a little menu: close it (counts as 25) or use another subject's XP that day.
   // A gold ring (closed by you) takes it back. data-ringfix = "sid:k" (open/close the menu or undo) | "sid:k:fix" | "sid:k:sw:<subject>"
