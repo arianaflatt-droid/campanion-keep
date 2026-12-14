@@ -25,6 +25,7 @@ import { talkCard, talkSync } from "./talk.js?v=20261214c";
 import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261214c";
 import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261214c";
 import { hasIntro, playIntro } from "./intro.js?v=20261214j";
+import { catchUpTab, cuConsole } from "./catchup.js?v=20261214m";   // 📝 Dec 14: Catch-Up Notes
 import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261214c";
 import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261214c";
 import { brConsole, brSync } from "./bracket.js?v=20261214c";
@@ -72,7 +73,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214c";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214c";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec14k";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec14m";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -717,6 +718,7 @@ function render(force) {
   if (PJEV) mode = PJEV === "meter" || PJEV === "battle" ? "battle" : "class";   // 📺 the event inside the projector frame
   if (PJEV && (!cls || !studentsLoaded)) { app.innerHTML = ""; return; }   // 🩹 Dec 7: nothing (not the Keep) until the class has loaded
   if (SCREEN && !PJEV) try { pjScreenSync({ cls, students, pics: wpics, news: npics, show: !!cls && pjOn(cls) && !mmState(cls) && !dcShowing(cls), evUrl: pjEvUrl }); } catch (e) { console.error(e); }
+  if (!SCREEN) cuConsole({ cls: () => cls, students: () => students, flash, rerender: () => render(), save: async d => { try { await updateDoc(classRef, d); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } } });
   if (!SCREEN) incConsole({ cls: () => cls, students: () => students, flash, save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } } });
   if (SCREEN && !PJEV) try { incRevealSync({ cls, teacher: true }); } catch (e) {}
   if (!SCREEN) pjConsole({ cls: () => cls, students: () => students, pics: () => wpics, flash, rerender: () => render(), save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } },
@@ -791,7 +793,7 @@ function render(force) {
   else if (mode === "battle") h += (SCREEN ? mmScreenChip(cls) : "") + shoutTicker(students, cls) + battleHTML(cls, students, battleFx) + ghost2Card() + (isFrost(cls) ? "" : healControls());
   else {
     const np = prizesOpen(), nd = waitingDoors(students, cls).length;
-    const tabs = [["daily", "\u{1F4C5} Daily"], ["modes", "\u{1F9ED} Morning & Afternoon"], ["notebooks", "\u{1F4D3} Notebooks"], ["inc", "\u{1F3C6} Weekly Incentive"], ["glance", "\u{1F440} At a glance"], ["students", "\u{1F43E} Students"], ["clubs", "\u{1F3A8} Clubs"], ["collector", "\u{1F95A} Collector"], ["events", "\u2728 Events" + (eventMode(cls) ? " " + SEASON.icon : "") + (np + nd ? ' <span class="tbadge" aria-label="' + (np + nd) + ' to check">' + (np + nd) + "</span>" : "")], ["rewards", "\u{1F48E} Vault Rewards"], ["quest", "\u{1F5FA}\uFE0F Quest"], ["settings", "\u2699\uFE0F Settings"]];
+    const tabs = [["daily", "\u{1F4C5} Daily"], ["modes", "\u{1F9ED} Morning & Afternoon"], ["notebooks", "\u{1F4D3} Notebooks"], ["inc", "\u{1F3C6} Weekly Incentive"], ["glance", "\u{1F440} At a glance"], ["catchup", "\u{1F4DD} Catch-Up Notes"], ["students", "\u{1F43E} Students"], ["clubs", "\u{1F3A8} Clubs"], ["collector", "\u{1F95A} Collector"], ["events", "\u2728 Events" + (eventMode(cls) ? " " + SEASON.icon : "") + (np + nd ? ' <span class="tbadge" aria-label="' + (np + nd) + ' to check">' + (np + nd) + "</span>" : "")], ["rewards", "\u{1F48E} Vault Rewards"], ["quest", "\u{1F5FA}\uFE0F Quest"], ["settings", "\u2699\uFE0F Settings"]];
     { const S = mmState(cls); if (S && S.step.k === "inc" && S.step.v !== "check" && cls.inc && !((a0 => a0 && a0.d === azToday() && (a0.m === S.k || a0.m === "am"))(incAnn(cls))) && !incAnnBusy) { incAnnBusy = true; updateDoc(classRef, { "inc.ann": { wk: weekKey(cls), d: azToday(), m: S.k } }).catch(() => {}).finally(() => { incAnnBusy = false; }); } }   // 📜 rules shown this week
     { const S = mmState(cls), key = S ? S.id + ":" + S.i : ""; if (key !== mmKey) { mmKey = key; mmScroll = !!S; mmAll = false; if (S) { ctab = MODE_CARDS.includes(S.step.card) ? "modes" : S.step.tab; if (S.step.k === "shout") setShoutMode(S.k); } } }
     if (!tabs.some(x => x[0] === ctab)) ctab = "daily";
@@ -818,6 +820,7 @@ function render(force) {
       shoutCard(students, cls, talkDoc.shout || []) + newsAdminHTML(cls, students, npics, newsEditing);   // 🧭 Dec 7 (Ms. Ariana): Morning / Afternoon mode and everything to prep them
     else if (ctab === "notebooks") h += notebooksTab();   // 📓 Dec 7
     else if (ctab === "inc") h += incAdmin(students, cls);   // 🏆 Dec 7: its own tab
+    else if (ctab === "catchup") h += catchUpTab(students, cls);   // 📝 Dec 14
     else if (ctab === "glance") h += pjRkGlance(cls, students) + glanceTab(students, cls, busy.glBack, busy.glSub);
     else if (ctab === "collector") h += viewLiveBattles() + tbRequestsCard(students, cls, battles, teacherBusy()) + teacherCollectorCard() + viewCollector();
     else if (ctab === "rewards") h += rewardAdmin(students, cls, rpics, busy);   // Subject swaps live on the Students tab only (Nov 4); the vault reads the same setting
