@@ -25,7 +25,7 @@ import { talkCard, talkSync } from "./talk.js?v=20261214c";
 import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261214c";
 import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261214c";
 import { hasIntro, playIntro } from "./intro.js?v=20261214j";
-import { catchUpTab, cuConsole } from "./catchup.js?v=20261214m";   // 📝 Dec 14: Catch-Up Notes
+import { catchUpTab, cuConsole } from "./catchup.js?v=20261214o";   // 📝 Dec 14: Catch-Up Notes
 import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261214c";
 import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261214c";
 import { brConsole, brSync } from "./bracket.js?v=20261214c";
@@ -73,7 +73,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214c";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214c";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec14m";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec14o";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch

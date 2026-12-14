@@ -17,7 +17,16 @@ const ui = { mode: "both", date: "", sig: "" };
 try { ui.sig = localStorage.getItem("ck-cu-sig") || ""; ui.mode = localStorage.getItem("ck-cu-mode") || "both"; } catch (e) {}
 const SIG = () => ui.sig || "Ms. Ariana";
 const kids = S => (S || []).filter(s => s && !s.isTeacher && s.companionId).sort((a, b) => String(a.name).localeCompare(String(b.name)));
-const first = s => String((s && s.name) || "").trim();
+const full = s => String((s && s.name) || "").trim();
+/* 👤 Dec 14 (Ms. Ariana): notes use just the first name, plus the last initial only when another student on the roster has the
+   same first name ("Olivia R." / "Olivia S."). */
+const fn = s => full(s).split(/\s+/)[0] || "";
+function noteName(st, K) {
+  const f = fn(st), dup = (K || []).some(o => o.id !== st.id && fn(o).toLowerCase() === f.toLowerCase());
+  if (!dup) return f;
+  const parts = full(st).split(/\s+/), last = parts.length > 1 ? parts[parts.length - 1].replace(/[^A-Za-z\u00C0-\u024F]/g, "") : "";
+  return last ? f + " " + last.charAt(0).toUpperCase() + "." : f;
+}
 
 function pronounSet(v) {
   v = String(v || "").toLowerCase();
@@ -50,8 +59,8 @@ const SUB_DAY_W = 25;
 // ---------- the messages: the 3 daily templates from her Catch-Up Notes handover PDF ----------
 function dailyNotHit(name, xp, p, goal, sh, rd, sig) {
   let ringPart = "", outside = Math.max(0, goal - xp);
-  if (sh.length) { outside = Math.max(0, outside - sh.reduce((t, s) => t + s.short, 0)); ringPart = rd + " XP" + (sh.length > 1 ? " each" : "") + " in " + joinWithAnd([...new Set(sh.map(s => s.subject))]) + ", plus "; }
-  return name + " has earned " + xp + "/" + goal + " XP today. " + cap(p.subj) + " " + p.needs + " " + ringPart + outside + " additional XP to meet " + p.poss + " daily goal of " + goal + "XP. Please have " + p.obj + " work after school. Even if absent, unfinished daily XP must be made up later in the week. - " + sig;
+  if (sh.length) { outside = Math.max(0, outside - sh.reduce((t, s) => t + s.short, 0)); ringPart = rd + " XP" + (sh.length > 1 ? " each" : "") + " in " + joinWithAnd([...new Set(sh.map(s => s.subject))]) + (outside > 0 ? ", plus " : ""); }
+  return name + " has earned " + xp + "/" + goal + " XP today. " + cap(p.subj) + " " + p.needs + " " + ringPart + (outside > 0 || !ringPart ? outside + " additional XP" : "") + " to meet " + p.poss + " daily goal of " + goal + "XP. Please have " + p.obj + " work after school. Even if absent, unfinished daily XP must be made up later in the week. - " + sig;
 }
 function dailyHitMissingCore(name, xp, goal, p, sh, rd, sig) {
   return name + " has earned " + xp + "/" + goal + " XP today. " + cap(p.subj) + " " + p.needs + " " + rd + " XP" + (sh.length > 1 ? " each" : "") + " in " + joinWithAnd([...new Set(sh.map(s => s.subject))]) + ". Please check " + p.poss + " Timeback with " + p.obj + " and have " + p.obj + " work after school to get all rings closed. Even if absent, unfinished daily XP must be made up later in the week. - " + sig;
@@ -63,8 +72,8 @@ function dailyDone(name, xp, p, rings, sig) {
    with "this week", the weekly goal and the week's ring amount, and "over the weekend" for "after school". */
 function weeklyNotHit(name, xp, p, goal, sh, rw, sig) {
   let ringPart = "", outside = Math.max(0, goal - xp);
-  if (sh.length) { outside = Math.max(0, outside - sh.reduce((t, s) => t + s.short, 0)); ringPart = rw + " XP" + (sh.length > 1 ? " each" : "") + " in " + joinWithAnd([...new Set(sh.map(s => s.subject))]) + ", plus "; }
-  return name + " has earned " + xp + "/" + goal + " XP this week. " + cap(p.subj) + " " + p.needs + " " + ringPart + outside + " additional XP to meet " + p.poss + " weekly goal of " + goal + "XP. Please have " + p.obj + " work over the weekend. Even if absent, unfinished weekly XP must be made up over the weekend. - " + sig;
+  if (sh.length) { outside = Math.max(0, outside - sh.reduce((t, s) => t + s.short, 0)); ringPart = rw + " XP" + (sh.length > 1 ? " each" : "") + " in " + joinWithAnd([...new Set(sh.map(s => s.subject))]) + (outside > 0 ? ", plus " : ""); }
+  return name + " has earned " + xp + "/" + goal + " XP this week. " + cap(p.subj) + " " + p.needs + " " + ringPart + (outside > 0 || !ringPart ? outside + " additional XP" : "") + " to meet " + p.poss + " weekly goal of " + goal + "XP. Please have " + p.obj + " work over the weekend. Even if absent, unfinished weekly XP must be made up over the weekend. - " + sig;
 }
 function weeklyHitMissingCore(name, xp, goal, p, sh, rw, sig) {
   return name + " has earned " + xp + "/" + goal + " XP this week. " + cap(p.subj) + " " + p.needs + " " + rw + " XP" + (sh.length > 1 ? " each" : "") + " in " + joinWithAnd([...new Set(sh.map(s => s.subject))]) + ". Please check " + p.poss + " Timeback with " + p.obj + " and have " + p.obj + " work over the weekend to get all rings closed. Even if absent, unfinished weekly XP must be made up over the weekend. - " + sig;
@@ -75,9 +84,26 @@ function weeklyDone(name, xp, p, rings, sig) {
 // both: the PDF's daily note, plus one short line about the week
 const weeklyReminder = (m, wg, p, sig) => stripSig(m, sig) + " " + wg + " XP is also required for the week, so please have " + p.obj + " work over the weekend too. - " + sig;
 
+/* ✂️ Dec 14 (Ms. Ariana): messages can be at most 320 characters. A note that's longer is tightened step by step (least important
+   part first) until it fits. Notes that already fit are untouched. */
+export const CU_MAX = 320;
+function fit(m) {
+  const steps = [
+    t => t.replace(/ (\d+) XP is also required for the week, so please have \w+ work over the weekend too\./, " $1 XP is also due this week."),
+    t => t.replace(/ Even if absent, unfinished (daily|weekly) XP must be made up (later in the week|over the weekend)\./, ""),
+    t => t.replace(/Please check \w+ Timeback with \w+ and have (\w+) work (after school|over the weekend) to get all rings closed\./, "Please have $1 close all rings $2."),
+    t => t.replace(/ I am so proud of \w+!/, ""),
+    t => t.replace(/Please remind .+? that (\w+) can check companion keep for Planet Jp and other rewards!/, (x, w) => cap(w) + " can check Companion Keep for Planet Jp rewards!"),
+    t => t.replace(/ core subjects \([^)]*\)/, " core subjects"),
+    t => t.replace(/ to meet \w+ (daily|weekly) goal of (\d+)XP/, " to reach $2XP"),
+    t => t.replace(/ Please have \w+ work (after school|over the weekend)\./, "")
+  ];
+  for (const f of steps) { if (m.length <= CU_MAX) break; m = f(m); }
+  return m;
+}
 // one student → { type, meta, msg }
-export function cuNote(st, cls, date, mode) {
-  const name = first(st), p = pronounSet(((cls && cls.pron) || {})[st.id]), sig = SIG(), goal = (cls && Number(cls.goal)) || 120;
+export function cuNote(st, cls, date, mode, K) {
+  const name = noteName(st, K), p = pronounSet(((cls && cls.pron) || {})[st.id]), sig = SIG(), goal = (cls && Number(cls.goal)) || 120;
   const D = mode !== "week" ? dayInfo(st, cls, date) : null, W = mode !== "day" ? weekInfo(st, cls, date) : null;
   const dc = D ? (D.xp < goal ? "notHit" : D.shortfalls.length ? "hitMissingCore" : "fullyDone") : null;
   const wc = W ? (W.xp < W.goal ? "notHit" : W.shortfalls.length ? "hitMissingCore" : "fullyDone") : null;
@@ -101,14 +127,15 @@ export function cuNote(st, cls, date, mode) {
     else if (wc === "hitMissingCore") { msg = weeklyHitMissingCore(name, W.xp, W.goal, p, W.shortfalls, W.rw, sig); meta = "hit " + W.goal + ", a subject still short"; }
     else { msg = weeklyNotHit(name, W.xp, p, W.goal, W.shortfalls, W.rw, sig); meta = "not at " + W.goal + " yet"; }
   }
-  return { id: st.id, name, type, meta, xpL, msg, pron: ((cls && cls.pron) || {})[st.id] || "they" };
+  msg = fit(msg);
+  return { id: st.id, name, full: full(st), type, meta, xpL, msg, pron: ((cls && cls.pron) || {})[st.id] || "they" };
 }
 
 // ---------- the tab ----------
 let notes = [];
 export function catchUpTab(students, cls) {
   const date = ui.date || azToday(), K = kids(students), off = ((cls && cls.offDays) || {})[date];
-  notes = K.map(s => cuNote(s, cls, date, ui.mode));
+  notes = K.map(s => cuNote(s, cls, date, ui.mode, K));
   const nN = notes.filter(n => n.type === "nudge").length, pN = notes.length - nN;
   const mb = (k, l) => '<button class="btn small ' + (ui.mode === k ? "gold" : "ghost") + '" data-cu="mode:' + k + '">' + l + "</button>";
   let h = '<div class="card cucard"><div class="card-head"><h2>\u{1F4DD} Catch-Up Notes</h2><span class="fact"><b>' + nN + "</b> nudge" + (nN === 1 ? "" : "s") + " · <b>" + pN + "</b> shoutout" + (pN === 1 ? "" : "s") + "</span></div>" +
@@ -118,9 +145,9 @@ export function catchUpTab(students, cls) {
     '<label class="small">Sign as <input data-cu-sig value="' + esc(SIG()) + '" class="mxin" style="width:130px;"></label>' +
     '<button class="btn small" data-cu="all">\u{1F4CB} Copy all notes</button><button class="btn small ghost" data-cu="nudges">Copy just the nudges</button></div>' +
     (off ? '<p class="small" style="color:#C9302C;margin:8px 0 0;"><b>\u{1F3D6}️ ' + esc(date) + " is a day off on your calendar.</b> Daily notes may not make sense for it.</p>" : "") +
-    '<div class="cugrid">' + notes.map((n, i) => '<div class="cunote ' + n.type + '"><div class="cuhead"><b>' + esc(n.name) + '</b><select data-cu-pron="' + esc(n.id) + '" title="Pronouns (saved)">' +
+    '<div class="cugrid">' + notes.map((n, i) => '<div class="cunote ' + n.type + '"><div class="cuhead"><b>' + esc(n.full) + '</b><select data-cu-pron="' + esc(n.id) + '" title="Pronouns (saved)">' +
       [["he", "he/him"], ["she", "she/her"], ["they", "they/them"]].map(([v, l]) => '<option value="' + v + '"' + (n.pron === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
-      '<small class="cumeta">' + esc(n.xpL) + " XP · " + esc(n.meta) + '</small><textarea id="cuMsg' + i + '" rows="6">' + esc(n.msg) + '</textarea><div class="cufoot"><span class="cuok" id="cuOk' + i + '"></span><button class="btn small ' + (n.type === "praise" ? "" : "gold") + '" data-cu="copy:' + i + '">Copy</button></div></div>').join("") + "</div>" +
+      '<small class="cumeta">' + esc(n.xpL) + " XP · " + esc(n.meta) + '</small><textarea id="cuMsg' + i + '" rows="6">' + esc(n.msg) + '</textarea><div class="cufoot"><span class="cuok" id="cuOk' + i + '"></span><small class="culen' + (n.msg.length > CU_MAX ? " over" : "") + '" id="cuLen' + i + '">' + n.msg.length + "/" + CU_MAX + '</small><button class="btn small ' + (n.type === "praise" ? "" : "gold") + '" data-cu="copy:' + i + '">Copy</button></div></div>').join("") + "</div>" +
     (K.length ? "" : '<p class="lede">No students with companions yet.</p>') + "</div>";
   return h;
 }
@@ -140,6 +167,8 @@ if (typeof document !== "undefined") {
     if (a === "all" || a === "nudges") { const L = notes.map((n, i) => [n, curText(i)]).filter(([n]) => a === "all" || n.type === "nudge"); if (!L.length) return;
       copyText(L.map(([n, t]) => n.name + ":\n" + t).join("\n\n"), () => TC.flash("\u{1F4CB} Copied " + L.length + " note" + (L.length === 1 ? "" : "s") + ".", true)); }
   });
+  // live character count while she edits a note
+  document.addEventListener("input", ev => { const t = ev.target; if (!t || !t.id || !/^cuMsg\d+$/.test(t.id)) return; const c = document.getElementById("cuLen" + t.id.slice(5)); if (c) { c.textContent = t.value.length + "/" + CU_MAX; c.classList.toggle("over", t.value.length > CU_MAX); } });
   document.addEventListener("change", ev => {
     const t = ev.target; if (!TC || !t || !t.matches) return;
     if (t.matches("[data-cu-date]")) { ui.date = t.value || ""; TC.rerender(); return; }
