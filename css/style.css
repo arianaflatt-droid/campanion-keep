@@ -9682,3 +9682,33 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .nsplus{ position:absolute; right:0; top:108%; white-space:nowrap; font:900 3.4vh Karla,sans-serif; color:#7CFF8A; text-shadow:0 0 1.4vh #2EE05A,0 .3vh 0 #0A3A14; animation:nsplus 2.2s ease-out forwards; pointer-events:none; z-index:5; }
 @keyframes nsplus{ 0%{ opacity:0; transform:translateX(2vw) scale(.6); } 15%{ opacity:1; transform:translateX(0) scale(1.15); } 100%{ opacity:0; transform:translate(-1vw,5vh) scale(1); } }
 .nsfill{ transition:height 1s cubic-bezier(.3,1.4,.5,1); }
+
+/* 🎢 Dec 14: Magic Kingdom Day (Monday Class Game). The stage matches the park picture (object-fit:cover math), so rides sit on their spots. */
+.mg-park{ container-type:size; }
+.mgpark{ position:absolute; inset:0; z-index:2; pointer-events:none; }
+.mgpark .pkstage{ position:absolute; left:50%; width:max(100cqw, calc(100cqh * 16 / 9)); aspect-ratio:16/9; transform:translateX(-50%); top:calc((100cqh - max(100cqw, calc(100cqh * 16 / 9)) * 9 / 16) * .68); }
+.mg-park .mgbg{ object-position:50% 68%; } .mgpark .pkfw{ object-position:50% 68%; }
+.mgpark .pkfw{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 2s ease; }
+.mg-park.won .pkfw{ opacity:1; }
+.pkride{ position:absolute; transform:translate(-50%,-100%); }
+.pkride img{ display:block; width:100%; filter:grayscale(1) brightness(1.15) opacity(.5) drop-shadow(0 .6vh .8vh rgba(0,0,0,.35)); transition:filter 1s; }
+.pkride.chg img{ filter:grayscale(.7) brightness(1.1) opacity(.75) drop-shadow(0 0 1.2vh rgba(255,230,120,.55)); }
+.pkride.on img{ filter:drop-shadow(0 0 1.4vh rgba(255,215,90,.75)) drop-shadow(0 .8vh 1vh rgba(0,0,0,.35)); }
+.pkride .pkchg{ position:absolute; left:15%; right:15%; bottom:-1.6vh; height:1.1vh; border-radius:99px; background:rgba(40,20,70,.7); box-shadow:0 0 0 .25vh #FFD34D; overflow:hidden; opacity:0; transition:opacity .4s; }
+.pkride .pkchg i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#FFE38A,#FF8AD0); transition:width .9s cubic-bezier(.3,1.3,.5,1); }
+.pkride.chg .pkchg{ opacity:1; }
+.pkride .pkboom{ position:absolute; left:50%; top:50%; width:10%; aspect-ratio:1; border-radius:50%; transform:translate(-50%,-50%) scale(0); background:radial-gradient(circle,#fff,rgba(255,230,120,.8) 35%,rgba(255,140,220,0) 70%); opacity:0; }
+.pkride.pop .pkboom{ animation:pkboom 1.4s ease-out; }
+@keyframes pkboom{ 0%{ opacity:1; transform:translate(-50%,-50%) scale(0); } 60%{ opacity:.9; } 100%{ opacity:0; transform:translate(-50%,-50%) scale(14); } }
+.pkride.pop img{ animation:pkpop .9s cubic-bezier(.3,1.7,.5,1); }
+@keyframes pkpop{ 0%{ transform:scale(.8); } 50%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+.pkride.on.r-teacups img{ animation:pkspin 2.4s ease-in-out infinite; } @keyframes pkspin{ 0%,100%{ transform:rotate(-2deg) translateY(0); } 50%{ transform:rotate(2deg) translateY(-.8vh); } }
+.pkride.on.r-pirate img{ transform-origin:50% 10%; animation:pkswing 2.6s ease-in-out infinite; } @keyframes pkswing{ 0%,100%{ transform:rotate(-6deg); } 50%{ transform:rotate(6deg); } }
+.pkride.on.r-haunted img{ animation:pkboo 1.8s ease-in-out infinite; } @keyframes pkboo{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-1vh) rotate(1deg); } }
+.pkride.on.r-coaster img{ animation:pkrattle .5s ease-in-out infinite; } @keyframes pkrattle{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(.2vh,-.4vh); } }
+.mg-park.won .pkride{ opacity:0; transition:opacity 1.4s; }
+.mgplate.pk{ left:2vw; right:auto; bottom:3vh; top:auto; transform:none; width:min(22vw,36vh); padding:.8vh 1vw; border-radius:2vh; background:rgba(40,16,70,.55); }
+.mgplate.pk > b{ font-size:3vh; } .mgplate.pk .mghp span{ background:linear-gradient(180deg,#FF9AD8,#C04AE0); } .mgplate.pk .pknext{ margin-top:.8vh; font-size:2vh; letter-spacing:.04em; color:#fff; text-shadow:0 .2vh 0 #000; }
+.mg-park .mgtitle b{ color:#2A3E8A; text-shadow:0 .25vh 0 #fff; }
+.ci-mg-park .dcicap{ background:linear-gradient(90deg,#A0308E 0%,#E57AD0 80%,transparent); }
+@media (prefers-reduced-motion:reduce){ .pkride.on img{ animation:none !important; } }

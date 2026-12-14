@@ -33,7 +33,19 @@ MG.ns = { ic: "\u{1F355}", name: "Night Shift", bg: A + "ns-bg.webp", title: A +
    Castle finished (class XP reaches the goal) = WIN at sunrise, and the slimes bounce away. Not finished when time's up = the slimes move in. */
 MG.block = { ic: "⛏️", name: "Block Builders", bg: A + "block-bg.webp", title: A + "block-title.webp", word: "BLOCK BUILDERS",
   how: "Every XP you earn places a block on our castle! Night falls halfway and the slimes come out. Finish the castle before sunrise!" };
-export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block"];
+/* 🎢 Dec 14 (Ms. Ariana): MAGIC KINGDOM DAY (round 2). Class XP powers the park's rides one at a time: each ride stands as a grey
+   "closed" ride on its spot, charges up, then lights up and starts moving when it opens. All rides open + the last stretch of XP =
+   the castle fireworks finale (WIN). Ride list = PARK_RIDES (the sky tram joins the empty top-left spot once its art is made). */
+MG.park = { ic: "\u{1F3A2}", name: "Magic Kingdom Day", bg: A + "park-bg.webp", title: A + "park-title.webp", word: "MAGIC KINGDOM DAY",
+  how: "Every XP you earn powers up the park! Open every ride, then light up the castle for the fireworks show!" };
+// spot = where the ride stands on the park picture (center x %, base y %, width %)
+export const PARK_RIDES = [
+  { k: "teacups", n: "Spinning Teacups", x: 18.5, y: 68, w: 21 },
+  { k: "pirate", n: "Pirate Ship", x: 82, y: 70, w: 17.5 },
+  { k: "haunted", n: "Silly Haunted House", x: 73.5, y: 47, w: 14 },
+  { k: "coaster", n: "Star Coaster", x: 50, y: 83, w: 27 }
+];
+export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park"];
 /* 🎯 Dec 14 (Ms. Ariana): the projector words for the Monday Class Game block match the game that's picked that day
    (her own typed words for today still win). Boss Raid names the boss, the Escape Room names the room. */
 const MG_GOAL = {
@@ -41,6 +53,7 @@ const MG_GOAL = {
   duck: () => "Class vs. the Duck! The giant duck is pulling the rope. Every XP you earn pulls it back. Drag the duck into the mud before time runs out!",
   gp: () => "Monday Grand Prix! Every XP you earn moves your kart. Race to the finish line before the timer runs out!",
   esc: T => "Escape Room" + (T.cs && T.cs.name ? ": " + T.cs.name : "") + "! Every XP opens a lock and each lock gives us a riddle. The first letters of the answers spell the password. Crack it to escape!",
+  park: () => "Magic Kingdom Day! Every XP you earn powers up the park. Open every ride, then light up the castle for the fireworks show!",
   block: () => "Block Builders! Every XP you earn places a block on our castle. Night falls halfway and the slimes come out. Finish the castle before sunrise!",
   ns: () => "Night Shift at the Pizza Palace! The power drains all night. Every XP you earn recharges it. Keep the lights on until 6 AM!"
 };
@@ -153,6 +166,9 @@ export function mgScene(host, cls, students, N) {
       mid = '<div class="mgesc"><div class="escdoor' + (door ? " art" : "") + '">' + (door ? '<img class="d" src="' + A + 'esc-door.webp" alt=""><img class="o" src="' + A + 'esc-door-open.webp" alt="" onerror="this.remove()">' : "<i></i>") +
         '<div class="esclocks">' + [0, 1, 2, 3, 4].map(n => '<span class="lk" data-n="' + n + '"></span>').join("") + "</div></div>" +
         '<div class="escclues"><div class="escroom">\u{1F510} ' + esc(cs.name) + '</div><ol>' + cs.clues.map((c, n) => '<li data-n="' + n + '"><b>Lock ' + (n + 1) + "</b><span>" + esc(c[0]) + "</span></li>").join("") + '</ol><div class="escpw"></div></div></div>'; }
+    else if (k === "park") mid = '<div class="mgpark"><div class="pkstage"><img class="pkfw" src="' + A + 'park-fireworks.webp" alt="">' +
+      PARK_RIDES.map((r, j) => '<div class="pkride r-' + r.k + '" data-n="' + j + '" style="left:' + r.x + "%;top:" + r.y + "%;width:" + r.w + '%"><img src="' + A + "park-" + r.k + '.webp" alt=""><i class="pkboom"></i><span class="pkchg"><i></i></span></div>').join("") +
+      '</div><div class="mgplate pk"><b>\u{1F3A2} Park power</b><div class="mghp"><span></span><em></em></div><small class="pknext"></small></div></div>';
     else if (k === "block") mid = '<div class="mgblk"><img class="blkn" src="' + A + 'block-bg-night.webp" alt="">' +
       [0, 1, 2, 3].map(j => '<img class="blksl s' + j + '" src="' + A + 'block-slime.webp" alt="">').join("") +
       '<div class="blkc"><img class="ghost" src="' + A + 'block-castle.webp" alt=""><div class="real"><img src="' + A + 'block-castle.webp" alt=""></div><i class="blkline"></i><div class="drops"></div></div>' +
@@ -206,6 +222,19 @@ export function mgScene(host, cls, students, N) {
     set(msg, S.win ? "" : S.wait ? esc(I.how) : "\u{1F50E} " + S.locks + " of 5 locks open · every XP helps!");
     set(end, S.win ? "<b>\u{1F389} We escaped " + esc(S.cs.name) + "!</b><small>" + (S.G.by ? "\u{1F513} " + esc(S.G.by) + " cracked the code! " : "") + "The password was " + esc(S.cs.pass) + "! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F512} The door stayed locked… this time!</b><small>We’ll crack the next room next Monday!</small>" : "");
+  } else if (k === "park") {
+    const R5 = PARK_RIDES.length + 1, p = Math.min(1, S.total / S.target), seg = S.target / R5, open = Math.min(PARK_RIDES.length, Math.floor(S.total / seg + 1e-9));
+    el.querySelectorAll(".pkride").forEach(e => { const j = Number(e.dataset.n), on = j < open, chg = j === open && !S.win;
+      if (on && !e.classList.contains("on")) { e.classList.add("on", "pop"); setTimeout(() => e.classList.remove("pop"), 1600); }
+      if (!on) e.classList.remove("on"); e.classList.toggle("chg", chg);
+      if (chg) e.querySelector(".pkchg i").style.width = pct((S.total - j * seg) / seg); });
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), open + " of " + PARK_RIDES.length + " rides open");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    const nx = PARK_RIDES[open], left = Math.max(1, Math.ceil((open + 1) * seg - S.total));
+    set(el.querySelector(".pknext"), S.win ? "\u{1F386} Fireworks!" : S.over ? "" : nx ? "Next: " + esc(nx.n) + " · " + left + " XP" : "\u{1F3F0} Light up the castle · " + left + " XP");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : open >= PARK_RIDES.length ? "\u{1F3F0} Every ride is open! Light up the castle for the FIREWORKS!" : "⚡ Every XP powers the park! <b>" + open + "</b> ride" + (open === 1 ? "" : "s") + " open");
+    set(end, S.win ? "<b>\u{1F386} The park is open: FIREWORKS!</b><small>Every ride is running and the castle is lit! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F319} The park closed for the night</b><small>We opened " + open + " of " + PARK_RIDES.length + " rides. We’ll open the whole park next Monday!</small>" : "");
   } else if (k === "block") {
     const p = Math.min(1, S.total / S.target), night = !S.win && !S.wait && (S.frac >= 0.5 || S.over), t = night ? Math.min(1, Math.max(0, (S.frac - 0.5) / 0.5)) : 0;
     const box = el.querySelector(".mgblk"); box.style.setProperty("--p", p.toFixed(3)); box.style.setProperty("--t", (S.over && !S.win ? 1 : t).toFixed(3));
