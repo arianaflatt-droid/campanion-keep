@@ -903,7 +903,9 @@ export function incBig(st, cls, students) {
   }
   return won + '<div class="incx inc-' + k + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div>' +
     '<span class="inctitle sm"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.remove()"><b>' + esc(I.name) + "</b></span>" +
-    '<div class="incmine">' + face(st) + "<b>You</b><small>" + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</small></div>" + mid +
+    // ✨ Dec 14 (Ms. Ariana): a nicer "You" box (their companion in a gold ring, their name, their progress in a pill; coaster/maze/hero/bead get a bar)
+    '<div class="incmine"><span class="incmyf">' + face(st) + '</span><span class="incmy"><small>YOU</small><b>' + esc(String(st.name || "").split(" ")[0]) + '</b></span><em class="incml">' + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</em>" +
+      (k === "coaster" && r.need ? '<i class="incmbar"><i style="width:' + Math.round(100 * Math.min(1, r.pieces / r.need)) + '%"></i></i>' : "") + "</div>" + mid +
     // 🙈 Dec 14 (Ms. Ariana): students only see their OWN progress here (no top-5 list, no rank)
     (r.out ? '<p class="inctip">You won last week, so this week you’re playing for fun.</p>' : "") +
     (!r.out && r.wkShort ? '<p class="inctip">\u{1F4C5} To be in Monday\u2019s pull you also need <b>' + r.wkNeed + " XP this week</b> (you have " + r.wkHave + "). Weekend work counts!</p>" : "") +
