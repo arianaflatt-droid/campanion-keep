@@ -347,6 +347,19 @@ function coaster(students, cls, wk) {
     return { s, pieces, need: N, done: pieces >= N, gold, extra, spots, vault: V, car: coCar(s, wk), score: pieces * 10 + extra, line: pieces >= N ? "\u{1F3A2} coaster finished!" + (extra ? " · " + extra + " test ride" + (extra === 1 ? "" : "s") : "") : pieces + " of " + N + " track pieces" }; })
     .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
+/* 🎢 Dec 14 (Ms. Ariana): the projector board is a real coaster now. The track pieces run across the screen (boarding gate →
+   lift hill → … → station) and every student's car (in the color they picked) sits under the piece they've built up to.
+   Finished coasters glow gold at the station, with their test rides (= extra spots) on the car. */
+function coasterPJ(L, CN) {
+  const SET = CO_SET[CN] || CO_SET[5], fin = L.filter(r => r.done).length;
+  const car = r => { const c = CO_COLORS[r.car] ? r.car : ""; return '<span class="cpcar' + (c ? "" : " nocol") + (r.done ? " done" : "") + '"><img src="assets/incentive/coaster-car.webp" alt="" style="filter:hue-rotate(' + (c ? CO_COLORS[c][1] : 0) + "deg)" + (c ? "" : " saturate(.15) brightness(1.15)") + '"><b>' + esc(String(r.s.name || "").split(" ")[0]) + (r.extra ? " <i>+" + r.extra + "</i>" : "") + "</b></span>"; };
+  const cols = [{ n: 0, img: "assets/incentive/coaster-ticket.webp", t: "Boarding" }].concat(SET.map((pi, i) => ({ n: i + 1, img: "assets/incentive/coaster-p" + (pi + 1) + ".webp", t: CO_PIECES[pi] })));
+  return '<div class="cpj"><div class="cpjtrack">' + cols.map(c => { const P = L.filter(r => r.pieces === c.n), last = c.n === CN;
+      return '<div class="cpcol' + (c.n === 0 ? " gate" : "") + (last ? " fin" : "") + (P.length ? "" : " empty") + '" style="flex-grow:' + (1 + Math.min(P.length, 30) / 7).toFixed(2) + ";--cw:" + (P.length > 12 ? "clamp(40px,3vw,62px)" : P.length > 5 ? "clamp(48px,4vw,78px)" : "clamp(54px,5.2vw,96px)") + '"><div class="cppiece"><img src="' + c.img + '" alt=""></div>' +
+        '<div class="cplab"><b>' + (last ? "\u{1F3C1} " : c.n ? c.n + ". " : "\u{1F39F}️ ") + esc(c.t) + "</b>" + (last ? "<small>FINISHED = in the spin!</small>" : "") + "</div>" +
+        '<div class="cpcars">' + (P.length ? P.map(car).join("") : '<em>' + (last ? "Who’ll finish first?" : "—") + "</em>") + "</div></div>"; }).join("") + "</div>" +
+    '<div class="incbig cpjstat"><img class="incbigic" src="assets/incentive/coaster-icon.webp" alt="" onerror="this.remove()"><b>' + fin + "</b> coaster" + (fin === 1 ? "" : "s") + " finished · " + L.reduce((t, r) => t + r.pieces, 0) + " track pieces built by the class</div></div>";
+}
 function coasterHTML(r, o) { o = o || {}; const f = CO_COLORS[r.car || "pink"][1];
   const SET = CO_SET[r.need || 5] || CO_SET[5];
   return '<div class="cotrack' + (r.done ? " done" : "") + '">' + SET.map((pi, i) => '<span class="copc' + (i < r.pieces ? " on" : "") + (r.gold && r.gold[i] ? " gold" : "") + '"><img src="assets/incentive/coaster-p' + (pi + 1) + '.webp" alt=""><small>' + CO_PIECES[pi] + "</small></span>").join("") +
@@ -587,8 +600,7 @@ export function incScreen(cls, students, view) {
   if (k === "tower") { const fl = n => L.filter(r => r.floor === n), IN = twIn(cls, weekKey(cls)); mid += '<div class="twpj">' + twGuardHTML(today, false, { cls: "pj" }) + '<div class="twboard">' + Array.from({ length: TW_TOP + 1 }, (_, i) => { const n = TW_TOP - i, P = fl(n);
       return '<div class="twrow' + (n >= IN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n ? "Floor " + n : "Ground") + (n >= IN ? " \u{1F3A1}" : "") + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div></div>"; }
   if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += '<div class="aucpj">' + aucLots(cls).map(l => aucLotHTML(l)).join("") + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()"><b>' + nb + "</b> secret bid" + (nb === 1 ? "" : "s") + ' so far · bidding closes Sunday night!</div>'; }
-  if (k === "coaster") { const at = n => L.filter(r => r.pieces === n), CN = coNeed(cls, weekKey(cls));
-    mid += '<div class="twboard copj">' + Array.from({ length: CN + 1 }, (_, i) => CN - i).map(n => { const P = at(n); return '<div class="twrow' + (n >= CN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n >= CN ? "\u{1F3A2} Finished!" : n + " piece" + (n === 1 ? "" : "s")) + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + (r.extra ? " +" + r.extra : "") + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div>"; }
+  if (k === "coaster") mid += coasterPJ(L, coNeed(cls, weekKey(cls)));
   if (k === "hop") { const S = hopStops(cls, weekKey(cls)), N = S.length - 1, MAP = S.map((_, i) => HOP_MAP[Math.round(i * 5 / N)]);
     mid += '<div class="hoppj">' + S.map((P, i) => { const here = L.filter(r => Math.floor(r.at) === i); return '<div class="hopstop' + (i === N ? " jp" : "") + '" style="left:' + MAP[i][0] + "%;top:" + MAP[i][1] + '%">' + hopPic(P, "hopp") + (i === N && here.length ? '<img class="hopflag" src="assets/incentive/hop-flag.webp" alt="">' : "") + "<b>" + esc(P[0]) + "</b>" + (here.length ? "<p>" + here.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + (r.spots > 1 ? " \u00d7" + r.spots : "") + "</i>").join("") + "</p>" : "") + "</div>"; }).join("") + "</div>"; }
   if (k === "bead") { const top = L.slice(0, 8), dn = L.filter(r => r.done).length;
