@@ -39,13 +39,18 @@ MG.block = { ic: "⛏️", name: "Block Builders", bg: A + "block-bg.webp", titl
 MG.park = { ic: "\u{1F3A2}", name: "Magic Kingdom Day", bg: A + "park-bg.webp", title: A + "park-title.webp", word: "MAGIC KINGDOM DAY",
   how: "Every XP you earn powers up the park! Open every ride, then light up the castle for the fireworks show!" };
 // spot = where the ride stands on the park picture (center x %, base y %, width %)
-export const PARK_RIDES = [
-  { k: "teacups", n: "Spinning Teacups", x: 18.5, y: 68, w: 21 },
-  { k: "pirate", n: "Pirate Ship", x: 82, y: 70, w: 17.5 },
-  { k: "haunted", n: "Silly Haunted House", x: 73.5, y: 47, w: 14 },
-  { k: "coaster", n: "Star Coaster", x: 50, y: 83, w: 27 }
+export const PARK_RIDES = [   // 📐 Dec 14: measured from the park picture's circles (x = circle center, y = where the ride's base sits, w = ride width), all %
+  { k: "teacups", n: "Spinning Teacups", x: 19, y: 66.5, w: 24 },
+  { k: "pirate", n: "Pirate Ship", x: 81.1, y: 67, w: 23 },
+  { k: "haunted", n: "Silly Haunted House", x: 73.3, y: 46.6, w: 17.5 },
+  { k: "coaster", n: "Star Coaster", x: 50, y: 84, w: 31 }
 ];
-export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park"];
+/* 🌳 Dec 14 (Ms. Ariana): SPIRIT FOREST (round 2). The sleepy forest spirit needs help. Class XP grows the sapling on the mossy mound
+   into a giant blooming tree (it grows bigger and the blossom tree fades in), lights 6 paper lanterns one by one and wakes little
+   forest friends who pop out of the grass. Goal reached = the spirit wakes up and the lantern festival starts (WIN). */
+MG.spirit = { ic: "\u{1F333}", name: "Spirit Forest", bg: A + "spirit-bg.webp", title: A + "spirit-title.webp", word: "SPIRIT FOREST",
+  how: "The forest spirit is asleep! Every XP you earn grows the magic tree, lights a lantern and wakes a forest friend. Wake the spirit for the lantern festival!" };
+export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit"];
 /* 🎯 Dec 14 (Ms. Ariana): the projector words for the Monday Class Game block match the game that's picked that day
    (her own typed words for today still win). Boss Raid names the boss, the Escape Room names the room. */
 const MG_GOAL = {
@@ -53,6 +58,7 @@ const MG_GOAL = {
   duck: () => "Class vs. the Duck! The giant duck is pulling the rope. Every XP you earn pulls it back. Drag the duck into the mud before time runs out!",
   gp: () => "Monday Grand Prix! Every XP you earn moves your kart. Race to the finish line before the timer runs out!",
   esc: T => "Escape Room" + (T.cs && T.cs.name ? ": " + T.cs.name : "") + "! Every XP opens a lock and each lock gives us a riddle. The first letters of the answers spell the password. Crack it to escape!",
+  spirit: () => "Spirit Forest! The forest spirit is asleep. Every XP you earn grows the magic tree, lights a lantern and wakes a forest friend. Wake the spirit for the lantern festival!",
   park: () => "Magic Kingdom Day! Every XP you earn powers up the park. Open every ride, then light up the castle for the fireworks show!",
   block: () => "Block Builders! Every XP you earn places a block on our castle. Night falls halfway and the slimes come out. Finish the castle before sunrise!",
   ns: () => "Night Shift at the Pizza Palace! The power drains all night. Every XP you earn recharges it. Keep the lights on until 6 AM!"
@@ -118,17 +124,27 @@ export function mgStart(cls, students, i) {
 export function mgState(cls, students, N) {
   const G = cls && cls.mg, d = azToday(); if (!G || G.d !== d) return null;
   const boss = MG_BOSSES.find(b => b.id === G.boss) || MG_BOSSES[0], base = G.base || {};
-  const L = kids(students).map(s => ({ s, e: Math.max(0, dayTot(s, d) - (base[s.id] != null ? base[s.id] : dayTot(s, d))) }));
+  const goal = (cls && Number(cls.goal)) || 120;
+  const L = kids(students).map(s => { const now = dayTot(s, d), b0 = base[s.id] != null ? base[s.id] : now; return { s, e: Math.max(0, now - b0), hit: b0 < goal && now >= goal }; });   // hit = reached 120 during the game
   const total = L.reduce((a, r) => a + r.e, 0), target = Number(G.target) || 300;
-  const here = N && N.i === G.i, frac = here ? (N.state === "up" ? 1 : N.dur ? Math.max(0, Math.min(1, 1 - N.left / N.dur)) : 0) : 1;
-  const over = !here || N.state === "up", locks = Math.min(5, Math.floor(total / target * 5 + 1e-9));
+  /* 🚀 Dec 14 (Ms. Ariana): on Mondays the game keeps going through the Rocketship block right after it (its own 30-min block with
+     its own Next button). The game's time = its block + that Rocketship block. ⏱️ The drain goes by real minutes played against the
+     planned minutes, so adding time to the timer never jumps the battery or the duck. */
+  const B = (N && N.B) || [], gB = B[G.i] || (N && N.i === G.i ? N.b : null) || { m: 90 }, nB = B[G.i + 1], rkNext = !!(nB && nB.rk && !nB.mg);
+  const inG = !!N && N.i === G.i, inR = !!N && rkNext && N.i === G.i + 1, here = inG || inR;
+  const gMs = (Number(gB.m) || 90) * 60000, plan = gMs + (rkNext ? (Number(nB.m) || 30) * 60000 : 0);
+  const el = N ? Math.max(0, (N.dur || 0) - (N.left || 0)) : 0;
+  const played = !here ? plan : inG ? (N.state === "up" ? gMs : el) : N.state === "wait" ? gMs : gMs + (N.state === "up" ? Math.max(N.dur || 0, plan - gMs) : el);
+  const drain = Math.max(0, played / plan), frac = Math.min(1, drain);
+  const over = !here || (inR && N.state === "up") || (inG && N.state === "up" && !rkNext), locks = Math.min(5, Math.floor(total / target * 5 + 1e-9));
   // 🔐 the Escape Room is won when she taps "They said it!" (or all 5 locks are open when the block ends)
   /* 🍕 Dec 14 (Ms. Ariana): "it's draining but not refilling". The power drains a little all night and EVERY XP recharges it right away
      (each 10% of the goal = +12.5% power). Power at 0 is only a blackout now: more XP turns the lights back on (it no longer ends the game).
      6 AM with any power left = WIN. */
-  const power = Math.max(0, Math.min(1, 0.5 + 1.25 * total / target - 0.85 * frac)), dark = G.k === "ns" && !(here && N.state === "wait") && power <= 0 && frac > 0.02;
+  // ⭐ Dec 14 (Ms. Ariana): every student who reaches 120 XP during the night shift adds +5% power on top of the XP recharge
+  const hits = L.filter(r => r.hit), power = Math.max(0, Math.min(1, 0.5 + 1.25 * total / target - 0.85 * Math.min(1.25, drain) + 0.05 * hits.length)), dark = G.k === "ns" && !(inG && N.state === "wait") && power <= 0 && frac > 0.02;
   const win = G.k === "gp" ? false : G.k === "esc" ? !!G.open || (over && locks >= 5) : G.k === "ns" ? over && power > 0 : total >= target;
-  return { G, k: G.k, boss, L, total, target, frac, over, dark, power, win, locks, cs: escCase(cls, d), done: !!G.done, wait: here && N.state === "wait" };
+  return { G, k: G.k, boss, L, hits, total, target, frac, drain, over, dark, power, win, locks, cs: escCase(cls, d), done: !!G.done, wait: inG && N.state === "wait", cont: inR };
 }
 // the result, written once by the console
 export function mgResult(cls, students, S) {
@@ -147,14 +163,14 @@ export function mgGrow(cls, students) {
 }
 
 /* ---------- 📺 the projector scene (built once, then only moved, so the animations stay smooth) ---------- */
-let last = { key: "", total: 0, won: false };
+let last = { key: "", total: 0, won: false, hits: null };
 const pct = x => (Math.max(0, Math.min(1, x)) * 100).toFixed(1) + "%";
 export function mgScene(host, cls, students, N) {
   const S = mgState(cls, students, N), T = mgToday(cls), k = S ? S.k : T.k, I = MG[k], boss = S ? S.boss : T.boss;
   const key = (S ? S.G.d + ":" + S.G.at : "pre") + ":" + k + ":" + (boss && boss.id) + ":" + (S ? S.L.length : 0) + ":" + (k === "esc" ? (S ? S.cs : T.cs).id : "");
   let el = host.querySelector(".mgs");
   if (!el || el.dataset.key !== key || last.key === "") {
-    last = { key, total: S ? S.total : 0, won: false };
+    last = { key, total: S ? S.total : 0, won: false, hits: S && S.hits ? new Set(S.hits.map(r => r.s.id)) : null };
     const ultra = boss && boss.rarity === "Ultra";
     let mid = "";
     if (k === "raid") mid = '<div class="mgboss' + (ultra ? " ultra" : "") + '"><img class="b" src="' + esc(boss.img) + '" alt=""><div class="mghits"></div></div>' +
@@ -166,9 +182,14 @@ export function mgScene(host, cls, students, N) {
       mid = '<div class="mgesc"><div class="escdoor' + (door ? " art" : "") + '">' + (door ? '<img class="d" src="' + A + 'esc-door.webp" alt=""><img class="o" src="' + A + 'esc-door-open.webp" alt="" onerror="this.remove()">' : "<i></i>") +
         '<div class="esclocks">' + [0, 1, 2, 3, 4].map(n => '<span class="lk" data-n="' + n + '"></span>').join("") + "</div></div>" +
         '<div class="escclues"><div class="escroom">\u{1F510} ' + esc(cs.name) + '</div><ol>' + cs.clues.map((c, n) => '<li data-n="' + n + '"><b>Lock ' + (n + 1) + "</b><span>" + esc(c[0]) + "</span></li>").join("") + '</ol><div class="escpw"></div></div></div>'; }
+    else if (k === "spirit") mid = '<div class="mgspirit"><i class="spglow"></i><div class="sptree"><img class="sm" src="' + A + 'spirit-tree-small.webp" alt=""><img class="bg2" src="' + A + 'spirit-tree-big.webp" alt=""></div>' +
+      [[30, 30], [20, 46], [36, 52], [64, 52], [80, 46], [70, 30]].map((p, j) => '<img class="splan" data-n="' + j + '" style="left:' + p[0] + "%;top:" + p[1] + '%;animation-delay:-' + (j * 0.4) + 's" src="' + A + 'spirit-lantern.webp" alt="">').join("") +
+      [[16, 82], [30, 92], [70, 92], [84, 82], [24, 70], [76, 70]].map((p, j) => '<img class="spfr" data-n="' + j + '" style="left:' + p[0] + "%;top:" + p[1] + '%" src="' + A + 'spirit-sprite.webp" alt="">').join("") +
+      '<div class="spguard"><img class="zz" src="' + A + 'spirit-guardian.webp" alt=""><img class="up" src="' + A + 'spirit-guardian-awake.webp" alt=""></div>' +
+      '<div class="spfloat"></div><div class="mgplate sp"><b>\u{1F333} Magic tree</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="spnext"></small></div></div>';
     else if (k === "park") mid = '<div class="mgpark"><div class="pkstage"><img class="pkfw" src="' + A + 'park-fireworks.webp" alt="">' +
-      PARK_RIDES.map((r, j) => '<div class="pkride r-' + r.k + '" data-n="' + j + '" style="left:' + r.x + "%;top:" + r.y + "%;width:" + r.w + '%"><img src="' + A + "park-" + r.k + '.webp" alt=""><i class="pkboom"></i><span class="pkchg"><i></i></span></div>').join("") +
-      '</div><div class="mgplate pk"><b>\u{1F3A2} Park power</b><div class="mghp"><span></span><em></em></div><small class="pknext"></small></div></div>';
+      PARK_RIDES.map((r, j) => '<div class="pkride r-' + r.k + '" data-n="' + j + '" style="left:' + r.x + "%;top:" + r.y + "%;width:" + r.w + '%"><img src="' + A + "park-" + r.k + '.webp" alt=""><i class="pkboom"></i><i class="pktw"><b></b><b></b><b></b><b></b></i><span class="pkchg"><i class="pksp"></i></span></div>').join("") + '<div class="pkfwx"></div>' +
+      '</div><div class="mgplate pk"><b>\u{1F3A2} Park power</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="pknext"></small></div></div>';
     else if (k === "block") mid = '<div class="mgblk"><img class="blkn" src="' + A + 'block-bg-night.webp" alt="">' +
       [0, 1, 2, 3].map(j => '<img class="blksl s' + j + '" src="' + A + 'block-slime.webp" alt="">').join("") +
       '<div class="blkc"><img class="ghost" src="' + A + 'block-castle.webp" alt=""><div class="real"><img src="' + A + 'block-castle.webp" alt=""></div><i class="blkline"></i><div class="drops"></div></div>' +
@@ -208,6 +229,12 @@ export function mgScene(host, cls, students, N) {
     if (S.total > last.total && !S.wait && !S.over) { const n = S.total - last.total, bp = el.querySelector(".nsbat"), b = document.createElement("b");
       b.className = "nsplus"; b.textContent = "+" + n + " XP \u26A1"; bp.appendChild(b); setTimeout(() => b.remove(), 2200);
       el.classList.add("shoo"); clearTimeout(el._shoo); el._shoo = setTimeout(() => el.classList.remove("shoo"), 7000); }
+    // ⭐ someone just reached 120: "+5% ⭐ Ava hit 120!"
+    const was = last.hits || new Set(), newHits = (S.hits || []).filter(r => !was.has(r.s.id));
+    if (last.hits && newHits.length && !S.wait && !S.over) { const bp = el.querySelector(".nsbat"); newHits.slice(0, 4).forEach((r, j) => { const b = document.createElement("b");
+      b.className = "nsplus ns120"; b.style.animationDelay = (j * 0.5) + "s"; b.textContent = "\u2B50 " + first(r.s) + " hit 120! +5%"; bp.appendChild(b); setTimeout(() => b.remove(), 2800 + j * 500); });
+      el.classList.add("shoo"); clearTimeout(el._shoo); el._shoo = setTimeout(() => el.classList.remove("shoo"), 7000); }
+    last.hits = new Set((S.hits || []).map(r => r.s.id));
     set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : S.dark ? "\u26A1 BLACKOUT! Earn XP to turn the lights back on!" : pw < 0.15 ? "\u26A0\uFE0F The power is almost out! EARN XP NOW!" : pw < 0.3 ? "\u{1F440} Someone is at the door\u2026 recharge the power!" : pw < 0.5 ? "\u{1F50B} The lights are flickering\u2026 keep earning XP!" : "\u{1F355} Keep the power on until 6 AM! Every XP recharges it.");
     set(end, S.win ? "<b>\u{1F305} 6 AM! You survived the night shift!</b><small>Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F3B8} Lights out\u2026 SURPRISE CONCERT!</b><small>The robot band got us this time. We\u2019ll survive the next shift!</small>" : "");
@@ -222,6 +249,19 @@ export function mgScene(host, cls, students, N) {
     set(msg, S.win ? "" : S.wait ? esc(I.how) : "\u{1F50E} " + S.locks + " of 5 locks open · every XP helps!");
     set(end, S.win ? "<b>\u{1F389} We escaped " + esc(S.cs.name) + "!</b><small>" + (S.G.by ? "\u{1F513} " + esc(S.G.by) + " cracked the code! " : "") + "The password was " + esc(S.cs.pass) + "! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F512} The door stayed locked… this time!</b><small>We’ll crack the next room next Monday!</small>" : "");
+  } else if (k === "spirit") {
+    const p = Math.min(1, S.total / S.target), box = el.querySelector(".mgspirit"), lit = Math.min(6, Math.floor(p * 6 + 1e-9)), fr = Math.min(6, Math.floor(p * 7 + 1e-9));
+    box.style.setProperty("--p", p.toFixed(3));
+    el.querySelectorAll(".splan").forEach(e => { const on = Number(e.dataset.n) < lit; if (on && !e.classList.contains("on")) { e.classList.add("pop"); setTimeout(() => e.classList.remove("pop"), 1200); } e.classList.toggle("on", on); });
+    el.querySelectorAll(".spfr").forEach(e => e.classList.toggle("on", Number(e.dataset.n) < fr));
+    if (S.total > last.total && !S.wait && !S.win) { const fl = el.querySelector(".spfloat"); for (let j = 0; j < Math.min(5, Math.ceil((S.total - last.total) / 8)); j++) { const b = document.createElement("i");
+      b.style.left = (38 + Math.random() * 24) + "%"; b.style.animationDelay = (j * 0.15) + "s"; fl.appendChild(b); setTimeout(() => b.remove(), 2600); } }
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), Math.round(p * 100) + "% grown");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    set(el.querySelector(".spnext"), S.win ? "\u{1F3EE} Lantern festival!" : S.over ? "" : lit + " of 6 lanterns lit");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : p >= 0.8 ? "\u{1F33A} The tree is blooming! A little more XP to wake the spirit!" : "\u{1F331} Every XP grows the magic tree! <b>" + S.L.filter(r => r.e > 0).length + "</b> helpers in the forest");
+    set(end, S.win ? "<b>\u{1F3EE} The spirit is awake!</b><small>The magic tree is in full bloom and the lantern festival begins! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F319} The spirit is still sleeping…</b><small>The tree grew " + Math.round(p * 100) + "%. We’ll wake the spirit next Monday!</small>" : "");
   } else if (k === "park") {
     const R5 = PARK_RIDES.length + 1, p = Math.min(1, S.total / S.target), seg = S.target / R5, open = Math.min(PARK_RIDES.length, Math.floor(S.total / seg + 1e-9));
     el.querySelectorAll(".pkride").forEach(e => { const j = Number(e.dataset.n), on = j < open, chg = j === open && !S.win;
@@ -230,6 +270,14 @@ export function mgScene(host, cls, students, N) {
       if (chg) e.querySelector(".pkchg i").style.width = pct((S.total - j * seg) / seg); });
     el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), open + " of " + PARK_RIDES.length + " rides open");
     el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    // 🎆 the finale: real fireworks launch over the castle (rockets shoot up, then burst), until the scene changes
+    if (S.win && !el._fw) { const box = el.querySelector(".pkfwx"), C = ["#FF5FA8", "#FFD34D", "#6FD8FF", "#B57BFF", "#7CFF8A", "#FF8A3D"];
+      const boom = () => { if (!el.isConnected || !el.classList.contains("won")) { clearInterval(el._fw); el._fw = 0; return; }
+        const x = 12 + Math.random() * 76, y = 10 + Math.random() * 30, c = C[Math.floor(Math.random() * C.length)], r = document.createElement("i");
+        r.className = "fwr"; r.style.left = x + "%"; r.style.setProperty("--h", (100 - y) + "%"); r.style.setProperty("--c", c); box.appendChild(r);
+        setTimeout(() => { r.remove(); const b = document.createElement("i"); b.className = "fwb"; b.style.left = x + "%"; b.style.top = y + "%";
+          b.innerHTML = Array.from({ length: 22 }, (_, n) => '<b style="--a:' + (n * 360 / 22) + 'deg;--c:' + (n % 4 ? c : "#fff") + '"></b>').join(""); box.appendChild(b); setTimeout(() => b.remove(), 1700); }, 900); };
+      boom(); setTimeout(boom, 350); el._fw = setInterval(boom, 650); }
     const nx = PARK_RIDES[open], left = Math.max(1, Math.ceil((open + 1) * seg - S.total));
     set(el.querySelector(".pknext"), S.win ? "\u{1F386} Fireworks!" : S.over ? "" : nx ? "Next: " + esc(nx.n) + " · " + left + " XP" : "\u{1F3F0} Light up the castle · " + left + " XP");
     set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : open >= PARK_RIDES.length ? "\u{1F3F0} Every ride is open! Light up the castle for the FIREWORKS!" : "⚡ Every XP powers the park! <b>" + open + "</b> ride" + (open === 1 ? "" : "s") + " open");
@@ -249,7 +297,7 @@ export function mgScene(host, cls, students, N) {
     set(end, S.win ? "<b>\u{1F3F0} The castle is finished!</b><small>The slimes bounce away at sunrise! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F7E2} The slimes moved in!</b><small>The castle wasn’t finished by sunrise. We’ll build it next Monday!</small>" : "");
   } else if (k === "duck") {
-    const duck = S.target * S.frac, lead = S.total - duck, pos = S.win ? 1 : Math.max(-1, Math.min(1, lead / (S.target * 0.35)));
+    const duck = S.target * Math.min(1, S.drain), lead = S.total - duck, pos = S.win ? 1 : Math.max(-1, Math.min(1, lead / (S.target * 0.35)));
     el.querySelector(".mgtug").style.setProperty("--pos", pos.toFixed(3));
     el.querySelector(".mghp span").style.width = pct(S.total / S.target); set(el.querySelector(".mghp em"), Math.min(S.total, S.target) + " / " + S.target + " XP");
     set(msg, S.win ? "" : S.wait ? esc(I.how) : pos >= 0 ? "\u{1F4AA} We’re winning! Keep pulling!" : "\u{1F986} The duck is winning! PULL! Earn XP!");
