@@ -110,9 +110,12 @@ export function mgState(cls, students, N) {
   const here = N && N.i === G.i, frac = here ? (N.state === "up" ? 1 : N.dur ? Math.max(0, Math.min(1, 1 - N.left / N.dur)) : 0) : 1;
   const over = !here || N.state === "up", locks = Math.min(5, Math.floor(total / target * 5 + 1e-9));
   // 🔐 the Escape Room is won when she taps "They said it!" (or all 5 locks are open when the block ends)
-  const power = Math.max(0, Math.min(1, 0.5 + (total - target * frac) / target)), dark = G.k === "ns" && !(here && N.state === "wait") && power <= 0 && frac > 0.02;
-  const win = G.k === "gp" ? false : G.k === "esc" ? !!G.open || (over && locks >= 5) : G.k === "ns" ? over && power > 0 && !G.dark : total >= target;
-  return { G, k: G.k, boss, L, total, target, frac, over: over || dark, dark: dark || !!G.dark, power, win, locks, cs: escCase(cls, d), done: !!G.done, wait: here && N.state === "wait" };
+  /* 🍕 Dec 14 (Ms. Ariana): "it's draining but not refilling". The power drains a little all night and EVERY XP recharges it right away
+     (each 10% of the goal = +12.5% power). Power at 0 is only a blackout now: more XP turns the lights back on (it no longer ends the game).
+     6 AM with any power left = WIN. */
+  const power = Math.max(0, Math.min(1, 0.5 + 1.25 * total / target - 0.85 * frac)), dark = G.k === "ns" && !(here && N.state === "wait") && power <= 0 && frac > 0.02;
+  const win = G.k === "gp" ? false : G.k === "esc" ? !!G.open || (over && locks >= 5) : G.k === "ns" ? over && power > 0 : total >= target;
+  return { G, k: G.k, boss, L, total, target, frac, over, dark, power, win, locks, cs: escCase(cls, d), done: !!G.done, wait: here && N.state === "wait" };
 }
 // the result, written once by the console
 export function mgResult(cls, students, S) {
@@ -181,11 +184,15 @@ export function mgScene(host, cls, students, N) {
     set(end, S.win ? '<b>\u{1F389} ' + esc(S.boss.name) + " is DEFEATED!</b><small>Everyone who hits 120 XP + closes their rings today gets " + mgEggsFor(S.boss) + " bonus eggs!</small>"
       : S.over ? "<b>" + esc(S.boss.name) + " got away… this time!</b><small>We’ll get the next boss next Monday!</small>" : "");
   } else if (k === "ns") {
-    const pw = S.wait ? 0.5 : S.dark ? 0 : S.power, mins = Math.min(360, Math.floor(S.frac * 360)), hr = Math.floor(mins / 60), t = (hr === 0 ? 12 : hr) + ":" + String(mins % 60).padStart(2, "0");
+    const pw = S.wait ? 0.5 : S.power, mins = Math.min(360, Math.floor(S.frac * 360)), hr = Math.floor(mins / 60), t = (hr === 0 ? 12 : hr) + ":" + String(mins % 60).padStart(2, "0");
     set(el.querySelector(".nst"), S.win ? "6:00" : t); el.querySelector(".nsfill").style.height = (pw * 100).toFixed(1) + "%"; set(el.querySelector(".nsp"), Math.round(pw * 100) + "%");
     el.classList.toggle("low", pw < 0.5 && !S.win); el.classList.toggle("vlow", pw < 0.3 && !S.win); el.classList.toggle("crit", pw < 0.15 && !S.win);
-    el.classList.toggle("won", S.win); el.classList.toggle("lost", !!S.dark || (!S.win && S.over));
-    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : pw < 0.15 ? "\u26A0\uFE0F The power is almost out! EARN XP NOW!" : pw < 0.3 ? "\u{1F440} Someone is at the door\u2026 recharge the power!" : pw < 0.5 ? "\u{1F50B} The lights are flickering\u2026 keep earning XP!" : "\u{1F355} Keep the power on until 6 AM! Every XP recharges it.");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over); el.classList.toggle("blackout", !!S.dark && !S.over);
+    // ⚡ new XP: the battery jumps, a "+⚡" pops, and the robots run away from the doors for a few seconds
+    if (S.total > last.total && !S.wait && !S.over) { const n = S.total - last.total, bp = el.querySelector(".nsbat"), b = document.createElement("b");
+      b.className = "nsplus"; b.textContent = "+" + n + " XP \u26A1"; bp.appendChild(b); setTimeout(() => b.remove(), 2200);
+      el.classList.add("shoo"); clearTimeout(el._shoo); el._shoo = setTimeout(() => el.classList.remove("shoo"), 7000); }
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : S.dark ? "\u26A1 BLACKOUT! Earn XP to turn the lights back on!" : pw < 0.15 ? "\u26A0\uFE0F The power is almost out! EARN XP NOW!" : pw < 0.3 ? "\u{1F440} Someone is at the door\u2026 recharge the power!" : pw < 0.5 ? "\u{1F50B} The lights are flickering\u2026 keep earning XP!" : "\u{1F355} Keep the power on until 6 AM! Every XP recharges it.");
     set(end, S.win ? "<b>\u{1F305} 6 AM! You survived the night shift!</b><small>Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F3B8} Lights out\u2026 SURPRISE CONCERT!</b><small>The robot band got us this time. We\u2019ll survive the next shift!</small>" : "");
   } else if (k === "esc") {

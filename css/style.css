@@ -9647,3 +9647,38 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .incx .copc:not(.on) small{ background:rgba(255,255,255,.7); color:#7a6a6a; }
 .incx .copc:not(.on) img{ opacity:.75; filter:grayscale(1) brightness(1.15) contrast(.85) drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
 .incx .cocar{ z-index:2; }
+
+/* ⛏️ Dec 14: Block Builders (Monday Class Game) */
+.mgblk{ position:absolute; inset:0; z-index:2; pointer-events:none; --p:0; --t:0; }
+.mgblk .blkn{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 2.4s ease; }
+.mg-block.night .blkn, .mg-block.lost .blkn{ opacity:1; }
+.mgblk .blkc{ position:absolute; left:50%; bottom:8vh; width:min(36vw,58vh); transform:translateX(-50%); }
+.mgblk .blkc .ghost{ display:block; width:100%; opacity:.24; filter:grayscale(1) brightness(1.7) drop-shadow(0 0 .4vh rgba(255,255,255,.6)); }
+.mgblk .blkc .real{ position:absolute; inset:0; clip-path:inset(calc((1 - var(--p)) * 100%) 0 0 0); transition:clip-path 1s cubic-bezier(.3,1.2,.5,1); }
+.mgblk .blkc .real img{ display:block; width:100%; filter:drop-shadow(0 1vh 1.4vh rgba(0,0,0,.45)); }
+.mgblk .blkline{ position:absolute; left:-4%; right:-4%; height:.45vh; top:calc((1 - var(--p)) * 100%); border-radius:99px; background:#FFE38A; box-shadow:0 0 .6vh #FFD34D; opacity:.85; transition:top 1s cubic-bezier(.3,1.2,.5,1); }
+.mg-block.won .blkline{ opacity:0; }
+.mgblk .drops{ position:absolute; left:0; right:0; top:calc((1 - var(--p)) * 100%); height:0; }
+.mgblk .cube{ position:absolute; bottom:0; width:3.6vw; max-width:6vh; transform:translate(-50%,-34vh) rotate(-20deg); opacity:0; animation:blkdrop 1.7s cubic-bezier(.4,0,.6,1) forwards; filter:drop-shadow(0 .6vh .6vh rgba(0,0,0,.4)); }
+@keyframes blkdrop{ 0%{ opacity:0; transform:translate(-50%,-34vh) rotate(-20deg); } 12%{ opacity:1; } 55%{ transform:translate(-50%,0) rotate(0); opacity:1; } 65%{ transform:translate(-50%,-2vh) rotate(0); } 75%{ transform:translate(-50%,0); opacity:1; } 100%{ transform:translate(-50%,0); opacity:0; } }
+.mg-block.won .blkc{ animation:blkwin 1.2s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes blkwin{ 0%{ transform:translateX(-50%) scale(1); } 40%{ transform:translateX(-50%) scale(1.12); } 100%{ transform:translateX(-50%) scale(1); } }
+.mgblk .blksl{ position:absolute; bottom:6vh; width:min(7vw,12vh); opacity:0; transition:opacity 1.2s, left 1.6s ease, right 1.6s ease; animation:blkhop .9s ease-in-out infinite alternate; }
+.mgblk .blksl.s0{ left:calc(1vw + var(--t) * 16vw); } .mgblk .blksl.s1{ left:calc(8vw + var(--t) * 13vw); bottom:3vh; animation-delay:-.4s; width:min(5.5vw,9vh); }
+.mgblk .blksl.s2{ right:calc(1vw + var(--t) * 16vw); animation-delay:-.2s; } .mgblk .blksl.s3{ right:calc(8vw + var(--t) * 13vw); bottom:3vh; animation-delay:-.6s; width:min(5.5vw,9vh); }
+.mg-block.night .blksl, .mg-block.lost .blksl{ opacity:1; }
+.mg-block.won .blksl{ opacity:0; transition:opacity .8s, left .8s, right .8s; }
+@keyframes blkhop{ from{ transform:translateY(0) scaleY(1); } to{ transform:translateY(-3.2vh) scaleY(1.06); } }
+.mgplate.blk{ left:auto; right:2.4vw; bottom:auto; top:40vh; transform:none; width:min(22vw,36vh); }
+.mgplate.blk > b{ font-size:3vh; } .mgplate.blk .mghp span{ background:linear-gradient(180deg,#9BE36A,#3E9E2E); } .mgplate.blk .blkt{ margin-top:.8vh; font-size:2vh; letter-spacing:.06em; color:#fff; text-shadow:0 .2vh 0 #000; }
+.mg-block .mgtitle b{ color:#FFF6D8; text-shadow:0 .35vh 0 #4A2A0A,0 0 1vh rgba(0,0,0,.6); }
+.ci-mg-block .dcicap{ background:linear-gradient(90deg,#2E6E1A 0%,#7FBE3A 80%,transparent); }
+@media (prefers-reduced-motion:reduce){ .mgblk .blksl, .mgblk .cube{ animation:none; } }
+
+/* 🍕 Dec 14: Night Shift refills with XP; blackout is temporary; robots run off when XP comes in */
+.mg-ns.blackout .nsdim{ opacity:.82; animation:nsflick 1.2s steps(1) infinite; }
+.mg-ns.shoo .nsbot{ opacity:0 !important; transition:transform .6s ease-in, opacity .5s ease-in; }
+.mg-ns.shoo .nsb0{ transform:translateX(130%) !important; } .mg-ns.shoo .nsb1, .mg-ns.shoo .nsb2{ transform:scaleX(-1) translateX(130%) !important; }
+.nsplus{ position:absolute; right:0; top:108%; white-space:nowrap; font:900 3.4vh Karla,sans-serif; color:#7CFF8A; text-shadow:0 0 1.4vh #2EE05A,0 .3vh 0 #0A3A14; animation:nsplus 2.2s ease-out forwards; pointer-events:none; z-index:5; }
+@keyframes nsplus{ 0%{ opacity:0; transform:translateX(2vw) scale(.6); } 15%{ opacity:1; transform:translateX(0) scale(1.15); } 100%{ opacity:0; transform:translate(-1vw,5vh) scale(1); } }
+.nsfill{ transition:height 1s cubic-bezier(.3,1.4,.5,1); }
