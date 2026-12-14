@@ -360,6 +360,16 @@ function coasterPJ(L, CN) {
         '<div class="cpcars">' + (P.length ? P.map(car).join("") : '<em>' + (last ? "Who’ll finish first?" : "—") + "</em>") + "</div></div>"; }).join("") + "</div>" +
     '<div class="incbig cpjstat"><img class="incbigic" src="assets/incentive/coaster-icon.webp" alt="" onerror="this.remove()"><b>' + fin + "</b> coaster" + (fin === 1 ? "" : "s") + " finished · " + L.reduce((t, r) => t + r.pieces, 0) + " track pieces built by the class</div></div>";
 }
+// 🎢 Dec 14: on the real projector the board can be short, so each crowded column shrinks its cars until every name fits
+// (and drops the car pictures, leaving just name tags, if it still doesn't). Nothing is saved.
+function cpFit(el) {
+  if (el.dataset.fit === el.childElementCount + "|" + el.clientHeight + "|" + el.clientWidth) return;
+  el.classList.remove("names"); let sc = 1; el.style.setProperty("--cs", 1);
+  while (el.scrollHeight > el.clientHeight + 2 && sc > 0.42) { sc -= 0.08; el.style.setProperty("--cs", sc.toFixed(2)); }
+  if (el.scrollHeight > el.clientHeight + 2) { el.classList.add("names"); sc = 1; el.style.setProperty("--cs", 1); while (el.scrollHeight > el.clientHeight + 2 && sc > 0.3) { sc -= 0.07; el.style.setProperty("--cs", sc.toFixed(2)); } }
+  el.dataset.fit = el.childElementCount + "|" + el.clientHeight + "|" + el.clientWidth;
+}
+if (typeof document !== "undefined") setInterval(() => { const L = document.querySelectorAll(".cpcars"); if (L.length) L.forEach(cpFit); }, 700);
 function coasterHTML(r, o) { o = o || {}; const f = CO_COLORS[r.car || "pink"][1];
   const SET = CO_SET[r.need || 5] || CO_SET[5];
   return '<div class="cotrack' + (r.done ? " done" : "") + '">' + SET.map((pi, i) => '<span class="copc' + (i < r.pieces ? " on" : "") + (r.gold && r.gold[i] ? " gold" : "") + '"><img src="assets/incentive/coaster-p' + (pi + 1) + '.webp" alt=""><small>' + CO_PIECES[pi] + "</small></span>").join("") +
@@ -669,7 +679,7 @@ export function incCard(st, cls, students) {
   if (!r) return h;
   let line = k === "pb" || k === "auction" ? r.lineT : k === "king" ? "your XP today: " + dayTot(st, azToday()) + " · " + r.line : r.line;
   if (k === "bounty") line = '<span class="incbt">' + bountyFor(cls, azToday()).map((b, j) => '<span class="' + (r.today[j] ? "ok" : "") + '">' + (r.today[j] ? "✅ " : "⬜ ") + esc(b.t) + " (+" + b.p + ")</span>").join("") + "</span>" + r.line;
-  return h + '<div class="card inccard inc-' + k + '"><div class="card-head"><h2><img class="incic" src="assets/incentive/' + k + '-icon.webp" alt="" onerror="this.remove()"><span class="ince">' + I.ic + " </span>" + esc(I.name) + '</h2><span class="fact">' + (k === "auction" ? "" : "#" + (i + 1) + " of " + L.length) + "</span></div>" +
+  return h + '<div class="card inccard inc-' + k + '"><div class="card-head"><h2><img class="incic" src="assets/incentive/' + k + '-icon.webp" alt="" onerror="this.remove()"><span class="ince">' + I.ic + " </span>" + esc(I.name) + '</h2></div>' +
     '<p class="small" style="margin:0 0 6px;">' + esc(incShort(cls, k)) + "</p><p style=\"margin:0;\"><b>You:</b> " + (k === "bounty" ? line : esc(line)) + "</p>" +
     (r.out ? '<p class="small muted" style="margin:6px 0 0;">You won last week, so this week you’re playing for fun (you can’t win this one).</p>' : "") + "</div>";
 }
@@ -679,11 +689,15 @@ if (typeof document !== "undefined") document.addEventListener("click", async ev
     const at = new Date().toISOString(); await SC.patch({ aucGot: Object.assign({}, st.aucGot || {}, { [W.id + ":" + id]: at }), spinLog: (st.spinLog || []).concat([{ id: "prize", src: "inc", wk: W.wk, prizeName: "\u{1F528} " + l.name + " (Auction House, " + l.paid + " coins)", at }]) });
     SC.flash("\u{1F4E8} Sent! Ms. Ariana will get you your " + l.name + ".", true); return; }
   const a = b.dataset.incp, f = document.getElementById("incPForm"), nm = document.getElementById("incPName"), ln = document.getElementById("incPLink");
-  if (a === "gift" || a === "other") { SC.kind = a; f.hidden = false; nm.placeholder = a === "gift" ? "Which gift card? (like Target or Roblox)" : "What is it? (a few words)"; ln.hidden = a !== "other"; nm.focus(); return; }
+  if (a === "gift" || a === "other") { SC.kind = a; f.hidden = false; nm.placeholder = a === "gift" ? "Which gift card? (like Target or Roblox)" : "What is it? (a few words)"; ln.hidden = false; ln.placeholder = a === "gift" ? "\u{1F517} Link to the gift card (optional)" : "\u{1F517} Paste the link to your prize"; nm.focus(); return; }
   const st = SC.st(), cls = SC.cls(), W = cls && cls.incWin; if (!st || !W || !incIsWinner(W, st.id)) return;
-  let kind = a === "xp" ? "xp" : SC.kind, name = a === "xp" ? "2,000 XP" : String((nm && nm.value) || "").trim().slice(0, 40), link = kind === "other" ? String((ln && ln.value) || "").trim().slice(0, 500) : "";
+  let kind = a === "xp" ? "xp" : SC.kind, name = a === "xp" ? "2,000 XP" : String((nm && nm.value) || "").trim().slice(0, 40), link = kind === "xp" ? "" : String((ln && ln.value) || "").trim().slice(0, 500);
+  // 🔗 Dec 14 (Ms. Ariana): links weren't reaching her prize list. A link typed into the name box is moved to the link, and gift cards can have a link too.
+  if (kind !== "xp") { const m = String((nm && nm.value) || "").match(/https?:\/\/[^\s"'<>]+/i); if (m && !link) link = m[0].slice(0, 500); if (m) name = String(nm.value).replace(m[0], "").trim().slice(0, 40); }
+  if (link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+  if (kind === "gift" && link && !/^https?:\/\/[^\s"'<>]+$/i.test(link)) link = "";
   if (kind === "gift") name = (name || "A") + " gift card ($20)";
-  if (kind === "other" && !/^https:\/\/[^\s"'<>]+$/i.test(link)) { SC.flash("Paste the link to your prize first (it starts with https://)."); return; }
+  if (kind === "other" && !/^https?:\/\/[^\s"'<>]+$/i.test(link)) { SC.flash("Paste the link to your prize first (it starts with https://)."); return; }
   if (kind === "other" && !name) name = "My prize";
   if (!kind || (kind !== "xp" && !name)) return;
   const at = new Date().toISOString(), e = { id: "prize", src: "inc", wk: W.wk, prizeName: "\u{1F3C6} " + name + " (" + ((INC[W.k] || {}).name || "Weekly Incentive") + ")", at };
@@ -889,8 +903,8 @@ export function incBig(st, cls, students) {
   }
   return won + '<div class="incx inc-' + k + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div>' +
     '<span class="inctitle sm"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.remove()"><b>' + esc(I.name) + "</b></span>" +
-    '<div class="incmine">' + face(st) + "<b>" + (k === "auction" ? "You" : "You: #" + (i + 1) + " of " + L.length) + "</b><small>" + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</small></div>" + mid +
-    '<ol class="incmini">' + L.slice(0, 5).map((x, n) => '<li class="' + (x.s.id === st.id ? "you" : "") + (x.alive === false ? " off" : "") + '"><span class="n">' + (n + 1) + "</span>" + face(x.s) + "<b>" + esc(x.s.name) + "</b><small>" + esc(x.line) + "</small></li>").join("") + "</ol>" +
+    '<div class="incmine">' + face(st) + "<b>You</b><small>" + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</small></div>" + mid +
+    // 🙈 Dec 14 (Ms. Ariana): students only see their OWN progress here (no top-5 list, no rank)
     (r.out ? '<p class="inctip">You won last week, so this week you’re playing for fun.</p>' : "") +
     (!r.out && r.wkShort ? '<p class="inctip">\u{1F4C5} To be in Monday\u2019s pull you also need <b>' + r.wkNeed + " XP this week</b> (you have " + r.wkHave + "). Weekend work counts!</p>" : "") +
     '<details class="incrl"><summary>\u{1F4DC} How to win</summary><ol>' + (RULES[k] || []).map(x => "<li>" + x + "</li>").join("") + '</ol></details><p class="incprz">' + (k === "auction" ? "\u{1F528} Results revealed next Monday: the highest bid wins each prize!" : "\u{1F381} TWO winners, pulled next Monday! Each picks 2,000 XP, a $20 gift card, or a prize up to $20.") + "</p></div>";

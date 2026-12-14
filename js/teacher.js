@@ -20,19 +20,19 @@ import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./
 import { passAdmin } from "./pass.js?v=20261209x";
 import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261209x";
 import { watchSecret, secretRef, talkRef, watchTalk, weekPicFor, watchWeekPics } from "./db.js?v=20261209x";
-import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261209y";
+import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261209z";
 import { talkCard, talkSync } from "./talk.js?v=20261209x";
 import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261209x";
-import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261209y";
+import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261209z";
 import { hasIntro, playIntro } from "./intro.js?v=20261209x";
 import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261209x";
 import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261209x";
 import { brConsole, brSync } from "./bracket.js?v=20261209x";
 import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261209x";
 import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261209x";
-import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey } from "./incentive.js?v=20261209y";   // 🏆 Dec 7: Weekly Incentive
+import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey } from "./incentive.js?v=20261209z";   // 🏆 Dec 7: Weekly Incentive
 import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261209x";   // 📺 Dec 4: Projector mode
-import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261209y";
+import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261209z";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261209x";
 import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261209x";
 import { watchLive, feederKeyRef, watchRewardPics, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261209x";
@@ -72,7 +72,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261209x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261209x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec09y";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec09z";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -1685,11 +1685,13 @@ function viewPrizes() {
     const rw = r.e.src === "reward" ? rewardWeekPic(r) : null;   // 🩹 Dec 3: that week's link + picture, never a newer week's
     if (rw) p.link = rw.link;
     if (r.e.src === "wheel") { const sp = spinPrizes.find(x => x.id === r.e.wp); p.link = /^https?:\/\//i.test(String(r.e.link || "")) ? r.e.link : ""; if (sp && sp.img) p.img = sp.img; p.icon = "\u{1F3A1}"; }   // 🎡 Spin to Pick
+    if (r.e.src === "inc") { p.link = /^https?:\/\//i.test(String(r.e.link || "")) ? r.e.link : ""; }   // 🏆 Dec 14 (Ms. Ariana): the Weekly Incentive winner's own link
     if (r.quest != null) { p.link = r.e.link; p.icon = "\u{1F5FA}\uFE0F"; const qp = qPicOf(rpics, r.s.id, r.quest); if (qp && qp.img) p.img = qp.img; }
     const pimg = rw ? rw.img : p.img;
     const art = pimg ? '<img src="' + esc(pimg) + '" alt="" style="height:28px;vertical-align:middle;border-radius:6px;">' : p.icon;
     h += "<tr" + (r.e.ordered ? ' style="opacity:.55"' : "") + '><td><input type="checkbox" ' + (r.quest != null ? 'data-qprize="' + r.s.id + ":" + r.quest + ':given"' : r.door ? 'data-doordone="' + r.s.id + ":" + r.door + '"' : 'data-ordered="' + r.s.id + ":" + r.idx + '"') + '' + (r.e.ordered ? " checked" : "") +
       ' aria-label="Ordered" style="width:20px;height:20px;"></td><td><b>' + esc(r.s.name) + "</b></td><td>" + art + " " + esc(r.e.prizeName || p.name) +
+      (r.e.src === "inc" && r.idx != null ? ' <button class="btn ghost small" data-act="pzEdit" data-sid="' + esc(r.s.id) + '" data-i="' + r.idx + '" title="Add or change the link for this prize">\u270F\uFE0F</button>' : "") +
       (rw ? ' <span class="pzfix"><button class="btn ghost small" data-act="pzEdit" data-sid="' + esc(r.s.id) + '" data-i="' + r.idx + '" title="Change the prize name or link for this one">\u270F\uFE0F</button>' +
         '<label class="btn small ' + (rw.img ? "ghost" : "gold") + '" title="The picture for this week\u2019s prize">\u{1F4F7}' + (rw.img ? "" : " Add pic") + '<input type="file" accept="image/*" data-pzpic="' + esc(r.s.id) + ":" + rw.wk + '" hidden></label>' +
         (rw.wk ? '<small class="muted"> week of ' + new Date(rw.wk + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + "</small>" : "") + "</span>" : "") + "</td><td>" +
@@ -3202,10 +3204,10 @@ document.addEventListener("click", async ev => {
   if (act === "hidePrizes") { prizeHidden = prizesOpen(); render(); return; }
   if (act === "pzEdit") {   // 🩹 Dec 3: fix a vault prize entry's name / link
     const sid = el.dataset.sid, i = Number(el.dataset.i), x = students.find(y => y.id === sid); if (!x || !(x.spinLog || [])[i]) return;
-    const e = x.spinLog[i], name = prompt("Prize name for " + x.name + ":", String(e.prizeName || "").replace(/^\u{1F48E}\s*/u, "")); if (name == null) return;
+    const e = x.spinLog[i], name = prompt("Prize name for " + x.name + ":", String(e.prizeName || "").replace(/^(\u{1F48E}|\u{1F3C6})\s*/u, "")); if (name == null) return;
     const link = prompt("Order link (optional):", e.link || ""); if (link == null) return;
     const log = x.spinLog.map(y => Object.assign({}, y)), L = String(link).trim();
-    log[i].prizeName = "\u{1F48E} " + String(name).trim().slice(0, 60); if (L) log[i].link = (/^https?:\/\//i.test(L) ? L : "https://" + L).slice(0, 500); else delete log[i].link; log[i].late = 1;
+    log[i].prizeName = (e.src === "inc" ? "\u{1F3C6} " : "\u{1F48E} ") + String(name).trim().slice(0, e.src === "inc" ? 90 : 60); if (L) log[i].link = (/^https?:\/\//i.test(L) ? L : "https://" + L).slice(0, 500); else delete log[i].link; log[i].late = 1;
     await patch(sid, { spinLog: log }); flash("\u270F\uFE0F Prize updated for " + x.name + ".", true); return;
   }
   if (act === "vmAdd" || act === "vmNo") {   // 🩹 Dec 3: a vault prize that never reached the list
