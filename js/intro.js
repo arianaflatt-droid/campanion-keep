@@ -49,21 +49,46 @@ Object.assign(INTROS, {
   "inc-bounty": incI("bounty", "assets/dig/bg.webp", "assets/bracket/host.webp", "", ["WANTED: HEROES!", "New missions every single day!"], "BOUNTY TIME!", ["FINISH MISSIONS, EARN POINTS", "2 winners next Monday!"], "BOUNTY BOARD"),
   "inc-king": incI("king", "assets/bracket/bg-stage.webp", "assets/wcup/jp-announcer.webp", "", ["HEAR YE, HEAR YE…", "A new King rises every day!"], "LONG LIVE THE KING!", ["MOST XP TAKES THE CROWN", "2 winners next Monday!"], "DETHRONE THE KING")
 });
+/* ⚔️ Dec 14 (Ms. Ariana): the Monday Class Games each open with their own cutscene on the projector the first time the block runs.
+   An entry can be a function of today's game (T = { k, boss, cs }) so Boss Raid shows that day's boss and the Escape Room its room. */
+const MA = "assets/monday/";
+Object.assign(INTROS, {
+  "mg-raid": T => ({ cls: "ci-mg ci-mg-raid",
+    s1: bg(MA + "raid-bg.webp") + spots() + (T && T.boss && T.boss.img ? im(T.boss.img, "cia slidel cimgboss") : im(MA + "raid-hit.webp", "cia slidel")) + cap("A BOSS APPEARS…", ((T && T.boss && T.boss.name) || "The boss") + " wants a fight!"),
+    s2: bg(MA + "raid-bg.webp") + zap() + im(MA + "raid-hit.webp", "cia vs big") + '<b class="dcisay">EVERY XP IS A HIT!</b>' + cap("TEAM UP, CLASS!", "Knock out its health before time runs out"),
+    slam: im(MA + "raid-title.webp", "cislamimg"), word: "BOSS RAID", today: "ATTACK!" }),
+  "mg-duck": () => ({ cls: "ci-mg ci-mg-duck",
+    s1: bg(MA + "duck-bg.webp") + spots() + im(MA + "duck-giant.webp", "cia slidel") + cap("UH OH…", "The GIANT duck wants a tug-of-war!"),
+    s2: bg(MA + "duck-bg.webp") + confetti() + im(MA + "duck-flag.webp", "cia vs big") + '<b class="dcisay">PULL!!</b>' + cap("EVERY XP PULLS THE ROPE", "Drag the duck into the mud!"),
+    slam: im(MA + "duck-title.webp", "cislamimg"), word: "CLASS vs. THE DUCK", today: "PULL, PULL, PULL!" }),
+  "mg-gp": () => ({ cls: "ci-mg ci-mg-gp",
+    s1: bg(MA + "gp-bg.webp") + spots() + im(MA + "gp-kart.webp", "cia slidel") + cap("START YOUR ENGINES…", "It’s the Monday Grand Prix!"),
+    s2: bg(MA + "gp-bg.webp") + zap() + im(MA + "gp-finish.webp", "cia vs big") + '<b class="dcisay">VROOM!</b>' + cap("EVERY XP MOVES YOUR KART", "Race to the finish line!"),
+    slam: im(MA + "gp-title.webp", "cislamimg"), word: "GRAND PRIX", today: "3… 2… 1… GO!" }),
+  "mg-esc": T => { const eb = '<div class="dcibg" style="background-image:url(' + MA + "esc-" + ((T && T.cs && T.cs.id) || "candy") + ".webp),url(" + ((T && T.cs && T.cs.alt) || "assets/heist/bg-factory.webp") + ')"></div>'; return { cls: "ci-mg ci-mg-esc",
+    s1: eb + spots() + im(MA + "esc-door.webp", "cia slidel") + cap("THE DOOR SLAMS SHUT…", "We’re locked in" + (T && T.cs && T.cs.name ? " " + T.cs.name : "") + "!"),
+    s2: eb + zap() + im(MA + "esc-lock.webp", "cia vs big citall") + '<b class="dcisay">CRACK THE CODE!</b>' + cap("EVERY XP OPENS A LOCK", "Solve the riddles, spell the password"),
+    slam: im(MA + "esc-title.webp", "cislamimg"), word: "ESCAPE ROOM", today: "ESCAPE!" }; },
+  "mg-ns": () => ({ cls: "ci-mg ci-mg-ns",
+    s1: bg(MA + "ns-bg.webp") + spots() + im(MA + "ns-battery.webp", "cia slidel citall") + cap("IT’S MIDNIGHT AT THE PIZZA PALACE…", "The night shift starts NOW"),
+    s2: bg(MA + "ns-bg.webp") + zap() + im(MA + "ns-owl.webp", "cia vs big citall") + '<b class="dcisay">KEEP THE POWER ON!</b>' + cap("EVERY XP RECHARGES IT", "Make it to 6 AM!"),
+    slam: im(MA + "ns-title.webp", "cislamimg"), word: "NIGHT SHIFT", today: "6 AM OR BUST!" })
+});
 export const hasIntro = k => !!INTROS[k];
-export function introHTML(k) {
-  const I = INTROS[k]; if (!I) return "";
+export function introHTML(k, arg) {
+  let I = INTROS[k]; if (typeof I === "function") I = I(arg); if (!I) return "";
   return '<div class="cintro ' + I.cls + '" role="presentation"><div class="dcishot sh1">' + I.s1 + '</div><div class="dcishot sh2">' + I.s2 + "</div>" +
     '<div class="dcishot sh3"><i class="dcirays"></i><span class="dcislam">' + I.slam + "<b" + (I.word.length > 11 ? ' class="long"' : "") + ">" + I.word + '</b></span><em class="dcitoday">' + I.today + '</em><i class="dciflash"></i></div><i class="dcibars"></i>' +
     '<button class="ciskip" type="button">Skip ⏭</button></div>';
 }
 // ▶ plays the intro for step k once per `key` on this computer (key = the Morning/Afternoon run + step)
 let cur = null;
-export function playIntro(k, key) {
+export function playIntro(k, key, arg) {
   if (!INTROS[k] || typeof document === "undefined") return;
   const id = "ck-intro:" + key;
   try { if (localStorage.getItem(id)) return; localStorage.setItem(id, "1"); } catch (e) { if (cur && cur.dataset.key === key) return; }
   if (cur) cur.remove();
-  const t = document.createElement("template"); t.innerHTML = introHTML(k);
+  const t = document.createElement("template"); t.innerHTML = introHTML(k, arg);
   const el = t.content.firstElementChild; el.dataset.key = key; cur = el;
   const done = () => { if (el.isConnected) el.remove(); if (cur === el) cur = null; };
   el.addEventListener("click", () => { el.classList.add("out"); setTimeout(done, 350); });

@@ -8,10 +8,10 @@
    Students enter their look, then vote on 2 pairs a day with the names hidden ("Which one fits the theme best?").
    The winner WAITS for Ms. Ariana: she approves it in "Get ready: Morning + Afternoon mode", then it's on Announcements.
    Saved on the student: fs = { look, e: { wk, look }, vt: { wk, w: [winner ids] }, vd: { d, n } } (one save per action). */
-import { esc } from "./game.js?v=20261209w";
-import { azToday } from "./collect.js?v=20261209w";
-import { mondayOf, addDays } from "./doors.js?v=20261209w";
-import { planetCtx } from "./safari.js?v=20261209w";
+import { esc } from "./game.js?v=20261209x";
+import { azToday } from "./collect.js?v=20261209x";
+import { mondayOf, addDays } from "./doors.js?v=20261209x";
+import { planetCtx } from "./safari.js?v=20261209x";
 
 const A = "assets/fashion/";
 export const THEMES = [
@@ -224,8 +224,8 @@ export function fashionHTML(st, cls, students, open) {
     '<img class="fsdesigner" src="' + A + 'designer-duck.webp" alt=""></div>';
   h += '<div class="fstabs">' + [["studio", "\u{1F3A8} Design"], ["vote", "\u{1F5F3}️ Vote"], ["show", "\u{1F451} Winners"]].map(([k, l]) => '<button class="fstab' + (ui.view === k ? " on" : "") + '" data-fs="v:' + k + '">' + l + "</button>").join("") + "</div>";
   if (ui.msg) h += '<div class="fsmsg">' + esc(ui.msg) + "</div>";
-  if (ui.view === "vote") h += voteInfo(students, wk, T);
-  else if (ui.view === "show") h += showPage(cls, students);
+  if (ui.view === "vote") h += studioVote(st, cls, students, wk, T, open);
+  else if (ui.view === "show") h += showPage(cls, students) + dailyWinners(cls, students, wk);
   else h += studioPage(st, T, mine, open);
   fsPaint(); return h + "</div>";
 }
@@ -258,6 +258,35 @@ function voteInfo(students, wk, T) {   // Nov 30: voting happens together in Mor
   const E = entries(students, wk), champ = champBefore(students, addDays(azToday(), 1));
   return '<div class="fsdone"><img src="' + A + 'designer-duck-cheer.webp" alt=""><p class="lede">\u{1F5F3}\uFE0F We vote together in <b>Morning mode</b>, Tuesday to Friday! Every look is on the big screen: pick your favorite, then keep the champ or switch.</p><p><b>' + E.length + "</b> look" + (E.length === 1 ? "" : "s") + " entered so far.</p>" +
     (champ ? '<p>\u{1F451} Today\u2019s champ:</p><div class="fsvone">' + lookCv(fsOf(champ).e.look) + "</div>" : "") + "</div>";
+}
+/* 🗳️ Dec 14 (Ms. Ariana): the fashion vote moved out of Morning mode into the studio's Vote tab on Planet JP.
+   Tuesday to Friday each student votes once a day: pick a favorite, then keep the champ or switch (same as the old morning vote,
+   saved the same way in fs.mvh). Each day's most-voted look is that day's winner (the champ coming into the next day);
+   Friday's winner is the week's winner, waiting for Ms. Ariana's OK on Monday. Names stay hidden. */
+function studioVote(st, cls, students, wk, T, open) {
+  if (!T) return '<p class="lede">No contest this week.</p>';
+  const d = azToday(), E = entries(students, wk), others = E.filter(s => s.id !== st.id), champ = champBefore(students, d), mine = (fsOf(st).mvh || {})[d];
+  const num = s => E.findIndex(x => x.id === s.id) + 1;
+  const card = (s, act, label) => '<button class="fsvote" data-fs="' + act + '">' + lookCv(fsOf(s).e.look) + "<b>" + label + "</b></button>";
+  const champBox = champ ? '<div class="fsvchamp"><span class="fsvcrown">\u{1F451}</span>' + lookCv(fsOf(champ).e.look) + "<p><b>The champ · Look #" + num(champ) + "</b><br><small>Yesterday’s winner. Keep it on top, or vote a new look in!</small></p></div>" : "";
+  if (!fsVoteDay(cls)) return '<div class="fsdone"><img src="' + A + 'designer-duck-cheer.webp" alt=""><p class="lede">\u{1F5F3}️ Voting is <b>Tuesday to Friday</b> here in the studio. Enter your look in the Design tab!</p><p><b>' + E.length + "</b> look" + (E.length === 1 ? "" : "s") + " entered so far.</p></div>" + champBox;
+  if (mine) { const f = E.find(s => s.id === mine.f);
+    return '<div class="fsdone"><img src="' + A + 'designer-duck-cheer.webp" alt=""><p class="lede">Thanks for voting today! ' + (champ && mine.f === champ.id ? "You kept the champ \u{1F451}" : "Your vote is in ⭐") + "</p>" + (f ? '<div class="fsvone">' + lookCv(fsOf(f).e.look) + "</div>" : "") + '<p class="small">Today’s winner shows up tomorrow in the \u{1F451} Winners tab. Come back tomorrow to vote again!</p></div>'; }
+  if (!open) return '<p class="lede">Voting opens when you land on Planet JP today.</p>' + champBox;
+  if (others.length < 2 && !(others.length === 1 && champ)) return '<p class="lede">Not enough looks yet. Check back soon! (Enter your own look from the Design tab.)</p>' + champBox;
+  const pk = ui.vpick && others.find(s => s.id === ui.vpick);
+  if (pk && champ && pk.id !== champ.id && champ.id !== st.id)
+    return '<p class="lede fsq">Keep the champ, or switch?</p><div class="fspair">' + card(champ, "vf:" + champ.id, "\u{1F451} Keep the champ") + card(pk, "vf:" + pk.id, "⭐ Switch to my pick") + '</div><button class="btn ghost" data-fs="vback">← Pick again</button>';
+  return champBox + '<p class="lede fsq">Which look fits <b>' + esc(T.t) + '</b> best? <span class="small muted">(tap your favorite, names are hidden)</span></p>' +
+    '<div class="fsvpick">' + others.map(s => card(s, "vp:" + s.id, (champ && champ.id === s.id ? "\u{1F451} " : "") + "#" + num(s))).join("") + "</div>";
+}
+// 👑 each day's winner this week (days before today), so students can see who won each day
+function dailyWinners(cls, students, wk) {
+  if (!themeOf(cls)) return "";
+  const d = azToday(), rows = []; for (let x = wk; x < d; x = addDays(x, 1)) { const w = dayWinner(students, x, wk); if (w) rows.push({ x, w }); }
+  if (!rows.length) return '<p class="small muted" style="margin-top:8px;">No daily winners yet this week. Vote Tuesday to Friday!</p>';
+  const E = entries(students, wk), DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  return '<h3 style="margin:12px 0 6px;">\u{1F4C5} This week’s daily winners</h3><div class="fsrrest fsdaily">' + rows.map(r => '<div class="fsvcard">' + lookCv(fsOf(r.w.s).e.look) + "<b>" + DN[new Date(r.x + "T12:00:00").getDay()] + " · #" + (E.findIndex(s => s.id === r.w.s.id) + 1) + "</b><small>" + r.w.n + " vote" + (r.w.n === 1 ? "" : "s") + "</small></div>").join("") + "</div>";
 }
 function votePage(st, students, wk, T) {
   if (!T) return '<p class="lede">No contest this week.</p>';
@@ -304,6 +333,15 @@ function act(a, v) {
   if (a === "gal") { window.dispatchEvent(new CustomEvent("ck-gal-look", { detail: { look: JSON.parse(JSON.stringify(D)), name: themeOf(C.cls) ? themeOf(C.cls).t || "" : "" } })); return; }   // 🎨 Nov 30: to the Star Gallery
   if (a === "save") { fs.look = JSON.parse(JSON.stringify(D)); return save({ fs }, "Saved! \u{1F4BE}"); }
   if (a === "enter") { const T = themeOf(C.cls); if (!T) return; fs.look = JSON.parse(JSON.stringify(D)); fs.e = { wk: wkOf(), look: fs.look, t: T.t }; return save({ fs }, "You’re in the " + T.t + " contest! \u{1F451}"); }
+  // 🗳️ Dec 14: the studio vote (pick → keep the champ or switch), one a day, saved in fs.mvh like the old morning vote
+  if (a === "vback") { ui.vpick = null; return rer(); }
+  if (a === "vp" || a === "vf") {
+    const d = azToday(), wk = wkOf(), E = entries(C.students, wk).filter(s => s.id !== C.st.id), champ = champBefore(C.students, d);
+    if (!fsVoteDay(C.cls) || (fs.mvh || {})[d] || !E.some(s => s.id === v)) return;
+    if (a === "vp" && champ && v !== champ.id && champ.id !== C.st.id) { ui.vpick = v; return rer(); }
+    const mvh = {}; Object.entries(fs.mvh || {}).forEach(([k, x]) => { if (k >= wk) mvh[k] = x; }); mvh[d] = { p: a === "vf" ? ui.vpick || v : v, f: v }; fs.mvh = mvh; ui.vpick = null;
+    return save({ fs }, "Vote counted! ❤️");
+  }
   if (a === "vote") {
     const wk = wkOf(), d = azToday(), vd = fs.vd && fs.vd.d === d ? fs.vd : { d, n: 0 }, P = todaysPairs(C.st, C.students, wk);
     if (vd.n >= P.length || !P[vd.n] || !P[vd.n].some(s => s.id === v)) return;
@@ -332,7 +370,7 @@ export function fsNews(cls, students) {
     if (c && fsOf(c).e && fsOf(c).e.wk === wk) { fsPaint(); const num = entries(students, wk).findIndex(x => x.id === c.id) + 1;
       h += '<div class="card spcard sp-visit fsnews fswinnews fstoday"><span class="fswcrown">\u{1F451}</span>' + lookCv(fsOf(c).e.look) + '<div><small>\u{1F399}\uFE0F TODAY\u2019S DUCK ANNOUNCER</small><b>Look #' + num + "</b><p>The class voted this look the champ of <b>" + esc(T.t) + "</b>! It\u2019s reading today\u2019s announcements.</p></div></div>"; } }
   // 👗 Nov 30 (Ms. Ariana): this week's fashion theme is on Announcements too
-  if (T) h += '<div class="card spcard sp-visit fsnews fstheme"><img src="' + A + 'designer-duck-cheer.webp" alt=""><div><small>\u{1F457} THIS WEEK\u2019S FASHION THEME</small><b>' + esc(T.t) + "</b>" + (T.tip ? "<p>" + esc(T.tip) + "</p>" : "") + '<p class="fsthint">Design your look in the Fashion Studio on Planet JP. We vote every morning, Tuesday to Friday!</p></div></div>';
+  if (T) h += '<div class="card spcard sp-visit fsnews fstheme"><img src="' + A + 'designer-duck-cheer.webp" alt=""><div><small>\u{1F457} THIS WEEK\u2019S FASHION THEME</small><b>' + esc(T.t) + "</b>" + (T.tip ? "<p>" + esc(T.tip) + "</p>" : "") + '<p class="fsthint">Design your look in the Fashion Studio on Planet JP. Vote for your favorite look there, Tuesday to Friday!</p></div></div>';
   if (W && W.wk === addDays(wkOf(), -7)) { fsPaint(); h += '<div class="card spcard sp-visit fsnews fswinnews"><span class="fswcrown">\u{1F451}</span>' + lookCv(W.look) + '<div><small>\u{1F457} LAST WEEK\u2019S FASHION WINNER</small><b>' + esc(W.n) + "</b><p>Winner of the <b>" + esc(W.t || "") + "</b> fashion contest, and this week\u2019s Duck Announcer!</p></div></div>"; }
   return h;
 }
@@ -340,11 +378,11 @@ let TC = null;
 export function fsConsole(c) { TC = c; }
 export function fsSetupHTML(cls, students) {
   const last = addDays(wkOf(), -7), T = themeOf(cls, last), C = weekChamp(students, last), R = C ? C.list.slice(0, 3) : tally(students, last).slice(0, 3), W = cls && cls.fsWin, now = themeOf(cls);
-  let h = '<div class="card mxcard fssetup" id="fsSetupCard"><div class="card-head"><h2>\u{1F457} Fashion contest winner</h2><span class="fact">' + (now ? "this week: " + esc(now.t) + " \u00b7 votes Tue\u2013Fri in Morning mode" : "no contest this week") + "</span></div>";
+  let h = '<div class="card mxcard fssetup" id="fsSetupCard"><div class="card-head"><h2>\u{1F457} Fashion contest winner</h2><span class="fact">' + (now ? "this week: " + esc(now.t) + " \u00b7 students vote Tue\u2013Fri in the Fashion Studio on Planet JP" : "no contest this week") + "</span></div>";
   if (W && W.wk === last) h += '<p class="small">\u2705 Approved: <b>' + esc(W.n) + "</b> is on Announcements this week. <button class=\"btn small ghost\" data-fst=\"undo\">Take it down</button></p>";
   else if (!T || !R.length) h += '<p class="small muted">No entries from last week' + (T ? " (" + esc(T.t) + ")" : "") + ".</p>";
-  else h += '<p class="small">Last week\u2019s theme: <b>' + esc(T.t) + "</b>." + (C ? " \u{1F451} The champ after the last morning vote is <b>" + esc(C.s.name) + "</b>." : "") + " Approve to put the winner on Announcements:</p><div class=\"fsres\">" +
-    R.map((r, i) => '<div class="fsresrow">' + lookCv(fsOf(r.s).e.look, "sm") + "<span><b>" + (C && C.s.id === r.s.id ? "\u{1F451} " : (i + 1) + ". ") + esc(r.s.name) + "</b><small>" + r.n + " vote" + (r.n === 1 ? "" : "s") + (C ? " (last morning)" : "") + '</small><button class="btn small' + (i ? " ghost" : " gold") + '" data-fst="ok:' + esc(r.s.id) + '">\u2705 Approve</button></span></div>').join("") + "</div>";
+  else h += '<p class="small">Last week\u2019s theme: <b>' + esc(T.t) + "</b>." + (C ? " \u{1F451} The winner of the last vote day is <b>" + esc(C.s.name) + "</b>." : "") + " Approve to put the winner on Announcements:</p><div class=\"fsres\">" +
+    R.map((r, i) => '<div class="fsresrow">' + lookCv(fsOf(r.s).e.look, "sm") + "<span><b>" + (C && C.s.id === r.s.id ? "\u{1F451} " : (i + 1) + ". ") + esc(r.s.name) + "</b><small>" + r.n + " vote" + (r.n === 1 ? "" : "s") + (C ? " (last vote day)" : "") + '</small><button class="btn small' + (i ? " ghost" : " gold") + '" data-fst="ok:' + esc(r.s.id) + '">\u2705 Approve</button></span></div>').join("") + "</div>";
   h += '<details class="small" style="margin-top:6px;"><summary>Change a week’s theme</summary><div class="row" style="gap:6px;margin-top:6px;"><input id="fsThemeIn" class="mxin" maxlength="40" placeholder="' + esc(now ? now.t : "Theme") + '"><button class="btn small" data-fst="theme">Use for this week</button><button class="btn small ghost" data-fst="themeoff">No contest this week</button><button class="btn small ghost" data-fst="themereset">Back to the list</button></div></details></div>';
   fsPaint(); return h;
 }

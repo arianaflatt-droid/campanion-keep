@@ -12,13 +12,13 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261209w";
-import { azToday, azNow } from "./collect.js?v=20261209w";
-import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay } from "./doors.js?v=20261209w";
-import { dailyPool } from "./wheel.js?v=20261209w";
-import { CREATURES } from "./creatures.js?v=20261209w";
-import { duckImgOf } from "./shop-data.js?v=20261209w";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
-import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261209w";   // 🌍 Dec 10
+import { esc, weekKey } from "./game.js?v=20261209x";
+import { azToday, azNow } from "./collect.js?v=20261209x";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay } from "./doors.js?v=20261209x";
+import { dailyPool } from "./wheel.js?v=20261209x";
+import { CREATURES } from "./creatures.js?v=20261209x";
+import { duckImgOf } from "./shop-data.js?v=20261209x";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
+import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261209x";   // 🌍 Dec 10
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close ALL your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 120 XP day with all your rings, and then 600 XP for the week). Catch up on the weekend to come back! Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors (with 600 XP for the week) spin for 2 winners!" },

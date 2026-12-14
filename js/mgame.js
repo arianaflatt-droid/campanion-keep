@@ -6,10 +6,10 @@
    The prize is in-game only: bonus egg pulls for everyone who hits 120 XP + closes their rings that day (no student-doc writes:
    cls.mgWins[day].ok is the list, and collect.js counts it). The console starts the game on Go (cls.mg = the XP everyone had then)
    and writes the result once when the boss/duck goes down or the timer ends. */
-import { esc, companionOf } from "./game.js?v=20261209w";
-import { azToday } from "./collect.js?v=20261209w";
-import { CREATURES } from "./creatures.js?v=20261209w";
-import { dailyPool } from "./wheel.js?v=20261209w";
+import { esc, companionOf } from "./game.js?v=20261209x";
+import { azToday } from "./collect.js?v=20261209x";
+import { CREATURES } from "./creatures.js?v=20261209x";
+import { dailyPool } from "./wheel.js?v=20261209x";
 
 const A = "assets/monday/";
 export const MG = {
@@ -29,6 +29,16 @@ MG.esc = { ic: "\u{1F510}", name: "Escape Room", bg: A + "esc-bg.webp", title: A
 MG.ns = { ic: "\u{1F355}", name: "Night Shift", bg: A + "ns-bg.webp", title: A + "ns-title.webp", word: "NIGHT SHIFT",
   how: "Keep the Pizza Palace's power on until 6 AM! The power drains all night, and every XP you earn recharges it." };
 export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns"];
+/* 🎯 Dec 14 (Ms. Ariana): the projector words for the Monday Class Game block match the game that's picked that day
+   (her own typed words for today still win). Boss Raid names the boss, the Escape Room names the room. */
+const MG_GOAL = {
+  raid: T => "Boss Raid vs. " + ((T.boss && T.boss.name) || "the boss") + "! Every XP you earn is a hit on the boss. Knock out ALL its health before the timer runs out!",
+  duck: () => "Class vs. the Duck! The giant duck is pulling the rope. Every XP you earn pulls it back. Drag the duck into the mud before time runs out!",
+  gp: () => "Monday Grand Prix! Every XP you earn moves your kart. Race to the finish line before the timer runs out!",
+  esc: T => "Escape Room" + (T.cs && T.cs.name ? ": " + T.cs.name : "") + "! Every XP opens a lock and each lock gives us a riddle. The first letters of the answers spell the password. Crack it to escape!",
+  ns: () => "Night Shift at the Pizza Palace! The power drains all night. Every XP you earn recharges it. Keep the lights on until 6 AM!"
+};
+export function mgWords(cls, d) { const T = mgToday(cls, d), f = MG_GOAL[T.k]; return (f ? f(T) : MG.raid.how) + " Hit 120 XP + close your rings to share the prize!"; }
 // 🔐 Dec 7: the Escape Room's 6 rooms. The first letters of the 5 answers spell the password. (Answers only show on her console.)
 export const ESC_CASES = [
   { id: "candy", name: "The Candy Factory", alt: "assets/heist/bg-factory.webp", pass: "CANDY", clues: [
