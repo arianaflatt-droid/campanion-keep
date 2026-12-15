@@ -2,20 +2,27 @@
    Anyone at grade level in Math, Reading AND Language (the Grade Level Quest's "at grade level": a test passed at their own
    grade or higher in that subject, st.grade = 4 or 5) by the end of the first school day back from winter break can adopt
    Tinsel. After that day nobody new can get it; anyone who has it keeps it forever (it can't be released).
-   The card sits right above the Treasure Vault on the vault page. One write when they adopt (planet.pets.o.tinsel). */
-import { esc } from "./game.js?v=20261214s";
-import { azToday } from "./collect.js?v=20261214s";
-import { addDays } from "./doors.js?v=20261214s";
-import { breakRuns } from "./calendar.js?v=20261214s";
-import { atGradeLevel } from "./quest-ui.js?v=20261214s";
-import { planetNow, planetSave } from "./safari.js?v=20261214s";
-import { PERSONALITIES } from "./pets.js?v=20261214s";
+   The card sits right above the Treasure Vault (vault page, or My Companion when the doors are off). It adopts by itself. One write when they adopt (planet.pets.o.tinsel). */
+import { esc } from "./game.js?v=20261214t";
+import { azToday } from "./collect.js?v=20261214t";
+import { addDays } from "./doors.js?v=20261214t";
+import { breakRuns } from "./calendar.js?v=20261214t";
+import { atGradeLevel } from "./quest-ui.js?v=20261214t";
+import { planetNow, planetSave } from "./safari.js?v=20261214t";
+import { PERSONALITIES } from "./pets.js?v=20261214t";
 
 const SUBS = [["m", "Math", "\u{1F522}"], ["r", "Reading", "\u{1F4D6}"], ["l", "Language", "✏️"]];
 const FALLBACK = "2027-01-04";   // the Monday after New Year, if the break isn't on the calendar
 const wd = iso => new Date(iso + "T12:00:00").getDay();
 let C = { st: null, cls: null, rerender: null, preview: false }, pop = null;
-export function tinselSync(c) { C = Object.assign(C, c || {}); }
+let tried = "";
+// 🦌 Dec 15 (Ms. Ariana): Tinsel unlocks by itself the moment all 3 subjects are at grade level (no button to find), with the pop-up
+export function tinselSync(c) {
+  C = Object.assign(C, c || {});
+  const st = C.st; if (!st || hasTinsel(st) || tried === st.id) return;
+  const P = tinselProgress(st); if (!P || P.n < 3 || azToday() > tinselDeadline(C.cls)) return;
+  tried = st.id; setTimeout(adopt, 400);
+}
 
 // The first school day back after the winter break on the class calendar (a break that touches Dec 20 – Jan 6).
 export function tinselDeadline(cls) {
