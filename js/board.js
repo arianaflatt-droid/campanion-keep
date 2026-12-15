@@ -4,11 +4,11 @@
    (the zoo tour needs a photographed animal, the Pet Park needs a Nebble).
    Every check reads data the app already saves, so the board adds NO reads. Claiming a finished mission = ONE save:
    planet.ms = { d: today, c: { missionKey: 1 } }, plus the Stardust (through safari.js planetSave). */
-import { esc } from "./game.js?v=20261214w";
-import { azToday } from "./collect.js?v=20261214w";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261214w";
-import { cafeDone, safariDone, zooHas, zooDone } from "./missions.js?v=20261214w";
-import { careDone, hasNebble } from "./petpark.js?v=20261214w";
+import { esc } from "./game.js?v=20261214x";
+import { azToday } from "./collect.js?v=20261214x";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261214x";
+import { cafeDone, safariDone, zooHas, zooDone } from "./missions.js?v=20261214x";
+import { careDone, hasNebble } from "./petpark.js?v=20261214x";
 
 const B = "assets/planet/board/";
 const plOf = st => (st && st.planet) || {};
