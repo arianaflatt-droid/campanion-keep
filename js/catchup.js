@@ -6,10 +6,10 @@
        excused rings / Full days / "skip rings this week" count as done.
    One copy-ready message per student (same wording as the tool). Pronouns are saved once per student on the class
    (cls.pron[id] = "he" | "she" | "they", one small save when she changes one). Nothing else is saved. */
-import { esc } from "./game.js?v=20261214u";
-import { azToday } from "./collect.js?v=20261214u";
-import { SUB_NAMES, subFor } from "./teams.js?v=20261214u";
-import { SUB_REQ, ringDay, subReq, mondayOf, addDays, histWeekTotal, weekGoalAt, ringPass } from "./doors.js?v=20261214u";
+import { esc } from "./game.js?v=20261214v";
+import { azToday } from "./collect.js?v=20261214v";
+import { SUB_NAMES, subFor } from "./teams.js?v=20261214v";
+import { SUB_REQ, ringDay, subReq, mondayOf, addDays, histWeekTotal, weekGoalAt, ringPass } from "./doors.js?v=20261214v";
 
 let TC = null;
 export function cuConsole(c) { TC = c; }
