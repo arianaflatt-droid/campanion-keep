@@ -9829,3 +9829,4 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .tnpop{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:rgba(5,12,30,.7); padding:16px; }
 .tnpopbox{ position:relative; overflow:hidden; width:min(420px,100%); border-radius:22px; border:3px solid #E8B842; text-align:center; color:#fff; background:linear-gradient(180deg,#0F2350,#2B4F95); }
 .tnpopin{ position:relative; padding:20px; } .tnpopin img{ width:220px; animation:tnbob 2.4s ease-in-out infinite; } .tnpopin h2{ color:#FFE58A; margin:6px 0; }
+html.pjframe #soloscr [data-sscr=close]{ display:none !important; }   /* 🍪 Dec 15: no close button inside the projector frame */

@@ -73,7 +73,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214p";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214p";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec14p";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec14q";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -768,7 +768,7 @@ function render(force) {
   if (SCREEN && mode === "guide") mode = "class";
   const bat = gsOn(cls) ? '<button class="btn small" data-act="battleView" style="background:#1F7A3E;">\u{1F381} Present Meter</button>' : battleOn(cls) ? '<button class="btn small" data-act="battleView" style="background:#5B2A86;">\u2694\uFE0F Battle Area</button>' : "";
   const sk = soloOn(cls) ? soloCfg(cls) : null;   // 📽️ Nov 7: the class screen for solo potions / feast (projector)
-  const ssBtn = sk ? '<button class="btn small" data-act="soloScreen" style="background:#7A3FB0;">' + (sk.key === "haunt" ? "\u{1F9EA} Class Cauldron" : sk.key === "gobble" ? "\u{1F37D}\uFE0F Class Feast" : sk.icon + " Class " + esc(sk.name)) + "</button>" : "";
+  const ssBtn = sk ? '<button class="btn small" data-act="soloScreen" style="background:#7A3FB0;">' + (sk.key === "haunt" ? "\u{1F9EA} Class Cauldron" : sk.key === "gobble" ? "\u{1F37D}\uFE0F Class Feast" : sk.key === "jingle" ? "\u{1F36A} Class Bakery" : sk.icon + " Class " + esc(sk.name)) + "</button>" : "";
   if (mode === "guide") top = classPicker() + '<button class="btn small" data-act="classView">Class view</button>' + bat + ssBtn + '<button class="btn ghost small" data-act="signOut">Sign out</button>';
   else if (mode === "class") top = bat + ssBtn + '<button class="btn ghost small" data-act="testParty">Test celebration</button><button class="btn ghost small" data-act="backConsole">Back to console</button>';
   else if (mode === "battle") top = ssBtn + '<button class="btn small" data-act="classView">The Keep</button><button class="btn ghost small" data-act="backConsole">Back to console</button>';
@@ -781,6 +781,7 @@ function render(force) {
   else if (mode === "signin") h += '<div class="card"><div class="card-head"><h2>Teacher sign-in</h2></div><p class="lede">Sign in with your school Google account.</p><div class="row" style="margin-top:14px;"><button class="btn" data-act="signIn">Sign in with Google</button></div><p class="lede" style="margin-top:12px;font-size:13.5px;">Students: use the student link your teacher sent.</p></div>';
   else if (mode === "denied") h += '<div class="card"><h2>This console is for the teacher</h2><p class="lede" style="margin-top:8px;">' + esc(user && user.email) + ' isn’t a teacher of any class yet. Ask your school’s Companion Keep admin to add you.</p><div class="row" style="margin-top:14px;"><button class="btn ghost" data-act="signOut">Use a different account</button></div></div>';
   else if (mode === "setup") h += viewSetup();
+  else if (PJEV === "solo") { setTimeout(() => { try { if (soloOn(cls) && !soloScreenOpen()) { soloScreenSync(students, cls); soloScreenOpenNow(); } } catch (e) {} }, 0); }   // 🍪 Dec 15: the solo event screen inside the projector frame
   else if (PJEV === "inc") h += incScreen(cls, students);   // 🏆 the Weekly Incentive inside the projector frame
   else if (PJEV === "wcup") h += '<div class="mxscreen wcscreen">' + wcPage(cls, students, { screen: true }) + "</div>";   // 📺 Dec 4: the Winter Cup inside the projector frame
   else if (PJEV && mode === "class") h += keepHTML(cls, students, popIds, badgeShout());
@@ -3872,8 +3873,11 @@ function mmFocus() {
 }
 // 📺 Dec 4: the events the Projector page can put in its big frame (only the ones that are on right now)
 function pjEvs() { const L = [["keep", "\u{1F3F0} The Keep"]]; if (gsOn(cls)) L.unshift(["meter", "\u{1F381} Present Meter"]); else if (battleOn(cls)) L.unshift(["battle", "\u2694\uFE0F Battle Area"]);
-  if (wcOn()) L.push(["wcup", "\u{1F3C6} Winter Cup"]); if (cls && cls.duckSD && !SD_OFF) L.push(["sd", "\u{1F986} Duck Showdown"]); if (incOn(cls)) L.push(["inc", "\u{1F3C6} Weekly Incentive"]); return L; }
-function pjEvUrl(k) { if (!["meter", "battle", "keep", "wcup", "sd", "inc"].includes(k)) return ""; if ((k === "meter" && !gsOn(cls)) || (k === "battle" && !battleOn(cls))) return "";
+  if (wcOn()) L.push(["wcup", "\u{1F3C6} Winter Cup"]); if (cls && cls.duckSD && !SD_OFF) L.push(["sd", "\u{1F986} Duck Showdown"]); if (incOn(cls)) L.push(["inc", "\u{1F3C6} Weekly Incentive"]);
+  // 🍪 Dec 15 (Ms. Ariana): the solo event class screen (Class Gingerbread / Cauldron / Feast …) as a projector event too
+  if (soloOn(cls)) { const sk = soloCfg(cls); L.push(["solo", sk.key === "haunt" ? "\u{1F9EA} Class Cauldron" : sk.key === "gobble" ? "\u{1F37D}\uFE0F Class Feast" : sk.key === "jingle" ? "\u{1F36A} Class Bakery" : sk.icon + " Class " + sk.name]); }
+  return L; }
+function pjEvUrl(k) { if (!["meter", "battle", "keep", "wcup", "sd", "inc", "solo"].includes(k)) return ""; if ((k === "meter" && !gsOn(cls)) || (k === "battle" && !battleOn(cls)) || (k === "solo" && !soloOn(cls))) return "";
   const u = new URL(location.href); u.searchParams.set("screen", "1"); u.searchParams.set("pjev", k); u.hash = ""; return u.toString(); }
 function openScreen() {
   const u = new URL(location.href); u.searchParams.set("screen", "1"); u.hash = "";
