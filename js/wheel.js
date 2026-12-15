@@ -11,9 +11,9 @@
    so it shows on the console's Prize winners list to order.
    Saved on the class (teacher only): wspin = { id, kind, duck, label, names: [{ i, n }], slices: [name index], win, extra, at, open }
    and wsGoal (the weekly number). The wheel draws in its own layer (#wsroot), so page redraws never interrupt the spin. */
-import { esc, weekKey } from "./game.js?v=20261214p";
-import { addDays, histWeekTotal, subReq, subRuleOn, ringPass, mondayOf, ringDay, SUB_REQ, vaultGift } from "./doors.js?v=20261214p";
-import { getSpinPrizes } from "./db.js?v=20261214p";
+import { esc, weekKey } from "./game.js?v=20261214r";
+import { addDays, histWeekTotal, subReq, subRuleOn, ringPass, mondayOf, ringDay, SUB_REQ, vaultGift } from "./doors.js?v=20261214r";
+import { getSpinPrizes } from "./db.js?v=20261214r";
 
 const COLORS = ["#F2545B", "#F4B942", "#2EC4B6", "#7B61FF", "#06D6A0", "#3A86FF"];
 export const WS_DAILY = 120, WS_WEEKLY = 600, SPIN_MS = 4200;
@@ -23,7 +23,11 @@ const dayTotal = (st, date) => { const h = (((st && st.xpHist) || {})[date]) || 
 function dayRingsOk(st, cls, date) {
   if (!subRuleOn(cls) || ringPass(st, cls, mondayOf(date))) return true;
   const h = (((st && st.xpHist) || {})[date]) || {}, rd = ringDay(st, cls);
-  return subReq(st, cls, mondayOf(date)).rows.every(r => (Number((h.sub || {})[r.src]) || 0) >= r.ks.length * rd);
+  // 🩹 Dec 15 (Ms. Ariana): rings excused in the console (xpHist[date].fix) or a full-credit day count as closed, even after
+  // the live feed writes that day's real subject XP back over the excused numbers
+  if (h.full) return true;
+  const fx = new Set(Array.isArray(h.fix) ? h.fix : []);
+  return subReq(st, cls, mondayOf(date)).rows.every(r => r.ks.every(k => fx.has(k)) || (Number((h.sub || {})[r.src]) || 0) >= r.ks.length * rd);
 }
 export function dailyPool(students, cls, date) {
   const goal = (cls && Number(cls.goal)) || WS_DAILY;

@@ -9830,3 +9830,13 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .tnpopbox{ position:relative; overflow:hidden; width:min(420px,100%); border-radius:22px; border:3px solid #E8B842; text-align:center; color:#fff; background:linear-gradient(180deg,#0F2350,#2B4F95); }
 .tnpopin{ position:relative; padding:20px; } .tnpopin img{ width:220px; animation:tnbob 2.4s ease-in-out infinite; } .tnpopin h2{ color:#FFE58A; margin:6px 0; }
 html.pjframe #soloscr [data-sscr=close]{ display:none !important; }   /* 🍪 Dec 15: no close button inside the projector frame */
+/* 📜 Dec 15: plain cards get the Checklist's parchment sheet (student.js paperCards) */
+body.ck .card.ckpaper{ isolation:isolate; position:relative; background:#EAD3A2 !important; border:0 !important; box-shadow:none !important; padding:28px 30px !important; }
+body.ck .card.ckpaper::before{ content:""; position:absolute; inset:-4px; z-index:-1; pointer-events:none; border-style:solid; border-color:transparent; border-width:44px; border-image:url(../assets/keep/parchment-sheet.webp) 110 fill / 44px / 0 stretch; }
+body.ck .card.ckpaper .small, body.ck .card.ckpaper p{ color:#3A2410; } body.ck .card.ckpaper .muted{ color:#6A4A2A !important; }
+/* 🏕️ Dec 15: the Class Colony card matches the other Planet JP space panels (it was plain white) */
+body.pjmode .card#pjcolonycard{ background:linear-gradient(160deg,rgba(22,18,78,.92),rgba(10,8,40,.94)) !important; border:1.5px solid rgba(122,231,255,.5) !important; color:#EAF6FF; box-shadow:0 0 28px rgba(122,231,255,.15), 0 12px 40px rgba(0,0,0,.45) !important; }
+body.pjmode .card#pjcolonycard h2{ color:#EAF6FF !important; background:none !important; }
+body.pjmode .card#pjcolonycard .fact{ background:rgba(122,231,255,.12); color:#BFF3FF; border-color:rgba(122,231,255,.45); }
+/* 🎨 Dec 15: the Paint Studio card keeps the same wooden frame as the other fold-out cards (its old lilac border covered it) */
+body.ck .card.ckfold.paintcard{ border:16px solid transparent !important; border-image:url(../assets/keep/wood-sign.webp) 80 / 16px / 0 stretch !important; }

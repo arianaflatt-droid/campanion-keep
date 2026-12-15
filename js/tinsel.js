@@ -3,13 +3,13 @@
    grade or higher in that subject, st.grade = 4 or 5) by the end of the first school day back from winter break can adopt
    Tinsel. After that day nobody new can get it; anyone who has it keeps it forever (it can't be released).
    The card sits right above the Treasure Vault on the vault page. One write when they adopt (planet.pets.o.tinsel). */
-import { esc } from "./game.js?v=20261214p";
-import { azToday } from "./collect.js?v=20261214p";
-import { addDays } from "./doors.js?v=20261214p";
-import { breakRuns } from "./calendar.js?v=20261214p";
-import { atGradeLevel } from "./quest-ui.js?v=20261214p";
-import { planetNow, planetSave } from "./safari.js?v=20261214p";
-import { PERSONALITIES } from "./pets.js?v=20261214p";
+import { esc } from "./game.js?v=20261214r";
+import { azToday } from "./collect.js?v=20261214r";
+import { addDays } from "./doors.js?v=20261214r";
+import { breakRuns } from "./calendar.js?v=20261214r";
+import { atGradeLevel } from "./quest-ui.js?v=20261214r";
+import { planetNow, planetSave } from "./safari.js?v=20261214r";
+import { PERSONALITIES } from "./pets.js?v=20261214r";
 
 const SUBS = [["m", "Math", "\u{1F522}"], ["r", "Reading", "\u{1F4D6}"], ["l", "Language", "✏️"]];
 const FALLBACK = "2027-01-04";   // the Monday after New Year, if the break isn't on the calendar
