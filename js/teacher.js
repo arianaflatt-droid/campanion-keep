@@ -43,7 +43,7 @@ import { mapAdmin } from "./readmap.js?v=20261214x";
 import { wheelTab, wheelClick } from "./subwheel.js?v=20261214x";
 import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261214x";
 import { noteDrop, takeBackPlan, dropCard, vaultTakePlan, openDrops, restoreDrop } from "./clawback.js?v=20261214x";
-import { scAdmin } from "./sparkday.js?v=20261215b";
+import { scAdmin } from "./sparkday.js?v=20261215c";
 import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261214x";
 import { showdownSync, openShowdown, sdState, sdLine, SD_OFF } from "./showdown.js?v=20261214x";
 import { lvlSync, lvlCard } from "./lvlup.js?v=20261214x";
@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec15b";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec15c";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
