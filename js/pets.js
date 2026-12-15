@@ -15,11 +15,11 @@
      page-only (localStorage), no database writes.
    Saved in planet.pets = { o: { key: { n: name, p: personality, h: outfit id or "", at: date adopted } }, buddy: key, rel: releases }
    through safari.js planetSave, so the other Planet JP saves aren't overwritten. */
-import { esc, OUTFITS } from "./game.js?v=20261214c";
-import { azToday } from "./collect.js?v=20261214c";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261214c";
-import { lookHTML } from "./nebmakeup.js?v=20261214c";
-import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261214c";
+import { esc, OUTFITS } from "./game.js?v=20261214p";
+import { azToday } from "./collect.js?v=20261214p";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261214p";
+import { lookHTML } from "./nebmakeup.js?v=20261214p";
+import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261214p";
 
 export const PA = "assets/pets/", PP = PA + "place/";
 export const TIERS = [
@@ -44,11 +44,11 @@ export const NEBBLES = [
   N("pumpkin", "Pumpkin", "e", [10]), N("pie", "Pie", "e", [11]), N("candycane", "Candy Cane", "e", [12]), N("snowball", "Snowball", "e", [1]),
   N("sweetheart", "Sweetheart", "e", [2]), N("clover", "Clover", "e", [3]), N("egg", "Egg", "e", [4]), N("springflower", "Blossom Spring", "e", [5]),
   N("sunbeam", "Sunbeam", "e", [6, 7]), N("pencil", "Pencil", "e", [8, 9]),
-  N("astro", "Astro", "x")];
+  N("astro", "Astro", "x"), N("tinsel", "Tinsel", "x")];   // 🦌 Dec 14: Tinsel = at grade level in all 3 core subjects by the day back from winter break (tinsel.js)
 export const NEB = {}; NEBBLES.forEach(n => { NEB[n.k] = n; });
 // the "happy" (eyes closed) pictures that are in so far; the others use their normal picture with a bounce
 const HAPPY = new Set(("amethyst aurora blossom candycane checker cherry cloudy cosmic diamond duo ember freckle frost frostbite galaxy glittergold gummy lime magma midnight " +
-  "astro mint moonbeam crystal radiant prism pie clover egg pencil snowball sunbeam sweetheart neon ocean opal phoenix pumpkin rainbow silver sky springflower sprinkle starry starrynight sunny sunset thunder tiger unicorn zig").split(" "));
+  "astro tinsel mint moonbeam crystal radiant prism pie clover egg pencil snowball sunbeam sweetheart neon ocean opal phoenix pumpkin rainbow silver sky springflower sprinkle starry starrynight sunny sunset thunder tiger unicorn zig").split(" "));
 export const PERSONALITIES = [
   { k: "bouncy", name: "Bouncy", e: "\u{1F938}", say: ["Boing boing!", "Wheee!", "Let’s hop!"] },
   { k: "sleepy", name: "Sleepy", e: "\u{1F634}", say: ["*yawn* Hi…", "Five more minutes…", "Zzz… oh, hi!"] },
@@ -131,7 +131,7 @@ function savePets(fn) {
   pl.pets = pets; planetSave(pl); rer();
 }
 function release(k) {
-  if (k === "astro") return;   // Astro can't be released (there's only one way to get it)
+  if (k === "astro" || k === "tinsel") return;   // Astro can't be released (there's only one way to get it)
   const n = NEB[k], own = ownedOf(freshSt((planetCtx() || {}).st))[k]; if (!n || !own) return;
   if (typeof confirm === "function" && !confirm("Release " + own.n + " back to the Adoption Center?\n\nAlien Duck will find it a new home. You won’t get Stardust back, but you can adopt " + n.name + " again (with a new personality) when it’s in a cubby.")) return;
   savePets(pets => { delete pets.o[k]; pets.rel = (Number(pets.rel) || 0) + 1;
@@ -195,7 +195,7 @@ function petPanel(st, k, open) {
     '<button class="nbhatbtn' + (own.h ? "" : " on") + '" data-nb="hat:' + k + ':">\u{1F6AB}<small>None</small></button>' +
     hats.map(o => '<button class="nbhatbtn' + (own.h === o.id ? " on" : "") + '" data-nb="hat:' + k + ":" + o.id + '" title="' + esc(o.name) + '"><img src="' + o.img + '" alt=""><small>' + esc(o.name) + "</small></button>").join("") + "</div>" +
     (hats.length ? "" : '<p class="small muted" style="margin:4px 0 0;">You don’t own any hats or outfits yet. Get them in the Space Shop and event shops!</p>') +
-    '<div class="row" style="gap:8px;margin-top:12px;"><button class="btn ghost small" data-nb="close">Done</button>' + (k === "astro" ? "" : '<button class="btn ghost small nbrelbtn" data-nb="rel:' + k + '">\u{1F44B} Release</button>') + '</div>' +
+    '<div class="row" style="gap:8px;margin-top:12px;"><button class="btn ghost small" data-nb="close">Done</button>' + (k === "astro" || k === "tinsel" ? "" : '<button class="btn ghost small nbrelbtn" data-nb="rel:' + k + '">\u{1F44B} Release</button>') + '</div>' +
     '<p class="small muted" style="margin:6px 0 0;">Not the right personality? Release it back to the Adoption Center, then adopt it again from a cubby for a new one.</p>';
   return h + "</div></div>";
 }

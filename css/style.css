@@ -9775,3 +9775,57 @@ body.dcforce .chalcols{ transform:none !important; left:auto !important; filter:
 .ci-mg-spirit .dcicap{ background:linear-gradient(90deg,#2E6E3A 0%,#9AC86A 80%,transparent); }
 @media (prefers-reduced-motion:reduce){ .mgspirit *{ animation:none !important; } }
 .mgspirit .splan::before{ content:""; } .mgspirit .splan.on{ filter:drop-shadow(0 0 2.6vh rgba(255,190,80,1)) drop-shadow(0 0 1vh #fff); }
+
+/* 📝 Dec 14: Catch-Up Notes (console tab) */
+.cucard .cubar .mxin{ padding:4px 8px; }
+.cugrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; margin-top:12px; }
+.cunote{ position:relative; background:#FFFDF8; border-radius:4px 4px 10px 10px; padding:16px 12px 10px; box-shadow:0 8px 18px rgba(38,52,58,.10),0 2px 5px rgba(38,52,58,.08); border-top:5px solid #E1613F; }
+.cunote.praise{ border-top-color:#3D7C74; }
+.cunote .cuhead{ display:flex; align-items:center; justify-content:space-between; gap:8px; } .cunote .cuhead b{ font-size:16px; }
+.cunote .cuhead select{ font-size:12px; padding:2px 4px; border-radius:6px; border:1px solid #DCD3BF; background:#fff; }
+.cunote .cumeta{ display:block; margin:3px 0 8px; font-weight:700; color:#C24E30; } .cunote.praise .cumeta{ color:#3D7C74; }
+.cunote textarea{ width:100%; box-sizing:border-box; border:none; border-top:1px dashed #DCD3BF; background:transparent; font:italic 13.5px/1.5 Karla,system-ui,sans-serif; color:#26343A; padding:8px 0 0; resize:vertical; min-height:130px; }
+.cunote textarea:focus{ outline:2px solid #EFAF3C; outline-offset:2px; border-radius:4px; }
+.cunote .cufoot{ display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:6px; } .cunote .cuok{ margin-right:auto; color:#3D7C74; font-weight:800; font-size:12.5px; }
+.cucard .cugrid .cunote{ display:flex !important; flex-direction:column !important; align-items:stretch !important; }
+.cucard .cugrid .cunote > *{ width:auto; max-width:none; flex:none; }
+.cucard .cugrid .cunote .cuhead{ display:flex !important; flex-direction:row !important; }
+.cucard .cugrid .cunote textarea{ width:100% !important; min-height:150px; }
+.cunote .culen{ font-weight:800; color:#5B6A6E; font-variant-numeric:tabular-nums; } .cunote .culen.over{ color:#fff; background:#C9302C; padding:1px 7px; border-radius:99px; }
+
+/* 🦌 Dec 14: Tinsel, the exclusive reindeer Nebble (above the vault) */
+.tinselcard{ position:relative; overflow:hidden; text-align:center; color:#F2F7FF; border:3px solid #E8B842; padding:18px 16px 20px;
+  background:url(../assets/pets/tinsel-bg.webp) center bottom / cover no-repeat, linear-gradient(180deg,#0F2350 0%,#1C3A78 55%,#2B4F95 100%); }
+.tinselcard .tnhills{ display:none; }   /* Ms. Ariana's painted background has its own snowy hills */
+.tinselcard .tnlede{ text-shadow:0 1px 3px rgba(0,10,40,.85), 0 0 10px rgba(0,10,40,.6); }
+.tinselcard .tndl{ box-shadow:0 2px 6px rgba(0,20,60,.25); }
+.tinselcard.ready, .tinselcard.got{ box-shadow:0 0 0 4px rgba(255,216,107,.35), 0 0 34px rgba(255,200,80,.5); }
+.tnhills{ position:absolute; left:-10%; right:-10%; bottom:-50px; height:100px; border-radius:50% 50% 0 0; background:linear-gradient(180deg,#F4FAFF,#D6E6F8); box-shadow:0 -6px 18px rgba(255,255,255,.25); }
+.tnhills::before{ content:""; position:absolute; left:-20%; width:70%; bottom:20px; height:70px; border-radius:50%; background:#E6F0FC; }
+.tnsnow{ position:absolute; inset:0; pointer-events:none; }
+.tnsnow i{ position:absolute; top:-10px; width:var(--s); height:var(--s); border-radius:50%; background:#fff; opacity:.85; animation:tnfall linear infinite; }
+@keyframes tnfall{ to{ transform:translate(18px, 520px); } }
+.tninner{ position:relative; z-index:1; }
+.tnbadge{ display:inline-block; font-size:.72rem; font-weight:900; letter-spacing:.08em; color:#5A3A00; background:linear-gradient(180deg,#FFE58A,#F2B93B); border-radius:999px; padding:4px 12px; box-shadow:0 2px 0 #B8851E; }
+.tnpic{ position:relative; width:190px; height:190px; margin:8px auto 2px; }
+.tnglow{ position:absolute; inset:14px; border-radius:50%; background:radial-gradient(circle, rgba(255,230,140,.75), rgba(255,210,90,.15) 60%, transparent 72%); animation:tnpulse 2.4s ease-in-out infinite; }
+@keyframes tnpulse{ 50%{ transform:scale(1.08); opacity:.75; } }
+.tnimg{ position:relative; width:100%; height:100%; object-fit:contain; animation:tnbob 3s ease-in-out infinite; filter:drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+.tnimg.sil{ filter:brightness(0) drop-shadow(0 0 10px rgba(255,230,140,.8)); opacity:.85; }
+@keyframes tnbob{ 50%{ transform:translateY(-6px); } }
+.tnq{ position:absolute; left:50%; top:50%; transform:translate(-50%,-45%); font:900 64px/1 system-ui,sans-serif; color:#FFE58A; text-shadow:0 2px 0 #B8851E, 0 0 16px rgba(255,220,120,.9); }
+.tntitle{ margin:4px 0 4px; color:#FFE58A; text-shadow:0 2px 0 rgba(0,0,0,.35); }
+.tnlede{ margin:0 auto 10px; max-width:440px; color:#EAF2FF; }
+.tnsm{ color:#CFE0FF; font-size:.9rem; }
+.tnsubs{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:6px 0 10px; }
+.tnsub{ display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:12px; font-weight:800; color:#3A4A6A; background:rgba(255,255,255,.75); border:2px solid rgba(255,255,255,.9); }
+.tnsub.on{ color:#fff; background:linear-gradient(180deg,#3DBE6A,#23934B); border-color:#9BF0B8; }
+.tnbar{ max-width:380px; margin:4px auto 2px; padding:0 18px 0 6px; }
+.tntube{ --tfill:url(../assets/ui/ck/fill-gold.webp); --tc2:#F2B33D; height:32px; }
+.tntube .tlabel{ font-size:13px; white-space:nowrap; }
+.tnn{ margin-top:6px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+.tndl{ display:inline-block; margin-top:10px; padding:6px 12px; border-radius:10px; background:rgba(255,255,255,.85); color:#24365E; font-size:.9rem; }
+.tnbtn{ margin-top:10px; font-size:1.1rem; padding:12px 22px; background:linear-gradient(180deg,#E8423F,#B9231F); color:#fff; border:2px solid #FFD86B; animation:tnpulse 1.6s ease-in-out infinite; }
+.tnpop{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:rgba(5,12,30,.7); padding:16px; }
+.tnpopbox{ position:relative; overflow:hidden; width:min(420px,100%); border-radius:22px; border:3px solid #E8B842; text-align:center; color:#fff; background:linear-gradient(180deg,#0F2350,#2B4F95); }
+.tnpopin{ position:relative; padding:20px; } .tnpopin img{ width:220px; animation:tnbob 2.4s ease-in-out infinite; } .tnpopin h2{ color:#FFE58A; margin:6px 0; }
