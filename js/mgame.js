@@ -42,6 +42,7 @@ MG.park = { ic: "\u{1F3A2}", name: "Magic Kingdom Day", bg: A + "park-bg.webp", 
 export const PARK_RIDES = [   // 📐 Dec 14: measured from the park picture's circles (x = circle center, y = where the ride's base sits, w = ride width), all %
   // built back to front (Dec 14, Ms. Ariana): the back ride first, so nothing new pops up behind a ride that's already there
   { k: "haunted", n: "Silly Haunted House", x: 73.3, y: 46.6, w: 17.5 },
+  { k: "tram", n: "Sky Tram", x: 34, y: 44.5, w: 19 },   // 🚡 Dec 15: the top-left spot (art came in)
   { k: "teacups", n: "Spinning Teacups", x: 19, y: 66.5, w: 24 },
   { k: "pirate", n: "Pirate Ship", x: 81.1, y: 67, w: 23 },
   { k: "coaster", n: "Star Coaster", x: 50, y: 84, w: 31 }
@@ -51,7 +52,77 @@ export const PARK_RIDES = [   // 📐 Dec 14: measured from the park picture's c
    forest friends who pop out of the grass. Goal reached = the spirit wakes up and the lantern festival starts (WIN). */
 MG.spirit = { ic: "\u{1F333}", name: "Spirit Forest", bg: A + "spirit-bg.webp", title: A + "spirit-title.webp", word: "SPIRIT FOREST",
   how: "The forest spirit is asleep! Every XP you earn grows the magic tree, lights a lantern and wakes a forest friend. Wake the spirit for the lantern festival!" };
-export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit"];
+/* 🌿 Dec 15 (Ms. Ariana): CREATURE CATCH (round 2). Wild creatures from the Keep hide in the tall grass of the meadow. Each 1/8 of the
+   class goal throws a catch orb at the one that's peeking out: 7 wild ones, then a sparkly Legendary steps out last. Catch all 8 = WIN. */
+MG.catch = { ic: "\u{1F33F}", name: "Creature Catch", bg: A + "catch-bg.webp", title: A + "catch-title.webp", word: "CREATURE CATCH",
+  how: "Wild creatures are hiding in the tall grass! Every XP you earn charges a catch orb. Catch all 8, including the Legendary, before time runs out!" };
+// 7 wild ones (back row first, then the front), and the Legendary in the middle at the end. x = center %, y = base %, w = width %
+export const CATCH_SPOTS = [{ x: 20, y: 58, w: 15 }, { x: 40, y: 54, w: 14 }, { x: 62, y: 54, w: 14 }, { x: 82, y: 58, w: 15 },
+  { x: 16, y: 80, w: 17 }, { x: 84, y: 80, w: 17 }, { x: 34, y: 78, w: 16 }, { x: 60, y: 82, w: 22, leg: true }];
+// the fort pieces, in build order (back first): walls and ramps around the open field. x = center %, y = base %, w = width %, f = flipped
+export const STORM_PIECES = [{ k: "wall", x: 38, y: 58, w: 7 }, { k: "wall", x: 62, y: 58, w: 7 }, { k: "ramp", x: 24, y: 64, w: 11 }, { k: "ramp", x: 76, y: 64, w: 11, f: 1 },
+  { k: "wall", x: 50, y: 60, w: 7 }, { k: "wall", x: 30, y: 74, w: 8 }, { k: "wall", x: 70, y: 74, w: 8 }, { k: "ramp", x: 16, y: 82, w: 13 },
+  { k: "ramp", x: 84, y: 82, w: 13, f: 1 }, { k: "wall", x: 42, y: 80, w: 8.5 }, { k: "wall", x: 58, y: 80, w: 8.5 }, { k: "wall", x: 50, y: 92, w: 9 }];
+const hashD = d => String(d).split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+export function catchList(d) {
+  const com = CREATURES.filter(c => c.stage === 1 && c.rarity === "Common" && /\/c\d+-1\.webp/.test(c.img || ""));
+  const leg = CREATURES.filter(c => c.rarity === "Legendary" && !c.event && /\/l\d+-1\.webp/.test(c.img || ""));
+  let h = hashD(d); const out = [], used = new Set();
+  while (out.length < 7 && used.size < com.length) { h = (h * 1103515245 + 12345) >>> 0; const c = com[h % com.length]; if (!used.has(c.id)) { used.add(c.id); out.push(c); } }
+  h = (h * 1103515245 + 12345) >>> 0; out.push(leg[h % Math.max(1, leg.length)] || com[0]); return out;
+}
+/* 🪂 Dec 15 (Ms. Ariana): STORM DROP (round 2, a battle-royale island feel, our own art). The class drops onto the island from the party
+   balloon. A purple storm closes in from both sides the whole block; every XP builds the walls and ramps that push it back (wood walls
+   and ramps pop up around the field), and supply drops float down at 25 / 50 / 75%. Goal reached = the storm breaks: CLASS VICTORY! */
+MG.storm = { ic: "\u{1FA82}", name: "Storm Drop", bg: A + "storm-bg.webp", title: A + "storm-title.webp", word: "STORM DROP",
+  how: "The storm is closing in on our island! Every XP you earn builds a wall or a ramp that holds it back. Build the whole fort before the storm wins!" };
+/* 🏰 Dec 15 (Ms. Ariana): CASTLE DEFENSE (round 2). Silly slimes march down the winding path toward the class castle the whole block.
+   Every XP builds bonk towers on the stone circles (closest to the castle first); a slime that reaches a tower gets bonked away.
+   At 75% the big boss slime starts marching. Goal reached = the boss gets bonked and the castle is safe (WIN). */
+MG.defense = { ic: "\u{1F3F0}", name: "Castle Defense", bg: A + "defense-bg.webp", title: A + "defense-title.webp", word: "CASTLE DEFENSE",
+  how: "Silly slimes are marching on our castle! Every XP you earn builds a bonk tower. Build them all and bonk the slime king before he gets there!" };
+// the winding path (x %, y % of the background), left → castle on the right
+export const DEF_PATH = [[-4, 29], [6, 31], [12, 36], [15, 43], [21, 47], [28, 45], [35, 38], [41, 34], [44, 40], [43, 50], [37, 57], [36, 66], [42, 72], [50, 72], [55, 64], [59, 54],
+  [66, 49], [73, 47], [79, 50], [82, 58], [87, 64], [93, 63]];
+// the stone circles (x %, base y %), in build order (the ones closest to the castle first)
+export const DEF_TOWERS = [[84, 78], [84, 45.5], [67, 61], [50, 82], [53, 43], [45.5, 59], [21.5, 67.5], [32.5, 43.5], [20, 29]];
+export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit", "catch", "storm", "defense"];
+// a point along the path (0 = start on the left, 1 = the castle)
+const DEF_LEN = (() => { const L = [0]; for (let i = 1; i < DEF_PATH.length; i++) L.push(L[i - 1] + Math.hypot(DEF_PATH[i][0] - DEF_PATH[i - 1][0], (DEF_PATH[i][1] - DEF_PATH[i - 1][1]) * 0.56)); return L; })();
+export function defAt(t) {
+  const T = DEF_LEN[DEF_LEN.length - 1] * Math.max(0, Math.min(1, t)); let i = 1; while (i < DEF_LEN.length - 1 && DEF_LEN[i] < T) i++;
+  const a = DEF_PATH[i - 1], b = DEF_PATH[i], f = (T - DEF_LEN[i - 1]) / ((DEF_LEN[i] - DEF_LEN[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+// where along the path each tower bonks (the path point closest to its stone circle)
+const DEF_TT = DEF_TOWERS.map(([x, y]) => { let best = 0, bd = 1e9; for (let k = 0; k <= 200; k++) { const p = defAt(k / 200), d = Math.hypot(p[0] - x, (p[1] - y) * 0.56); if (d < bd) { bd = d; best = k / 200; } } return best; });
+// 🟢 Dec 15 (Ms. Ariana): slimes march down the path. Every step each slime checks the towers AHEAD of it that are built right now,
+// so a tower that goes up in front of a slime still stops it. At a tower: the tower punches (POW!) and the slime gets bonked away.
+// With no tower ahead it reaches the castle and the castle shakes.
+const DEF_SPEED = 1 / 15;   // the whole path in 15 s
+function defSlime(box) {
+  if (!document.body.contains(box)) { clearInterval(box._t); clearInterval(box._m); return; }
+  if (!box._m) { box._sl = []; let last = performance.now(); box._m = setInterval(() => { const now = performance.now(), dt = Math.min(0.3, (now - last) / 1000); last = now; defMove(box, dt); }, 60); }
+  if (!box._live) return;
+  const im = document.createElement("img"); im.className = "dfsl"; im.src = A + "defense-slime.webp"; box.querySelector(".dfslimes").appendChild(im);
+  box._sl.push({ t: 0, im }); defMove(box, 0);
+}
+function defMove(box, dt) {
+  if (!document.body.contains(box)) { clearInterval(box._t); clearInterval(box._m); return; }
+  const built = box._built || 0, host = box.querySelector(".dfslimes");
+  box._sl = box._sl.filter(sl => {
+    const nt = sl.t + dt * DEF_SPEED, j = DEF_TT.findIndex((t, k) => k < built && t >= sl.t - 0.005 && t <= nt);
+    if (j >= 0 || nt >= 1) {   // bonk at tower j, or splat on the castle
+      const stop = j >= 0 ? DEF_TT[j] : 1, p = defAt(stop), b = document.createElement("img");
+      sl.im.style.left = p[0] + "%"; sl.im.style.top = p[1] + "%";
+      b.className = "dfbonk"; b.src = A + "defense-bonk.webp"; b.style.left = p[0] + "%"; b.style.top = p[1] + "%"; host.appendChild(b);
+      sl.im.classList.add(j >= 0 ? "bonked" : "hitc");
+      if (j >= 0) { const t = box.querySelector('.dftw[data-n="' + j + '"]'); if (t) { t.classList.remove("punch"); void t.offsetWidth; t.classList.add("punch"); } }
+      else { const c = box.querySelector(".dfcastle"); c.classList.remove("ow"); void c.offsetWidth; c.classList.add("ow"); }
+      setTimeout(() => { sl.im.remove(); b.remove(); }, 1100); return false;
+    }
+    sl.t = nt; const p = defAt(nt); sl.im.style.left = p[0] + "%"; sl.im.style.top = p[1] + "%"; sl.im.style.zIndex = Math.round(p[1]); return true;
+  });
+}
 /* 🎯 Dec 14 (Ms. Ariana): the projector words for the Monday Class Game block match the game that's picked that day
    (her own typed words for today still win). Boss Raid names the boss, the Escape Room names the room. */
 const MG_GOAL = {
@@ -59,6 +130,9 @@ const MG_GOAL = {
   duck: () => "Class vs. the Duck! The giant duck is pulling the rope. Every XP you earn pulls it back. Drag the duck into the mud before time runs out!",
   gp: () => "Monday Grand Prix! Every XP you earn moves your kart. Race to the finish line before the timer runs out!",
   esc: T => "Escape Room" + (T.cs && T.cs.name ? ": " + T.cs.name : "") + "! Every XP opens a lock and each lock gives us a riddle. The first letters of the answers spell the password. Crack it to escape!",
+  catch: () => "Creature Catch! Wild creatures are hiding in the grass. Every XP you earn charges a catch orb. Catch all 8, including the Legendary, before time runs out!",
+  defense: () => "Castle Defense! Silly slimes are marching on our castle. Every XP you earn builds a bonk tower. Bonk the slime king before he gets there!",
+  storm: () => "Storm Drop! The storm is closing in on our island. Every XP you earn builds a wall or a ramp that holds it back. Build the fort before the storm wins!",
   spirit: () => "Spirit Forest! The forest spirit is asleep. Every XP you earn grows the magic tree, lights a lantern and wakes a forest friend. Wake the spirit for the lantern festival!",
   park: () => "Magic Kingdom Day! Every XP you earn powers up the park. Open every ride, then light up the castle for the fireworks show!",
   block: () => "Block Builders! Every XP you earn places a block on our castle. Night falls halfway and the slimes come out. Finish the castle before sunrise!",
@@ -188,6 +262,20 @@ export function mgScene(host, cls, students, N) {
       [[16, 82], [30, 92], [70, 92], [84, 82], [24, 70], [76, 70]].map((p, j) => '<img class="spfr" data-n="' + j + '" style="left:' + p[0] + "%;top:" + p[1] + '%" src="' + A + 'spirit-sprite.webp" alt="">').join("") +
       '<div class="spguard"><img class="zz" src="' + A + 'spirit-guardian.webp" alt=""><img class="up" src="' + A + 'spirit-guardian-awake.webp" alt=""></div>' +
       '<div class="spfloat"></div><div class="mgplate sp"><b>\u{1F333} Magic tree</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="spnext"></small></div></div>';
+    else if (k === "catch") { const CL = catchList(S ? S.G.d : azToday());
+      mid = '<div class="mgcatch">' + CATCH_SPOTS.map((p, j) => '<div class="ctspot' + (p.leg ? " leg" : "") + '" data-n="' + j + '" style="left:' + p.x + "%;top:" + p.y + "%;width:" + p.w + "%;z-index:" + Math.round(p.y) + '">' +
+        '<img class="ctcr" src="' + esc(CL[j].img) + '" alt=""><img class="ctgr" src="' + A + 'catch-grass.webp" alt=""><img class="ctorb" src="' + A + 'catch-orb.webp" alt=""><img class="ctburst" src="' + A + 'catch-burst.webp" alt="">' +
+        '<span class="ctname">' + esc(CL[j].name) + '</span><span class="ctchg"><i class="pksp"></i></span></div>').join("") +
+        '<div class="cttray">' + CL.map((c, j) => '<span class="ctslot' + (j === 7 ? " leg" : "") + '" data-n="' + j + '"><img class="o" src="' + A + 'catch-orb.webp" alt=""><img class="c" src="' + esc(c.img) + '" alt=""></span>').join("") + "</div>" +
+        '<div class="mgplate ct"><b>\u{1F33F} Caught</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="ctnext"></small></div></div>'; }
+    else if (k === "defense") mid = '<div class="mgdef"><div class="dfslimes"></div>' + DEF_TOWERS.map((t, j) => '<div class="dftw" data-n="' + j + '" style="left:' + t[0] + "%;top:" + t[1] + "%;z-index:" + Math.round(t[1]) + '"><img src="' + A + 'defense-tower.webp" alt=""></div>').join("") +
+      '<img class="dfcastle" src="' + A + 'defense-castle.webp" alt=""><img class="dfboss" src="' + A + 'defense-boss.webp" alt=""><img class="dfbossbonk" src="' + A + 'defense-bonk.webp" alt="">' +
+      '<div class="mgplate df"><b>\u{1F3F0} Towers</b><div class="mghp"><span></span><em></em></div><small class="dfnext"></small></div></div>';
+    else if (k === "storm") mid = '<div class="mgstorm"><img class="stcl l" src="' + A + 'storm-cloud.webp" alt=""><img class="stcl r" src="' + A + 'storm-cloud.webp" alt=""><i class="stdark"></i>' +
+      '<img class="stball" src="' + A + 'storm-balloon.webp" alt="">' + STORM_PIECES.map((b, j) => '<img class="stpc ' + b.k + '" data-n="' + j + '" style="left:' + b.x + "%;top:" + b.y + "%;width:" + b.w + "%;z-index:" + Math.round(b.y) + (b.f ? ";transform:translate(-50%,-100%) scaleX(-1)" : "") + '" src="' + A + "storm-" + b.k + '.webp" alt="">').join("") +
+      [0, 1, 2].map(j => '<img class="stdrop" data-n="' + j + '" style="left:' + [28, 50, 72][j] + '%" src="' + A + 'storm-drop.webp" alt="">').join("") +
+      '<img class="stboom" src="' + A + 'catch-burst.webp" alt=""><div class="stpow"></div>' +
+      '<img class="stwin" src="' + A + 'storm-victory.webp" alt=""><div class="mgplate st"><b>\u{1F6E1}\uFE0F Fort</b><div class="mghp"><span></span><em></em></div><small class="stnext"></small></div></div>';
     else if (k === "park") mid = '<div class="mgpark"><div class="pkstage"><img class="pkfw" src="' + A + 'park-fireworks.webp" alt="">' +
       PARK_RIDES.map((r, j) => '<div class="pkride r-' + r.k + '" data-n="' + j + '" style="left:' + r.x + "%;top:" + r.y + "%;width:" + r.w + "%;z-index:" + Math.round(r.y) + '"><img src="' + A + "park-" + r.k + '.webp" alt=""><i class="pkboom"></i><i class="pktw"><b></b><b></b><b></b><b></b></i><span class="pkchg"><i class="pksp"></i></span></div>').join("") + '<div class="pkfwx"></div>' +
       '</div><div class="mgplate pk"><b>\u{1F3A2} Park power</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="pknext"></small></div></div>';
@@ -263,6 +351,56 @@ export function mgScene(host, cls, students, N) {
     set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : p >= 0.8 ? "\u{1F33A} The tree is blooming! A little more XP to wake the spirit!" : "\u{1F331} Every XP grows the magic tree! <b>" + S.L.filter(r => r.e > 0).length + "</b> helpers in the forest");
     set(end, S.win ? "<b>\u{1F3EE} The spirit is awake!</b><small>The magic tree is in full bloom and the lantern festival begins! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F319} The spirit is still sleeping…</b><small>The tree grew " + Math.round(p * 100) + "%. We’ll wake the spirit next Monday!</small>" : "");
+  } else if (k === "catch") {
+    const CL = catchList(S.G.d), seg = S.target / 8, n = Math.min(8, Math.floor(S.total / seg + 1e-9)), p = Math.min(1, S.total / S.target);
+    el.querySelectorAll(".ctspot").forEach(e => { const j = Number(e.dataset.n), got = j < n, peek = j === n && !S.win && !S.over;
+      if (got && !e.classList.contains("got")) { e.classList.add("got", "catching"); setTimeout(() => e.classList.remove("catching"), 2200); }
+      if (!got) e.classList.remove("got", "catching"); e.classList.toggle("peek", peek);
+      if (peek) e.querySelector(".ctchg i").style.width = pct((S.total - j * seg) / seg); });
+    el.querySelectorAll(".ctslot").forEach(e => { const on = Number(e.dataset.n) < n; if (on && !e.classList.contains("on")) { e.classList.add("pop"); setTimeout(() => e.classList.remove("pop"), 1400); } e.classList.toggle("on", on); });
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), n + " of 8 caught");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    const nx = n < 8 ? CL[n] : null, need = Math.max(1, Math.ceil((n + 1) * seg - S.total));
+    set(el.querySelector(".ctnext"), S.win ? "\u{1F31F} Caught them all!" : S.over || !nx ? "" : (n === 7 ? "\u2728 LEGENDARY: " : "Next: ") + esc(nx.name) + " · " + need + " XP");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : n === 7 ? "\u2728 A LEGENDARY " + esc(CL[7].name).toUpperCase() + " appeared! Charge the orb!" : "\u{1F33F} Every XP charges the catch orb! <b>" + S.L.filter(r => r.e > 0).length + "</b> trainers in the meadow");
+    set(end, S.win ? "<b>\u{1F31F} We caught them all!</b><small>Even the Legendary " + esc(CL[7].name) + "! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F343} The wild ones got away…</b><small>We caught " + n + " of 8. We’ll catch the rest next Monday!</small>" : "");
+  } else if (k === "defense") {
+    const p = Math.min(1, S.total / S.target), NT = DEF_TOWERS.length, built = Math.min(NT, Math.floor(p * NT / 0.9 + 1e-9));
+    el.querySelectorAll(".dftw").forEach(e => { const on = Number(e.dataset.n) < built; if (on && !e.classList.contains("on")) { e.classList.add("pop"); setTimeout(() => e.classList.remove("pop"), 1300); } e.classList.toggle("on", on); });
+    const box = el.querySelector(".mgdef"); box._built = built; box._live = !S.wait && !S.win && !S.over;
+    if (!box._t) { box._t = setInterval(() => defSlime(box), 2300); defSlime(box); }
+    // 👑 the slime king marches once the towers are almost all up (75%), and gets bonked at the win
+    const bp = S.win ? 0.62 : p < 0.75 ? -1 : Math.min(0.6, (p - 0.75) / 0.25 * 0.6), boss = el.querySelector(".dfboss");
+    if (bp >= 0) { const pt = defAt(bp); boss.style.left = pt[0] + "%"; boss.style.top = pt[1] + "%"; boss.style.zIndex = Math.round(pt[1]) + 1; } el.classList.toggle("boss", bp >= 0);
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), built + " of " + NT + " towers");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    set(el.querySelector(".dfnext"), S.win ? "\u{1F451} Slime king bonked!" : S.over ? "" : p >= 0.75 ? "\u{1F451} THE SLIME KING IS COMING!" : built < NT ? "Next tower: " + Math.max(1, Math.ceil((built + 1) / NT * 0.9 * S.target - S.total)) + " XP" : "All towers up!");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : p >= 0.75 ? "\u{1F451} The SLIME KING is marching! Earn XP to bonk him!" : "\u{1F94A} Every XP builds a bonk tower! <b>" + S.L.filter(r => r.e > 0).length + "</b> defenders at the castle");
+    set(end, S.win ? "<b>\u{1F3F0} The castle is safe!</b><small>Every tower is up and the slime king got BONKED! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F7E2} The slimes slimed the castle…</b><small>We built " + built + " of " + NT + " towers. We’ll bonk them next Monday!</small>" : "");
+  } else if (k === "storm") {
+    const p = Math.min(1, S.total / S.target), NP = STORM_PIECES.length, built = Math.min(NP, Math.floor(p * NP + 1e-9));
+    // the storm closes in with time and every XP pushes it back out (0 = far out at the edges, 1 = over the whole field)
+    const drops = [0.25, 0.5, 0.75].filter(x => p >= x).length, close = S.win ? 0 : Math.max(0, Math.min(1, 0.05 + S.frac * 1.05 - p * 0.8 - drops * 0.06)), box = el.querySelector(".mgstorm");
+    box.style.setProperty("--c", close.toFixed(3));
+    el.querySelectorAll(".stpc").forEach(e => { const on = Number(e.dataset.n) < built; if (on && !e.classList.contains("on")) { e.classList.add("pop"); setTimeout(() => e.classList.remove("pop"), 1300); } e.classList.toggle("on", on); });
+    // 🪂 a supply drop lands at 25 / 50 / 75%: it bursts open, blasts the storm back (each landed drop keeps it pushed back), with a big pop-up
+    const DROP_SAY = ["\u{1F4A8} STORM BLASTER!", "\u{1F6E1}\uFE0F SHIELD BUBBLE!", "\u26A1 MEGA BLAST!"];
+    el.querySelectorAll(".stdrop").forEach(e => { const j = Number(e.dataset.n), on = p >= (j + 1) / 4;
+      if (on && !e.classList.contains("on") && !S.wait) { e.classList.add("fall"); setTimeout(() => {
+          e.classList.remove("fall"); const bm = el.querySelector(".stboom"), pw = el.querySelector(".stpow");
+          bm.style.left = e.style.left; bm.style.top = "52%"; bm.classList.remove("go"); void bm.offsetWidth; bm.classList.add("go");
+          pw.innerHTML = DROP_SAY[j] + "<small>Supply drop! The storm got pushed back!</small>"; pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go");
+          box.classList.add("blast"); clearTimeout(box._bl); box._bl = setTimeout(() => box.classList.remove("blast"), 2600); }, 2500); }
+      e.classList.toggle("on", on); });
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), built + " of " + NP + " built");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over); el.classList.toggle("danger", close > 0.6 && !S.win && !S.over);
+    const nd = [0.25, 0.5, 0.75].find(x => p < x);
+    set(el.querySelector(".stnext"), S.win ? "\u{1F3C6} VICTORY!" : S.over ? "" : nd ? "\u{1FA82} Supply drop at " + Math.round(nd * 100) + "%" : "\u{1F4AA} Almost there!");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : close > 0.6 ? "\u26A1 The storm is CLOSING IN! Build build BUILD!" : "\u{1FA9C} Every XP builds the fort! <b>" + S.L.filter(r => r.e > 0).length + "</b> builders on the island");
+    set(end, S.win ? "<b>\u{1F3C6} CLASS VICTORY!</b><small>The fort held and the storm broke! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F32A}\uFE0F The storm got us this time…</b><small>We built " + built + " of " + NP + ". We’ll hold it next Monday!</small>" : "");
   } else if (k === "park") {
     const R5 = PARK_RIDES.length + 1, p = Math.min(1, S.total / S.target), seg = S.target / R5, open = Math.min(PARK_RIDES.length, Math.floor(S.total / seg + 1e-9));
     el.querySelectorAll(".pkride").forEach(e => { const j = Number(e.dataset.n), on = j < open, chg = j === open && !S.win;

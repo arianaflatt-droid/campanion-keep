@@ -24,7 +24,7 @@ import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261214x";
 import { talkCard, talkSync } from "./talk.js?v=20261214x";
 import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261214x";
 import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261214x";
-import { hasIntro, playIntro } from "./intro.js?v=20261214x";
+import { hasIntro, playIntro } from "./intro.js?v=20261214z";
 import { catchUpTab, cuConsole } from "./catchup.js?v=20261214x";   // 📝 Dec 14: Catch-Up Notes
 import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261214x";
 import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261214x";
@@ -32,7 +32,7 @@ import { brConsole, brSync } from "./bracket.js?v=20261214x";
 import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261214x";
 import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261214x";
 import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey } from "./incentive.js?v=20261214x";   // 🏆 Dec 7: Weekly Incentive
-import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261214x";   // 📺 Dec 4: Projector mode
+import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261214z";   // 📺 Dec 4: Projector mode
 import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261214x";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261214x";
 import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261214x";
@@ -73,7 +73,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec14x";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec14z";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -781,7 +781,7 @@ function render(force) {
   else if (mode === "signin") h += '<div class="card"><div class="card-head"><h2>Teacher sign-in</h2></div><p class="lede">Sign in with your school Google account.</p><div class="row" style="margin-top:14px;"><button class="btn" data-act="signIn">Sign in with Google</button></div><p class="lede" style="margin-top:12px;font-size:13.5px;">Students: use the student link your teacher sent.</p></div>';
   else if (mode === "denied") h += '<div class="card"><h2>This console is for the teacher</h2><p class="lede" style="margin-top:8px;">' + esc(user && user.email) + ' isn’t a teacher of any class yet. Ask your school’s Companion Keep admin to add you.</p><div class="row" style="margin-top:14px;"><button class="btn ghost" data-act="signOut">Use a different account</button></div></div>';
   else if (mode === "setup") h += viewSetup();
-  else if (PJEV === "solo") { setTimeout(() => { try { if (soloOn(cls) && !soloScreenOpen()) { soloScreenSync(students, cls); soloScreenOpenNow(); } } catch (e) {} }, 0); }   // 🍪 Dec 15: the solo event screen inside the projector frame
+  else if (PJEV === "solo") { setTimeout(() => { try { if (soloOn(cls) && !soloScreenOpen()) { soloScreenSync(students, cls); soloScreenOpenNow(); } soloFit(); } catch (e) {} }, 0); }   // 🍪 Dec 15: the solo event screen inside the projector frame
   else if (PJEV === "inc") h += incScreen(cls, students);   // 🏆 the Weekly Incentive inside the projector frame
   else if (PJEV === "wcup") h += '<div class="mxscreen wcscreen">' + wcPage(cls, students, { screen: true }) + "</div>";   // 📺 Dec 4: the Winter Cup inside the projector frame
   else if (PJEV && mode === "class") h += keepHTML(cls, students, popIds, badgeShout());
@@ -3983,3 +3983,13 @@ function morphKids(a, b) {
   });
   for (let i = A.length - 1; i >= B.length; i--) if (A[i].parentNode === a) a.removeChild(A[i]);
 }
+
+/* 🍪 Dec 15 (Ms. Ariana): "the class bakery isn't showing the bottom part" in the projector's event frame. The Bakery is made for a
+   full screen; inside the shorter frame it now shrinks to fit (CSS zoom on its layer), checked again when the frame changes size. */
+function soloFit() {
+  const r = document.getElementById("soloscr"); if (!r || !PJEV) return;
+  r.style.zoom = ""; const c = r.firstElementChild; if (!c) return;
+  const h = Math.max(c.scrollHeight, c.getBoundingClientRect().height), z = Math.min(1, innerHeight / (h || innerHeight));
+  if (z < 0.995) r.style.zoom = z.toFixed(3);
+}
+if (PJEV === "solo" && typeof window !== "undefined") { window.addEventListener("resize", () => { try { soloFit(); } catch (e) {} }); setInterval(() => { try { soloFit(); } catch (e) {} }, 5000); }
