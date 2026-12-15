@@ -6,7 +6,7 @@ import { badgeState } from "./badges.js?v=20261214x";
 import { mqReady } from "./morning.js?v=20261214x";
 import { unthanked } from "./kindness.js?v=20261214x";
 import { pettedToday } from "./bond.js?v=20261214x";
-import { mealsReady } from "./meals.js?v=20261214x";
+import { mealsReady } from "./meals.js?v=20261215b";
 import { passReady } from "./pass.js?v=20261214x";
 import { doorsLive, goldenReady, doorName } from "./doors.js?v=20261214x";
 

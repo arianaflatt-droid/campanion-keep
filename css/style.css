@@ -9973,3 +9973,37 @@ body.ck .card.ckfold.paintcard{ border:16px solid transparent !important; border
 @keyframes dfpunch{ 0%{ transform:scale(1,1); } 20%{ transform:scale(.9,.82) rotate(-6deg); } 45%{ transform:scale(1.08,1.25) rotate(10deg); filter:drop-shadow(0 0 1.6vh rgba(255,80,80,.9)); } 100%{ transform:scale(1,1) rotate(0); } }
 .dftw.punch::after{ content:"POW!"; position:absolute; left:50%; top:-12%; transform:translateX(-50%); font:900 2.6vh/1 system-ui,sans-serif; color:#FFE34D; text-shadow:0 .25vh 0 #B8231E, 0 0 1vh rgba(0,0,0,.4); animation:dfpow .7s ease-out forwards; }
 @keyframes dfpow{ 0%{ opacity:0; transform:translate(-50%,40%) scale(.4); } 30%{ opacity:1; transform:translate(-50%,0) scale(1.2); } 100%{ opacity:0; transform:translate(-50%,-60%) scale(1); } }
+
+/* ✨ Dec 15: Sparkle Charm Day */
+.sccard{ position:relative; overflow:hidden; color:#fff !important; border:3px solid #FFD34D !important; background:linear-gradient(135deg,#6A2FB8 0%,#B44AD8 55%,#FF7AC8 100%) !important; padding:14px 18px !important; box-shadow:0 0 0 4px rgba(255,211,77,.25), 0 0 24px rgba(255,140,220,.45) !important; }
+.sccard::before{ content:""; position:absolute; inset:0; background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.7) 0 2px,transparent 3px),radial-gradient(circle at 70% 30%,rgba(255,255,255,.6) 0 2px,transparent 3px),radial-gradient(circle at 40% 80%,rgba(255,255,255,.6) 0 2px,transparent 3px),radial-gradient(circle at 88% 75%,rgba(255,255,255,.7) 0 2px,transparent 3px); animation:sctw 2.4s ease-in-out infinite alternate; pointer-events:none; }
+@keyframes sctw{ to{ opacity:.3; } }
+.sccard .sch{ position:relative; display:flex; gap:12px; align-items:center; }
+.sccard .scic{ font-size:34px; filter:drop-shadow(0 0 8px #fff6a8); animation:scbob 1.8s ease-in-out infinite; }
+@keyframes scbob{ 50%{ transform:translateY(-3px) rotate(10deg); } }
+.sccard .sch > div > b{ display:block; font-size:18px; color:#FFF3A8 !important; text-shadow:0 2px 0 rgba(60,10,90,.5); }
+.sccard small{ display:block; color:#fff !important; font-size:13.5px; line-height:1.35; }
+.sccard.soon{ padding:10px 16px !important; }
+.scslots{ position:relative; display:flex; gap:8px; justify-content:center; margin:12px 0 6px; }
+.scslot{ width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-size:22px; background:rgba(255,255,255,.18); border:2px dashed rgba(255,255,255,.6); filter:grayscale(.6); }
+.scslot.on{ background:radial-gradient(circle,#FFF6B8,#FFC94D); border:2px solid #fff; filter:none; box-shadow:0 0 14px rgba(255,240,150,.95); animation:scpop .6s cubic-bezier(.3,1.7,.5,1); }
+@keyframes scpop{ from{ transform:scale(.4); } }
+.scline{ position:relative; text-align:center; margin:4px 0 0; font-weight:800; font-size:14px; color:#fff !important; }
+.scpop{ position:fixed; left:50%; top:16%; transform:translateX(-50%); z-index:9999; pointer-events:none; }
+.scpopin{ padding:14px 26px; border-radius:18px; text-align:center; color:#fff; background:linear-gradient(135deg,#6A2FB8,#FF7AC8); border:3px solid #FFD34D; box-shadow:0 0 30px rgba(255,200,240,.9); animation:scfly 4.2s ease forwards; }
+.scpopin b{ display:block; font-size:26px; color:#FFF3A8; text-shadow:0 2px 0 rgba(60,10,90,.5); } .scpopin small{ font-size:14px; }
+@keyframes scfly{ 0%{ transform:scale(.3); opacity:0; } 12%{ transform:scale(1.1); opacity:1; } 20%,80%{ transform:scale(1); opacity:1; } 100%{ transform:translateY(-30px); opacity:0; } }
+/* 🎨 Dec 15: Sparkle Charm Day card dressed up: Ms. Ariana's painted banner behind it (assets/sparkle/sc-bg.webp; the gradient shows until it's in),
+   bigger charm slots with labels, a shimmer sweep and floating sparkles */
+.sccard{ background:url(../assets/sparkle/sc-bg.webp) center / cover no-repeat, linear-gradient(135deg,#4B1C9A 0%,#9A3FD0 45%,#FF6FBE 100%) !important; padding:16px 20px 14px !important; border-radius:18px !important; }
+.sccard::after{ content:""; position:absolute; top:0; bottom:0; width:40%; left:-50%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent); animation:scsweep 3.6s ease-in-out infinite; pointer-events:none; }
+@keyframes scsweep{ 0%{ left:-50%; } 60%,100%{ left:120%; } }
+.sccard .scic img{ width:46px; height:46px; object-fit:contain; display:block; }
+.sccard .sch > div{ background:rgba(40,10,80,.38); border-radius:12px; padding:6px 12px; }
+.scslots{ gap:14px; margin:14px 0 6px; }
+.scslot{ position:relative; width:60px; height:60px; font-size:26px; background:rgba(40,10,80,.35); border:2px dashed rgba(255,255,255,.7); }
+.scslot img{ width:78%; height:78%; object-fit:contain; }
+.scslot small{ position:absolute; left:50%; bottom:-18px; transform:translateX(-50%); white-space:nowrap; font-size:11px !important; font-weight:800; color:#FFF3C4 !important; text-shadow:0 1px 2px rgba(40,0,60,.8); }
+.scslot.on{ animation:scpop .6s cubic-bezier(.3,1.7,.5,1), scglow 2s ease-in-out infinite alternate; }
+@keyframes scglow{ to{ box-shadow:0 0 22px rgba(255,240,150,1), 0 0 4px #fff inset; } }
+.scline{ margin-top:22px !important; display:inline-block; position:relative; left:50%; transform:translateX(-50%); padding:4px 14px; border-radius:99px; background:rgba(40,10,80,.45); }

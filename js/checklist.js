@@ -19,7 +19,7 @@ import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, 
 import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261214x";
 import { passReady } from "./pass.js?v=20261214x";
 import { pettedToday } from "./bond.js?v=20261214x";
-import { mealsReady } from "./meals.js?v=20261214x";
+import { mealsReady } from "./meals.js?v=20261215b";
 import { readyTests } from "./quest.js?v=20261214x";
 import { questBarInfo } from "./quest-ui.js?v=20261214x";
 import { unthanked } from "./kindness.js?v=20261214x";

@@ -79,7 +79,7 @@ export const teacherSignIn = async () => {}, anonSignIn = async () => {};
 // the server (Cloud Function) runs the real functions/actions.js against the mock data
 export async function ck(op, input) {
   if (PREVIEW) throw new Error("This is a teacher preview — nothing is saved.");
-  const A = await import("./server-actions.js?v=20261214x");   // the real server code, run here in the browser
+  const A = await import("./server-actions.js?v=20261215b");   // the real server code, run here in the browser
   const s = read(), sid = "demo";
   if (!sid || !s["students/" + sid]) throw new Error("Open Companion Keep from your personal link first.");
   const cls = s["class"] || {}, st = Object.assign({ id: sid }, JSON.parse(JSON.stringify(s["students/" + sid])));

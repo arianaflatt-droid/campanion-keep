@@ -5,7 +5,7 @@ import { cpEarnedCalc } from "./room.js?v=20261214x";
 import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261214x";
 import { rewardFor, vaultPrizeFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261214x";
 import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261214x";
-import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261214x";
+import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261215b";
 import {
   newsHTML, boostOn, boostHTML, countdownHTML, applyDisplayNames, displayNames, firstLast, companionOf, DAYS, SHORT, ROSTER, ITEMS, GEAR, BANNER, byId, esc, arr5, five, recordedDays, goalXP,
   boss2Of, boss2Prize, simulate, wornItem, tier, boardDay, sidekickToday, keepHTML, itemArt, isHaunt, battleOn, candyOf, CANDY_FULL, weekCandy, weekCandyBefore, battleHTML, bossState, ghostUnlocked, STORE, candyLeft, storeArt, dmgOf, baseDamage,
@@ -43,6 +43,7 @@ import { mapAdmin } from "./readmap.js?v=20261214x";
 import { wheelTab, wheelClick } from "./subwheel.js?v=20261214x";
 import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261214x";
 import { noteDrop, takeBackPlan, dropCard, vaultTakePlan, openDrops, restoreDrop } from "./clawback.js?v=20261214x";
+import { scAdmin } from "./sparkday.js?v=20261215b";
 import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261214x";
 import { showdownSync, openShowdown, sdState, sdLine, SD_OFF } from "./showdown.js?v=20261214x";
 import { lvlSync, lvlCard } from "./lvlup.js?v=20261214x";
@@ -73,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec14z";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec15b";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -813,7 +814,7 @@ function render(force) {
         ' <button class="btn small" data-act="vmAdd" data-sid="' + esc(r.s.id) + '" data-wk="' + r.wk + '">\u{1F381} Add to Prize winners</button><button class="btn ghost small" data-act="vmNo" data-sid="' + esc(r.s.id) + '" data-wk="' + r.wk + '" title="There was no prize to order for this one">No prize</button></span>').join("") + "</span></div>"; }   // 🩹 Dec 3
     if (np && np > prizeHidden) h += '<div class="banner prizealert"><span>\u{1F381} <b>' + np + " prize" + (np === 1 ? "" : "s") + "</b> to order or give" + prizeNames() + '</span><span class="row" style="gap:8px;"><button class="btn small" data-goto="events:#prizeCard">View prizes</button><button class="btn ghost small" data-act="hidePrizes">Hide</button></span></div>';
     h += '<div class="tabs ctabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" class="tab' + (ctab === k ? " on" : "") + '" data-ctab="' + k + '" aria-selected="' + (ctab === k) + '">' + l + "</button>").join("") + "</div>";
-    if (ctab === "daily") h += pjCard(cls, pjEvs()) + wcCard(cls) + domeTeamReminder(cls) + domeTeamCard(cls, students) + dropCard(students, cls) + talkHTML() + viewDaily() + secretAdmin(students, cls, secretDoc) + lvlCard(cls, students, busy) + vaultWeekCard() + portalCard() + spinCard() + showdownCard() + planetAdmin(students, cls) + galTeacherCard(students) + countdownAdmin() + boostAdmin() + miniAdmin(students, cls) + partyAdmin(students, cls) + recessAdmin(students, cls) + surpriseAdmin(students, cls) + viewWeekDoor() + viewRewards() + nebbleAdmin(students, cls);   // Nov 13: Nebbles at the bottom, Secret Students under the students
+    if (ctab === "daily") h += pjCard(cls, pjEvs()) + wcCard(cls) + domeTeamReminder(cls) + domeTeamCard(cls, students) + dropCard(students, cls) + talkHTML() + viewDaily() + secretAdmin(students, cls, secretDoc) + lvlCard(cls, students, busy) + vaultWeekCard() + portalCard() + spinCard() + showdownCard() + planetAdmin(students, cls) + galTeacherCard(students) + countdownAdmin() + scAdmin(cls, students) + boostAdmin() + miniAdmin(students, cls) + partyAdmin(students, cls) + recessAdmin(students, cls) + surpriseAdmin(students, cls) + viewWeekDoor() + viewRewards() + nebbleAdmin(students, cls);   // Nov 13: Nebbles at the bottom, Secret Students under the students
     else if (ctab === "students") h += viewAssign() + minCard("viewas", viewAsCard(), true) + minCard("standings", viewStandings(), true) + minCard("roster", rosterAdmin(students, busy)) + minCard("lock", lockCard(students, cls)) + minCard("pass", passAdmin(students, cls)) +
       minCard("losses", viewLosses()) + minCard("subswap", subSwapCard()) + minCard("wkgoal", wkGoalCard()) + minCard("axo", axoAdmin(students, cls, busy, esc)) + minCard("kd", kdAdmin(students, cls));   // Nov 6: personal-link cards removed (Google sign-in), clubs got their own tab
     else if (ctab === "clubs") h += clubsAdmin(students, cls, busy);
@@ -3145,6 +3146,13 @@ document.addEventListener("click", async ev => {
     catch (e) { flash("Couldn\u2019t save that \u2014 " + (e.code || e.message)); }
     return render(); }
   // ⚠️ Nov 16: XP went down → take back what they wouldn't have earned (one save), and show the student the notice
+  if (act === "scToday" || act === "scAdd" || act === "scDel") {   // ✨ Dec 15: Sparkle Charm Days
+    const d = act === "scToday" ? azToday() : act === "scDel" ? el.dataset.d : ((document.getElementById("scDate") || {}).value || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return flash("Pick a day first.");
+    const on = act === "scDel" ? false : act === "scToday" ? !((cls.scDays || {})[d]) : true;
+    try { await updateDoc(classRef, { ["scDays." + d]: on ? true : deleteField() }); flash(on ? "Saved \u2014 \u2728 " + (d === azToday() ? "today is" : new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + " is") + " a Sparkle Charm Day!" : "Saved \u2014 that Sparkle Charm Day is off."); }
+    catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); }
+    return render(); }
   if (act === "dropUndo" || act === "dropUndoAll") {   // 🔄 Dec 15: put the old numbers back
     const list = act === "dropUndo" ? [[sOf(el.dataset.sid), el.dataset.date]] : [];
     if (act === "dropUndoAll") students.filter(x => !x.isTeacher).forEach(x => openDrops(x).forEach(o => list.push([x, o.date])));

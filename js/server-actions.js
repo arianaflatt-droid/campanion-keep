@@ -39,6 +39,7 @@ const EGGS = {
   theme: { left: themeLeft, used: "themeUsed", pull: (s, cls) => doPull(s, rollRarity(), cls, { types: THEME_TYPES[nextTheme(s)] || [] }) },
   leg: { left: legendaryLeft, used: "legendaryUsed", legendary: true, pull: (s, cls) => doPull(s, "Legendary", cls, { legendaryEgg: true }) }
 };
+const SC_CHANCE = 0.2;   // ✨ a Sparkle Charm Day charm: 1 in 5 eggs come out Sparkle
 function hatch(ctx, input) {
   const s = ctx.st, cls = ctx.cls, kind = String(input.kind || "normal");
   let res, update = {};
@@ -58,9 +59,9 @@ function hatch(ctx, input) {
     let r = rollRarity();
     if (eb.rare > 0 && (r === "Common" || r === "Uncommon")) r = "Rare";          // VIP Party Mystery Box Rare egg: at least Rare
     else if (eb.lucky > 0 && r === "Common") r = "Uncommon";                       // Campfire Kitchen Lucky Egg: at least Uncommon
-    res = doPull(s, r, cls, { sparkleChance: eb.sparkle > 0 ? 0.05 : 0 });
-    if (eb.lucky > 0 || eb.sparkle > 0 || eb.rare > 0) {                           // a meal/party egg boost is used up on this egg
-      const nb = Object.assign({}, eb); if (nb.rare > 0) nb.rare--; else if (nb.lucky > 0) nb.lucky--; if (nb.sparkle > 0) nb.sparkle--; update.eggBoost = nb;
+    res = doPull(s, r, cls, { sparkleChance: eb.sc > 0 ? SC_CHANCE : eb.sparkle > 0 ? 0.05 : 0 });   // ✨ Dec 15: Sparkle Charm Day charms (eggBoost.sc) = 20%
+    if (eb.lucky > 0 || eb.sparkle > 0 || eb.rare > 0 || eb.sc > 0) {                           // a meal/party egg boost is used up on this egg
+      const nb = Object.assign({}, eb); if (nb.rare > 0) nb.rare--; else if (nb.lucky > 0) nb.lucky--; if (nb.sc > 0) nb.sc--; else if (nb.sparkle > 0) nb.sparkle--; update.eggBoost = nb;
     }
     update.pullsUsed = num(s.pullsUsed) + 1;
   } else no("That isn’t an egg.");

@@ -63,7 +63,7 @@ export function kitchenCard(st, cls, petName) {
   // Only shows while a meal is ready to cook, and disappears once it's cooked (Oct 16: My Companion was too crowded)
   const open = ["b", "l"].filter(k => !m[k] && canCook(st, cls, k));
   if (!open.length) return "";
-  const eb = st.eggBoost || {}, saved = (eb.sparkle > 0 ? '<span class="kchip">✨ Sparkle Charm ×' + eb.sparkle + "</span>" : "") + (eb.lucky > 0 ? '<span class="kchip">\u{1F340} Lucky Egg ×' + eb.lucky + "</span>" : "") + (eb.rare > 0 ? '<span class="kchip">\u{1F48E} Rare Egg ×' + eb.rare + "</span>" : "");
+  const eb = st.eggBoost || {}, saved = (eb.sc > 0 ? '<span class="kchip">\u{1F31F} Sparkle Day Charm ×' + eb.sc + " (20%)</span>" : "") + (eb.sparkle > 0 ? '<span class="kchip">✨ Sparkle Charm ×' + eb.sparkle + "</span>" : "") + (eb.lucky > 0 ? '<span class="kchip">\u{1F340} Lucky Egg ×' + eb.lucky + "</span>" : "") + (eb.rare > 0 ? '<span class="kchip">\u{1F48E} Rare Egg ×' + eb.rare + "</span>" : "");
   return '<div class="card kitchen"><div class="card-head"><h2><img class="kcfire" src="assets/kitchen/kitchen-campfire.webp" alt=""> Campfire Kitchen</h2><span class="fact">cook for ' + esc(petName) + "</span></div>" +
     '<p class="lede" style="font-size:14px;">' + (open[0] === "b" ? "You earned breakfast! " : "You earned lunch! ") + "Cook it for " + esc(petName) + " to get a surprise boost.</p>" +
     open.map(row).join("") + (saved ? '<div class="small" style="margin-top:6px;">Saved for your next egg: ' + saved + "</div>" : "") + "</div>";

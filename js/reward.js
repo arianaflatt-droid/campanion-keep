@@ -7,7 +7,7 @@
 import { gshowTodo, gsBeaten } from "./gshow.js?v=20261214x";
 import { esc, battleOn, nextAttack, bossState, seasonOf } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { steps } from "./checklist.js?v=20261214x";
+import { steps } from "./checklist.js?v=20261215b";
 import { artConfetti } from "./confetti.js?v=20261214x";
 
 // the Checklist steps that are rewards (not chores), and the words for each

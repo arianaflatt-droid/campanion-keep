@@ -9,11 +9,12 @@ import { heistCard, heistSync } from "./heist.js?v=20261214x";
 import { gshowCard, gshowSync, gsOn, gsOf, gsOpenNow } from "./gshow.js?v=20261214x";
 import { ultraSync, vaultUltra } from "./ultra.js?v=20261214x";
 import { tinselCard, tinselSync } from "./tinsel.js?v=20261214x";
+import { scCard, scSync } from "./sparkday.js?v=20261215b";
 import { secretBanner, secretOverlay, secretOpen } from "./secret.js?v=20261214x";
 import { questTab, questOverlay, questClick, questBusy, setQpEdit, setMyQuestPics } from "./quest-ui.js?v=20261214x";
 import { kindCard, gotKindToday } from "./kindness.js?v=20261214x";
 import { partyCards, partyOverlay, partyClick, partyBusy, partyTicker, partySync, albumPage, albumCount, p60On, p120On } from "./party.js?v=20261214x";
-import { kitchenCard, kitchenOverlay, kitchenClick, kitchenBusy, kitchenPointer } from "./meals.js?v=20261214x";
+import { kitchenCard, kitchenOverlay, kitchenClick, kitchenBusy, kitchenPointer } from "./meals.js?v=20261215b";
 import { miniCard, miniOverlay, miniClick, miniBusy, miniSync, miniWhy } from "./mini.js?v=20261214x";
 import { songReqHTML, setSongEdit } from "./mmextra.js?v=20261214x";
 import { adventCard, adventSync } from "./advent.js?v=20261214x";
@@ -46,8 +47,8 @@ import { freeOverlay, freeReady, freeDoneCard, showFree } from "./pets.js?v=2026
 import { nebbleSync, nebbleCard } from "./pets.js?v=20261214x";
 import { nebbleCorner } from "./petpark.js?v=20261214x";
 import { playSync } from "./playground.js?v=20261214x";
-import { checklistTab, todoCount, markSeen, newsKey, newsRead } from "./checklist.js?v=20261214x";
-import { rewardSync } from "./reward.js?v=20261214x";
+import { checklistTab, todoCount, markSeen, newsKey, newsRead } from "./checklist.js?v=20261215b";
+import { rewardSync } from "./reward.js?v=20261215b";
 import { domeNews, domeBusy } from "./dome.js?v=20261214x";
 import { fsNews } from "./fashion.js?v=20261214x";
 import { dcSync, dcBusy, dcBigOn, dcMust } from "./dchal.js?v=20261214x";   // 🏁 Dec 2: Daily Challenge card (left margin)
@@ -64,7 +65,7 @@ const slicesNow = () => { const L = slicesNow0(); if (!planetOn(cls)) return L; 
   return L.map(x => x.id === "nothing" && n++ === 1 ? Object.assign({}, x, { id: "dust50", label: WHEEL_DUST + " Stardust", icon: "\u2B50", note: "+" + WHEEL_DUST + " Planet JP Stardust!" }) : x); };
 // ⭐ adds Stardust to the student's Planet JP save (the whole planet object, like every Planet JP save, so nothing is lost)
 function plusDust(s, n, data) { const pl = JSON.parse(JSON.stringify(((pjFresh(s) || {}).planet) || {})); pl.dust = (Number(pl.dust) || 0) + n; pl.sv = (Number(pl.sv) || 0) + 1; data.planet = pl; }
-import { nudgeCard } from "./nudges.js?v=20261214x";
+import { nudgeCard } from "./nudges.js?v=20261215b";
 import { badgesTab, newlyEarned, badgeParty, unseenBadges } from "./badges.js?v=20261214x";
 import { teacherPlayer, hasStarter, MOVES, formOf, STARTERS as CR_STARTERS, family as crFamily, creature as crCreature } from "./collect.js?v=20261214x";
 import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261214x";
@@ -75,7 +76,7 @@ import { tourSync } from "./tour.js?v=20261214x";
 import { roomHTML, FIT_SLOTS, slotKind, KIND_NAMES, KIND_ICON, EVERYDAY_PRICE, THEMED_PRICE, TROPHY_PRICE, TYPE_THEMES, SEASON_THEMES, THEME_NAMES, TROPHIES,
   itemArt as roomArt, itemName, parseItem, owned as roomOwned, bought as roomBought, STARTERS as ROOM_STARTERS, fitOf, cpLeft, cpEarned, everydayItems, setItems, setPrice, liveSeason, trophyUnlocked, itemId,
   ROOMS, EXTRA_ROOMS, ROOM_PRICE, hasRoom, roomStarters, fitIn, slotTakes, roomExtras, PET_SPOT_KEYS, petSpotLabel, petSpotOf, ACTIVITY_IDS, ACTIVITY_PRICE } from "./room.js?v=20261214x";
-import { collectorTab, collView, resetCollView, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing, endMyBattle } from "./collector-ui.js?v=20261214x";
+import { collectorTab, collView, resetCollView, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing, endMyBattle } from "./collector-ui.js?v=20261215b";
 
 let fxFor = null;   // the student whose companion is being drawn (for the potion glow)
 const petHTML = (c, worn, held) => { const h = petBase(c, worn, held), fx = fxFor ? potionFx(fxFor) : ""; return fx ? h.replace('class="petwrap', 'class="petwrap' + fx) : h; };
@@ -499,6 +500,7 @@ function render(force) {
   { gshowSync({ st: cur && cur.companionId ? cur : null, cls, students, patch: d => patch(d, true), flash, preview: PREVIEW, pause: gsHold(), isPaused: gsHold });   // 🎈 Dec 4 (Ms. Ariana): a 60 XP / VIP Party always wins: the Showdown waits until it ends, so nobody misses their balloons
   }   // ⏸️ Dec 4: paused during Morning/Afternoon mode   // 🎄 the Great Present Heist, also on its own layer   // 🦃 Turducken's Revenge draws on its own layer
   tinselSync({ st: cur && cur.companionId ? cur : null, cls, preview: PREVIEW, rerender: () => render(true) });
+  try { scSync({ st: cur && cur.companionId ? cur : null, cls, preview: PREVIEW, patch: d => patch(d, true) }); } catch (e) {}   // ✨ Sparkle Charm Day
   planetSync({ st: cur && cur.companionId ? cur : null, cls, patch: d => patch(d, true), preview: PREVIEW, rerender: () => render(true), calm: !collectorBusy() && !battleShowing() && !bday && !cape && !party && !hof && !dcBusy() });   // 🚀 Planet JP launch (its own layer)
   playSync({ st: cur && cur.companionId && cls ? cur : null, cls, students, patch: d => patch(d, true), preview: PREVIEW, rerender: () => render(true) });   // 🛝 Pet Playground + 🔔 Nebble Recess
   // ☀️ Nov 30: Morning / Afternoon mode pop-ups (rate the song, the warm-up, a slide's link, "look at the teacher's screen")
@@ -617,7 +619,7 @@ function viewMine(s) {
     if (kdUnlocked(s, cls) || PREVIEW) return notYou(s) + '<div class="kdtop"><button class="pjback" data-tab="' + (kdBack || "pet") + '">\u2190 Back to my Keep</button><b class="kdtoptitle"><img class="kdti" src="assets/kingdom/duck-sub.webp" alt="">The Axolotl Kingdom</b>' +
       '<span class="kdtoppearls"><img src="assets/kingdom/pearl.webp" alt="">' + (Number(kdOf(s, cls).p) || 0).toLocaleString() + " pearls</span></div>" + kdPretty(kingdomTab(s, cls));
     return h + kdPretty(kingdomTab(s, cls)); }
-  if (tab === "check") return h + wcBanner(cls) + incCard(s, cls, students) + revengeCard(s, cls) + miniCard(s, cls) + (PREVIEW ? miniWhy(s, cls) : "") + checklistTab(s, cls, students, battles) + nudgeCard(s, cls, battles, students) + songReqHTML(s, cls);   // 💡 Nov 19: the nudges sit under the Checklist (only the ones its steps don\u2019t already show)   // 🎪 Nov 19: mini event card on the Checklist
+  if (tab === "check") return h + wcBanner(cls) + scCard(s, cls) + incCard(s, cls, students) + revengeCard(s, cls) + miniCard(s, cls) + (PREVIEW ? miniWhy(s, cls) : "") + checklistTab(s, cls, students, battles) + nudgeCard(s, cls, battles, students) + songReqHTML(s, cls);   // 💡 Nov 19: the nudges sit under the Checklist (only the ones its steps don\u2019t already show)   // 🎪 Nov 19: mini event card on the Checklist
   if (tab === "nebble") return h + freeDoneCard(s) + nebCard;
   if (tab === "album") return h + albumPage(s, students);
   if (tab === "collect") { const cc = collectorCtx(s), ct = collectorTab(cc); return h + (collView(s, cls) === "battle" ? ct.replace('</div><div', '</div>' + tbCard(s, cls, battles, cls && cls.teacher && cls.teacher.name) + '<div') : ct); }

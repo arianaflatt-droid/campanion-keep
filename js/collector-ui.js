@@ -817,11 +817,11 @@ export async function onClick(el, c) {
           if (plain && eb.rare > 0 && (r === "Common" || r === "Uncommon")) r = "Rare";   // VIP Party Mystery Box Rare egg: at least Rare
           else if (plain && eb.lucky > 0 && r === "Common") r = "Uncommon";   // Campfire Kitchen Lucky Egg: at least Uncommon
           if (s.isTeacher && r === "Ultra") return teacherPull(s, r, c.cls);
-          return doPull(s, r, c.cls, { legendaryEgg: leg, sparkleChance: plain && eb.sparkle > 0 ? 0.05 : 0 }); })();
+          return doPull(s, r, c.cls, { legendaryEgg: leg, sparkleChance: plain && eb.sc > 0 ? 0.2 : plain && eb.sparkle > 0 ? 0.05 : 0 }); })();
     hatch = { phase: "shake", res, legendary: leg || bday };
     const data = { coll: res.coll };
-    if (!leg && !bday && !s.isTeacher && ((s.eggBoost || {}).lucky > 0 || (s.eggBoost || {}).sparkle > 0 || (s.eggBoost || {}).rare > 0)) {   // a meal/party egg boost is used up on this egg
-      const eb = Object.assign({}, s.eggBoost); if (eb.rare > 0) eb.rare--; else if (eb.lucky > 0) eb.lucky--; if (eb.sparkle > 0) eb.sparkle--; data.eggBoost = eb; }
+    if (!leg && !bday && !s.isTeacher && ((s.eggBoost || {}).lucky > 0 || (s.eggBoost || {}).sparkle > 0 || (s.eggBoost || {}).rare > 0 || (s.eggBoost || {}).sc > 0)) {   // a meal/party egg boost is used up on this egg
+      const eb = Object.assign({}, s.eggBoost); if (eb.rare > 0) eb.rare--; else if (eb.lucky > 0) eb.lucky--; if (eb.sc > 0) eb.sc--; else if (eb.sparkle > 0) eb.sparkle--; data.eggBoost = eb; }
     if (bday) data.birthdayUsed = (Number(s.birthdayUsed) || 0) + 1;
     else if (leg) data.legendaryUsed = (Number(s.legendaryUsed) || 0) + 1; else data.pullsUsed = (Number(s.pullsUsed) || 0) + 1;
     hold(3200); c.render(true);
