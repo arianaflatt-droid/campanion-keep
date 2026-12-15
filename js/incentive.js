@@ -12,13 +12,13 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261214r";
-import { azToday, azNow } from "./collect.js?v=20261214r";
-import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay } from "./doors.js?v=20261214r";
-import { dailyPool } from "./wheel.js?v=20261214r";
-import { CREATURES } from "./creatures.js?v=20261214r";
-import { duckImgOf } from "./shop-data.js?v=20261214r";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
-import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261214r";   // 🌍 Dec 10
+import { esc, weekKey } from "./game.js?v=20261214s";
+import { azToday, azNow } from "./collect.js?v=20261214s";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay } from "./doors.js?v=20261214s";
+import { dailyPool } from "./wheel.js?v=20261214s";
+import { CREATURES } from "./creatures.js?v=20261214s";
+import { duckImgOf } from "./shop-data.js?v=20261214s";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
+import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261214s";   // 🌍 Dec 10
 
 export const INC = {
   survivor: { ic: "\u{1F3DD}️", name: "Survivor", short: "Hit 120 XP + close ALL your rings every day to stay on the island. Miss a day and you’re voted off (one comeback: a 120 XP day with all your rings, and then 600 XP for the week). Catch up on the weekend to come back! Weekend days are bonus days: extra spots on the wheel, or your comeback. Next Monday the survivors (with 600 XP for the week) spin for 2 winners!" },
@@ -344,7 +344,8 @@ function coaster(students, cls, wk) {
   const N = coNeed(cls, wk);
   return kids(students).map(s => { const F = days.filter(d => fullOn(students, cls, d).has(s.id)), V = vaultOpen(s, cls, wk), n = F.length + (V ? 1 : 0), pieces = Math.min(N, n);
     const gold = F.slice(0, N).map(d => dayTot(s, d) >= 150); const extra = Math.max(0, n - N), spots = pieces >= N ? 1 + extra : 0;
-    return { s, pieces, need: N, done: pieces >= N, gold, extra, spots, vault: V, car: coCar(s, wk), score: pieces * 10 + extra, line: pieces >= N ? "\u{1F3A2} coaster finished!" + (extra ? " · " + extra + " test ride" + (extra === 1 ? "" : "s") : "") : pieces + " of " + N + " track pieces" }; })
+    const why = F.map(d => { const h = ((s.xpHist || {})[d]) || {}; return new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }) + " " + dayTot(s, d) + " XP" + (h.full ? " (full credit)" : h.fix ? " (rings excused)" : ""); }).concat(V ? [vaultGift(s, cls, wk) ? "vault gift" : "vault opened"] : []).join(", ");   // 🔎 Dec 15: what each piece came from (console standings)
+    return { s, pieces, need: N, done: pieces >= N, gold, extra, spots, vault: V, why, car: coCar(s, wk), score: pieces * 10 + extra, line: pieces >= N ? "\u{1F3A2} coaster finished!" + (extra ? " · " + extra + " test ride" + (extra === 1 ? "" : "s") : "") : pieces + " of " + N + " track pieces" }; })
     .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
 /* 🎢 Dec 14 (Ms. Ariana): the projector board is a real coaster now. The track pieces run across the screen (boarding gate →
@@ -733,7 +734,7 @@ export function incAdmin(students, cls) {
           return '<div class="incbmr' + (off ? " off" : "") + '"><label><input type="checkbox" data-incbm="' + b.k + '"' + (A.includes(b.k) ? " checked" : "") + (off ? " disabled" : "") + "> " + esc(b.t) + ' <span class="muted">+' + b.p + (b.star ? " ★" : "") + (off ? " · not on right now" : "") + "</span></label>" +
             (A.includes(b.k) ? '<button class="linkbtn" data-inc="today:' + b.k + '">' + (today.includes(b.k) ? "✅ today" : "＋ today") + "</button>" : "") + "</div>"; }).join("") + "</div>").join("") + "</details>"; }
     h += '<p class="small" style="margin:10px 0 4px;"><b>Standings</b> <span class="muted">(updates by itself from the XP the Keep already has)</span></p><ol class="incboardc">' +
-      L.map(r => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><b>' + esc(r.s.name) + "</b> <span>" + esc(r.lineT || r.line) + (r.out ? " · sits out" : "") + (r.wkShort ? " · " + r.wkHave + "/" + r.wkNeed + " XP week" : "") + "</span></li>").join("") + "</ol>" +
+      L.map(r => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><b>' + esc(r.s.name) + "</b> <span>" + esc(r.lineT || r.line) + (r.out ? " · sits out" : "") + (r.wkShort ? " · " + r.wkHave + "/" + r.wkNeed + " XP week" : "") + (r.why ? ' <small class="muted">(from: ' + esc(r.why) + ")</small>" : "") + "</span></li>").join("") + "</ol>" +
       '<p class="small" style="margin:8px 0 4px;">' + (k === "auction" ? "\u{1F528} <b>" + L.filter(r => r.bid > 0).length + " of " + L.length + "</b> have placed secret bids. The reveal gives each prize to its highest bid." : F.length > 1 ? "\u{1F3A1} <b>" + F.length + " in the running</b>: the reveal spins between them." : F.length ? "\u{1F3C6} Winning right now: <b>" + esc(F[0].s.name) + "</b>" : "Nobody can win yet.") + "</p>";
   }
   h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' + (INC[incKey(cls, rw)] && !(W && W.wk === rw) && (rw !== wk || azToday() >= addDays(wk, 4)) ? btn("reveal", "\u{1F389} Reveal " + (incKey(cls, rw) === "auction" ? "the auction results of " : "the 2 winners of ") + (rw === wk ? "this week (early)" : "last week (" + INC[incKey(cls, rw)].name + ")") + " on every screen", "gold") : "") +
