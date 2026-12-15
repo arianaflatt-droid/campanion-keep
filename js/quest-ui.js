@@ -1,9 +1,9 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261214u";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261214u";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261214u";
+import { esc } from "./game.js?v=20261214v";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261214v";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261214v";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
-  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261214u";
+  testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261214v";
 
 const SUBJ = Object.fromEntries(SUBJECTS.map(([k, n, i]) => [k, { n, i }]));
 let qb = null;   // the guardian battle in progress (only on this page; nothing is saved until the student wins)
@@ -69,7 +69,9 @@ export let qpEdit = false; export const setQpEdit = v => { qpEdit = !!v; };
 export const prizeCap = (s, g) => { const own = Number(s && s.grade) || 0; return own && g > own ? 15 : 50; };
 // 🎯 which subjects they've passed AT their own grade (or above): { m: true, r: false, l: true }, null when no grade is set
 export function atGradeLevel(s) { const own = Number(s && s.grade) || 0; if (!own) return null; const o = {};
-  SUBJECTS.forEach(([k]) => { o[k] = startOf(s) > own || [...Array(9 - own).keys()].some(i => !!testState(s, own + i, k)); }); return o; }
+  // 🩹 Dec 15 (Ms. Ariana): "passed 3rd grade math puts a 4th grader AT grade level for math": a subject also counts once every
+  // test BELOW their grade is passed or done (Henry: 3rd grade Math passed → at 4th grade level in Math)
+  SUBJECTS.forEach(([k]) => { o[k] = startOf(s) >= own || [...Array(own).keys()].every(g => !!testState(s, g, k)) || [...Array(9 - own).keys()].some(i => !!testState(s, own + i, k)); }); return o; }
 function prizeCard(s) {
   const cur = currentGrade(s); let h = "";
   { const g0 = currentPrizeGrade(s); if (g0 == null) return ""; for (let g = g0; g <= g0; g++) {
@@ -323,7 +325,7 @@ export function questTracker(students, pics) {
     const start = startOf(s), cur = currentGrade(s);
     const ug = Number(s.grade) || 0, nU = Object.keys(s.coll || {}).filter(f => /^L-(4[6-9]|5\d|6[0-2])$/.test(f)).length, uEgg = Math.max(0, (Number(s.ultraEggs) || 0) - (Number(s.ultraUsed) || 0));
     h += "<tr><td><b>" + esc(s.name) + '</b></td><td><select data-ugrade="' + s.id + '"><option value="0">\u2013</option>' + [4, 5].map(n => '<option value="' + n + '"' + (ug === n ? " selected" : "") + ">" + n + "th</option>").join("") + "</select></td>" +
-      (A => '<td class="qgl" title="Passed a test at their own grade (or higher) in each subject">' + (A ? SUBJECTS.map(([k, n]) => '<span class="qglb' + (A[k] ? " on" : "") + '">' + (A[k] ? "\u2705 " : "") + n[0] + "</span>").join("") + (SUBJECTS.every(([k]) => A[k]) ? '<b class="qglall">\u{1F3AF} AT GRADE LEVEL</b>' : "") : '<small class="muted">set Grade</small>') +
+      (A => '<td class="qgl" title="At grade level in each subject: every test below their grade passed (or a test at their grade or higher)">' + (A ? SUBJECTS.map(([k, n]) => '<span class="qglb' + (A[k] ? " on" : "") + '">' + (A[k] ? "\u2705 " : "") + n[0] + "</span>").join("") + (SUBJECTS.every(([k]) => A[k]) ? '<b class="qglall">\u{1F3AF} AT GRADE LEVEL</b>' : "") : '<small class="muted">set Grade</small>') +
         ((((s.planet || {}).pets || {}).o || {}).tinsel ? ' <small title="Tinsel the reindeer Nebble is unlocked">\u{1F98C} Tinsel</small>' : "") + "</td>")(atGradeLevel(s)) +   // 🦌 Dec 15
       '<td title="Ultras they have' + (uEgg ? " + Ultra eggs to hatch" : "") + '">' + nU + (uEgg ? " <small>(+" + uEgg + " \u{1F95A})</small>" : "") + (s.ultraGoals && s.ultraGoals.q ? " \u2705" : "") + "</td>" +
       "<td><select data-qstart=\"" + s.id + '">' + GRADES.map((G, i) => '<option value="' + i + '"' + (i === start ? " selected" : "") + ">" + esc(G.short) + "</option>").join("") +

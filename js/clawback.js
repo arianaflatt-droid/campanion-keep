@@ -10,9 +10,9 @@
      • regular eggs: eggs come from XP, so the egg count drops by itself; eggs already hatched are taken back by removing the
        newest creatures hatched since that day (not their companion or starter)
    Things worked out from XP fix themselves: streaks, gear, companion health, 120-day spins, event tickets, Kingdom entry. */
-import { esc } from "./game.js?v=20261214v";
-import { pullsEarned, owned, formOf } from "./collect.js?v=20261214v";
-import { doorsFor, dayDoors, doorMet, approved, addDays, mondayOf, vaultMet, vaultGift, subReq, ringDay, REWARD_XP, GOAL_CANDY, DOOR_OPEN_DUST, WEEK_DOOR_DUST, DOOR_DUST } from "./doors.js?v=20261214v";
+import { esc } from "./game.js?v=20261214w";
+import { pullsEarned, owned, formOf } from "./collect.js?v=20261214w";
+import { doorsFor, dayDoors, doorMet, approved, addDays, mondayOf, vaultMet, vaultGift, subReq, ringDay, REWARD_XP, GOAL_CANDY, DOOR_OPEN_DUST, WEEK_DOOR_DUST, DOOR_DUST } from "./doors.js?v=20261214w";
 
 const DROP_MIN = 3;   // ignore wobbles of 1–2 XP
 const SUBN = { m: "Math", f: "Fast Math", r: "Reading", w: "Writing", l: "Language", v: "Vocabulary", sc: "Science", ss: "Social Studies" };
@@ -151,13 +151,29 @@ export function dropCard(students, cls) {
   const rows = []; (students || []).filter(s => !s.isTeacher).forEach(s => openDrops(s).forEach(x => rows.push({ s, x })));
   if (!rows.length) return "";
   return '<div class="card" id="dropCard" style="border:2px solid #F2A93B;"><div class="card-head"><h2>⚠️ XP went down</h2><span class="fact">' + rows.length + "</span></div>" +
-    '<p class="small muted" style="margin:0 0 8px;">Timeback lowered these numbers (for example, XP taken away). The new numbers are already in. Nothing they earned has been taken back yet: check each one, then press <b>Take it back</b> (or <b>Ignore</b> if it was a mistake).</p>' +
+    '<p class="small muted" style="margin:0 0 8px;">Timeback sent lower numbers for these days (for example, XP taken away, or a glitch). Nothing they earned has been taken back yet. ' +
+    'If the old numbers were right, press <b>\u{1F504} Put the XP back</b> (the day keeps its old numbers and the feed can only raise it from now on). If XP really was taken away, press <b>Take it back</b>.</p>' +
+    (rows.length > 1 ? '<div class="row" style="gap:6px;margin:0 0 8px;"><button class="btn small gold" data-act="dropUndoAll">\u{1F504} Put the XP back for all ' + rows.length + "</button></div>" : "") +
     rows.map(({ s, x }) => {
       const p = takeBackPlan(s, cls, x.date);
       return '<div style="border-top:1px solid var(--line-2);padding:8px 0;"><b>' + esc(s.name) + "</b> · " + new Date(x.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) +
         ' · <span class="bad">' + x.was + " → " + x.now + " XP</span>" + (x.subs.length ? ' <span class="small">(' + x.subs.map(([k, a, b]) => esc(SUBN[k] || k) + " " + a + "→" + b).join(", ") + ")</span>" : "") +
         '<div class="small" style="margin:4px 0;">' + (p.say.length ? "Will take back: " + p.say.map(esc).join(" · ") : "Nothing to take back: they still earned everything with the new numbers.") + "</div>" +
         '<div class="row" style="gap:6px;"><button class="btn small' + (p.say.length ? " gold" : "") + '" data-act="dropTake" data-sid="' + esc(s.id) + '" data-date="' + x.date + '">' + (p.say.length ? "↩️ Take it back" : "✅ OK") + "</button>" +
-        '<button class="btn ghost small" data-act="dropIgnore" data-sid="' + esc(s.id) + '" data-date="' + x.date + '">Ignore</button></div></div>';
+        '<button class="btn small" data-act="dropUndo" data-sid="' + esc(s.id) + '" data-date="' + x.date + '">\u{1F504} Put the XP back</button>' +
+        '<button class="btn ghost small" data-act="dropIgnore" data-sid="' + esc(s.id) + '" data-date="' + x.date + '" title="Keep the lower numbers and close this">Ignore</button></div></div>';
     }).join("") + "</div>";
+}
+
+/* 🔄 Dec 15 (Ms. Ariana): "Put the XP back". The day gets its old (higher) total and subject numbers again, and keep = true so the
+   live feed can only RAISE that day from now on (never lower it again). Excused rings / full credit stay as they were. */
+export function restoreDrop(st, date) {
+  const o = ((st && st.xpDrop) || {})[date]; if (!o) return null;
+  const hist = Object.assign({}, st.xpHist || {}), h = Object.assign({}, hist[date] || {});
+  const up = x => { const y = Object.assign({}, x || {}); y.d = Math.max(Number(y.d) || 0, Number(o.d) || 0); const sub = Object.assign({}, y.sub || {});
+    Object.keys(o.sub || {}).forEach(k => { sub[k] = Math.max(Number(sub[k]) || 0, Number(o.sub[k]) || 0); }); y.sub = sub; return y; };
+  const nh = up(h); if (h.real) nh.real = up(h.real); nh.keep = true;
+  hist[date] = nh;
+  const drops = Object.assign({}, st.xpDrop || {}); delete drops[date];
+  return { xpHist: hist, xpDrop: drops, d: nh.d };
 }
