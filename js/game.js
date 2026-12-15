@@ -1,10 +1,10 @@
-import { PARTY_SPOT } from "./party-spot.js?v=20261214t";
-import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261214t";
-import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261214t";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261214t";
-import { heldWeapon } from "./quest.js?v=20261214t";
-import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261214t";
-import { orbitImgOf } from "./shop-data.js?v=20261214t";
+import { PARTY_SPOT } from "./party-spot.js?v=20261214u";
+import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261214u";
+import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261214u";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261214u";
+import { heldWeapon } from "./quest.js?v=20261214u";
+import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261214u";
+import { orbitImgOf } from "./shop-data.js?v=20261214u";
 // Shared rules + drawing for the teacher console and the student page.
 // The code version. Bump it with every update (it matches the ?v= tags). The teacher console saves it on the class;
 // any page still running older code (a tab left open all day) reloads itself so everyone plays with the same rules.
@@ -506,7 +506,8 @@ export function gearStyle(c, worn) {
    Names are shown as the first name only. When two students share a first name, their last initial is added ("Maya J.").
    The roster keeps the full name (s.fullName) for matching spreadsheet uploads. "Last, First" is read as "First Last". */
 export function firstLast(full) {
-  const t = String(full || "").trim().replace(/\s+/g, " ");
+  // 🩹 Dec 15 (Ms. Ariana): a name that came in with a broken emoji code ("Emma u{1FA91}") drops the code, so it shows and matches as "Emma"
+  const t = String(full || "").replace(/\\?u\{[0-9a-fA-F]{2,6}\}/g, "").trim().replace(/\s+/g, " ");
   if (t.includes(",")) { const i = t.indexOf(","); return (t.slice(i + 1).trim() + " " + t.slice(0, i).trim()).trim(); }
   return t;
 }
@@ -519,7 +520,7 @@ export function displayNames(students) {
 }
 // Keeps the full roster name in s.fullName and puts the display name in s.name (local copies only; never saved).
 export function applyDisplayNames(students) {
-  students.forEach(s => { if (s.fullName == null) s.fullName = s.name || ""; });
+  students.forEach(s => { if (s.fullName == null) s.fullName = s.name || ""; s.fullName = String(s.fullName).replace(/\\?u\{[0-9a-fA-F]{2,6}\}/g, "").replace(/\s+/g, " ").trim(); });   // 🩹 Dec 15: no broken emoji codes in names
   const m = displayNames(students);
   students.forEach(s => { s.name = m[s.id] || s.fullName; });
   return students;
