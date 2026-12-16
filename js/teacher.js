@@ -5,7 +5,7 @@ import { cpEarnedCalc } from "./room.js?v=20261214x";
 import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261214x";
 import { rewardFor, vaultPrizeFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261214x";
 import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261214x";
-import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261216c";
+import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261216d";
 import {
   newsHTML, boostOn, boostHTML, countdownHTML, applyDisplayNames, displayNames, firstLast, companionOf, DAYS, SHORT, ROSTER, ITEMS, GEAR, BANNER, byId, esc, arr5, five, recordedDays, goalXP,
   boss2Of, boss2Prize, simulate, wornItem, tier, boardDay, sidekickToday, keepHTML, itemArt, isHaunt, battleOn, candyOf, CANDY_FULL, weekCandy, weekCandyBefore, battleHTML, bossState, ghostUnlocked, STORE, candyLeft, storeArt, dmgOf, baseDamage,
@@ -20,20 +20,20 @@ import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./
 import { passAdmin } from "./pass.js?v=20261214x";
 import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261214x";
 import { watchSecret, secretRef, talkRef, watchTalk, weekPicFor, watchWeekPics } from "./db.js?v=20261214x";
-import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261216a";
+import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261216e";
 import { talkCard, talkSync } from "./talk.js?v=20261214x";
 import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261214x";
-import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261216a";
-import { hasIntro, playIntro } from "./intro.js?v=20261216a";
+import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261216e";
+import { hasIntro, playIntro } from "./intro.js?v=20261216d";
 import { catchUpTab, cuConsole } from "./catchup.js?v=20261214x";   // 📝 Dec 14: Catch-Up Notes
 import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261214x";
 import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261214x";
 import { brConsole, brSync } from "./bracket.js?v=20261214x";
 import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261214x";
 import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261214x";
-import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey, aucSetPics, aucPic } from "./incentive.js?v=20261216a";   // 🏆 Dec 7: Weekly Incentive
-import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261216a";   // 📺 Dec 4: Projector mode
-import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261216a";
+import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey, aucSetPics, aucPic } from "./incentive.js?v=20261216e";   // 🏆 Dec 7: Weekly Incentive
+import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261216d";   // 📺 Dec 4: Projector mode
+import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261216e";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261214x";
 import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261214x";
 import { watchLive, feederKeyRef, watchRewardPics, watchRewardPic, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261214x";
@@ -43,12 +43,12 @@ import { mapAdmin } from "./readmap.js?v=20261214x";
 import { wheelTab, wheelClick } from "./subwheel.js?v=20261214x";
 import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261214x";
 import { noteDrop, takeBackPlan, dropCard, vaultTakePlan, openDrops, restoreDrop } from "./clawback.js?v=20261214x";
-import { scAdmin } from "./sparkday.js?v=20261216a";
+import { scAdmin } from "./sparkday.js?v=20261216d";
 import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261214x";
 import { showdownSync, openShowdown, sdState, sdLine, SD_OFF } from "./showdown.js?v=20261214x";
 import { lvlSync, lvlCard } from "./lvlup.js?v=20261214x";
 import { spinPrizeRef, newSpinPrizeRef, watchSpinPrizes, snapsAt } from "./db.js?v=20261214x";
-import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261214x";
+import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261216d";
 import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261214x";
 import { feederLink } from "./feeder.js?v=20261214x";
 import { glanceTab } from "./glance.js?v=20261214x";   // 👀 Dec 2: the At a glance tab
@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec16c";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec16e";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -1584,10 +1584,16 @@ async function prizeAuto() {
   const wk = weekKey(cls), todo = students.filter(x => !x.isTeacher && x.prizeReq && x.prizeReq.wk === wk && !x.prizeReq.used && /^https:\/\/[^\s"'<>]+$/i.test(String(x.prizeReq.link || "")));   // only plain https links (a student writes this field)
   // 🔁 Nov 16 (Ms. Ariana): a student who didn't pick a new prize keeps LAST week's prize (name + link + her subject),
   // copied into the new week once. A total-XP goal follows this week's goal (a short week's 480).
-  const carry = students.filter(x => !x.isTeacher && x.reward && x.reward.week && x.reward.week < wk && x.reward.sub && Number(x.reward.xp) > 0 && (x.reward.link || x.reward.name) &&
+  // 🗓️ Dec 16: prizes she set up ahead (reward.next) move in when their week starts (they win over a carried prize)
+  const promo = students.filter(x => !x.isTeacher && x.reward && x.reward.next && x.reward.next.week === wk && !(x.reward.week === wk && Number(x.reward.xp) > 0));
+  const carry = students.filter(x => !x.isTeacher && !promo.includes(x) && x.reward && x.reward.week && x.reward.week < wk && x.reward.sub && Number(x.reward.xp) > 0 && (x.reward.link || x.reward.name) &&
     !rewardFor(x, cls) && !(x.prizeReq && x.prizeReq.wk === wk && !x.prizeReq.used));
-  if (!todo.length && !carry.length) return;
+  if (!todo.length && !carry.length && !promo.length) return;
   prizeBusy = true; const batch = writeBatch(db), done = [];
+  promo.forEach(x => { const o = x.reward, nx = o.next, nw = { week: wk, sub: nx.sub, xp: nx.sub === "all" ? Number(nx.xp) || wkGoalOf(x, cls) : Number(nx.xp), name: nx.name || "", given: false };
+    if (nx.link) nw.link = nx.link; if (nx.setAt) nw.setAt = nx.setAt; nw.hist = keepHist(o.week ? o : { hist: o.hist }, wk);
+    batch.update(studentRef(x.id), { reward: nw }); done.push([x, nw]);
+    const img = (rpics["w:" + x.id] || {})[wk]; if (img) setDoc(rewardPicRef(x.id), { img, at: new Date().toISOString() }, { merge: true }).catch(() => {}); });
   carry.forEach(x => {
     const o = x.reward, nw = { week: wk, sub: o.sub, xp: o.sub === "all" ? wkGoalOf(x, cls) : Number(o.xp), name: o.name || "", given: false, carried: true };
     if (o.link) nw.link = o.link; if (o.setAt) nw.setAt = o.setAt; if (o.needPic) nw.needPic = true;
@@ -1598,6 +1604,7 @@ async function prizeAuto() {
     const up = { "prizeReq.used": true };
     if (!(cur && (cur.given || (cur.setAt && String(cur.setAt) > String(q.at || ""))))) {   // the LAST one set wins: a prize Ms. Ariana set after this pick stays
       up.reward = { week: wk, sub: base ? base.sub : "all", xp: base ? Number(base.xp) : weekGoal(cls), name: String(q.name || "My prize").slice(0, 40), link: String(q.link).slice(0, 500), given: false, needPic: true };
+      if (up.reward && x.reward && x.reward.next && x.reward.next.week > wk) up.reward.next = x.reward.next;   // 🗓️ keep next week's prize
       if (x.reward && x.reward.week && x.reward.week < wk) up.reward.hist = keepHist(x.reward, wk);
       done.push([x, up.reward]);
     }
@@ -2561,6 +2568,10 @@ document.addEventListener("change", async ev => {
   }
   if (ev.target.dataset && ev.target.dataset.rgpic && ev.target.files && ev.target.files[0]) {
     const sid = ev.target.dataset.rgpic, st = students.find(x => x.id === sid);
+    if (busy.rgNext) { const nwk = addDays(weekKey(cls), 7);   // 🗓️ Dec 16: next week's picture waits in that week's picture slot
+      try { const img = await shrinkImage(ev.target.files[0]); await setDoc(rewardPicRef(sid), { w: { [nwk]: img } }, { merge: true }); rpics = Object.assign({}, rpics, { ["w:" + sid]: Object.assign({}, rpics["w:" + sid] || {}, { [nwk]: img }) });
+        flash("\u{1F4F7} Next week\u2019s picture saved for " + (st ? st.name : "that student") + ".", true); render(); } catch (e) { flash("Couldn\u2019t save the picture \u2014 " + (e.code || e.message)); }
+      ev.target.value = ""; return; }
     try { const img = await shrinkImage(ev.target.files[0]); await setDoc(rewardPicRef(sid), { img, at: new Date().toISOString() }, { merge: true });   // Dec 2: merge, so the Quest prize pictures in the same doc stay rpics = Object.assign({}, rpics, { [sid]: img });
       if (st && st.reward && st.reward.needPic) { await updateDoc(studentRef(sid), { "reward.needPic": deleteField() }); st.reward = Object.assign({}, st.reward); delete st.reward.needPic; }   // 📸 the reminder is done
       flash("\u{1F4F7} Picture saved for " + (st ? st.name : "that student") + ".", true); render(); }
@@ -3403,6 +3414,28 @@ document.addEventListener("click", async ev => {
     students.forEach(x => { const d = busy.rgDraft[x.id] = Object.assign({}, busy.rgDraft[x.id] || {}); if (name) d.name = name; if (sub) d.sub = sub; if (xp) d.xp = xp; });
     flash("Filled every row. Change any you want, then click Save.", true); { const w = document.getElementById("rgUnsaved"); if (w) w.style.display = ""; } return;
   }
+  if (act === "rgWk") { busy.rgNext = el.dataset.v === "next"; busy.rgDraft = {}; render(); return; }
+  if (act === "rgSave" && busy.rgNext) {   // 🗓️ Dec 16: next week's prizes → reward.next (moves in when that week starts)
+    const wk = addDays(weekKey(cls), 7), up = []; let bad = [];
+    students.forEach(x => {
+      const a = document.getElementById("rgSub-" + x.id); if (!a) return;
+      const sub = a.value, xp = Math.round(Number(document.getElementById("rgXp-" + x.id).value) || 0), name = document.getElementById("rgName-" + x.id).value.trim().slice(0, 40);
+      const le = document.getElementById("rgLink-" + x.id); let link = le ? le.value.trim().slice(0, 500) : "";
+      if (link && !/^https?:\/\//i.test(link)) link = "https://" + link.replace(/^\/+/, "");
+      const old = x.reward && x.reward.next && x.reward.next.week === wk ? x.reward.next : null;
+      let nw = null;
+      if (xp > 0) { if (!sub) { bad.push(x.name); return; } nw = { week: wk, sub, xp, name, setAt: old && old.name === name && (old.link || "") === link && old.setAt ? old.setAt : new Date().toISOString() }; if (link) nw.link = link; }
+      if (JSON.stringify(nw) === JSON.stringify(old) || (!nw && !old)) return;
+      up.push([x, nw]);
+    });
+    if (bad.length) { flash("Pick a subject (or All subjects) for: " + bad.join(", ")); return; }
+    busy.rgDraft = {};
+    if (!up.length) { flash("Nothing changed.", true); render(); return; }
+    const batch = writeBatch(db);
+    up.forEach(([x, nw]) => { if (x.reward) batch.update(studentRef(x.id), { "reward.next": nw || deleteField() }); else batch.update(studentRef(x.id), { reward: { week: "", sub: "", xp: 0, name: "", given: false, next: nw } }); x.reward = Object.assign({}, x.reward || {}, { next: nw || undefined }); });
+    try { await batch.commit(); flash("\u{1F5D3}\uFE0F Saved next week\u2019s rewards for " + up.length + " student" + (up.length === 1 ? "" : "s") + ". They move into the vault when that week starts.", true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); }
+    render(); return;
+  }
   if (act === "rgSave") {
     const wk = weekKey(cls), batch = writeBatch(db); let n = 0, bad = [];
     students.forEach(x => {
@@ -3418,6 +3451,7 @@ document.addEventListener("click", async ev => {
       if (same(nw, old && Object.assign({}, old, { hist: undefined })) || (!nw && !old)) return;   // (the kept earlier weeks don't count as a change)
       if (!nw && !old) return;   // an old week's reward: leave it
       if (nw && x.reward) { const hs = keepHist(x.reward.week && x.reward.week < wk ? x.reward : { hist: x.reward.hist }, wk); if (Object.keys(hs).length) nw.hist = hs; }   // 🩹 Dec 3: keep earlier weeks' prizes
+      if (nw && x.reward && x.reward.next && x.reward.next.week > wk) nw.next = x.reward.next;   // 🗓️ keep next week's prize she already set up
       batch.update(studentRef(x.id), { reward: nw }); x.reward = nw; n++;
     });
     if (bad.length) { flash("Pick a subject (or All subjects) for: " + bad.join(", ")); return; }
