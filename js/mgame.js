@@ -86,7 +86,7 @@ export const DEF_PATH = [[-4, 29], [6, 31], [12, 36], [15, 43], [21, 47], [28, 4
   [66, 49], [73, 47], [79, 50], [82, 58], [87, 64], [93, 63]];
 // the stone circles (x %, base y %), in build order (the ones closest to the castle first)
 export const DEF_TOWERS = [[84, 78], [84, 45.5], [67, 61], [50, 82], [53, 43], [45.5, 59], [21.5, 67.5], [32.5, 43.5], [20, 29]];
-export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit", "catch", "storm", "defense", "ninja", "build", "pinata", "voyage", "hero", "spy", "moon"];
+export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit", "catch", "storm", "defense", "ninja", "build", "pinata", "voyage", "hero", "spy", "moon", "squish"];
 // a point along the path (0 = start on the left, 1 = the castle)
 const DEF_LEN = (() => { const L = [0]; for (let i = 1; i < DEF_PATH.length; i++) L.push(L[i - 1] + Math.hypot(DEF_PATH[i][0] - DEF_PATH[i - 1][0], (DEF_PATH[i][1] - DEF_PATH[i - 1][1]) * 0.56)); return L; })();
 export function defAt(t) {
@@ -142,6 +142,7 @@ const MG_GOAL = {
   voyage: () => "Grand Line Voyage! Our duck crew is sailing for the treasure. Every XP you earn fills the sails. Get past every sea monster and reach the treasure island!",
   hero: () => "Hero Academy Test! Math XP powers the strength test, Reading XP the speed test and Language XP the flight test. Pass all three to graduate as heroes!",
   spy: () => "Secret Spy Mission! Every XP you earn helps our spy duck switch off the lasers, crack the safe and sneak past the sleepy guard dog to grab the TOP SECRET file!",
+  squish: () => "Squishy Unboxing Party! A stack of blind boxes is waiting in the toy shop. Every XP you earn unboxes them: each box pops open and a squishy hops onto the big shelf. Hit 120 XP + rings and the next box is GOLDEN! Open all 10 for the Secret Golden Squishy!",
   moon: () => "Magical Moon Guardians! A grumpy shadow cloud is hiding the moon. Every XP you earn charges a moon crystal. Transform all 5 guardians to clear the sky!",
   ns: () => "Night Shift at the Pizza Palace! The power drains all night. Every XP you earn recharges it. Keep the lights on until 6 AM!"
 };
@@ -234,6 +235,16 @@ const SPY_SECRETS = ["Ms. Ariana's secret dance move is the Duck Waddle! \u{1F98
    that's hiding the moon (WIN). */
 MG.moon = { ic: "\u{1F319}", name: "Magical Moon Guardians", bg: A + "moon-bg.webp", title: A + "moon-title.webp", word: "MOON GUARDIANS",
   how: "A grumpy shadow cloud is hiding the moon! Every XP you earn charges a moon crystal. Each full crystal transforms a Moon Guardian. Transform all 5 to clear the sky!" };
+/* 🎁 Dec 16 (Ms. Ariana): SQUISHY UNBOXING PARTY. Blind boxes in a cozy toy shop. Every 1/10 of the goal a box pops open and a squishy
+   hops onto the big shelf (10 spots). Every student who reaches 120 XP during the game makes the next box GOLDEN (a sparkly squishy).
+   All 10 boxes open = the Secret Golden Squishy appears on the glowing pedestal (WIN). Uses the Squishy Live squishies + boxes. */
+MG.squish = { ic: "\u{1F381}", name: "Squishy Unboxing Party", bg: A + "squish-bg.webp", title: "assets/squishy/title.webp", word: "SQUISHY UNBOXING",
+  how: "A stack of blind boxes is waiting in the toy shop! Every XP you earn unboxes them, and each squishy hops onto the big shelf. Open all 10 for the Secret Golden Squishy!" };
+const SQ_SPOT = [[15.2, 50], [32.7, 50], [50.4, 50], [67.9, 50], [85.4, 50], [15.2, 85], [32.7, 85], [50.4, 85], [67.9, 85], [85.4, 85]];
+// 🧸 Dec 16 (Ms. Ariana): uses its OWN squishies (the Daily Challenge squishy set in assets/squishy/), not the Squishy Live ones
+const SQ_NAMES = ["Strawberry", "Rainbow Cloud", "Cocoa Bear", "Dino", "Pink Dumpling", "Lilac Kitty", "Mint Frog", "Peach Bunny", "Sky Whale", "Sunny Chick"], SQ_FILES = ["berry", "cloud", "cocoa", "dino", "dumpling", "lilac", "mint", "peach", "sky", "sun"];
+const SQI = q => "assets/squishy/" + SQ_FILES[q] + ".webp";
+const sqPick = d => { const a = SQ_NAMES.map((_, i) => i); let h = hashD("sq" + d); for (let i = a.length - 1; i > 0; i--) { h = (Math.imul(h ^ (h >>> 13), 2654435761) >>> 0); const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 10); };
 export const MOON_G = [{ n: "Pink Bunny", c: "#FF7AC8", h: 40 }, { n: "Blue Kitty", c: "#5AB8FF", h: -75 }, { n: "Red Fox", c: "#FF5A3A", h: 75 }, { n: "Green Fawn", c: "#5AD06A", h: 185 }, { n: "Gold Owl", c: "#FFD34D", h: 120 }];
 export function mgToday(cls, d) {
   d = d || azToday(); const C = (cls && cls.mgc) || {}, off = Array.isArray(C.off) ? C.off : [], on = MG_KEYS.filter(k => !off.includes(k));
@@ -360,6 +371,12 @@ export function mgScene(host, cls, students, N) {
       '<div class="spst dog"><img src="' + A + 'spy-dog.webp" alt=""><span class="spzz"><i>z</i><i>z</i><i>Z</i></span></div>' +
       '<img class="spfile" src="' + A + 'spy-file.webp" alt=""><div class="spduck"><img src="' + A + 'spy-duck.webp" alt=""></div><div class="sppow"></div>' +
       '<div class="mgplate spp"><b>\u{1F576}️ Mission</b><div class="mghp"><span></span><em></em></div><small class="spnext"></small></div></div>';
+    else if (k === "squish") { const Q = sqPick(S ? S.G.d : azToday());
+      mid = '<div class="mgsq"><div class="suxshelf"><img class="sqsh" src="' + A + 'squish-shelf.webp" alt="">' + Q.map((q, j) => '<img class="sqon" data-n="' + j + '" src="' + SQI(q) + '" alt="" style="left:' + SQ_SPOT[j][0] + "%;top:" + SQ_SPOT[j][1] + '%">').join("") + "</div>" +
+        '<div class="sqstack">' + [0, 1, 2].map(j => '<img class="sqst s' + j + '" src="assets/incentive/sl-box.webp" alt="">').join("") + "</div>" +
+        '<div class="sqboxw"><i class="sqrays"></i><img class="sqbx c" src="assets/incentive/sl-box.webp" alt=""><img class="sqbx o" src="assets/incentive/sl-box-open.webp" alt=""><img class="sqpop" alt=""></div>' +
+        '<div class="sqped"><img class="pd" src="' + A + 'squish-pedestal.webp" alt=""><img class="gb" src="assets/squishy/secret.webp" alt=""></div><div class="sqpow"></div>' +
+        '<div class="mgplate sqp"><b>\u{1F381} Boxes opened</b><div class="mghp"><span></span><em></em></div><small class="sqnext"></small></div></div>'; }
     else if (k === "moon") mid = '<div class="mgmoon"><img class="mncloud" src="' + A + 'moon-shadow.webp" alt=""><i class="mnclear"></i>' +
       MOON_G.map((g, j) => '<div class="mng" data-n="' + j + '" style="left:' + (18 + j * 16) + '%;--c:' + g.c + '"><i class="mnpillar"></i><img src="' + A + "moon-g" + (j + 1) + '.webp" alt=""></div>').join("") +
       '<div class="mnpow"></div><div class="mgplate mn"><div class="mnrow">' + MOON_G.map((g, j) => '<span class="mnc" data-n="' + j + '" style="--h:' + g.h + 'deg;--c:' + g.c + '"><img class="e" src="' + A + 'moon-crystal.webp" alt=""><img class="f" src="' + A + 'moon-crystal.webp" alt=""></span>').join("") + '</div><div class="mghp"><span></span><em></em></div></div></div>';
@@ -610,6 +627,23 @@ export function mgScene(host, cls, students, N) {
     const sec = SPY_SECRETS[hashD(S.G.d) % SPY_SECRETS.length];
     set(end, S.win ? "<b>\u{1F4C1} MISSION COMPLETE!</b><small>The secret file says: " + esc(sec) + "</small><small>Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F6A8} The mission was called off…</b><small>We got " + stage + " of 3 steps done. We’ll grab the file next Monday!</small>" : "");
+  } else if (k === "squish") {
+    const seg = S.target / 10, n = Math.min(10, Math.floor(S.total / seg + 1e-9)), p = Math.min(1, S.total / S.target), box = el.querySelector(".mgsq"), Q = sqPick(S.G.d), gold = Math.min(10, S.L.filter(r => r.hit).length);
+    if (box._n == null) box._n = n;
+    const f = n >= 10 ? 1 : (S.total - n * seg) / seg, bw = el.querySelector(".sqboxw");
+    bw.classList.toggle("w1", f >= 0.4 && n < 10); bw.classList.toggle("w2", f >= 0.75 && n < 10); bw.classList.toggle("gold", n < 10 && n < gold); { const g = n < gold, c = el.querySelector(".sqbx.c"), o = el.querySelector(".sqbx.o"), want = g ? "assets/squishy/box-gold.webp" : "assets/incentive/sl-box.webp", wo = g ? "assets/squishy/box-open.webp" : "assets/incentive/sl-box-open.webp"; if (c && !c.src.endsWith(want)) c.src = want; if (o && !o.src.endsWith(wo)) o.src = wo; }   // 💗 Dec 16: pink boxes (gold when golden) bw.classList.toggle("gone", n >= 10);
+    el.querySelectorAll(".sqon").forEach(e => { const j = Number(e.dataset.n); e.classList.toggle("on", j < n && !(box._n <= j && !S.wait)); e.classList.toggle("gold", j < gold); });
+    if (n > box._n && !S.wait) { const j = n - 1, q = Q[j], pop = el.querySelector(".sqpop"), pw = el.querySelector(".sqpow"), g = j < gold;
+      pop.src = SQI(q); pop.classList.toggle("gold", g); bw.classList.remove("open"); void bw.offsetWidth; bw.classList.add("open");
+      pw.innerHTML = (g ? "\u2728 GOLDEN BOX! " : "\u{1F381} ") + "It\u2019s a " + esc(SQ_NAMES[q]) + "!<small>" + (j < 9 ? (9 - j) + " more box" + (j === 8 ? "" : "es") + " to open" : "That was the last box!") + "</small>"; pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go");
+      setTimeout(() => { bw.classList.remove("open"); const t = el.querySelector('.sqon[data-n="' + j + '"]'); if (t) { t.classList.add("on", "land"); setTimeout(() => t.classList.remove("land"), 1200); } }, 2300); }
+    box._n = n;
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), n + " of 10 boxes");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    set(el.querySelector(".sqnext"), S.win ? "\u{1F451} The Secret Golden Squishy!" : S.over ? "" : "Next box in " + Math.max(1, Math.ceil((n + 1) * seg - S.total)) + " XP" + (gold > n ? " \u00b7 \u2728 it\u2019s GOLDEN!" : ""));
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : n >= 8 ? "\u{1F451} Almost there! The Secret Golden Squishy is waiting!" : "\u{1F381} Every XP unboxes! <b>" + S.L.filter(r => r.e > 0).length + "</b> unboxers in the shop" + (gold ? " \u00b7 \u2728 " + gold + " golden box" + (gold === 1 ? "" : "es") : ""));
+    set(end, S.win ? "<b>\u{1F451} The Secret Golden Squishy!</b><small>All 10 boxes unboxed and the shelf is FULL! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F4E6} Some boxes are still closed…</b><small>We unboxed " + n + " of 10. We\u2019ll open the rest next Monday!</small>" : "");
   } else if (k === "moon") {
     const seg = S.target / 5, n = Math.min(5, Math.floor(S.total / seg + 1e-9)), p = Math.min(1, S.total / S.target), box = el.querySelector(".mgmoon");
     if (box._n == null) box._n = n;

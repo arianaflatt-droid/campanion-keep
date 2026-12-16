@@ -14,7 +14,7 @@
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
 import { esc, weekKey } from "./game.js?v=20261214x";
 import { azToday, azNow } from "./collect.js?v=20261214x";
-import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay } from "./doors.js?v=20261214x";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261214x";
 import { dailyPool } from "./wheel.js?v=20261214x";
 import { CREATURES } from "./creatures.js?v=20261214x";
 import { duckImgOf } from "./shop-data.js?v=20261214x";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
@@ -33,7 +33,8 @@ export const INC = {
   bead: { ic: "\u{1F4FF}", name: "Bead Bracelet", short: "Every ring you close is a bead on your bracelet: red Math, blue Reading, green Language (weekends too)! A full day (120 XP + ALL rings) adds a silver star charm and a 150 XP day adds a rainbow sparkle bead. Finish with 12 beads + 3 charms to be in Monday's spin; every charm after that = an extra spot. Your Vault = a gold heart charm! You need 600 XP for the week to win." },
   maze: { ic: "\u{1F33F}", name: "The Maze", short: "Every day with 120 XP + ALL your rings brings you to a fork in the maze (weekends too). Pick left or right: one way hides a gold key, the other a treasure! Find 3 gold keys to open the exit gate and be in Monday's spin; every key or treasure after that = an extra spot. Your Vault = a shortcut key! You need 600 XP for the week to win." },
   hero: { ic: "\u{1F9B8}", name: "Super Duck Squad", short: "A silly villain attacks Duck City every day (weekends too)! Hit 120 XP + ALL your rings to save the city and pick a hero duck to join your squad. A 150 XP day = 2 heroes! Recruit all 6 heroes to be in Monday's spin; every hero after that = an extra spot. Your Vault = a bonus hero! You need 600 XP for the week to win." },
-  wiz: { ic: "\u{1FA84}", name: "Starfall Wizard Academy", short: "Put on the Sorting Hat to join a house (just for fun: every house works together)! Every day with 120 XP + ALL your rings, you learn that day\u2019s spell (weekends too). A 150 XP day brews a bonus potion. Collect 5 spells and potions to be in Monday\u2019s spin; every one after that = an extra spot. Your Vault = a golden wand! You need 600 XP for the week to win." },
+  wiz: { ic: "\u{1FA84}", name: "Hogwarts Academy", short: "Put on the Sorting Hat to join Gryffindor, Ravenclaw, Hufflepuff or Slytherin (just for fun: every house works together)! Every day with 120 XP + ALL your rings, you learn that day\u2019s spell (weekends too). A 150 XP day brews a bonus potion. Collect 5 spells and potions to be in Monday\u2019s spin; every one after that = an extra spot. Your Vault = a golden wand! You need 600 XP for the week to win." },
+  slive: { ic: "\u{1F4FA}", name: "Squishy Live", short: "The whole class runs a squishy unboxing livestream all week! Every XP you earn shows up in the stream chat under your own cute username and fills the bar to open the next blind box. Up to 3 squishies a day join the shelves (weekend boxes need half the XP). 120 XP + ALL rings = a SUPER CHAT boost; opening your Vault = a COLLAB that unlocks the secret squishy. 600 XP + ALL your rings for the week = your own blind box in Monday\u2019s reveal: 2 hold the golden bear = 2 winners!" },
   chef: { ic: "\u{1F469}\u200D\u{1F373}", name: "Chef Cook-Off", short: "Pick your signature dish! Every day the 3 judges give up to 3 stars: one for serving your dish (120 XP + ALL rings), one for 150 XP, and one for the day's twist. Weekend Bake Sale: a full day = 2 stars. Your Vault = +2 stars. The 2 chefs with the most stars win the Golden Apron! You need 600 XP for the week to win." },
   race: { ic: "\u{1F30D}", name: "Race Around the World", short: "Every day is a new country (weekends too)! Solve the Route Info clue, play the Roadblock game at 60 XP, pick your Detour at 90 XP, and hit 120 XP + ALL rings to check in at the Pit Stop and get your passport stamp. The 2 racers with the most points win! You need 600 XP for the week to win." },
   auction: { ic: "\u{1F528}", name: "Auction House", short: "Earn coins all week: 10 for every 120 XP + ALL rings day (weekends too), +5 for a 150 XP day, +10 for opening your Vault. Bid them in SECRET on the big prizes and the little prizes by Sunday night. Didn't win? You keep every coin for the next auction! You need 600 XP for the week to bid." },
@@ -106,7 +107,7 @@ export const sitsOut = (st, cls, wk) => { const I = (cls && cls.inc) || {}; if (
    Survivor = forgives one missed school day (voted off? you're back on the island), Personal Best = +10%, Bounty Board = +5 bounty
    points, Dethrone the King = +1 crown day. */
 export const vaultOpen = (s, cls, wk) => ((s && s.vault) || {})[wk] === "open" || vaultGift(s, cls, wk);
-export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day", tower: "+1 floor", auction: "+10 coins", bingo: "the free middle square", chairs: "", duel: "+2 duel points", coaster: "a bonus track piece", bead: "a gold heart charm", hop: "a warp: one more hop", maze: "a shortcut: 1 gold key", hero: "a bonus hero", wiz: "a golden wand (counts as a spell)", chef: "+2 stars", race: "a Fast Forward: +3 points" };
+export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day", tower: "+1 floor", auction: "+10 coins", bingo: "the free middle square", chairs: "", duel: "+2 duel points", coaster: "a bonus track piece", bead: "a gold heart charm", hop: "a warp: one more hop", maze: "a shortcut: 1 gold key", hero: "a bonus hero", wiz: "a golden wand (counts as a spell)", slive: "a COLLAB: helps unlock the secret squishy", chef: "+2 stars", race: "a Fast Forward: +3 points" };
 function survivor(students, cls, wk, final) {
   // 🏡 Dec 9 (Ms. Ariana): voted off? ONE 120 XP day with ALL rings (a school day or the weekend) brings you back, and then you need the
   // week's goal (600, or their own lower goal) to be in the spin. Weekend catch-up counts. still on the island? every full day = an extra spot on the wheel
@@ -468,13 +469,106 @@ function squad(students, cls, wk) {
 }
 const heroImg = (i, cl) => '<img class="' + (cl || "") + '" src="assets/incentive/hero-duck' + (i + 1) + '.webp" alt="">';
 
+/* ----- 📺 Squishy Live (Dec 16, Ms. Ariana: a WHOLE-CLASS weekly incentive) -----
+   A cozy squishy-unboxing livestream runs all week on the projector (no host, just the box). Everyone's XP pours into the stream
+   chat under a cute username built from their first name, and fills the bar for the box on the desk. Each box costs SL cost XP
+   (about a quarter of the class doing 120: absent students don't stop it), up to 3 boxes a day; weekend boxes cost half.
+   25% the box wiggles, 50% the ribbon flies off, 75% light pours out, 100% a squishy pops out and joins the shelves.
+   A 120 XP + ALL rings day = a SUPER CHAT (+60 to the bar). Opening the Vault = a COLLAB; enough Collabs = the SECRET squishy.
+   Winners: 600 XP for the week + ALL the week's rings (the Treasure Vault rule) = a blind box with your username in Monday's reveal; the 2 picked
+   winners' boxes hold the golden bear. Nothing new is saved: it all comes from XP, rings and the vault. */
+export const SL_SQ = ["Strawberry Mochi", "Boba Tea", "Cinnamon Roll", "Panda", "Axolotl", "Sleepy Moon", "Ocean Drop", "Heart Drop", "Galaxy Drop", "Lily Pad Drop", "Rainbow Drop", "Gold Star Drop",
+  "Cherry Gumdrop", "Lime Gumdrop", "Grape Gumdrop", "Lemon Gumdrop", "Blue Raspberry Gumdrop", "Bubblegum Gumdrop", "Pink Glitter Dumpling", "Teal Glitter Dumpling", "Gold Glitter Dumpling", "Purple Glitter Bao", "Bunny Glitter Dumpling", "Rainbow Glitter Dumpling"];
+const SL_UN = ["{N}Squish", "mochi_{n}", "{N}.boba", "Sparkle{N}", "{n}_the_bun", "xo{N}xo", "Squishy{N}22", "{n}loves_mochi", "Peachy{N}", "{n}.unboxes", "Bubble{N}", "{N}Sprinkles"];
+export const slUser = s => { const f = String((s && s.name) || "friend").trim().split(/\s+/)[0].replace(/[^A-Za-zÀ-ɏ'-]/g, "") || "friend", N = f.charAt(0).toUpperCase() + f.slice(1).toLowerCase();
+  return SL_UN[hash(String((s && s.name) || f).trim().toLowerCase()) % SL_UN.length].replace("{N}", N).replace("{n}", N.toLowerCase()); };
+const slCost = (cls, students, d) => { const I = (cls && cls.inc) || {}, n = Math.max(4, kids(students).length), base = Number(I.slCost) || Math.max(240, Math.round(n * 120 * 0.25 / 10) * 10), w = new Date(d + "T12:00:00").getDay(); return w === 0 || w === 6 ? Math.round(base / 2) : base; };
+const slOrder = wk => { const a = SL_SQ.map((_, i) => i); let h = hash("sl" + wk); for (let i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 2654435761) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const slSecretNeed = students => Math.max(2, Math.round(kids(students).length / 5));
+export const slPic = i => "assets/incentive/sl-sq" + (i + 1) + ".webp";
+// the whole week of the stream: per day the class XP, boxes opened, today's box progress, the shelf, Collabs and the secret squishy
+export function slState(students, cls, wk) {
+  wk = wk || weekKey(cls); const today = azToday(), K = kids(students), O = slOrder(wk), days = incDays(cls, wk).filter(d => d <= today);
+  const per = {}; let n = 0;
+  days.forEach(d => { const F = fullOn(students, cls, d), x = K.reduce((t, s) => t + dayTot(s, d), 0) + 60 * K.filter(s => F.has(s.id)).length, c = slCost(cls, students, d), got = Math.min(3, Math.floor(x / c));
+    per[d] = { x, cost: c, got, from: n, p: got >= 3 ? 1 : (x - got * c) / c, supers: K.filter(s => F.has(s.id)).length }; n += got; });
+  const collabs = K.filter(s => vaultOpen(s, cls, wk)).length, need = slSecretNeed(students);
+  return { per, today: per[today] || { x: 0, cost: slCost(cls, students, today), got: 0, from: n, p: 0, supers: 0 }, shelf: O.slice(0, Math.min(n, 24)), total: n, collabs, need, secret: collabs >= need };
+}
+function slive(students, cls, wk) {
+  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today);
+  return kids(students).map(s => { const full = days.filter(d => fullOn(students, cls, d).has(s.id)).length, xp = Math.round(weekXP(s, wk)), box = vaultMet(s, cls, wk);   // Dec 16 (Ms. Ariana): 600 XP + ALL the week's rings (the Treasure Vault rule)
+    return { s, user: slUser(s), full, xp, box, done: box, spots: box ? 1 : 0, today: dayTot(s, today), score: (box ? 100000 : 0) + xp,
+      line: box ? "\u{1F381} blind box earned!" : xp + " of " + wkGoalOf(s, cls) + " XP · all rings for the week" }; })
+    .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
+}
+// 💬 the stream chat (projector only): remembered between renders on this screen, never saved
+const SL_VIEW = ["MochiMuffin", "boba_bun", "SquishQueen", "peachy.pop", "xX_DumplingDash_Xx", "CloudyCuddles", "StrawberryMilk7", "tofu.tumble", "JellyBeanJam", "SquishSquad99", "marshmallow.moon", "PuddingPaws", "glitter_gummy", "TinyTaro", "CocoaCloud", "sprinkle.storm", "HoneyBunHugs", "slowrise_sunny", "BubbleTeaBean", "PastelPixel"];
+const SL_CHAT = ["hiii I'm here!! \u{1F44B}", "just joined, what did I miss??", "the box looks SO cute today", "what do you think is inside? \u{1F440}", "I hope it's a food squishy \u{1F353}", "I hope it's an animal one \u{1F43C}", "I'm guessing a mochi!!", "the shelves are filling up \u{1F60D}", "this is my favorite stream", "the lights are so pretty today ✨", "ok I'm ready", "can't wait can't wait can't wait", "the suspense \u{1F62D}", "squish squish squish", "who else is here from yesterday?", "this class is so good at this", "keep going everyone!! \u{1F4AA}", "the bar is moving!!", "so close!!", "I got my snacks ready \u{1F37F}", "I'm saving a spot on my shelf for this one", "slow-rise squishies are the best", "I would squish it all day", "the last one was SO cute", "3 squishies today?? let's gooo", "my cat is watching too \u{1F431}", "sending good vibes \u{1F496}", "the box is wiggling a little I think", "rate the last squishy 1 to 10, I say 11", "is it a secret one?? \u{1F308}"];
+const SL_XP = ["+{xp} XP!! open it open it \u{1F496}", "just added {xp} XP ✨", "+{xp} for the box!!", "here's {xp} more XP, let's gooo", "{xp} XP coming in hot \u{1F525}", "I did my lesson! +{xp} \u{1F4DA}", "+{xp} XP, it's almost open!!", "squish power +{xp} \u{1F4AA}", "+{xp}! I want to see what's inside \u{1F440}", "adding {xp} XP for the shelf!", "+{xp} XP, who's next??", "{xp} XP from me, you're welcome \u{1F60E}", "+{xp} XP!! the ribbon is moving!!", "+{xp} and I'm not stopping", "{xp} more XP, team squishy \u{1F496}"];
+// 💬 Dec 16 (Ms. Ariana): "vary the typings more": lots more viewers and lines, and nothing repeats until most of a list has been used
+SL_VIEW.push("KawaiiKoala", "noodle.nugget", "SnuggleSprout", "DreamyDonut", "lil_lychee", "PopcornPuff", "SugarPlumSky", "mango.mochi", "BerryBlossom", "squishmallow.fan", "CuddleCupcake", "PeppermintPip", "gummybear.gang", "TaffyTwirl", "sunny.side.squish", "MeltyMarsh", "CherryCheeks", "pixel.panda", "Bubbles4Days", "WaffleWiggle");
+SL_CHAT.push("omg the music is so good today", "first time here!! hi everyone \u{1F44B}", "my little brother is watching with me", "squishy gang where you at", "I'm on my 3rd snack already", "the ring light is giving main character", "anyone else's favorite the water drops??", "glitter dumplings are SO underrated", "gumdrops are squishier than they look", "I have a mochi one at home!!", "I'd name it Sir Squishalot", "please be a panda please be a panda", "chat is moving so fast \u{1F635}", "lol my dog just barked at the screen", "I'm literally shaking", "this stream is so cozy", "brb getting water", "back! did it open yet??", "the shelves look so pretty", "how many are on the shelf now?", "I could watch this all day", "everyone say hi to the box \u{1F44B}", "the box looks extra sparkly", "I think it's a rare one this time", "my prediction: gumdrop \u{1F36C}", "my prediction: water drop \u{1F4A7}", "my prediction: glitter dumpling ✨", "the tension is real", "who's carrying today??", "XP train choo choo \u{1F682}", "love this class \u{1F496}", "my mom said I can watch one more box", "pls open pls open pls open", "how is everyone so fast at XP", "this is better than TV", "heart heart heart \u{1F496}\u{1F496}\u{1F496}", "lowkey want all of them", "the squishies on the shelf are vibing", "I would give the box a hug", "that last reveal had me SCREAMING", "is the box getting heavier?", "drop a \u{1F36C} if you love gumdrops", "drop a \u{1F4A7} if you love water drops", "sooo close I can feel it", "I'm telling all my friends about this stream", "best class ever, no contest", "who else is doing their lessons right now?", "doing a happy dance \u{1F483}", "I can hear the squish from here", "today feels like a lucky day \u{1F340}");
+SL_XP.push("finished a lesson, +{xp} \u{1F389}", "+{xp}!! that one was hard but I did it", "{xp} XP for the squishies \u{1F9F8}", "math done! +{xp} \u{1F522}", "reading done! +{xp} \u{1F4D6}", "language done! +{xp} ✏️", "+{xp} XP, the box needs it more than me", "boom +{xp} \u{1F4A5}", "sending {xp} XP your way, box", "+{xp} \u{1F680} to the moon", "{xp} XP and counting \u{1F4C8}", "+{xp}, I'm on a roll", "ok +{xp} more, I'm warmed up now", "just got {xp} XP, who's matching me?", "+{xp} XP! squish incoming", "power up +{xp} ⚡", "{xp} XP for team squishy!!", "another {xp} XP \u{1F60E}", "+{xp}! keep it going chat", "+{xp} XP, my brain is huge today \u{1F9E0}", "dropping {xp} XP like it's hot", "{xp} XP, let's fill that bar!!", "+{xp} for the shelf, +{xp} for the vibes", "+{xp}! opening it with my brain power", "{xp} XP delivered \u{1F4E6}");
+const slRecent = new Map();   // list → recently used lines (so the chat doesn't repeat itself)
+const slFresh = a => { let r = slRecent.get(a); if (!r) slRecent.set(a, r = []); const keep = Math.min(a.length - 1, Math.floor(a.length * 0.7)); let x, n = 0; do { x = a[Math.floor(Math.random() * a.length)]; } while (r.includes(x) && ++n < 30); r.push(x); while (r.length > keep) r.shift(); return x; };
+const SL_STAGE = { 1: ["IT MOVED \u{1F631}", "did anyone else see that??", "it's wiggling!!", "something's in there \u{1F440}", "wiggle wiggle wiggle"], 2: ["THE RIBBON \u{1F380}", "the ribbon is off!!", "omg omg omg", "halfway there!!", "I can't look \u{1F648}"], 3: ["I SEE LIGHT ✨", "the lid is opening!!", "it's SO close", "just a little more XP!!", "my heart \u{1F62D}"],
+  4: ["IT'S A {squishy}!!! \u{1F60D}", "NO WAY a {squishy} \u{1F62D}\u{1F496}", "I WANTED THAT ONE", "10/10 squishy", "put it on the shelf!!", "best one yet", "AAAAAA so cute", "squish it squish it", "that's going on my wishlist", "GG class \u{1F389}"] };
+const SL_SUPER = ["a SUPER CHAT?! legend \u{1F62D}", "{u} carried the stream \u{1F4AA}", "thank you {u}!! ✨", "that's how it's done \u{1F3C6}", "the bar just JUMPED"];
+const SL_SECRET = ["\u{1F308} SECRET BOX UNLOCKED!!", "wait... is that the SECRET one?!", "IT'S THE GALAXY KITTY \u{1F631}\u{1F30C}", "I've never seen one in real life!!", "this class is legendary"];
+let SLS = { wk: "", d: "", prev: null, full: null, vault: null, msgs: [], cnt: -1, stage: 0, rev: null, sec: null };
+const slPick = a => a[Math.floor(Math.random() * a.length)];
+// ⏱️ Dec 16 (Ms. Ariana): comments show up ONE BY ONE (a queue that drips into the chat), never in chunks
+const slAdd = m => { SLS.msgs.push(m); if (SLS.msgs.length > 40) SLS.msgs.splice(0, SLS.msgs.length - 40); };
+const slSay = (u, t, k, xp, now) => { const m = { u, t, k: k || "v", xp: xp || 0, id: Math.random().toString(36).slice(2, 8) }; if (now) slAdd(m); else { (SLS.q = SLS.q || []).push(m); if (SLS.q.length > 60) SLS.q.splice(0, SLS.q.length - 60); } };
+const slShown = new Set();
+const slMsgHTML = m => { const nw = !slShown.has(m.id); slShown.add(m.id); return '<p class="slm ' + m.k + (nw ? " nw" : "") + '" data-m="' + m.id + '">' + (m.k === "sys" ? "<b>" + esc(m.t) + "</b>" : '<b class="slu">' + (m.k === "s" || m.k === "super" || m.k === "collab" ? "⭐ " : "") + esc(m.u) + "</b> " + esc(m.t)) + (m.xp ? ' <i class="slxp">+' + m.xp + " XP</i>" : "") + "</p>" };
+function slTick(students, cls) {
+  const wk = weekKey(cls), today = azToday(), K = kids(students), S = slState(students, cls, wk), F = fullOn(students, cls, today);
+  if (SLS.wk !== wk || SLS.d !== today) { SLS = { wk, d: today, prev: {}, full: {}, vault: {}, msgs: [], cnt: S.total, stage: 0, rev: null, sec: S.secret ? 0 : null };
+    K.forEach(s => { SLS.prev[s.id] = dayTot(s, today); SLS.full[s.id] = F.has(s.id); SLS.vault[s.id] = vaultOpen(s, cls, wk); });
+    slSay("", (new Date(today + "T12:00:00").getDay() % 6 === 0 ? "weekend stream!! fewer people, same squishies \u{1F60E}" : "\u{1F534} We're LIVE! Box " + (S.today.got + 1) + " of 3 is on the desk"), "sys", 0, 1);
+    K.filter(s => SLS.prev[s.id] > 0).slice(0, 4).forEach(s => slSay(slUser(s), "joined the stream! \u{1F44B}", "s"));
+    for (let i = 0; i < 4; i++) slSay(slFresh(SL_VIEW), slFresh(SL_CHAT), "v", 0, 1);
+    SLS.stage = Math.min(3, Math.floor(S.today.p * 4)); return S; }
+  K.forEach(s => { const u = slUser(s), now = dayTot(s, today), was = SLS.prev[s.id] || 0;
+    if (now > was) { if (!was) slSay(u, "joined the stream! \u{1F44B}", "s"); let left = now - was; const parts = left >= 60 ? 2 : 1; for (let i = 0; i < parts; i++) { const x = i === parts - 1 ? left : Math.round(left / 2); left -= x; slSay(u, slFresh(SL_XP).replace("{xp}", x).replace(/^\+\d+ XP/, "+" + x + " XP"), "s", x); } }
+    SLS.prev[s.id] = now;
+    if (F.has(s.id) && !SLS.full[s.id]) { slSay(u, "⭐ SUPER CHAT: 120 XP + ALL RINGS!! \u{1F496}", "super"); slSay(slFresh(SL_VIEW), slFresh(SL_SUPER).replace("{u}", u)); } SLS.full[s.id] = F.has(s.id);
+    const v = vaultOpen(s, cls, wk); if (v && !SLS.vault[s.id]) slSay(u, "\u{1F91D} COLLAB! opened their vault! The secret box got closer \u{1F308}", "collab"); SLS.vault[s.id] = v; });
+  if (S.total > SLS.cnt) { const i = S.shelf[S.total - 1]; SLS.rev = { i, at: Date.now() }; SL_STAGE[4].slice().sort(() => Math.random() - .5).slice(0, 4).forEach(t => slSay(slFresh(SL_VIEW), t.replace("{squishy}", SL_SQ[i].toUpperCase())));
+    slSay("", S.today.got >= 3 ? "That's all 3 for today! See you tomorrow \u{1F44B}" : "New box incoming! \u{1F4E6}", "sys"); SLS.stage = 0; }
+  SLS.cnt = S.total;
+  const st = S.today.got >= 3 ? 0 : Math.min(3, Math.floor(S.today.p * 4)); if (st > SLS.stage) SL_STAGE[st].slice().sort(() => Math.random() - .5).slice(0, 3).forEach(t => slSay(slFresh(SL_VIEW), t)); SLS.stage = st;
+  if (S.secret && SLS.sec == null) { SLS.sec = Date.now(); SL_SECRET.forEach(t => slSay(slFresh(SL_VIEW), t)); }
+  return S;
+}
+// pretend viewers keep chatting while the stream is on the screen
+// the drip: one comment at a time (faster when lots are waiting); pretend viewers chat in the quiet moments
+if (typeof document !== "undefined" && typeof setTimeout !== "undefined") { let quiet = 0; const drip = () => { const box = document.getElementById("slchat"), q = SLS.q || [];
+  if (box && !document.hidden) { if (!q.length && ++quiet >= 3 + Math.floor(Math.random() * 3)) { quiet = 0; slSay(slFresh(SL_VIEW), slFresh(SL_CHAT)); }
+    const m = q.shift(); if (m) { slAdd(m); box.insertAdjacentHTML("beforeend", slMsgHTML(m)); while (box.children.length > 14) box.firstElementChild.remove(); } }
+  setTimeout(drip, q.length > 12 ? 450 : q.length > 4 ? 800 : 1300); }; setTimeout(drip, 1300); }
+const SL_SHELF = [[21.5, 26, 83], [35, 26, 83], [49.6, 26, 83]];   // shelf top y %, from x %, to x % (on sl-bg)
+function slStage(students, cls, o) {
+  o = o || {}; const S = o.pj ? slTick(students, cls) : slState(students, cls), T = S.today, done = T.got >= 3, stg = done ? 0 : Math.min(3, Math.floor(T.p * 4));
+  const rv = o.pj && SLS.rev && Date.now() - SLS.rev.at < 9000 ? SLS.rev : null, ago = rv ? (Date.now() - rv.at) / 1000 : 0;
+  const shelf = S.shelf.map((q, n) => { const r = SL_SHELF[Math.floor(n / 8)], c = n % 8, x = r[1] + (r[2] - r[1]) * (c + .5) / 8; return '<img class="slsq' + (rv && n === S.total - 1 ? " new" : "") + '" src="' + slPic(q) + '" alt="" style="left:' + x.toFixed(1) + "%;top:" + r[0] + "%" + (rv && n === S.total - 1 ? ";animation-delay:" + (5.5 - ago).toFixed(2) + "s" : "") + '">'; }).join("");
+  const nm = S.shelf.length ? SL_SQ[S.shelf[S.shelf.length - 1]] : "";
+  return '<div class="slroom"><img class="slbgimg" src="assets/incentive/sl-bg.webp" alt="">' + shelf +
+    (S.secret ? '<img class="slsq secret" src="assets/incentive/sl-secret.webp" alt="" style="left:88%;top:44%">' : "") +
+    '<div class="slbox s' + stg + (done ? " done" : "") + (rv ? " wait" : "") + '"' + (rv ? ' style="animation-delay:' + (7 - ago).toFixed(2) + 's"' : "") + '><i class="slrays"></i><img class="slb" src="assets/incentive/sl-box.webp" alt=""><i class="slribbon">\u{1F380}</i>' + (done ? '<b class="sldone">See you tomorrow! \u{1F44B}</b>' : "") + "</div>" +
+    (rv ? '<div class="slrev" style="animation-delay:' + (-ago).toFixed(2) + 's"><img class="slbo" src="assets/incentive/sl-box-open.webp" alt=""><img class="slpop" src="' + slPic(rv.i) + '" alt="" style="animation-delay:' + (0.6 - ago).toFixed(2) + 's"><b style="animation-delay:' + (1 - ago).toFixed(2) + 's">It’s a ' + esc(SL_SQ[rv.i]) + "!</b></div>" : "") + "</div>" +
+    '<div class="slhud"><span class="sllive">\u{1F534} LIVE</span><span class="slview">\u{1F441} ' + (120 + 7 * kids(students).filter(s => dayTot(s, azToday()) > 0).length + (S.total * 3)) + ' watching</span></div>' +
+    '<div class="slbar"><b>' + (done ? "All 3 boxes opened today! \u{1F389}" : "Box " + (T.got + 1) + " of 3 today") + "</b><i><i style=\"width:" + Math.round(100 * (done ? 1 : T.p)) + '%"></i></i><small>' + (done ? S.total + " squishies on the shelves" : Math.round(T.x - T.got * T.cost) + " / " + T.cost + " XP") + " · \u{1F308} secret: " + Math.min(S.collabs, S.need) + "/" + S.need + " collabs" + (nm ? " · newest: " + esc(nm) : "") + "</small></div>";
+}
 /* ----- 🪄 Starfall Wizard Academy (Dec 16, Ms. Ariana: the houses are JUST FOR FUN, nobody's house wins) -----
    Monday (or whenever) the student taps the Sorting Hat and is sorted into one of 4 houses (saved once: wiz = { wk, h }).
    Every full day (120 XP + ALL rings, weekends too) = that day's spell. A 150 XP day = a bonus potion. The Vault = a golden wand.
    Spells + potions + the wand: 5 (fewer on a short week) = in Monday's spin; every one after that = one more spot.
    The projector shows the 4 house banners lighting up the Great Hall TOGETHER (one shared candle count, no house scores). */
-export const WZ_HOUSES = [["Emberclaw", "brave", "#E0483A", "\u{1F98A}"], ["Tidewing", "wise", "#3A7BE0", "\u{1F989}"], ["Mossheart", "kind", "#3AAE5C", "\u{1F994}"], ["Starwhisk", "curious", "#9A5AE0", "\u{1F431}"]];
-export const WZ_SPELLS = [["Sparkle Sprout", "makes flowers pop up everywhere", "\u{1F338}"], ["Feather Float", "makes things float like feathers", "\u{1FAB6}"], ["Bubble Burst", "fills the room with giant bubbles", "\u{1FAE7}"], ["Rainbow Swirl", "paints a rainbow across the sky", "\u{1F308}"], ["Starlight Shine", "lights up the dark with tiny stars", "⭐"], ["Snowflake Flurry", "makes it snow sparkly snowflakes", "❄️"], ["Giggle Charm", "makes everyone giggle", "\u{1F606}"]];
+export const WZ_HOUSES = [["Gryffindor", "brave", "#B3202A", "\u{1F981}"], ["Ravenclaw", "wise", "#2A4FA8", "\u{1F985}"], ["Hufflepuff", "loyal", "#D9A514", "\u{1F9A1}"], ["Slytherin", "ambitious", "#1E7A3A", "\u{1F40D}"]];   // Dec 16: Ms. Ariana: use the real Hogwarts names (a parody, no money made)
+export const WZ_SPELLS = [["Lumos", "lights up the tip of your wand", "\u2728"], ["Wingardium Leviosa", "makes things float", "\u{1FAB6}"], ["Alohomora", "unlocks any door", "\u{1F513}"], ["Accio", "summons things right to you", "\u{1F9F9}"], ["Expecto Patronum", "calls a glowing silver Patronus", "\u{1F98C}"], ["Reparo", "fixes anything that\u2019s broken", "\u{1FAD6}"], ["Riddikulus", "turns scary things silly", "\u{1F606}"]];
 export const wzNeed = (cls, wk) => Math.min(5, schoolN(cls, wk));
 const wzDay = d => (new Date(d + "T12:00:00").getDay() + 6) % 7;   // Mon 0 … Sun 6 = that day's spell
 const wzHouse = (s, wk) => { const w = s && s.wiz; return w && w.wk === wk && w.h >= 0 && w.h < 4 ? w.h : -1; };
@@ -491,8 +585,8 @@ const wzCrest = (h, cl) => h < 0 ? wzPic("wiz-hat", "\u{1F3A9}", cl) : wzPic("wi
 const wzSpell = (i, cl) => wzPic("wiz-spell" + (i + 1), WZ_SPELLS[i][2], cl);
 function wizardPJ(L, cls, today) {
   const N = wzNeed(cls, weekKey(cls)), tot = L.reduce((t, r) => t + r.n, 0), lit = Math.min(40, tot), sp = WZ_SPELLS[wzDay(today)], nT = L.filter(r => r.today).length;
-  return '<div class="wzpj"><div class="wzcandles">' + Array.from({ length: 40 }, (_, i) => '<i class="' + (i < lit ? "on" : "") + '" style="--i:' + i + '"></i>').join("") + "</div>" +
-    '<div class="wzhouses">' + WZ_HOUSES.map((H, h) => { const P = L.filter(r => r.house === h); return '<div class="wzban" style="--c:' + H[2] + '">' + wzCrest(h, "wzbc") + "<b>" + H[0] + "</b><small>the " + H[1] + " ones</small><p>" +
+  return '<div class="wzpj"><div class="wzcandles"><img class="wzprobe" src="assets/incentive/wiz-candle.webp" alt="" hidden onload="this.parentNode.classList.add(\'cart\')" onerror="this.remove()">' + Array.from({ length: 40 }, (_, i) => '<i class="' + (i < lit ? "on" : "") + '" style="--i:' + i + '"></i>').join("") + "</div>" +
+    '<div class="wzhouses">' + WZ_HOUSES.map((H, h) => { const P = L.filter(r => r.house === h); return '<div class="wzban" style="--c:' + H[2] + '"><img class="wzbimg" src="assets/incentive/wiz-banner' + (h + 1) + '.webp" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()"><i class="wzrod"></i>' + wzCrest(h, "wzbc") + "<b>" + H[0] + "</b><small>the " + H[1] + " ones</small><p>" +
       (P.length ? P.map(r => "<i" + (r.done ? ' class="in"' : "") + ">" + esc(String(r.s.name || "").split(" ")[0]) + (r.done ? " ✨" : "") + "</i>").join("") : "<em>nobody sorted yet</em>") + "</p></div>"; }).join("") + "</div>" +
     '<div class="incbig">' + wzSpell(wzDay(today), "incbigic") + "Today’s spell: <b>" + esc(sp[0]) + "</b> · <b>" + nT + "</b> learned it · the whole school has lit <b>" + tot + "</b> candle" + (tot === 1 ? "" : "s") + " in the Great Hall</div></div>";
 }
@@ -542,7 +636,7 @@ function hop(students, cls, wk) {
 const HOP_MAP = [[7, 80], [27, 62], [12, 30], [45, 40], [68, 62], [88, 26]];
 export function incBoard(students, cls, wk, final) {
   wk = wk || weekKey(cls); const k = incKey(cls, wk);
-  const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : k === "tower" ? tower(students, cls, wk) : k === "auction" ? auction(students, cls, wk) : k === "bingo" ? bingo(students, cls, wk) : k === "chairs" ? chairs(students, cls, wk, final) : k === "duel" ? duel(students, cls, wk) : k === "coaster" ? coaster(students, cls, wk) : k === "race" ? race(students, cls, wk) : k === "chef" ? chef(students, cls, wk) : k === "maze" ? maze(students, cls, wk) : k === "hero" ? squad(students, cls, wk) : k === "bead" ? bead(students, cls, wk) : k === "hop" ? hop(students, cls, wk) : k === "wiz" ? wizard(students, cls, wk) : [];
+  const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : k === "tower" ? tower(students, cls, wk) : k === "auction" ? auction(students, cls, wk) : k === "bingo" ? bingo(students, cls, wk) : k === "chairs" ? chairs(students, cls, wk, final) : k === "duel" ? duel(students, cls, wk) : k === "coaster" ? coaster(students, cls, wk) : k === "race" ? race(students, cls, wk) : k === "chef" ? chef(students, cls, wk) : k === "maze" ? maze(students, cls, wk) : k === "hero" ? squad(students, cls, wk) : k === "bead" ? bead(students, cls, wk) : k === "hop" ? hop(students, cls, wk) : k === "wiz" ? wizard(students, cls, wk) : k === "slive" ? slive(students, cls, wk) : [];
   // 📅 Dec 9 (Ms. Ariana): EVERY incentive needs the week's goal (600 XP, or their own lower goal) to be in Monday's pull.
   // During the week it's shown as a goal to reach; at the final count, anyone short can't win (they still played).
   L.forEach(r => { r.out = k !== "auction" && sitsOut(r.s, cls, wk); r.wkNeed = wkGoalOf(r.s, cls); r.wkHave = Math.round(weekXP(r.s, wk)); r.wkShort = r.wkHave < r.wkNeed; r.noWk = !!final && r.wkShort; }); return L;
@@ -561,6 +655,7 @@ export function incFinalists(students, cls, wk, final) {
   if (k === "hop") { const t = L.filter(r => r.landed); if (t.length) return t; }
   if (k === "hero") { const t = L.filter(r => r.full); if (t.length) return t; }
   if (k === "wiz") { const t = L.filter(r => r.done); if (t.length) return t; }
+  if (k === "slive") { const t = L.filter(r => r.box); if (t.length) return t; }
   const top = L[0].score; return L.filter(r => r.score === top);
 }
 
@@ -568,7 +663,8 @@ export function incFinalists(students, cls, wk, final) {
 /* 📜 Dec 7 (Ms. Ariana): the RULES, announced in Morning mode (and in the afternoon of a week whose morning didn't show them yet:
    cls.inc.ann = the week the rules were shown, saved by the console once per week) */
 const RULES = {
-  wiz: ["\u{1F3A9} <b>Put on the Sorting Hat</b> on your \u{1F3C6} Challenges tab to join a house! The houses are <b>just for fun</b>: every house lights up the Great Hall together.", "Every day with <b>120 XP</b> and <b>ALL your rings</b>, you learn <b>that day\u2019s spell</b>, <b>weekends too!</b>", "\u{1F9EA} A <b>150 XP</b> day brews a <b>bonus potion</b>! \u{1F513} Your <b>Treasure Vault</b> = a <b>golden wand</b>.", "\u{1FA84} Collect <b>5 spells and potions</b> to be in Monday\u2019s spin!", "\u2B50 Every one after that = <b>one more spot</b> on the wheel.", "\u{1F4C5} You also need <b>600 XP for the week</b> to win. Weekend work counts!"],
+  slive: ["\u{1F4FA} The whole class runs a <b>squishy unboxing livestream</b> on the big screen all week, <b>weekends too!</b>", "\u{1F4AC} Every XP you earn pops up in the <b>stream chat</b> under your own cute username and fills the bar to open the next <b>blind box</b>. Up to <b>3 squishies a day</b> join the shelves!", "\u2B50 <b>120 XP + ALL your rings</b> = a <b>SUPER CHAT</b> that boosts the bar. \u{1F91D} Opening your <b>Treasure Vault</b> = a <b>COLLAB</b> that helps unlock the <b>secret squishy</b>.", "\u{1F381} <b>600 XP</b> for the week + <b>ALL your rings</b> finished for the week = your own <b>blind box</b> in Monday\u2019s reveal.", "\u{1F3C6} Two of the boxes hold the <b>golden bear</b>: those are the <b>2 winners!</b>"],
+  wiz: ["\u{1F3A9} <b>Put on the Sorting Hat</b> on your \u{1F3C6} Challenges tab to join a house! Gryffindor, Ravenclaw, Hufflepuff or Slytherin? The houses are <b>just for fun</b>: every house lights up the Great Hall together.", "Every day with <b>120 XP</b> and <b>ALL your rings</b>, you learn <b>that day\u2019s spell</b>, <b>weekends too!</b>", "\u{1F9EA} A <b>150 XP</b> day brews a <b>bonus potion</b>! \u{1F513} Your <b>Treasure Vault</b> = a <b>golden wand</b>.", "\u{1FA84} Collect <b>5 spells and potions</b> to be in Monday\u2019s spin!", "\u2B50 Every one after that = <b>one more spot</b> on the wheel.", "\u{1F4C5} You also need <b>600 XP for the week</b> to win. Weekend work counts!"],
   survivor: ["Everyone starts ON the island Monday morning.", "Every school day: hit <b>120 XP</b> and close <b>ALL your rings</b> to stay on the island.", "Miss a school day and you’re <b>voted off</b> when the day is over.",
     "\u{1F3E1} <b>Weekend work counts!</b> Still on the island? Every weekend day with 120 XP + ALL rings = <b>one more spot on the wheel</b>.", "\u{1F513} <b>Open your Treasure Vault</b> (weekend work counts!) and it forgives <b>one missed day</b>: voted off? You're back on the island!", "\u{1F504} <b>One comeback:</b> voted off? A <b>120 XP</b> day with <b>ALL your rings closed</b> brings you back. <b>Catch up on the weekend</b> to come back, too!", "\u{1F4C5} Everyone needs <b>600 XP for the week</b> (your weekly goal) to be in Monday's spin, and that goes for a comeback too!", "\u{1F3A1} <b>Next Monday</b> we spin the survivors for <b>2 winners!</b>"],
   pb: ["You’re racing <b>yourself</b>, not your classmates!", "We compare your XP <b>this week</b> to <b>your usual week</b> (your average of the last 3 weeks).", "The biggest jump wins. 120% of your usual beats 105%, even with less XP!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal). Weekend work counts!",
@@ -665,6 +761,7 @@ export function incScreen(cls, students, view) {
   if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += '<div class="aucpj">' + aucLots(cls).map(l => aucLotHTML(l)).join("") + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()"><b>' + nb + "</b> secret bid" + (nb === 1 ? "" : "s") + ' so far · bidding closes Sunday night!</div>'; }
   if (k === "coaster") mid += coasterPJ(L, coNeed(cls, weekKey(cls)));
   if (k === "wiz") mid += wizardPJ(L, cls, today);
+  if (k === "slive") return '<div class="mxscreen incscreen inc-slive slpj"><div class="slwrap">' + slStage(students, cls, { pj: 1 }) + '<img class="sltitle" src="assets/incentive/sl-title.webp" alt=""><b class="sltt">Squishy Live</b><div class="slchat" id="slchat">' + SLS.msgs.slice(-14).map(slMsgHTML).join("") + "</div></div></div>";
   if (k === "hop") { const S = hopStops(cls, weekKey(cls)), N = S.length - 1, MAP = S.map((_, i) => HOP_MAP[Math.round(i * 5 / N)]);
     mid += '<div class="hoppj">' + S.map((P, i) => { const here = L.filter(r => Math.floor(r.at) === i); return '<div class="hopstop' + (i === N ? " jp" : "") + '" style="left:' + MAP[i][0] + "%;top:" + MAP[i][1] + '%">' + hopPic(P, "hopp") + (i === N && here.length ? '<img class="hopflag" src="assets/incentive/hop-flag.webp" alt="">' : "") + "<b>" + esc(P[0]) + "</b>" + (here.length ? "<p>" + here.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + (r.spots > 1 ? " \u00d7" + r.spots : "") + "</i>").join("") + "</p>" : "") + "</div>"; }).join("") + "</div>"; }
   if (k === "bead") { const top = L.slice(0, 8), dn = L.filter(r => r.done).length;
@@ -687,7 +784,7 @@ export function incScreen(cls, students, view) {
     mid += '<div class="dupj">' + duelPairs(students, today).map(G => '<span class="duel">' + G.map(x => '<b class="' + (full.has(x.id) ? "won" : "") + '">' + esc(String(x.name || "").split(" ")[0]) + (full.has(x.id) ? " \u2705" : "") + "</b>").join('<img class="duvs" src="assets/incentive/duel-icon.webp" alt="vs">') + "</span>").join("") + "</div>"; }
   if (k === "king") { const c = L.filter(r => r.crown); mid += '<div class="incbig">\u{1F451} ' + (c.length ? "The crown: <b>" + c.map(r => esc(r.s.name)).join(" & ") + "</b>" : "Nobody has the crown yet today!") + "</div>"; }
   const out = '<div class="mxscreen incscreen inc-' + k + (view === "both" ? " both" : "") + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} THIS WEEK’S INCENTIVE · TWO WINNERS</span><span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + esc(I.name) + "</h1></span><p>" + esc(incShort(cls, k)) + "</p></div>" + (view === "both" ? '<div class="inccols">' + incRules(cls) + '<div class="incright">' : "") + mid +
-    (k === "tower" || k === "auction" || k === "chairs" || k === "coaster" || k === "wiz" ? "" : k === "survivor" ? '<div class="incisle incpj">' + L.map((x, n) => [x, n]).sort((p, q) => (q[0].alive ? 1 : 0) - (p[0].alive ? 1 : 0)).map(([x, n]) => '<span class="inctorch' + (x.alive ? " lit" : " out") + '">' + incTorch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" :
+    (k === "tower" || k === "auction" || k === "chairs" || k === "coaster" || k === "wiz" || k === "slive" ? "" : k === "survivor" ? '<div class="incisle incpj">' + L.map((x, n) => [x, n]).sort((p, q) => (q[0].alive ? 1 : 0) - (p[0].alive ? 1 : 0)).map(([x, n]) => '<span class="inctorch' + (x.alive ? " lit" : " out") + '">' + incTorch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" :
     '<ol class="incboard">' + L.slice(0, 10).map((r, i) => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><span class="n">' + (i + 1) + "</span><b>" + esc(r.s.name) + "</b><small>" + esc(r.line) + (r.out ? " · sitting out (last week’s winner)" : "") + "</small></li>").join("") + "</ol>") + "</div>";
   return view === "both" ? out.replace(/<\/div>$/, "</div></div></div>") : out;
 }
@@ -705,6 +802,18 @@ export function incRevealSync(o) {
       '<div class="aucsold">' + (W.lots || []).map((l, i) => '<div class="aucsl' + (l.big ? " big" : "") + '" style="animation-delay:' + (0.8 + i * 0.7).toFixed(1) + 's"><img src="' + esc(aucPic(l.id) || "assets/incentive/auction-" + (l.big ? "big" : "little") + ".webp") + '" alt=""><span><small>' + esc(l.big ? "BIG PRIZE: " + l.name : l.name) + "</small><b>" + (l.sid ? "SOLD to " + esc(l.n) + "!" : "No bids") + "</b>" + (l.sid ? "<em>" + l.paid + " coins" + (l.tie ? " (tie, picked at random)" : "") + "</em>" : "") + "</span></div>").join("") + "</div>" +
       (myL.length ? '<p class="incme" style="animation-delay:' + (1.2 + (W.lots || []).length * 0.7).toFixed(1) + 's">You won ' + myL.map(l => esc(l.name)).join(" + ") + "! Check your page \u{1F381}</p>" : "") +
       (o.teacher ? "" : '<button class="btn" data-incrv="close" style="animation-delay:7s">\u{1F389} Yay!</button>') + "</div></div>";
+    rRoot.onclick = e => { if (e.target.closest("[data-incrv]")) { if (o.closed) o.closed[W.id] = 1; rRoot.remove(); rRoot = null; } };
+    return;
+  }
+  if (W.k === "slive") {   // 📺 the WINNER REVEAL STREAM: one blind box per finalist (their username on it), opened one at a time; the 2 winners' boxes hold the golden bear (opened last)
+    const wn = (Array.isArray(W.winners) && W.winners.length ? W.winners.map(x => x.name) : [W.name]).filter(Boolean), rest = [...new Set(pool)].filter(n => !wn.includes(n)).slice(0, 22), L = rest.concat(wn), h0 = hash(String(W.id || ""));
+    const meName = (Array.isArray(W.winners) ? W.winners : []).find(x => x.sid === o.me);
+    rRoot.innerHTML = '<div class="incrv"><div class="incrvbox slrv"><span class="mxwtag">\u{1F4FA} SQUISHY LIVE</span><h2>\u{1F381} WINNER REVEAL STREAM!</h2><p class="slrvsub">' + L.length + " blind boxes on the table \u00b7 only 2 golden squishies in there \u{1F440}</p>" +
+      '<div class="slrvgrid">' + L.map((n, i) => { const gold = wn.includes(n), q = (h0 + i * 7) % 24, t = (1.5 + i * (L.length > 12 ? 0.55 : 0.9)).toFixed(2);
+        return '<div class="slrvb' + (gold ? " gold" : "") + '" style="--t:' + t + 's"><img class="c" src="assets/incentive/sl-box.webp" alt=""><img class="o" src="assets/incentive/sl-box-open.webp" alt=""><img class="q" src="' + (gold ? "assets/incentive/sl-golden.webp" : slPic(q)) + '" alt=""><small>' + esc(slUser({ name: n })) + "</small></div>"; }).join("") + "</div>" +
+      '<div class="incname two slrvwin" style="animation-delay:' + (2.5 + L.length * (L.length > 12 ? 0.55 : 0.9)).toFixed(1) + 's">\u{1F3C6} GOLDEN SQUISHY!!!<br>' + wn.map(esc).join(" & ") + "!</div>" +
+      (meName ? '<p class="incme" style="animation-delay:' + (3.5 + L.length * (L.length > 12 ? 0.55 : 0.9)).toFixed(1) + 's">That\u2019s YOU! Pick your prize on your page \u{1F381}</p>' : "") +
+      (o.teacher ? "" : '<button class="btn" data-incrv="close" style="animation-delay:' + (5 + L.length * 0.9).toFixed(0) + 's">\u{1F389} Yay!</button>') + "</div></div>";
     rRoot.onclick = e => { if (e.target.closest("[data-incrv]")) { if (o.closed) o.closed[W.id] = 1; rRoot.remove(); rRoot = null; } };
     return;
   }
@@ -977,6 +1086,12 @@ export function incBig(st, cls, students) {
       (G.length ? G.map(x => '<span class="dside">' + face(x) + "<b>" + esc(String(x.name || "").split(" ")[0]) + "</b><small>" + (full.has(x.id) ? "\u2705 done!" : "not yet") + "</small></span>").join("") : '<span class="dside"><b>No partner today</b></span>') + "</div>" +
       '<p class="inctip">' + (me ? (r.todayPts === 2 ? "\u{1F3C6} You\u2019re winning today\u2019s duel: <b>2 points</b>!" : "\u2705 You did it: <b>1 point</b> so far. More XP than your partner = 2!") : "\u2694\uFE0F Hit <b>120 XP + ALL your rings</b> today to win your duel!") + " You have <b>" + (r.score || 0) + " points</b> this week.</p>";
   }
+  if (k === "slive") {
+    const S = slState(students, cls, wk), T = S.today, done = T.got >= 3;
+    mid = '<div class="slme"><div class="slmini">' + slStage(students, cls) + '</div><p class="slun">Your stream name: <b>⭐ ' + esc(r.user || slUser(st)) + "</b></p>" +
+      '<div class="slshelf"><b>\u{1F9F8} On the shelves this week (' + S.total + ")</b><div>" + (S.shelf.length ? S.shelf.map(q => '<img src="' + slPic(q) + '" alt="" title="' + esc(SL_SQ[q]) + '">').join("") : "<em>No squishies yet. Earn XP to open the first box!</em>") + (S.secret ? '<img class="sec" src="assets/incentive/sl-secret.webp" alt="" title="The secret Galaxy Kitty!">' : "") + "</div></div>" +
+      '<p class="inctip">' + (r.box ? "\u{1F381} You earned your <b>blind box</b> for Monday’s reveal! Will it be golden?" : "\u{1F381} For your blind box: <b>" + (r.xp || 0) + " of " + wkGoalOf(st, cls) + " XP</b> this week AND <b>all your rings</b> finished for the week (the same rule as opening your Treasure Vault).") + " You added <b>" + (r.today || 0) + " XP</b> to the stream today.</p></div>";
+  }
   if (k === "wiz") {
     const sp = wzDay(today), H = r.house, mine = (r.spells || []);
     mid = '<div class="wzbig">' + (H < 0 ? '<div class="wzsort"><button class="wzhat" data-incx="wiz:sort">' + wzPic("wiz-hat", "\u{1F3A9}", "wzhatp") + '<b>Put on the Sorting Hat!</b><small>Which house will you join?</small></button></div>' :
@@ -997,7 +1112,7 @@ export function incBig(st, cls, students) {
     '<span class="inctitle sm"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.remove()"><b>' + esc(I.name) + "</b></span>" +
     // ✨ Dec 14 (Ms. Ariana): a nicer "You" box (their companion in a gold ring, their name, their progress in a pill; coaster/maze/hero/bead get a bar)
     '<div class="incmine"><span class="incmyf">' + face(st) + '</span><span class="incmy"><small>YOU</small><b>' + esc(String(st.name || "").split(" ")[0]) + '</b></span><em class="incml">' + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</em>" +
-      (k === "coaster" && r.need ? '<i class="incmbar"><i style="width:' + Math.round(100 * Math.min(1, r.pieces / r.need)) + '%"></i></i>' : "") + (k === "wiz" && r.need ? '<i class="incmbar"><i style="width:' + Math.round(100 * Math.min(1, r.n / r.need)) + '%"></i></i>' : "") + "</div>" + mid +
+      (k === "coaster" && r.need ? '<i class="incmbar"><i style="width:' + Math.round(100 * Math.min(1, r.pieces / r.need)) + '%"></i></i>' : "") + (k === "wiz" && r.need ? '<span class="tube s-l wztube"><span class="tfill" style="width:' + Math.round(100 * Math.min(1, r.n / r.need)) + '%"><i class="tshine"></i><i class="tbub"></i><i class="tbub b2"></i><i class="tbub b3"></i></span><span class="tlabel">' + Math.min(r.n, r.need) + " / " + r.need + '</span></span>' : "") + "</div>" + mid +
     // 🙈 Dec 14 (Ms. Ariana): students only see their OWN progress here (no top-5 list, no rank)
     (r.out ? '<p class="inctip">You won last week, so this week you’re playing for fun.</p>' : "") +
     (!r.out && r.wkShort ? '<p class="inctip">\u{1F4C5} To be in Monday\u2019s pull you also need <b>' + r.wkNeed + " XP this week</b> (you have " + r.wkHave + "). Weekend work counts!</p>" : "") +

@@ -3,17 +3,26 @@
 <head>
 <meta name="color-scheme" content="only light">
 <meta charset="utf-8">
+<script>/* 🕰️ Dec 16 (Ms. Ariana): some Chromebooks have the wrong clock, so Planet JP thought it wasn't a school day and XP landed on the wrong day.
+   The page asks the website what time it really is (one tiny request) and, if this computer is more than 2 minutes off, every date and time on the page uses the real time. */
+(function () { try { var x = new XMLHttpRequest(); x.open("HEAD", location.pathname + "?clk=" + Date.now(), false); x.send(); var h = x.getResponseHeader("Date"); if (!h) return;
+  var off = new Date(h).getTime() + 500 - Date.now(); if (!isFinite(off) || Math.abs(off) < 120000) return;
+  var D = Date, now = D.now.bind(D);
+  function CD(a, b, c, d, e, f, g) { if (!(this instanceof CD)) return new D(now() + off).toString(); var n = arguments.length; return n === 0 ? new D(now() + off) : n === 1 ? new D(a) : new D(a, b, n > 2 ? c : 1, n > 3 ? d : 0, n > 4 ? e : 0, n > 5 ? f : 0, n > 6 ? g : 0); }
+  CD.prototype = D.prototype; CD.now = function () { return now() + off; }; CD.parse = D.parse; CD.UTC = D.UTC; window.Date = CD; window.__clockOff = off;
+} catch (e) {} })();</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Companion Keep</title>
 <link rel="icon" href="assets/axolotl.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Karla:wght@400;500;700&family=DM+Mono:wght@400;500&family=Lora:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261216e">
+<link rel="stylesheet" href="css/style.css?v=20261216h">
 <link rel="stylesheet" href="css/battle.css?v=20261214x">
 </head>
 <body>
 <div class="wrap" style="max-width:860px;">
   <div id="app"><div class="card"><p class="lede">Loading…</p></div></div>
 </div>
-<script type="module" src="js/student.js?v=20261216f"></script>
+<script type="module" src="js/student.js?v=20261216h"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ import { esc } from "./game.js?v=20261214x";
 import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261214x";
 import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261214x";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
 import { azToday } from "./collect.js?v=20261214x";
-import { incOn, incScreen, INC, incKey, incRulesShown, incWinStepOn, incWinScreen, incLastWk } from "./incentive.js?v=20261216e";   // 🏆 Dec 7: Weekly Incentive check-in
+import { incOn, incScreen, INC, incKey, incRulesShown, incWinStepOn, incWinScreen, incLastWk } from "./incentive.js?v=20261216h";   // 🏆 Dec 7: Weekly Incentive check-in
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
