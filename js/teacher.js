@@ -1,5 +1,5 @@
 import { newlyEarned, badgeById, fullWeekCount, bestFullWeekRun } from "./badges.js?v=20261214x";
-import { questTracker, questTeacherClick, questTeacherChange, questPrizeClick, questNeedPics, questPrizeRows, qPicOf } from "./quest-ui.js?v=20261214x";
+import { questTracker, questTeacherClick, questTeacherChange, questPrizeClick, questNeedPics, questPrizeRows, qPicOf } from "./quest-ui.js?v=20261216k";
 import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261214x";
 import { cpEarnedCalc } from "./room.js?v=20261214x";
 import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261214x";
@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec16j";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec16k";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch

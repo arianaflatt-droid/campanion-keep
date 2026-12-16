@@ -8,10 +8,10 @@ import { revengeCard, revengeSync, rvOn } from "./revenge.js?v=20261214x";
 import { heistCard, heistSync } from "./heist.js?v=20261214x";
 import { gshowCard, gshowSync, gsOn, gsOf, gsOpenNow } from "./gshow.js?v=20261214x";
 import { ultraSync, vaultUltra } from "./ultra.js?v=20261214x";
-import { tinselCard, tinselSync } from "./tinsel.js?v=20261214x";
+import { tinselCard, tinselSync } from "./tinsel.js?v=20261216k";
 import { scCard, scSync } from "./sparkday.js?v=20261216d";
 import { secretBanner, secretOverlay, secretOpen } from "./secret.js?v=20261214x";
-import { questTab, questOverlay, questClick, questBusy, setQpEdit, setMyQuestPics } from "./quest-ui.js?v=20261214x";
+import { questTab, questOverlay, questClick, questBusy, setQpEdit, setMyQuestPics } from "./quest-ui.js?v=20261216k";
 import { kindCard, gotKindToday } from "./kindness.js?v=20261214x";
 import { partyCards, partyOverlay, partyClick, partyBusy, partyTicker, partySync, albumPage, albumCount, p60On, p120On } from "./party.js?v=20261214x";
 import { kitchenCard, kitchenOverlay, kitchenClick, kitchenBusy, kitchenPointer } from "./meals.js?v=20261215b";
@@ -47,8 +47,8 @@ import { freeOverlay, freeReady, freeDoneCard, showFree } from "./pets.js?v=2026
 import { nebbleSync, nebbleCard } from "./pets.js?v=20261214x";
 import { nebbleCorner } from "./petpark.js?v=20261214x";
 import { playSync } from "./playground.js?v=20261214x";
-import { checklistTab, todoCount, markSeen, newsKey, newsRead } from "./checklist.js?v=20261215b";
-import { rewardSync } from "./reward.js?v=20261215b";
+import { checklistTab, todoCount, markSeen, newsKey, newsRead } from "./checklist.js?v=20261216k";
+import { rewardSync } from "./reward.js?v=20261216k";
 import { domeNews, domeBusy } from "./dome.js?v=20261214x";
 import { fsNews } from "./fashion.js?v=20261214x";
 import { dcSync, dcBusy, dcBigOn, dcMust } from "./dchal.js?v=20261214x";   // 🏁 Dec 2: Daily Challenge card (left margin)
@@ -1053,6 +1053,15 @@ function vaultMoveCard(s) {
 let nxpNew = false; const incClosed = {};
 /* ✋ Dec 16 (Ms. Ariana): she said a prize pick won't work. The screen shows her reason until they send a different prize. */
 function prizeNoOverlay(s) {
+  // ✋ the Grade Level Quest prize too (qPrizeNo), with its own little form
+  const Q = s && s.qPrizeNo, qr = s && s.qPrizeReq;
+  if (Q && Q.at && !(qr && Number(qr.g) === Number(Q.g) && String(qr.at || "") > String(Q.at)) && !(((s.qPrize || {})[Q.g] || {}).given)) {
+    return '<div class="prizeover nxpover prizeno" role="dialog" aria-label="Pick a different grade prize"><div class="prizebox nxpbox"><h2>\u270B Pick a different grade prize</h2>' +
+      '<p style="margin:0 0 8px;">Ms. Ariana looked at <b>' + esc(Q.name || "your prize") + "</b> and it won\u2019t work:</p>" +
+      '<div class="nxpsame" style="text-align:left;">\u{1F4AC} ' + esc(Q.reason || "Please pick a different prize.") + "</div>" +
+      '<div class="prizepick"><input id="qpLink" type="url" maxlength="500" placeholder="\u{1F517} Paste the link to your new prize" value=""><input id="qpName" type="text" maxlength="40" placeholder="What is it? (a few words)" value="">' +
+      '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-qpsave="' + Number(Q.g) + '">\u{1F4E8} Send my new pick</button></div></div></div></div>';
+  }
   const N = s && s.prizeNo; if (!N || !N.at) return "";
   if (s.prizeReq && String(s.prizeReq.at || "") > String(N.at)) return "";   // they already picked again
   const keep = prizeEdit; prizeEdit = true; const form = prizePickHTML(s); prizeEdit = keep;
@@ -1498,9 +1507,10 @@ document.addEventListener("click", async ev => {
   if ((el = ev.target.closest("[data-prizeedit]"))) { prizeEdit = el.dataset.prizeedit === "1"; prizeDraft = null; render(true); return; }
   if ((el = ev.target.closest("[data-qpedit]"))) { setQpEdit(el.dataset.qpedit === "1"); render(true); return; }
   if ((el = ev.target.closest("[data-qpsave]"))) {   // 🎁 Nov 30: my Grade Level Quest prize pick (one save)
-    let link = String((document.getElementById("qpLink") || {}).value || "").trim().slice(0, 500), name = String((document.getElementById("qpName") || {}).value || "").trim().slice(0, 40);
+    const qb = el.closest(".prizeno, .qprize") || document, qL = qb.querySelector("#qpLink"), qN = qb.querySelector("#qpName");   // the form this button is in
+    let link = String((qL || {}).value || "").trim().slice(0, 500), name = String((qN || {}).value || "").trim().slice(0, 40);
     if (link && !/^https:\/\//i.test(link)) link = "https://" + link.replace(/^https?:\/\//i, "");
-    if (!link && !name) { const i = document.getElementById("qpLink"); if (i) i.focus(); return; }
+    if (!link && !name) { if (qL) qL.focus(); return; }
     setQpEdit(false); await patch({ qPrizeReq: { g: Number(el.dataset.qpsave), link, name, at: new Date().toISOString() } }); return;
   }
   if ((el = ev.target.closest("[data-songedit]"))) { setSongEdit(el.dataset.songedit === "1"); render(true); return; }
