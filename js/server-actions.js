@@ -6,10 +6,12 @@
    levels and rules can't drift apart. Anything wrong throws a CkError the page shows as a message. */
 import {
   doPull, owned, spares, spareId, formOf, formIndex, family, FAMILIES, MAX_LEVEL, LEVEL_XP, bankXP, releaseXP, releaseProblem,
-  isStarterFam, hasStarter, STARTERS, rollRarity, rollRareUp, pullsLeft, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft,
+  isStarterFam, hasStarter, STARTERS, rollRarity, rollRareUp, pullsLeft, dayXPs, eggsFromXP, lunchBonusDays, LUNCH_BONUS_EGGS, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft,
   boss2EggLeft, BOSS2_LIST, revengeLegLeft, REVENGE_FAM, heistLegLeft, HEIST_FAM, candyLegLeft, snowLegLeft, gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, nextGoal, themeLeft, nextTheme,
   ultraLeft, ultraPull, trapLegLeft, PRISM_FAM, THEME_TYPES, WISH_FAM, PICKLE_FAM, CANDY_FAM, SNOW_FAM, GINGER_FAM, HARVEST_FAM, BREW_FAM, LIVE, staleBattle, ownedFams, teacherPlayer, TEACHER_ID, tradeOpenFor
 } from "./collect.js?v=20261214x";
+const eggWhy = (s, cls) => { const D = dayXPs(s, cls), x = D.reduce((n, d) => n + eggsFromXP(d.xp), 0), mg = Object.values((cls && cls.mgWins) || {}).reduce((n, w) => n + (w && Array.isArray(w.ok) && w.ok.includes(s.id) ? (Number(w.eggs) || 2) + (Array.isArray(w.top) && w.top.includes(s.id) ? 1 : 0) : 0), 0);
+  return "xp " + x + " (" + D.length + " days, last " + ((D[D.length - 1] || {}).date || "-") + " " + ((D[D.length - 1] || {}).xp || 0) + ") · lunch " + lunchBonusDays(s, cls) * LUNCH_BONUS_EGGS + " · bonus " + (Number(s.bonusPulls) || 0) + " · door " + (Number(s.doorEggs) || 0) + " · monday " + mg + " · used " + (Number(s.pullsUsed) || 0) + " · start " + ((cls && cls.collectorStart) || "-"); };   // 🔎 Dec 16: why the server says no
 import { creditCompanion, simulate, setSeason } from "./game.js?v=20261214x";
 
 export class CkError extends Error {}
@@ -54,7 +56,7 @@ function hatch(ctx, input) {
     if (kind === "theme" && !nextTheme(s)) no("You don’t have that egg.");
     res = E.pull(s, cls); update[E.used] = num(s[E.used]) + 1;
   } else if (kind === "normal") {
-    if (!pullsLeft(s, cls)) no("You don’t have an egg to hatch yet.");
+    if (!pullsLeft(s, cls)) { const why = eggWhy(s, cls); if (typeof console !== "undefined") console.log("hatch-no-egg", s.id, why); no("You don’t have an egg to hatch yet. [server: " + why + "]"); }
     const eb = s.eggBoost || {};
     let r = rollRarity();
     if (eb.rare > 0 && (r === "Common" || r === "Uncommon")) r = "Rare";          // VIP Party Mystery Box Rare egg: at least Rare

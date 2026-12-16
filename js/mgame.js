@@ -86,7 +86,7 @@ export const DEF_PATH = [[-4, 29], [6, 31], [12, 36], [15, 43], [21, 47], [28, 4
   [66, 49], [73, 47], [79, 50], [82, 58], [87, 64], [93, 63]];
 // the stone circles (x %, base y %), in build order (the ones closest to the castle first)
 export const DEF_TOWERS = [[84, 78], [84, 45.5], [67, 61], [50, 82], [53, 43], [45.5, 59], [21.5, 67.5], [32.5, 43.5], [20, 29]];
-export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit", "catch", "storm", "defense", "ninja", "build", "pinata"];
+export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit", "catch", "storm", "defense", "ninja", "build", "pinata", "voyage", "hero", "spy", "moon"];
 // a point along the path (0 = start on the left, 1 = the castle)
 const DEF_LEN = (() => { const L = [0]; for (let i = 1; i < DEF_PATH.length; i++) L.push(L[i - 1] + Math.hypot(DEF_PATH[i][0] - DEF_PATH[i - 1][0], (DEF_PATH[i][1] - DEF_PATH[i - 1][1]) * 0.56)); return L; })();
 export function defAt(t) {
@@ -139,6 +139,10 @@ const MG_GOAL = {
   ninja: () => "Ninja Academy! Our ninja ducks are training 5 skills. Every XP you earn fills a training scroll. Master all 5 to graduate with your headbands!",
   build: () => "Build Battle! A goofy giant robot is stomping toward our fort. Every XP you earn builds it bigger and stronger: wood, stone, then metal. Finish it before the robot gets there!",
   pinata: () => "Loot Pi\u00f1ata Party! Every XP you earn whacks the pi\u00f1ata and fills it with loot. It drops a prize at every level. Fill it to BURST it for a dance party!",
+  voyage: () => "Grand Line Voyage! Our duck crew is sailing for the treasure. Every XP you earn fills the sails. Get past every sea monster and reach the treasure island!",
+  hero: () => "Hero Academy Test! Math XP powers the strength test, Reading XP the speed test and Language XP the flight test. Pass all three to graduate as heroes!",
+  spy: () => "Secret Spy Mission! Every XP you earn helps our spy duck switch off the lasers, crack the safe and sneak past the sleepy guard dog to grab the TOP SECRET file!",
+  moon: () => "Magical Moon Guardians! A grumpy shadow cloud is hiding the moon. Every XP you earn charges a moon crystal. Transform all 5 guardians to clear the sky!",
   ns: () => "Night Shift at the Pizza Palace! The power drains all night. Every XP you earn recharges it. Keep the lights on until 6 AM!"
 };
 export function mgWords(cls, d) { const T = mgToday(cls, d), f = MG_GOAL[T.k]; return (f ? f(T) : MG.raid.how) + " ANY XP counts, in any subject! Prize: bonus eggs for everyone at 120 XP + rings today."; }   // 💬 Dec 14 (Ms. Ariana): any XP adds to the game, rings are only for the prize
@@ -201,6 +205,36 @@ MG.pinata = { ic: "\u{1FA85}", name: "Loot Piñata Party", bg: A + "llama-bg.web
   how: "Every XP you earn whacks the piñata and fills it with loot! It drops a prize at every level. Fill it all the way to BURST it for a dance party!" };
 // 🪅 the loot is for the PIÑATA (screen only, Ms. Ariana Dec 15): a party hat, then new rainbow colors, then it starts dancing
 const PIN_LOOT = [{ n: "A party hat for the pi\u00f1ata!", ic: "\u{1F389}" }, { n: "New rainbow colors for the pi\u00f1ata!", ic: "\u{1F308}" }, { n: "The pi\u00f1ata starts DANCING!", ic: "\u{1F483}" }];
+/* ⛵ Dec 16 (Ms. Ariana): GRAND LINE VOYAGE. Our own pirate duck crew sails the dotted route across the ocean. Class XP fills the
+   sails and moves the ship. A silly sea monster blocks each stretch; sailing past it sends it diving. Reach the last island = the
+   treasure chest opens (WIN). */
+MG.voyage = { ic: "⛵", name: "Grand Line Voyage", bg: A + "voyage-bg.webp", title: A + "voyage-title.webp", word: "GRAND LINE VOYAGE",
+  how: "Our duck crew is sailing for the treasure! Every XP you earn fills the sails. Get past every sea monster and reach the treasure island!" };
+const VOY_PATH = [[-2, 50], [5, 46], [12, 42.5], [20, 43], [25, 46], [30, 51], [35, 54], [40, 53.5], [45, 51], [52, 45], [60, 41], [65, 41], [72, 45], [78, 51], [85, 52], [90, 50], [100, 43]];
+const VOY_LEN = (() => { const L = [0]; for (let i = 1; i < VOY_PATH.length; i++) L.push(L[i - 1] + Math.hypot(VOY_PATH[i][0] - VOY_PATH[i - 1][0], (VOY_PATH[i][1] - VOY_PATH[i - 1][1]) * 0.56)); return L; })();
+export function voyAt(t) { const T = VOY_LEN.at(-1) * Math.max(0, Math.min(1, t)); let i = 1; while (i < VOY_LEN.length - 1 && VOY_LEN[i] < T) i++;
+  const a = VOY_PATH[i - 1], b = VOY_PATH[i], f = (T - VOY_LEN[i - 1]) / ((VOY_LEN[i] - VOY_LEN[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2((b[1] - a[1]) * 0.56, b[0] - a[0])]; }
+const VOY_MON = [0.17, 0.45, 0.72], VOY_ISL = [0.31, 0.59], VOY_END = 0.885, VOY_T = p => 0.04 + p * (VOY_END - 0.04);
+/* 🦸 Dec 16 (Ms. Ariana): HERO ACADEMY TEST. The class takes the hero entrance exam: Math XP = the strength test, Reading XP = the
+   speed test, Language XP (+ Writing, Vocabulary) = the flight test. Each test needs 1/3 of the class goal in its own subjects.
+   Pass all three = the class graduates as heroes (WIN). */
+MG.hero = { ic: "\u{1F9B8}", name: "Hero Academy Test", bg: A + "ha-bg.webp", title: A + "ha-title.webp", word: "HERO ACADEMY TEST",
+  how: "It's the hero entrance exam! Math XP powers the strength test, Reading XP the speed test and Language XP the flight test. Pass all three to graduate as heroes!" };
+export const HERO_TESTS = [{ k: "str", n: "Strength", ic: "\u{1F4AA}", subj: "Math", s: ["m", "f"] }, { k: "spd", n: "Speed", ic: "⚡", subj: "Reading", s: ["r"] }, { k: "fly", n: "Flight", ic: "\u{1FABD}", subj: "Language", s: ["l", "w", "v"] }];
+const subOf = (st, d) => (((st.xpHist || {})[d]) || {}).sub || {};
+/* 🕶️ Dec 16 (Ms. Ariana): SECRET SPY MISSION. Our spy duck sneaks through the museum at night. Class XP turns off the laser
+   hallway (1/3), cracks the safe (2/3) and tiptoes past the sleepy guard dog to grab the TOP SECRET file (WIN, with a silly reveal). */
+MG.spy = { ic: "\u{1F576}️", name: "Secret Spy Mission", bg: A + "spy-bg.webp", title: A + "spy-title.webp", word: "SECRET SPY MISSION",
+  how: "Mission time, agents! Every XP you earn helps our spy duck switch off the lasers, crack the safe and sneak past the guard dog to grab the TOP SECRET file!" };
+const SPY_POS = [[13, 97, 15], [38, 91, 13], [53, 82, 11], [69, 75, 9.5]];   // where the duck stands: start, past the lasers, past the safe, at the file (x %, base y %, width %)
+const SPY_SECRETS = ["Ms. Ariana's secret dance move is the Duck Waddle! \u{1F986}", "The class duck's secret snack: extra crunchy pickles! \u{1F952}", "TOP SECRET: this class is the best class in the whole school! \u{1F3C6}",
+  "The guard dog's real name is Sir Fluffington the Third! \u{1F436}", "The museum's biggest treasure... is a golden rubber duck! \u{1F986}✨", "Ms. Ariana's secret superpower: she can hear a whisper from across the room! \u{1F442}"];
+/* 🌙 Dec 16 (Ms. Ariana): MAGICAL MOON GUARDIANS. Our own magical animal guardians on a rooftop at night. Class XP charges 5 moon
+   crystals; each full crystal = a sparkly transformation for one guardian. All 5 = they blast away the grumpy shadow cloud
+   that's hiding the moon (WIN). */
+MG.moon = { ic: "\u{1F319}", name: "Magical Moon Guardians", bg: A + "moon-bg.webp", title: A + "moon-title.webp", word: "MOON GUARDIANS",
+  how: "A grumpy shadow cloud is hiding the moon! Every XP you earn charges a moon crystal. Each full crystal transforms a Moon Guardian. Transform all 5 to clear the sky!" };
+export const MOON_G = [{ n: "Pink Bunny", c: "#FF7AC8", h: 40 }, { n: "Blue Kitty", c: "#5AB8FF", h: -75 }, { n: "Red Fox", c: "#FF5A3A", h: 75 }, { n: "Green Fawn", c: "#5AD06A", h: 185 }, { n: "Gold Owl", c: "#FFD34D", h: 120 }];
 export function mgToday(cls, d) {
   d = d || azToday(); const C = (cls && cls.mgc) || {}, off = Array.isArray(C.off) ? C.off : [], on = MG_KEYS.filter(k => !off.includes(k));
   const p = (C.pick || {})[d], k = MG[p] ? p : on.length ? on[mod(wkIdx(d), on.length)] : "raid";
@@ -210,10 +244,11 @@ export function mgToday(cls, d) {
 // the start (written by the console on Go): who had how much XP
 export function mgStart(cls, students, i) {
   const d = azToday(), T = mgToday(cls, d), base = {}; let n = 0;
-  kids(students).forEach(s => { const x = dayTot(s, d); base[s.id] = x; if (x > 0) n++; });
+  const bs = {};   // 🦸 Dec 16: Hero Academy counts subjects, so it remembers each student's subject XP at the start too
+  kids(students).forEach(s => { const x = dayTot(s, d); base[s.id] = x; if (x > 0) n++; if (T.k === "hero") bs[s.id] = Object.assign({}, subOf(s, d)); });
   n = Math.max(5, n);
   const target = T.k === "gp" ? MG_LAP : Math.max(100, Math.round(n * PER[T.str] * (T.k === "raid" && T.boss && T.boss.rarity === "Ultra" ? 1.3 : 1) / 10) * 10);
-  return { d, i, k: T.k, boss: T.boss ? T.boss.id : 0, base, n, target, at: Date.now() };
+  return Object.assign({ d, i, k: T.k, boss: T.boss ? T.boss.id : 0, base, n, target, at: Date.now() }, T.k === "hero" ? { bs } : {});
 }
 // where the game is right now
 export function mgState(cls, students, N) {
@@ -238,8 +273,11 @@ export function mgState(cls, students, N) {
      6 AM with any power left = WIN. */
   // ⭐ Dec 14 (Ms. Ariana): every student who reaches 120 XP during the night shift adds +5% power on top of the XP recharge
   const hits = L.filter(r => r.hit), power = Math.max(0, Math.min(1, 0.5 + 1.25 * total / target - 0.85 * Math.min(1.25, drain) + 0.05 * hits.length)), dark = G.k === "ns" && !(inG && N.state === "wait") && power <= 0 && frac > 0.02;
-  const win = G.k === "gp" ? false : G.k === "esc" ? !!G.open || (over && locks >= 5) : G.k === "ns" ? over && power > 0 : total >= target;
-  return { G, k: G.k, boss, L, hits, total, target, frac, drain, over, dark, power, win, locks, cs: escCase(cls, d), done: !!G.done, wait: inG && N.state === "wait", cont: inR };
+  // 🦸 Hero Academy: each test's subject XP gained since the start (one test can't borrow from another)
+  let hero = null; if (G.k === "hero") { const BS = G.bs || {}, parts = [0, 0, 0]; kids(students).forEach(s => { const now = subOf(s, d), b0 = BS[s.id] || now;
+    HERO_TESTS.forEach((T, j) => { T.s.forEach(x => { parts[j] += Math.max(0, (Number(now[x]) || 0) - (Number(b0[x]) || 0)); }); }); }); hero = { parts, need: Math.max(10, Math.round(target / 3)) }; }
+  const win = G.k === "gp" ? false : G.k === "hero" ? hero.parts.every(v => v >= hero.need) : G.k === "esc" ? !!G.open || (over && locks >= 5) : G.k === "ns" ? over && power > 0 : total >= target;
+  return { G, k: G.k, boss, L, hits, hero, total, target, frac, drain, over, dark, power, win, locks, cs: escCase(cls, d), done: !!G.done, wait: inG && N.state === "wait", cont: inR };
 }
 // the result, written once by the console
 export function mgResult(cls, students, S) {
@@ -306,6 +344,25 @@ export function mgScene(host, cls, students, N) {
       mid = '<div class="mgpin"><i class="pndisco"></i><div class="pnwrap"><div class="pnsw"><b class="pnemo">\u{1FA85}</b><img class="pnp" src="' + A + 'llama-pinata.webp" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()"><i class="pnhat"></i></div><div class="pnhits"></div></div>' +
         '<img class="pnburst" src="' + A + 'llama-burst.webp" alt="">' + '<div class="pndance">' + pets.map((p, j) => '<img style="left:' + (8 + j * 9.2) + "%;animation-delay:-" + (j * 0.17).toFixed(2) + 's" src="' + esc(p) + '" alt="">').join("") + '</div><div class="pnpow"></div>' +
         '<div class="mgplate pn"><b>\u{1FA85} Loot meter</b><div class="mghp"><span></span><em></em></div><small class="pnnext"></small></div></div>'; }
+    else if (k === "voyage") mid = '<div class="mgvoy">' + VOY_ISL.map((t, j) => { const p = voyAt(t); return '<img class="vyisl" style="left:' + p[0].toFixed(1) + "%;top:" + (p[1] + 17).toFixed(1) + '%" src="' + A + 'voyage-island.webp" alt="">'; }).join("") +
+      (() => { const p = voyAt(VOY_END); return '<div class="vyend" style="left:' + (p[0] + 1).toFixed(1) + "%;top:" + (p[1] + 21).toFixed(1) + '%"><img class="vyisl2" src="' + A + 'voyage-island.webp" alt=""><img class="vytr" src="' + A + 'voyage-treasure.webp" alt=""></div>'; })() +
+      VOY_MON.map((t, j) => { const p = voyAt(t); return '<div class="vymon" data-n="' + j + '" style="left:' + p[0].toFixed(1) + "%;top:" + (p[1] + 9).toFixed(1) + '%"><img src="' + A + 'voyage-monster.webp" alt=""' + (j % 2 ? ' style="transform:scaleX(-1)"' : "") + '><i class="vysplash"></i></div>'; }).join("") +
+      '<div class="vyship"><img src="' + A + 'voyage-ship.webp" alt=""><i class="vywind"></i></div><div class="vypow"></div>' +
+      '<div class="mgplate vy"><b>⛵ Voyage</b><div class="mghp"><span></span><em></em></div><small class="vynext"></small></div></div>';
+    else if (k === "hero") mid = '<div class="mghero">' +
+      '<div class="hast str"><img class="st" src="' + A + 'ha-strength.webp" alt=""><i class="hamtr"><b></b></i><img class="hd" src="' + A + 'ha-hero-str.webp" alt="" onerror="this.onerror=null;this.src=\'assets/incentive/hero-duck2.webp\'"></div>' +
+      '<div class="hast spd"><img class="st" src="' + A + 'ha-speed.webp" alt=""><img class="hd" src="' + A + 'ha-hero-spd.webp" alt="" onerror="this.onerror=null;this.src=\'assets/incentive/hero-duck3.webp\'"></div>' +
+      '<div class="hast fly"><img class="st" src="' + A + 'ha-flight.webp" alt=""><img class="hd" src="' + A + 'ha-hero-fly.webp" alt="" onerror="this.onerror=null;this.src=\'assets/incentive/hero-duck4.webp\'"></div>' +
+      '<img class="habadge" src="' + A + 'ha-badge.webp" alt=""><div class="hapow"></div><div class="harow">' + HERO_TESTS.map(t => '<div class="hat" data-k="' + t.k + '"><b>' + t.ic + " " + t.n + "</b><small>" + t.subj + ' XP</small><div class="mghp"><span></span><em></em></div></div>').join("") + "</div></div>";
+    else if (k === "spy") mid = '<div class="mgspy"><i class="spdark"></i>' +
+      '<div class="spst lasers"><img src="' + A + 'spy-lasers.webp" alt=""></div>' +
+      '<div class="spst safe"><img src="' + A + 'spy-safe.webp" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()"><svg class="spsafe" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="spsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C7A9C"/><stop offset="1" stop-color="#3A4566"/></linearGradient><radialGradient id="spsd" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFF2B0"/><stop offset=".6" stop-color="#F2C13A"/><stop offset="1" stop-color="#B07A12"/></radialGradient></defs><rect x="10" y="94" width="14" height="6" rx="2" fill="#2A3250"/><rect x="76" y="94" width="14" height="6" rx="2" fill="#2A3250"/><rect x="4" y="6" width="92" height="90" rx="12" fill="url(#spsg)" stroke="#232B48" stroke-width="3"/><rect x="12" y="14" width="76" height="74" rx="8" fill="none" stroke="#9AA8C8" stroke-width="2.5" opacity=".7"/><rect x="80" y="30" width="7" height="14" rx="2" fill="#C99A26"/><rect x="80" y="58" width="7" height="14" rx="2" fill="#C99A26"/><circle cx="48" cy="51" r="24" fill="url(#spsd)" stroke="#8A5A08" stroke-width="3"/><g stroke="#8A5A08" stroke-width="2.5" stroke-linecap="round"><path d="M48 31v6M48 65v6M28 51h6M62 51h6M34 37l4 4M58 61l4 4M62 37l-4 4M38 61l-4 4"/></g><circle cx="48" cy="51" r="9" fill="#FFE27A" stroke="#8A5A08" stroke-width="2.5"/><path d="M48 44v7" stroke="#8A5A08" stroke-width="3" stroke-linecap="round"/><path d="M20 20h22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg><i class="spdial"></i></div>' +
+      '<div class="spst dog"><img src="' + A + 'spy-dog.webp" alt=""><span class="spzz"><i>z</i><i>z</i><i>Z</i></span></div>' +
+      '<img class="spfile" src="' + A + 'spy-file.webp" alt=""><div class="spduck"><img src="' + A + 'spy-duck.webp" alt=""></div><div class="sppow"></div>' +
+      '<div class="mgplate spp"><b>\u{1F576}️ Mission</b><div class="mghp"><span></span><em></em></div><small class="spnext"></small></div></div>';
+    else if (k === "moon") mid = '<div class="mgmoon"><img class="mncloud" src="' + A + 'moon-shadow.webp" alt=""><i class="mnclear"></i>' +
+      MOON_G.map((g, j) => '<div class="mng" data-n="' + j + '" style="left:' + (18 + j * 16) + '%;--c:' + g.c + '"><i class="mnpillar"></i><img src="' + A + "moon-g" + (j + 1) + '.webp" alt=""></div>').join("") +
+      '<div class="mnpow"></div><div class="mgplate mn"><div class="mnrow">' + MOON_G.map((g, j) => '<span class="mnc" data-n="' + j + '" style="--h:' + g.h + 'deg;--c:' + g.c + '"><img class="e" src="' + A + 'moon-crystal.webp" alt=""><img class="f" src="' + A + 'moon-crystal.webp" alt=""></span>').join("") + '</div><div class="mghp"><span></span><em></em></div></div></div>';
     else if (k === "park") mid = '<div class="mgpark"><div class="pkstage"><img class="pkfw" src="' + A + 'park-fireworks.webp" alt="">' +
       PARK_RIDES.map((r, j) => '<div class="pkride r-' + r.k + '" data-n="' + j + '" style="left:' + r.x + "%;top:" + r.y + "%;width:" + r.w + "%;z-index:" + Math.round(r.y) + '"><img src="' + A + "park-" + r.k + '.webp" alt=""><i class="pkboom"></i><i class="pktw"><b></b><b></b><b></b><b></b></i><span class="pkchg"><i class="pksp"></i></span></div>').join("") + '<div class="pkfwx"></div>' +
       '</div><div class="mgplate pk"><b>\u{1F3A2} Park power</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="pknext"></small></div></div>';
@@ -496,6 +553,77 @@ export function mgScene(host, cls, students, N) {
     set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : p >= 0.75 ? "\u{1FA85} It’s almost full! A little more XP to BURST it!" : "\u{1FA85} Every XP is a whack! <b>" + S.L.filter(r => r.e > 0).length + "</b> party guests swinging");
     set(end, S.win ? "<b>\u{1F389} The piñata BURST! Dance party!</b><small>Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1FA85} The piñata held on…</b><small>We filled it " + Math.round(p * 100) + "%. We’ll burst it next Monday!</small>" : "");
+  } else if (k === "voyage") {
+    const p = Math.min(1, S.total / S.target), t = S.win ? VOY_END : VOY_T(p), box = el.querySelector(".mgvoy"), pt = voyAt(t), ship = el.querySelector(".vyship");
+    ship.style.left = pt[0].toFixed(2) + "%"; ship.style.top = pt[1].toFixed(2) + "%"; ship.style.setProperty("--a", (pt[2] * 180 / Math.PI * 0.6).toFixed(1) + "deg");
+    const passed = VOY_MON.filter(x => t >= x).length; if (box._m == null) box._m = passed;
+    el.querySelectorAll(".vymon").forEach(e => { const j = Number(e.dataset.n), gone = t >= VOY_MON[j], near = !gone && j === passed && !S.win && !S.over;
+      if (gone && !e.classList.contains("gone") && box._m <= j && !S.wait) { e.classList.add("dive"); setTimeout(() => e.classList.remove("dive"), 1600);
+        const pw = el.querySelector(".vypow"); pw.innerHTML = "\u{1F30A} SEA MONSTER " + (j + 1) + " SPLASHED!<small>Full sails ahead!</small>"; pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go"); }
+      e.classList.toggle("gone", gone); e.classList.toggle("near", near); });
+    box._m = passed;
+    if (S.total > last.total && !S.wait && !S.win) { ship.classList.remove("puff"); void ship.offsetWidth; ship.classList.add("puff"); }
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), Math.round(p * 100) + "% of the way");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    const isl = VOY_ISL.filter(x => t >= x).length, nm = VOY_MON[passed];
+    set(el.querySelector(".vynext"), S.win ? "\u{1F451} TREASURE!" : S.over ? "" : nm != null ? "\u{1F419} Sea monster " + (passed + 1) + " in " + Math.max(1, Math.ceil(((nm - 0.04) / (VOY_END - 0.04)) * S.target - S.total)) + " XP" : "\u{1F3DD}️ Treasure island in " + Math.max(1, Math.ceil(S.target - S.total)) + " XP");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : nm != null && t > nm - 0.06 ? "\u{1F419} A SEA MONSTER is in the way! Fill the sails to get past!" : "⛵ Every XP fills the sails! <b>" + S.L.filter(r => r.e > 0).length + "</b> ducks on deck · " + isl + " island" + (isl === 1 ? "" : "s") + " passed");
+    set(end, S.win ? "<b>\u{1F451} We found the TREASURE!</b><small>The crew made it past every sea monster! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F30A} The tide turned…</b><small>We sailed " + Math.round(p * 100) + "% of the way. We’ll find the treasure next Monday!</small>" : "");
+  } else if (k === "hero") {
+    const H = S.hero || { parts: [0, 0, 0], need: S.target / 3 }, box = el.querySelector(".mghero"), done = H.parts.map(v => v >= H.need);
+    if (box._d == null) box._d = done.slice();
+    HERO_TESTS.forEach((T, j) => { const f = Math.min(1, H.parts[j] / H.need), card = el.querySelector('.hat[data-k="' + T.k + '"]'), st = el.querySelector(".hast." + T.k);
+      card.querySelector(".mghp span").style.width = pct(f); set(card.querySelector(".mghp em"), done[j] ? "✅ PASSED!" : Math.round(H.parts[j]) + " / " + Math.round(H.need) + " XP");
+      card.classList.toggle("done", done[j]); st.classList.toggle("done", done[j]); st.style.setProperty("--f", f.toFixed(3));
+      // 🦸 Dec 16 (Ms. Ariana): no creeping. Each quarter of the bar (a third for the 3 hoops) = the hero does a cool move, then steps forward
+      const NS = T.k === "fly" ? 3 : 4, sN = Math.min(NS, Math.floor(f * NS + 1e-9)); if (!box._st) box._st = {}; if (box._st[T.k] == null) box._st[T.k] = sN;
+      if (sN > box._st[T.k] && !S.wait) { st.classList.remove("move"); void st.offsetWidth; st.classList.add("move"); clearTimeout(st._mv); st._mv = setTimeout(() => { st.classList.remove("move"); st.style.setProperty("--s", (sN / NS).toFixed(3)); }, 1100); }
+      else if (!st.classList.contains("move")) st.style.setProperty("--s", (sN / NS).toFixed(3));
+      box._st[T.k] = sN;
+      if (done[j] && !box._d[j] && !S.wait) { st.classList.remove("pass"); void st.offsetWidth; st.classList.add("pass"); setTimeout(() => st.classList.remove("pass"), 1800);
+        const pw = el.querySelector(".hapow"); pw.innerHTML = T.ic + " " + T.n.toUpperCase() + " TEST PASSED!<small>" + (done.every(Boolean) ? "That’s all three!" : "Keep going, heroes!") + "</small>"; pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go"); } });
+
+    box._d = done.slice(); box._hp = H.parts.slice();
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    const left = HERO_TESTS.filter((T, j) => !done[j]);
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : left.length === 1 ? left[0].ic + " Just the " + left[0].n.toUpperCase() + " test left! Earn " + left[0].subj + " XP!" : "\u{1F9B8} Every XP trains a hero! Math = strength, Reading = speed, Language = flight");
+    set(end, S.win ? "<b>\u{1F9B8} We graduated from Hero Academy!</b><small>Strength, speed and flight: all three tests passed! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F4CB} Exam over…</b><small>We passed " + done.filter(Boolean).length + " of 3 tests. We’ll graduate next Monday!</small>" : "");
+  } else if (k === "spy") {
+    const p = Math.min(1, S.total / S.target), stage = S.win ? 3 : Math.min(3, Math.floor(p * 3 + 1e-9)), sp = S.win ? 1 : Math.min(1, p * 3 - stage), box = el.querySelector(".mgspy");
+    if (box._s == null) box._s = stage;
+    const SAY = ["\u{1F6A8} LASERS OFF!<small>The hallway is clear. Sneak forward!</small>", "\u{1F513} SAFE CRACKED!<small>Now tiptoe past the guard dog…</small>", ""];
+    const duck = el.querySelector(".spduck"), go = q => { const P = SPY_POS[q]; duck.style.left = P[0] + "%"; duck.style.top = P[1] + "%"; duck.style.width = P[2] + "%"; };
+    if (stage > box._s && !S.wait) { const pw = el.querySelector(".sppow"); if (SAY[stage - 1]) { pw.innerHTML = SAY[stage - 1]; pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go"); }
+      duck.classList.remove("sneak"); void duck.offsetWidth; duck.classList.add("sneak"); clearTimeout(duck._t); const to = stage; duck._t = setTimeout(() => go(to), 700); }
+    else if (!duck._t || box._s === stage) go(stage);
+    box._s = stage; box.dataset.s = stage; box.style.setProperty("--sp", sp.toFixed(3));
+    el.querySelector(".spst.lasers").style.setProperty("--o", stage >= 1 ? 0 : (1 - 0.55 * sp).toFixed(3));
+    el.querySelector(".spst.safe").style.setProperty("--r", ((stage >= 1 ? (stage >= 2 ? 1 : sp) : 0) * 1080).toFixed(0) + "deg");
+    if (S.total > last.total && !S.wait && !S.win) { const t = el.querySelector(stage === 0 ? ".spst.lasers" : stage === 1 ? ".spst.safe" : ".spst.dog"); t.classList.remove("hit"); void t.offsetWidth; t.classList.add("hit"); }
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), stage + " of 3 done");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    const need = Math.max(1, Math.ceil((stage + 1) / 3 * S.target - S.total));
+    set(el.querySelector(".spnext"), S.win ? "\u{1F4C1} Mission complete!" : S.over ? "" : ["\u{1F6A8} Lasers off in ", "\u{1F510} Safe cracked in ", "\u{1F4C1} File grabbed in "][stage] + need + " XP");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : ["\u{1F6A8} Every XP shuts down a laser! <b>" + S.L.filter(r => r.e > 0).length + "</b> agents on the mission", "\u{1F510} Every XP turns the safe dial! Keep going, agents!", "\u{1F92B} Shhh… tiptoe past the guard dog! Every XP is one more quiet step"][stage]);
+    const sec = SPY_SECRETS[hashD(S.G.d) % SPY_SECRETS.length];
+    set(end, S.win ? "<b>\u{1F4C1} MISSION COMPLETE!</b><small>The secret file says: " + esc(sec) + "</small><small>Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F6A8} The mission was called off…</b><small>We got " + stage + " of 3 steps done. We’ll grab the file next Monday!</small>" : "");
+  } else if (k === "moon") {
+    const seg = S.target / 5, n = Math.min(5, Math.floor(S.total / seg + 1e-9)), p = Math.min(1, S.total / S.target), box = el.querySelector(".mgmoon");
+    if (box._n == null) box._n = n;
+    el.querySelectorAll(".mnc").forEach(e => { const j = Number(e.dataset.n), f = j < n ? 1 : j === n ? (S.total - j * seg) / seg : 0; e.style.setProperty("--f", Math.max(0, Math.min(1, f)).toFixed(3)); e.classList.toggle("full", j < n); e.classList.toggle("now", j === n && !S.win && !S.over); });
+    el.querySelectorAll(".mng").forEach(e => { const j = Number(e.dataset.n), on = j < n;
+      if (on && !e.classList.contains("on") && box._n <= j && !S.wait) { e.classList.add("tf"); setTimeout(() => e.classList.remove("tf"), 2400);
+        const pw = el.querySelector(".mnpow"); pw.innerHTML = "✨ " + MOON_G[j].n.toUpperCase() + " TRANSFORMS!<small>" + (j < 4 ? (4 - j) + " more guardian" + (j === 3 ? "" : "s") + " to go!" : "All 5 Moon Guardians are here!") + "</small>"; pw.style.setProperty("--c", MOON_G[j].c); pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go"); }
+      e.classList.toggle("on", on); });
+    box._n = n; box.style.setProperty("--n", n);
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), n + " of 5 guardians");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : n === 4 ? "\u{1F31F} One more crystal! Charge it to transform the Gold Owl!" : "\u{1F319} Every XP charges a moon crystal! <b>" + S.L.filter(r => r.e > 0).length + "</b> helpers on the rooftop");
+    set(end, S.win ? "<b>\u{1F319} The moon is shining again!</b><small>All 5 Moon Guardians blasted the grumpy cloud away! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>☁️ The cloud is still grumpy…</b><small>We transformed " + n + " of 5 guardians. We’ll clear the sky next Monday!</small>" : "");
   } else if (k === "park") {
     const R5 = PARK_RIDES.length + 1, p = Math.min(1, S.total / S.target), seg = S.target / R5, open = Math.min(PARK_RIDES.length, Math.floor(S.total / seg + 1e-9));
     el.querySelectorAll(".pkride").forEach(e => { const j = Number(e.dataset.n), on = j < open, chg = j === open && !S.win;

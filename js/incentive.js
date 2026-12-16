@@ -33,7 +33,6 @@ export const INC = {
   bead: { ic: "\u{1F4FF}", name: "Bead Bracelet", short: "Every ring you close is a bead on your bracelet: red Math, blue Reading, green Language (weekends too)! A full day (120 XP + ALL rings) adds a silver star charm and a 150 XP day adds a rainbow sparkle bead. Finish with 12 beads + 3 charms to be in Monday's spin; every charm after that = an extra spot. Your Vault = a gold heart charm! You need 600 XP for the week to win." },
   maze: { ic: "\u{1F33F}", name: "The Maze", short: "Every day with 120 XP + ALL your rings brings you to a fork in the maze (weekends too). Pick left or right: one way hides a gold key, the other a treasure! Find 3 gold keys to open the exit gate and be in Monday's spin; every key or treasure after that = an extra spot. Your Vault = a shortcut key! You need 600 XP for the week to win." },
   hero: { ic: "\u{1F9B8}", name: "Super Duck Squad", short: "A silly villain attacks Duck City every day (weekends too)! Hit 120 XP + ALL your rings to save the city and pick a hero duck to join your squad. A 150 XP day = 2 heroes! Recruit all 6 heroes to be in Monday's spin; every hero after that = an extra spot. Your Vault = a bonus hero! You need 600 XP for the week to win." },
-  wiz: { ic: "\u{1FA84}", name: "Starfall Wizard Academy", short: "Put on the Sorting Hat to join a house (just for fun: every house works together)! Every day with 120 XP + ALL your rings, you learn that day\u2019s spell (weekends too). A 150 XP day brews a bonus potion. Collect 5 spells and potions to be in Monday\u2019s spin; every one after that = an extra spot. Your Vault = a golden wand! You need 600 XP for the week to win." },
   chef: { ic: "\u{1F469}\u200D\u{1F373}", name: "Chef Cook-Off", short: "Pick your signature dish! Every day the 3 judges give up to 3 stars: one for serving your dish (120 XP + ALL rings), one for 150 XP, and one for the day's twist. Weekend Bake Sale: a full day = 2 stars. Your Vault = +2 stars. The 2 chefs with the most stars win the Golden Apron! You need 600 XP for the week to win." },
   race: { ic: "\u{1F30D}", name: "Race Around the World", short: "Every day is a new country (weekends too)! Solve the Route Info clue, play the Roadblock game at 60 XP, pick your Detour at 90 XP, and hit 120 XP + ALL rings to check in at the Pit Stop and get your passport stamp. The 2 racers with the most points win! You need 600 XP for the week to win." },
   auction: { ic: "\u{1F528}", name: "Auction House", short: "Earn coins all week: 10 for every 120 XP + ALL rings day (weekends too), +5 for a 150 XP day, +10 for opening your Vault. Bid them in SECRET on the big prizes and the little prizes by Sunday night. Didn't win? You keep every coin for the next auction! You need 600 XP for the week to bid." },
@@ -106,7 +105,7 @@ export const sitsOut = (st, cls, wk) => { const I = (cls && cls.inc) || {}; if (
    Survivor = forgives one missed school day (voted off? you're back on the island), Personal Best = +10%, Bounty Board = +5 bounty
    points, Dethrone the King = +1 crown day. */
 export const vaultOpen = (s, cls, wk) => ((s && s.vault) || {})[wk] === "open" || vaultGift(s, cls, wk);
-export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day", tower: "+1 floor", auction: "+10 coins", bingo: "the free middle square", chairs: "", duel: "+2 duel points", coaster: "a bonus track piece", bead: "a gold heart charm", hop: "a warp: one more hop", maze: "a shortcut: 1 gold key", hero: "a bonus hero", wiz: "a golden wand (counts as a spell)", chef: "+2 stars", race: "a Fast Forward: +3 points" };
+export const VAULT_BONUS = { survivor: "forgives one missed day", pb: "+10%", bounty: "+5 bounty points", king: "+1 crown day", tower: "+1 floor", auction: "+10 coins", bingo: "the free middle square", chairs: "", duel: "+2 duel points", coaster: "a bonus track piece", bead: "a gold heart charm", hop: "a warp: one more hop", maze: "a shortcut: 1 gold key", hero: "a bonus hero", chef: "+2 stars", race: "a Fast Forward: +3 points" };
 function survivor(students, cls, wk, final) {
   // 🏡 Dec 9 (Ms. Ariana): voted off? ONE 120 XP day with ALL rings (a school day or the weekend) brings you back, and then you need the
   // week's goal (600, or their own lower goal) to be in the spin. Weekend catch-up counts. still on the island? every full day = an extra spot on the wheel
@@ -467,35 +466,6 @@ function squad(students, cls, wk) {
     .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
 }
 const heroImg = (i, cl) => '<img class="' + (cl || "") + '" src="assets/incentive/hero-duck' + (i + 1) + '.webp" alt="">';
-
-/* ----- 🪄 Starfall Wizard Academy (Dec 16, Ms. Ariana: the houses are JUST FOR FUN, nobody's house wins) -----
-   Monday (or whenever) the student taps the Sorting Hat and is sorted into one of 4 houses (saved once: wiz = { wk, h }).
-   Every full day (120 XP + ALL rings, weekends too) = that day's spell. A 150 XP day = a bonus potion. The Vault = a golden wand.
-   Spells + potions + the wand: 5 (fewer on a short week) = in Monday's spin; every one after that = one more spot.
-   The projector shows the 4 house banners lighting up the Great Hall TOGETHER (one shared candle count, no house scores). */
-export const WZ_HOUSES = [["Emberclaw", "brave", "#E0483A", "\u{1F98A}"], ["Tidewing", "wise", "#3A7BE0", "\u{1F989}"], ["Mossheart", "kind", "#3AAE5C", "\u{1F994}"], ["Starwhisk", "curious", "#9A5AE0", "\u{1F431}"]];
-export const WZ_SPELLS = [["Sparkle Sprout", "makes flowers pop up everywhere", "\u{1F338}"], ["Feather Float", "makes things float like feathers", "\u{1FAB6}"], ["Bubble Burst", "fills the room with giant bubbles", "\u{1FAE7}"], ["Rainbow Swirl", "paints a rainbow across the sky", "\u{1F308}"], ["Starlight Shine", "lights up the dark with tiny stars", "⭐"], ["Snowflake Flurry", "makes it snow sparkly snowflakes", "❄️"], ["Giggle Charm", "makes everyone giggle", "\u{1F606}"]];
-export const wzNeed = (cls, wk) => Math.min(5, schoolN(cls, wk));
-const wzDay = d => (new Date(d + "T12:00:00").getDay() + 6) % 7;   // Mon 0 … Sun 6 = that day's spell
-const wzHouse = (s, wk) => { const w = s && s.wiz; return w && w.wk === wk && w.h >= 0 && w.h < 4 ? w.h : -1; };
-function wizard(students, cls, wk) {
-  const today = azToday(), days = incDays(cls, wk).filter(d => d <= today), N = wzNeed(cls, wk);
-  return kids(students).map(s => { const F = days.filter(d => fullOn(students, cls, d).has(s.id)), V = vaultOpen(s, cls, wk);
-    const spells = F.map(wzDay), potions = F.filter(d => dayTot(s, d) >= 150).length, n = spells.length + potions + (V ? 1 : 0), done = n >= N, extra = done ? n - N : 0;
-    return { s, house: wzHouse(s, wk), spells, potions, wand: V, vault: V, n, need: N, done, extra, spots: done ? 1 + extra : 0, today: F.includes(today), score: Math.min(n, N) * 10 + extra,
-      line: done ? "\u{1FA84} in the spin!" + (extra ? " · " + (1 + extra) + " spots" : "") : n + " of " + N + " spells & potions" }; })
-    .sort((a, b) => b.score - a.score || String(a.s.name).localeCompare(String(b.s.name)));
-}
-const wzPic = (f, emo, cl) => '<span class="wzp ' + (cl || "") + '"><img src="assets/incentive/' + f + '.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><i>' + emo + "</i></span>";
-const wzCrest = (h, cl) => h < 0 ? wzPic("wiz-hat", "\u{1F3A9}", cl) : wzPic("wiz-crest" + (h + 1), WZ_HOUSES[h][3], cl);
-const wzSpell = (i, cl) => wzPic("wiz-spell" + (i + 1), WZ_SPELLS[i][2], cl);
-function wizardPJ(L, cls, today) {
-  const N = wzNeed(cls, weekKey(cls)), tot = L.reduce((t, r) => t + r.n, 0), lit = Math.min(40, tot), sp = WZ_SPELLS[wzDay(today)], nT = L.filter(r => r.today).length;
-  return '<div class="wzpj"><div class="wzcandles">' + Array.from({ length: 40 }, (_, i) => '<i class="' + (i < lit ? "on" : "") + '" style="--i:' + i + '"></i>').join("") + "</div>" +
-    '<div class="wzhouses">' + WZ_HOUSES.map((H, h) => { const P = L.filter(r => r.house === h); return '<div class="wzban" style="--c:' + H[2] + '">' + wzCrest(h, "wzbc") + "<b>" + H[0] + "</b><small>the " + H[1] + " ones</small><p>" +
-      (P.length ? P.map(r => "<i" + (r.done ? ' class="in"' : "") + ">" + esc(String(r.s.name || "").split(" ")[0]) + (r.done ? " ✨" : "") + "</i>").join("") : "<em>nobody sorted yet</em>") + "</p></div>"; }).join("") + "</div>" +
-    '<div class="incbig">' + wzSpell(wzDay(today), "incbigic") + "Today’s spell: <b>" + esc(sp[0]) + "</b> · <b>" + nT + "</b> learned it · the whole school has lit <b>" + tot + "</b> candle" + (tot === 1 ? "" : "s") + " in the Great Hall</div></div>";
-}
 /* ----- 📿 Bead Bracelet (Dec 11, Ms. Ariana) -----
    Every ring you close is a bead on your bracelet (red Math, blue Reading, green Language), weekends too. A full day (120 XP + ALL
    rings) adds a silver star charm, a 150 XP day adds a rainbow sparkle bead, and the Vault adds a gold heart charm.
@@ -542,7 +512,7 @@ function hop(students, cls, wk) {
 const HOP_MAP = [[7, 80], [27, 62], [12, 30], [45, 40], [68, 62], [88, 26]];
 export function incBoard(students, cls, wk, final) {
   wk = wk || weekKey(cls); const k = incKey(cls, wk);
-  const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : k === "tower" ? tower(students, cls, wk) : k === "auction" ? auction(students, cls, wk) : k === "bingo" ? bingo(students, cls, wk) : k === "chairs" ? chairs(students, cls, wk, final) : k === "duel" ? duel(students, cls, wk) : k === "coaster" ? coaster(students, cls, wk) : k === "race" ? race(students, cls, wk) : k === "chef" ? chef(students, cls, wk) : k === "maze" ? maze(students, cls, wk) : k === "hero" ? squad(students, cls, wk) : k === "bead" ? bead(students, cls, wk) : k === "hop" ? hop(students, cls, wk) : k === "wiz" ? wizard(students, cls, wk) : [];
+  const L = k === "survivor" ? survivor(students, cls, wk, final) : k === "pb" ? personal(students, cls, wk) : k === "bounty" ? bounty(students, cls, wk) : k === "king" ? king(students, cls, wk) : k === "tower" ? tower(students, cls, wk) : k === "auction" ? auction(students, cls, wk) : k === "bingo" ? bingo(students, cls, wk) : k === "chairs" ? chairs(students, cls, wk, final) : k === "duel" ? duel(students, cls, wk) : k === "coaster" ? coaster(students, cls, wk) : k === "race" ? race(students, cls, wk) : k === "chef" ? chef(students, cls, wk) : k === "maze" ? maze(students, cls, wk) : k === "hero" ? squad(students, cls, wk) : k === "bead" ? bead(students, cls, wk) : k === "hop" ? hop(students, cls, wk) : [];
   // 📅 Dec 9 (Ms. Ariana): EVERY incentive needs the week's goal (600 XP, or their own lower goal) to be in Monday's pull.
   // During the week it's shown as a goal to reach; at the final count, anyone short can't win (they still played).
   L.forEach(r => { r.out = k !== "auction" && sitsOut(r.s, cls, wk); r.wkNeed = wkGoalOf(r.s, cls); r.wkHave = Math.round(weekXP(r.s, wk)); r.wkShort = r.wkHave < r.wkNeed; r.noWk = !!final && r.wkShort; }); return L;
@@ -560,7 +530,6 @@ export function incFinalists(students, cls, wk, final) {
   if (k === "bead") { const t = L.filter(r => r.done); if (t.length) return t; }
   if (k === "hop") { const t = L.filter(r => r.landed); if (t.length) return t; }
   if (k === "hero") { const t = L.filter(r => r.full); if (t.length) return t; }
-  if (k === "wiz") { const t = L.filter(r => r.done); if (t.length) return t; }
   const top = L[0].score; return L.filter(r => r.score === top);
 }
 
@@ -568,7 +537,6 @@ export function incFinalists(students, cls, wk, final) {
 /* 📜 Dec 7 (Ms. Ariana): the RULES, announced in Morning mode (and in the afternoon of a week whose morning didn't show them yet:
    cls.inc.ann = the week the rules were shown, saved by the console once per week) */
 const RULES = {
-  wiz: ["\u{1F3A9} <b>Put on the Sorting Hat</b> on your \u{1F3C6} Challenges tab to join a house! The houses are <b>just for fun</b>: every house lights up the Great Hall together.", "Every day with <b>120 XP</b> and <b>ALL your rings</b>, you learn <b>that day\u2019s spell</b>, <b>weekends too!</b>", "\u{1F9EA} A <b>150 XP</b> day brews a <b>bonus potion</b>! \u{1F513} Your <b>Treasure Vault</b> = a <b>golden wand</b>.", "\u{1FA84} Collect <b>5 spells and potions</b> to be in Monday\u2019s spin!", "\u2B50 Every one after that = <b>one more spot</b> on the wheel.", "\u{1F4C5} You also need <b>600 XP for the week</b> to win. Weekend work counts!"],
   survivor: ["Everyone starts ON the island Monday morning.", "Every school day: hit <b>120 XP</b> and close <b>ALL your rings</b> to stay on the island.", "Miss a school day and you’re <b>voted off</b> when the day is over.",
     "\u{1F3E1} <b>Weekend work counts!</b> Still on the island? Every weekend day with 120 XP + ALL rings = <b>one more spot on the wheel</b>.", "\u{1F513} <b>Open your Treasure Vault</b> (weekend work counts!) and it forgives <b>one missed day</b>: voted off? You're back on the island!", "\u{1F504} <b>One comeback:</b> voted off? A <b>120 XP</b> day with <b>ALL your rings closed</b> brings you back. <b>Catch up on the weekend</b> to come back, too!", "\u{1F4C5} Everyone needs <b>600 XP for the week</b> (your weekly goal) to be in Monday's spin, and that goes for a comeback too!", "\u{1F3A1} <b>Next Monday</b> we spin the survivors for <b>2 winners!</b>"],
   pb: ["You’re racing <b>yourself</b>, not your classmates!", "We compare your XP <b>this week</b> to <b>your usual week</b> (your average of the last 3 weeks).", "The biggest jump wins. 120% of your usual beats 105%, even with less XP!", "\u{1F4C5} To win, you also need <b>600 XP for the week</b> (your weekly goal). Weekend work counts!",
@@ -618,7 +586,6 @@ function weekText(t, k, cls, wk) { wk = wk || weekKey(cls); const G = weekGoalAt
   if (k === "hop" && hopNeed(cls, wk) < 5) { const S = hopStops(cls, wk).slice(1, -1).map(x => x[0].split(" ")[0]); t = t.replace("Jelly \u2192 Crystal \u2192 Jungle \u2192 Lava \u2192", S.join(" \u2192 ") + (S.length ? " \u2192" : "")).replace("Jelly, Crystal, Jungle, Lava, then", (S.length ? S.join(", ") + ", then" : "then") ).replace("<b>Planet JP</b>.", "<b>Planet JP</b> (a short " + n + "-day week).");
   }
   if (k === "bead" && bdNeed(cls, wk).b < 12) { const N = bdNeed(cls, wk); t = t.replace("12 beads + 3 charms", N.b + " beads + " + N.c + " charm" + (N.c === 1 ? "" : "s") + (t.includes("<b>12") ? " (a short " + n + "-day week)" : "")); }
-  if (k === "wiz" && wzNeed(cls, wk) < 5) { const N = wzNeed(cls, wk); t = t.replace(/5 spells and potions/g, N + " spell" + (N === 1 ? "" : "s") + " and potions"); }
   if (k === "maze" && mzNeed(cls, wk) < 3) { const N = mzNeed(cls, wk); t = t.replace(/3 gold keys/g, N + " gold key" + (N === 1 ? "" : "s")).replace(/3 keys/g, N + " key" + (N === 1 ? "" : "s")); }
   return t; }
 export const incShort = (cls, k, wk) => { const I = INC[k || incKey(cls)]; return I ? weekText(I.short, k || incKey(cls), cls, wk) : ""; };
@@ -664,7 +631,6 @@ export function incScreen(cls, students, view) {
       return '<div class="twrow' + (n >= IN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n ? "Floor " + n : "Ground") + (n >= IN ? " \u{1F3A1}" : "") + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div></div>"; }
   if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += '<div class="aucpj">' + aucLots(cls).map(l => aucLotHTML(l)).join("") + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()"><b>' + nb + "</b> secret bid" + (nb === 1 ? "" : "s") + ' so far · bidding closes Sunday night!</div>'; }
   if (k === "coaster") mid += coasterPJ(L, coNeed(cls, weekKey(cls)));
-  if (k === "wiz") mid += wizardPJ(L, cls, today);
   if (k === "hop") { const S = hopStops(cls, weekKey(cls)), N = S.length - 1, MAP = S.map((_, i) => HOP_MAP[Math.round(i * 5 / N)]);
     mid += '<div class="hoppj">' + S.map((P, i) => { const here = L.filter(r => Math.floor(r.at) === i); return '<div class="hopstop' + (i === N ? " jp" : "") + '" style="left:' + MAP[i][0] + "%;top:" + MAP[i][1] + '%">' + hopPic(P, "hopp") + (i === N && here.length ? '<img class="hopflag" src="assets/incentive/hop-flag.webp" alt="">' : "") + "<b>" + esc(P[0]) + "</b>" + (here.length ? "<p>" + here.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + (r.spots > 1 ? " \u00d7" + r.spots : "") + "</i>").join("") + "</p>" : "") + "</div>"; }).join("") + "</div>"; }
   if (k === "bead") { const top = L.slice(0, 8), dn = L.filter(r => r.done).length;
@@ -687,7 +653,7 @@ export function incScreen(cls, students, view) {
     mid += '<div class="dupj">' + duelPairs(students, today).map(G => '<span class="duel">' + G.map(x => '<b class="' + (full.has(x.id) ? "won" : "") + '">' + esc(String(x.name || "").split(" ")[0]) + (full.has(x.id) ? " \u2705" : "") + "</b>").join('<img class="duvs" src="assets/incentive/duel-icon.webp" alt="vs">') + "</span>").join("") + "</div>"; }
   if (k === "king") { const c = L.filter(r => r.crown); mid += '<div class="incbig">\u{1F451} ' + (c.length ? "The crown: <b>" + c.map(r => esc(r.s.name)).join(" & ") + "</b>" : "Nobody has the crown yet today!") + "</div>"; }
   const out = '<div class="mxscreen incscreen inc-' + k + (view === "both" ? " both" : "") + '"><div class="incbg" style="background-image:url(assets/incentive/' + k + '-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F3C6} THIS WEEK’S INCENTIVE · TWO WINNERS</span><span class="inctitle"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>' + esc(I.name) + "</h1></span><p>" + esc(incShort(cls, k)) + "</p></div>" + (view === "both" ? '<div class="inccols">' + incRules(cls) + '<div class="incright">' : "") + mid +
-    (k === "tower" || k === "auction" || k === "chairs" || k === "coaster" || k === "wiz" ? "" : k === "survivor" ? '<div class="incisle incpj">' + L.map((x, n) => [x, n]).sort((p, q) => (q[0].alive ? 1 : 0) - (p[0].alive ? 1 : 0)).map(([x, n]) => '<span class="inctorch' + (x.alive ? " lit" : " out") + '">' + incTorch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" :
+    (k === "tower" || k === "auction" || k === "chairs" || k === "coaster" ? "" : k === "survivor" ? '<div class="incisle incpj">' + L.map((x, n) => [x, n]).sort((p, q) => (q[0].alive ? 1 : 0) - (p[0].alive ? 1 : 0)).map(([x, n]) => '<span class="inctorch' + (x.alive ? " lit" : " out") + '">' + incTorch(x.alive, n) + "<small>" + esc(String(x.s.name || "").split(" ")[0]) + "</small></span>").join("") + "</div>" :
     '<ol class="incboard">' + L.slice(0, 10).map((r, i) => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><span class="n">' + (i + 1) + "</span><b>" + esc(r.s.name) + "</b><small>" + esc(r.line) + (r.out ? " · sitting out (last week’s winner)" : "") + "</small></li>").join("") + "</ol>") + "</div>";
   return view === "both" ? out.replace(/<\/div>$/, "</div></div></div>") : out;
 }
@@ -834,7 +800,7 @@ if (typeof document !== "undefined") {
       const all = incBoard(students, cls, rw, true).filter(r => !r.out && !r.noWk), F = incFinalists(students, cls, rw, true); if (!all.length) return TC.flash("Nobody can win yet (to win, a student needs the week’s XP goal).");
       if (!confirm("Reveal the " + N_WIN + " winners of " + INC[k].name + " (week of " + new Date(rw + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ") on every screen now?")) return;
       // Survivor: a wheel with an extra spot for every weekend full day; ties spin; then the next best fill the rest
-      const pool = []; (k === "survivor" ? F : F).forEach(r => { for (let n = 0; n < (k === "survivor" || k === "tower" || k === "bingo" || k === "chairs" || k === "coaster" || k === "maze" || k === "hero" || k === "wiz" || k === "bead" || k === "hop" ? Math.max(1, r.spots || 1) : 1); n++) pool.push(r); });
+      const pool = []; (k === "survivor" ? F : F).forEach(r => { for (let n = 0; n < (k === "survivor" || k === "tower" || k === "bingo" || k === "chairs" || k === "coaster" || k === "maze" || k === "hero" || k === "bead" || k === "hop" ? Math.max(1, r.spots || 1) : 1); n++) pool.push(r); });
       const W2 = []; while (W2.length < N_WIN && pool.length) { const r = pool[Math.floor(Math.random() * pool.length)]; W2.push(r); for (let n = pool.length - 1; n >= 0; n--) if (pool[n] === r) pool.splice(n, 1); }
       all.forEach(r => { if (W2.length < N_WIN && !W2.some(x => x.s.id === r.s.id)) W2.push(r); });
       const id = "inc" + Date.now().toString(36), winners = W2.map(r => ({ sid: r.s.id, name: r.s.name || "?" }));
@@ -977,16 +943,6 @@ export function incBig(st, cls, students) {
       (G.length ? G.map(x => '<span class="dside">' + face(x) + "<b>" + esc(String(x.name || "").split(" ")[0]) + "</b><small>" + (full.has(x.id) ? "\u2705 done!" : "not yet") + "</small></span>").join("") : '<span class="dside"><b>No partner today</b></span>') + "</div>" +
       '<p class="inctip">' + (me ? (r.todayPts === 2 ? "\u{1F3C6} You\u2019re winning today\u2019s duel: <b>2 points</b>!" : "\u2705 You did it: <b>1 point</b> so far. More XP than your partner = 2!") : "\u2694\uFE0F Hit <b>120 XP + ALL your rings</b> today to win your duel!") + " You have <b>" + (r.score || 0) + " points</b> this week.</p>";
   }
-  if (k === "wiz") {
-    const sp = wzDay(today), H = r.house, mine = (r.spells || []);
-    mid = '<div class="wzbig">' + (H < 0 ? '<div class="wzsort"><button class="wzhat" data-incx="wiz:sort">' + wzPic("wiz-hat", "\u{1F3A9}", "wzhatp") + '<b>Put on the Sorting Hat!</b><small>Which house will you join?</small></button></div>' :
-      '<div class="wzmyh" style="--c:' + WZ_HOUSES[H][2] + '">' + wzCrest(H, "wzmc") + '<div><small>YOUR HOUSE</small><b>' + WZ_HOUSES[H][0] + '</b><em>the ' + WZ_HOUSES[H][1] + ' ones · every house wins together!</em></div></div>') +
-      '<div class="wztoday' + (r.today ? " got" : "") + '">' + wzSpell(sp, "wzts") + '<div><small>TODAY’S SPELL</small><b>' + esc(WZ_SPELLS[sp][0]) + '</b><em>It ' + esc(WZ_SPELLS[sp][1]) + '.</em>' +
-        (r.today ? '<button class="wzcast" data-incx="wiz:cast:' + sp + '">\u{1FA84} Cast it!</button>' : '<p>Hit <b>120 XP + ALL your rings</b> today to learn it!</p>') + '</div></div>' +
-      '<div class="wzbook"><b>\u{1F4D6} Your spellbook</b><div>' + WZ_SPELLS.map((x, i) => { const on = mine.includes(i); return '<span class="' + (on ? "on" : "") + '"' + (on ? ' data-incx="wiz:cast:' + i + '"' : "") + '>' + wzSpell(i) + '<small>' + (on ? esc(x[0]) : "?") + "</small></span>"; }).join("") +
-        Array.from({ length: r.potions || 0 }, () => '<span class="on pot">' + wzPic("wiz-potion", "\u{1F9EA}") + "<small>Potion</small></span>").join("") + (r.wand ? '<span class="on wand">' + wzPic("wiz-wand", "\u{1FA84}") + "<small>Golden wand</small></span>" : "") + "</div></div>" +
-      '<p class="inctip">' + (r.done ? "\u{1F389} You’re in Monday’s spin with <b>" + r.spots + " spot" + (r.spots === 1 ? "" : "s") + "</b>! Every spell or potion now = one more." : "<b>" + (r.n || 0) + " of " + r.need + "</b> spells & potions. " + Math.max(0, r.need - (r.n || 0)) + " more to be in Monday’s spin!") + "</p></div>";
-  }
   if (k === "king") {
     const K = L.filter(x => x.crown), kx = K[0], my = dayTot(st, today), top = kx ? dayTot(kx.s, today) : 0, gap = Math.max(0, top - my + 1);
     mid = '<div class="incthrone"><img class="incthr" src="assets/incentive/king-icon.webp" alt=""><div class="incking">' + (kx ? K.map(x => face(x.s) + "<b>" + esc(x.s.name) + "</b>").join("") + '<small class="incbeat">\u{1F3AF} ' + top + " XP to beat</small>" : "<b>The throne is empty!</b>") + "</div>" +
@@ -997,7 +953,7 @@ export function incBig(st, cls, students) {
     '<span class="inctitle sm"><img src="assets/incentive/' + k + '-title.webp" alt="" onerror="this.remove()"><b>' + esc(I.name) + "</b></span>" +
     // ✨ Dec 14 (Ms. Ariana): a nicer "You" box (their companion in a gold ring, their name, their progress in a pill; coaster/maze/hero/bead get a bar)
     '<div class="incmine"><span class="incmyf">' + face(st) + '</span><span class="incmy"><small>YOU</small><b>' + esc(String(st.name || "").split(" ")[0]) + '</b></span><em class="incml">' + esc((k === "king" ? "your XP today: " + dayTot(st, today) + " · " : "") + (k === "pb" ? r.lineT || "" : r.line || "")) + "</em>" +
-      (k === "coaster" && r.need ? '<i class="incmbar"><i style="width:' + Math.round(100 * Math.min(1, r.pieces / r.need)) + '%"></i></i>' : "") + (k === "wiz" && r.need ? '<i class="incmbar"><i style="width:' + Math.round(100 * Math.min(1, r.n / r.need)) + '%"></i></i>' : "") + "</div>" + mid +
+      (k === "coaster" && r.need ? '<i class="incmbar"><i style="width:' + Math.round(100 * Math.min(1, r.pieces / r.need)) + '%"></i></i>' : "") + "</div>" + mid +
     // 🙈 Dec 14 (Ms. Ariana): students only see their OWN progress here (no top-5 list, no rank)
     (r.out ? '<p class="inctip">You won last week, so this week you’re playing for fun.</p>' : "") +
     (!r.out && r.wkShort ? '<p class="inctip">\u{1F4C5} To be in Monday\u2019s pull you also need <b>' + r.wkNeed + " XP this week</b> (you have " + r.wkHave + "). Weekend work counts!</p>" : "") +
@@ -1018,12 +974,6 @@ if (typeof document !== "undefined") document.addEventListener("click", ev => {
   if (a.startsWith("maze:") && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || incKey(cls) !== "maze") return; const [, side, d] = a.split(":"), wk = weekKey(cls);
     if (!incDays(cls, wk).includes(d) || d > azToday() || !fullOn(SC.students(), cls, d).has(st.id)) return; const P = Object.assign({}, mzPicks(st, wk)); if (P[d]) return; P[d] = side === "L" ? "L" : "R";
     SC.patch({ maze: { wk, p: P } }); setTimeout(() => { const r = maze(SC.students(), SC.cls(), wk).find(x => x.s.id === st.id); if (r && r.log[d]) SC.flash(r.log[d] === "key" ? "\u{1F511} You found a GOLD KEY!" : "\u{1F4B0} You found a treasure!", true); }, 600); return; }
-  if (a === "wiz:sort" && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || incKey(cls) !== "wiz") return; const wk = weekKey(cls); if (wzHouse(st, wk) >= 0) return;
-    // 🎩 fair-ish sorting: the house with the fewest students so far (ties picked at random), so the 4 banners stay about even
-    const C = [0, 0, 0, 0]; (SC.students() || []).forEach(x => { const q = wzHouse(x, wk); if (q >= 0 && x.id !== st.id) C[q]++; }); const lo = Math.min.apply(null, C), opts = [0, 1, 2, 3].filter(i => C[i] === lo), H = opts[Math.floor(Math.random() * opts.length)];
-    b.classList.add("go"); setTimeout(() => { SC.patch({ wiz: { wk, h: H } }); SC.flash("\u{1F3A9} The Sorting Hat says… " + WZ_HOUSES[H][0].toUpperCase() + "! " + WZ_HOUSES[H][3], true); }, 1600); return; }
-  if (a.startsWith("wiz:cast:")) { const i = Number(a.slice(9)), sp = WZ_SPELLS[i]; if (!sp) return; const fx = document.createElement("div"); fx.className = "wzfx wzfx" + i; fx.innerHTML = Array.from({ length: 18 }, (_, n) => '<i style="--n:' + n + ';--x:' + Math.round(Math.random() * 100) + ';--d:' + (Math.random() * .8).toFixed(2) + 's">' + sp[2] + "</i>").join("") + "<b>" + esc(sp[0]) + "!</b>";
-    document.body.appendChild(fx); setTimeout(() => fx.remove(), 2600); return; }
   if (a.startsWith("squad:") && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || incKey(cls) !== "hero") return; const wk = weekKey(cls), i = Number(a.slice(6)), r = squad(SC.students(), cls, wk).find(x => x.s.id === st.id);
     if (!r || r.toPick <= 0 || !(i >= 0 && i < 6) || r.heroes.includes(i)) return; SC.patch({ squad: { wk, h: r.heroes.concat([i]) } }); SC.flash("\u{1F9B8} " + SQ_HEROES[i][0] + " joined your squad!", true); return; }
   if (a.startsWith("chef:") && SC) { const st = SC.st(), cls = SC.cls(); if (!st || !cls || !CHEF_DISHES[a.slice(5)]) return; SC.patch({ chef: { wk: weekKey(cls), dish: a.slice(5) } }); return; }
