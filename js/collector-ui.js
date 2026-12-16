@@ -1,7 +1,7 @@
 // Student side of the Creature Collector: the tab, egg hatching, the lorebook and arena battles.
 import { meter as jMeter, moveNote as jNote, spellable as jWords, WORDS as J_WORDS } from "./jmech.js?v=20261214x";   // 🌳 January club Ultras
 import {
-  CREATURES, FAMILIES, creature, family, xpTotal, pullsLeft, legendaryLeft, bankXP, xpToNextPull, owned, ownedFams, hasStarter,
+  CREATURES, FAMILIES, creature, family, xpTotal, pullsLeft, dayXPs, eggsFromXP, lunchBonusDays, LUNCH_BONUS_EGGS, legendaryLeft, bankXP, xpToNextPull, owned, ownedFams, hasStarter,
   formIndex, formOf, statsOf, seenSet, rollRarity, doPull, arenaOpen, arenaOpenFor, lunchHour, hitGoalToday, LUNCH_ARENA, ARENA_HOURS, fighterFrom, teamSize, alive, resolve, resolveRound, moveOk, MOVES, hitDamage,
   birthdayLeft, pickleLeft, PICKLE_FAM, brewLegLeft, BREW_FAM, feastLegLeft, HARVEST_FAM, gingerLegLeft, GINGER_FAM, snowLegLeft, SNOW_FAM, candyLegLeft, CANDY_FAM, ghostEggLeft, GHOST_FAM, BOSS2_LIST, boss2EggLeft, vaultLegLeft, revengeLegLeft, heistLegLeft, goalLeft, nextGoal, rollRareUp, themeLeft, nextTheme, THEME_TYPES, THEME_EGG, WISH_FAM, spares, spareId, releaseXP, releaseProblem, isStarterFam, STARTERS, RARITY_COLOR, LEVEL_XP, MAX_LEVEL, PULL_XP, ODDS, isSparkle, sparkleImg, hasSparkleArt,
   EVENTS, eventOpen, eventWindow, eventStreak, hasEvent, eventUnlocked, azToday, rollTeacherRarity, teacherPull, TEACHER_ODDS, LIVE, staleBattle, personalBoss } from "./collect.js?v=20261214x";
@@ -29,6 +29,8 @@ function hold(ms) { busyUntil = Date.now() + ms; }
 function later(ms, fn) { setTimeout(() => { fn(); ctx.render(true); }, ms); }
 // Students' eggs hatch on the server (it checks the egg and rolls the creature); the egg shakes while it works.
 // The teacher's own eggs still hatch here (they're saved on the class doc).
+const eggWhy = (s, cls) => { const D = dayXPs(s, cls), x = D.reduce((n, d) => n + eggsFromXP(d.xp), 0), mg = Object.values((cls && cls.mgWins) || {}).reduce((n, w) => n + (w && Array.isArray(w.ok) && w.ok.includes(s.id) ? (Number(w.eggs) || 2) + (Array.isArray(w.top) && w.top.includes(s.id) ? 1 : 0) : 0), 0);
+  return "xp " + x + " (" + D.length + " days, last " + ((D[D.length - 1] || {}).date || "-") + " " + ((D[D.length - 1] || {}).xp || 0) + ") · lunch " + lunchBonusDays(s, cls) * LUNCH_BONUS_EGGS + " · bonus " + (Number(s.bonusPulls) || 0) + " · door " + (Number(s.doorEggs) || 0) + " · monday " + mg + " · used " + (Number(s.pullsUsed) || 0) + " · start " + ((cls && cls.collectorStart) || "-"); };   // 🔎 Dec 16: the page's own count, next to the server's
 // 🥚 Dec 16 (Ms. Ariana): "You don't have an egg to hatch yet". The page offered "Hatch another" before the server's save
 // (one egg used) had reached it. Eggs hatched on this page count right away, until the save catches up.
 let usedHere = { id: "", used: 0 };
@@ -38,7 +40,7 @@ async function serverHatch(c, kind, k, look) {
   hatch = Object.assign({ phase: "shake", res: null }, look || {});
   hold(60000); c.render(true);
   try { hatch.res = await ck("hatch", { kind, k }); if (kind === "normal" && c.me) { const u = Math.max(Number(c.me.pullsUsed) || 0, usedHere.id === c.me.id ? usedHere.used : 0); usedHere = { id: c.me.id, used: u + 1 }; } }
-  catch (e) { console.error("hatch", kind, e); hatch = { phase: "error", msg: ckMessage(e), code: String((e && e.code) || "") }; busyUntil = 0; return c.render(true); }   // 🥚 Dec 16: the reason stays on screen (it used to flash away)
+  catch (e) { console.error("hatch", kind, e); hatch = { phase: "error", msg: ckMessage(e), code: String((e && e.code) || ""), mine: c.me && kind === "normal" ? eggWhy(c.me, c.cls) : "" }; busyUntil = 0; return c.render(true); }   // 🥚 Dec 16: the reason stays on screen (it used to flash away)
   const wait = Math.max(0, 1900 - (Date.now() - t0));
   hold(wait + 1400);
   later(wait, () => { hatch.phase = "crack"; hold(1400); });
@@ -379,7 +381,7 @@ function hatchOverlay() {
   const r = hatch.res, c = r && creature(r.id);
   let h = '<div class="hatchover" style="background-image:url(assets/hatch-bg.jpg)"><div class="hatchstage">';
   if (hatch.phase === "error") return h + '<div class="hatcherr"><img src="assets/egg-common.webp" alt=""><h2>\u{1F95A} The egg didn\u2019t hatch</h2><p>' + esc(hatch.msg || "Something went wrong.") + "</p>" +
-    '<p class="small">Your egg is safe. Show this to Ms. Ariana' + (hatch.code ? ' <span class="muted">(' + esc(hatch.code.replace(/^functions\//, "")) + ")</span>" : "") + '.</p><button class="btn big" data-cc="hatchDone">OK</button></div></div></div>';
+    '<p class="small">Your egg is safe. Show this to Ms. Ariana' + (hatch.code ? ' <span class="muted">(' + esc(hatch.code.replace(/^functions\//, "")) + ")</span>" : "") + '.</p>' + (hatch.mine ? '<p class="small muted" style="font-size:11px;">[this page: ' + esc(hatch.mine) + "]</p>" : "") + '<button class="btn big" data-cc="hatchDone">OK</button></div></div></div>';
   if (hatch.phase !== "reveal") {
     // the egg's colour shows its rarity: Common silver, Uncommon green, Rare blue, Super Rare purple, Legendary gold
     const ek = c ? { "Common": "common", "Uncommon": "uncommon", "Rare": "rare", "Super Rare": "superrare", "Legendary": "legendary" }[c.rarity] : null;
