@@ -300,7 +300,7 @@ function prizeCell(s, pics) {
     out.push('<div class="qpc' + (un && !(P && P.given) ? " owe" : "") + (need ? " needpic" : "") + '">' + (pic && pic.img ? '<img class="qpcimg" src="' + esc(pic.img) + '" alt="">' : "") + '<small>' + esc(GRADES[g].short) + ":</small> " + (P && (P.name || P.link) ? (safeLink(P.link) ? '<a href="' + esc(P.link) + '" target="_blank" rel="noopener">' + esc(P.name || "link") + "</a>" : esc(P.name)) + (P.by === "student" ? " <small>(their pick)</small>" : " <small>(yours \u00b7 they can change it)</small>") : '<i class="muted">no pick yet</i>') + ' <small class="qpcap' + (prizeCap(s, g) === 15 ? " low" : "") + '">up to $' + prizeCap(s, g) + "</small>" +
       " " + (P && P.given ? "\u2705" : un ? "\u{1F389}" : "\u{1F512}") +
       ' <button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':set" title="Set or change the prize">\u270F\uFE0F</button>' +
-      (P && P.by === "student" && !P.given ? ' <button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':no" title="Their pick won\u2019t work: tell them why and they pick again">\u270B Not okay</button>' : "") +
+      (P && (P.name || P.link) && !P.given ? ' <button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':no" title="This prize won\u2019t work: tell them why and their screen asks them to pick a different one">\u270B Not okay</button>' : "") +
       '<label class="btn small ' + (need ? "gold" : "ghost") + '" title="' + (need ? (pic ? "They changed their pick: add the new picture" : "Add a picture") : "Change the picture") + '">\u{1F4F7}' + (need ? (pic ? " New pic!" : " Add pic") : "") + '<input type="file" accept="image/*" data-qpic="' + s.id + ":" + g + '" hidden></label>' +
       (un && !(P && P.given) ? '<button class="btn small" data-qprize="' + s.id + ":" + g + ':given">Ordered \u2714</button>' : P && P.given ? '<button class="btn small ghost" data-qprize="' + s.id + ":" + g + ':undo" title="Not given yet">\u21A9</button>' : "") + "</div>");
   }
@@ -313,7 +313,7 @@ export async function questPrizeClick(el, ctx) {
     cur.setAt = new Date().toISOString(); cur.name = String(name).trim().slice(0, 60); cur.link = safeLink(String(link).trim()) || (String(link).trim() ? "https://" + String(link).trim().replace(/^https?:\/\//, "") : ""); }
   /* ✋ Dec 16 (Ms. Ariana): the student's grade prize pick isn't okay. She types why; their screen shows it until they pick again. */
   if (act === "no") { const why = prompt("Why won\u2019t \u201C" + (P.name || "that prize") + "\u201D work for " + s.name + "? (they\u2019ll see this and pick a different prize)", "It costs more than $" + prizeCap(s, g) + ". Please pick something under $" + prizeCap(s, g) + "."); if (why == null) return;
-    const at = new Date().toISOString(); cur.rejAt = at; all[g] = cur;
+    const at = new Date().toISOString(); cur.rejAt = at; if (P.by !== "student") { cur.name = ""; cur.link = ""; } all[g] = cur;
     await ctx.patch(sid, { qPrize: all, qPrizeNo: { g, reason: String(why).trim().slice(0, 200) || "Please pick a different prize.", name: String(P.name || "your prize").slice(0, 40), at } });
     ctx.flash("\u270B Sent. " + s.name + " will see your reason and pick a different prize.", true); return; }
   if (act === "given") { if (!cur.name && P.name) { cur.name = P.name; cur.link = safeLink(P.link); } cur.given = new Date().toISOString().slice(0, 10); }

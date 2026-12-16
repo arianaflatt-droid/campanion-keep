@@ -1,5 +1,5 @@
 import { newlyEarned, badgeById, fullWeekCount, bestFullWeekRun } from "./badges.js?v=20261214x";
-import { questTracker, questTeacherClick, questTeacherChange, questPrizeClick, questNeedPics, questPrizeRows, qPicOf } from "./quest-ui.js?v=20261216k";
+import { questTracker, questTeacherClick, questTeacherChange, questPrizeClick, questNeedPics, questPrizeRows, qPicOf } from "./quest-ui.js?v=20261216l";
 import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261214x";
 import { cpEarnedCalc } from "./room.js?v=20261214x";
 import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261214x";
@@ -14,9 +14,9 @@ import {
 } from "./game.js?v=20261214x";
 import { MQ_CUTOFF } from "./morning.js?v=20261214x";
 import { kindAdmin } from "./kindness.js?v=20261214x";
-import { partyAdmin, partyAction, partyBanner, partyTicker, toggleMusic, partyClick, partySync, p120On, p60On } from "./party.js?v=20261214x";
-import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261214x";
-import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./surprise.js?v=20261214x";
+import { partyAdmin, partyAction, partyBanner, partyTicker, toggleMusic, partyClick, partySync, p120On, p60On } from "./party.js?v=20261216l";
+import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261216l";
+import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./surprise.js?v=20261216l";
 import { passAdmin } from "./pass.js?v=20261214x";
 import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261214x";
 import { watchSecret, secretRef, talkRef, watchTalk, weekPicFor, watchWeekPics } from "./db.js?v=20261214x";
@@ -33,7 +33,7 @@ import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261214x";
 import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261214x";
 import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey, aucSetPics, aucPic } from "./incentive.js?v=20261216h";   // 🏆 Dec 7: Weekly Incentive
 import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261216h";   // 📺 Dec 4: Projector mode
-import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261216h";
+import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261216l";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261214x";
 import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261214x";
 import { watchLive, feederKeyRef, watchRewardPics, watchRewardPic, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261214x";
@@ -48,7 +48,7 @@ import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winner
 import { showdownSync, openShowdown, sdState, sdLine, SD_OFF } from "./showdown.js?v=20261214x";
 import { lvlSync, lvlCard } from "./lvlup.js?v=20261214x";
 import { spinPrizeRef, newSpinPrizeRef, watchSpinPrizes, snapsAt } from "./db.js?v=20261214x";
-import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261216j";
+import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261216l";
 import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261214x";
 import { feederLink } from "./feeder.js?v=20261214x";
 import { glanceTab } from "./glance.js?v=20261214x";   // 👀 Dec 2: the At a glance tab
@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec16k";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec16l";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -617,7 +617,7 @@ async function tpatch(data, quiet) {
   try { await updateDoc(classRef, up); } catch (e) { flash("That didn\u2019t save \u2014 " + (e.code || e.message)); }
 }
 // Party screen (watch only): the teacher sees the live dance floor / VIP Lounge
-function partyCtx() { return { cls, students, me: null, teacher: true, patch: async () => {}, render: () => render(), flash }; }
+function partyCtx() { return { cls, students, me: null, teacher: true, patch: async () => {}, clsPatch: up => updateDoc(classRef, up).catch(e => flash("Couldn\u2019t start it \u2014 " + (e.code || e.message))), render: () => render(), flash }; }
 function tctx() {
   const me = tplayer();
   return { cls, students: students.concat([me]), battles, trades, me, patch: tpatch, render: () => render(true), flash };
@@ -3477,7 +3477,7 @@ document.addEventListener("click", async ev => {
     const why = prompt("Why won\u2019t \u201C" + what + "\u201D work for " + x.name + "? (they\u2019ll see this and pick a different prize)", "It costs more than $20. Please pick something under $20."); if (why == null) return;
     const up = { prizeNo: { wk: q.wk || wk, reason: String(why).trim().slice(0, 200) || "Please pick a different prize.", name: String(what).slice(0, 40), at: new Date().toISOString() } };
     if (q.wk && !q.used) up["prizeReq.used"] = true;   // a pick that hasn't moved in yet never will
-    if (R.week === wk && (R.needPic || (q.link && R.link === q.link))) { up["reward.name"] = ""; up["reward.link"] = deleteField(); up["reward.setAt"] = deleteField(); up["reward.needPic"] = deleteField(); }   // their pick is out of this week's vault
+    if (R.week === wk) { up["reward.name"] = ""; up["reward.link"] = deleteField(); up["reward.setAt"] = deleteField(); up["reward.needPic"] = deleteField(); }   // their pick is out of this week's vault
     if (R.next && q.link && R.next.link === q.link) up["reward.next"] = deleteField();
     try { await updateDoc(studentRef(x.id), up); flash("\u270B Sent. " + x.name + " will see your reason and pick a different prize.", true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); }
     render(); return; }

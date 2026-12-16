@@ -21,6 +21,8 @@ import { esc, goalXP, companionOf, petHTML, wornItem, simulate, eventMode, seaso
 import { azToday } from "./collect.js?v=20261214x";
 import { heldWeapon } from "./quest.js?v=20261214x";
 import { tricksFor } from "./bond.js?v=20261214x";
+import { CREATURES } from "./creatures.js?v=20261214x";
+import { SPECIALS } from "./cafe-data.js?v=20261214x";
 
 export const PARTY_MIN = 10, PARTY_XP = 60;
 const DROP_MS = 20000, SOLO_MS = 15000, A = "assets/party/";
@@ -57,7 +59,7 @@ const canEnter = (st, k, cls) => (k === "60" ? isGuest(st) : isVIP(st, cls));
 const petName = s => s.petName || (companionOf(s) || {}).name || "";
 
 /* ---------- moves ---------- */
-const MOVES = [["wave", "\u{1F44B}", "Wave"], ["spin", "\u{1F300}", "Spin"], ["jump", "\u{1F998}", "Jump"], ["wiggle", "\u{1F483}", "Wiggle"]];
+const MOVES = [["wave", "\u{1F44B}", "Wave"], ["spin", "\u{1F300}", "Spin"], ["jump", "\u{1F998}", "Jump"], ["wiggle", "\u{1F483}", "Wiggle"], ["clap", "\u{1F44F}", "Clap"], ["waddle", "\u{1F986}", "Waddle"]];
 const FLIP = ["flip", "\u{1F938}", "Flip"], MOON = ["moon", "\u{1F57A}", "Moonwalk"];
 const movesFor = (st, k) => MOVES.concat(tricksFor(st).some(t => t.id === "flip") ? [FLIP] : []).concat(k === "120" ? [MOON] : []);
 
@@ -87,7 +89,7 @@ function pendingFavor(st, cls) {
 /* ---------- student card (My Companion) ---------- */
 export function partyCards(st, cls) {
   let h = "";
-  ["120", "60"].forEach(k => {
+  ["120"].forEach(k => {
     if (!isOn(k, cls)) return;
     const ok = canEnter(st, k, cls), x = mine(st, k, cls), goal = k === "60" ? PARTY_XP : goalXP(cls), vip = k === "120";
     if (vip && x && (x.left || got(st, P(k, cls).id))) { h += '<div class="card pcard p120"><img class="pcardimg" src="' + A + 'mystery-box-open.webp" alt=""><div class="ptxt"><h3>\u{1F451} VIP Party</h3><p>✅ You partied in the VIP Lounge and got your prize! See you at the next one.</p></div></div>'; return; }
@@ -128,6 +130,7 @@ export function partyOverlay(st, cls) {
     h += "<h3>\u{1F451} VIP favor!</h3>";
     h += G.phase === "closed" ? '<button class="pfavor shake" data-party="favor"><img src="' + A + 'mystery-box.webp" alt="Mystery Box"></button><p class="small">Tap the Mystery Box to open it!</p>'
       : '<img class="pfavor open" src="' + A + 'mystery-box-open.webp" alt=""><div class="pprizebig"><span>' + G.prize[1] + "</span> You got " + esc(G.prize[2]) + "</div>" +
+        (G.extra && G.extra.length ? '<div class="pextra">' + G.extra.map(q => "<span>" + q[0] + " +" + q[2] + " Comfort Points for " + esc(q[1]) + "</span>").join("") + "</div>" : "") +
         '<p>\u{1F3A8} Plus a <b>VIP card background</b> for today and your <b>party hat</b> to wear for the rest of the day!</p>' +
         (G.saved ? '<button class="btn big" data-party="ok">\u{1F451} Yay!</button>' : '<p class="muted">Saving…</p>');
   }
@@ -165,7 +168,7 @@ const roomEl = () => document.getElementById("partyRoom");
 function takeover(ctx) {
   let el = document.getElementById("ptake");
   const me = ctx && ctx.me, cls = ctx && ctx.cls;
-  const k = me && cls && !ROOM && !G && !ctx.noTake ? ["120", "60"].find(k => isOn(k, cls) && canEnter(me, k, cls) && !((mine(me, k, cls) || {}).in) && !(k === "120" && got(me, P(k, cls).id))) : null;
+  const k = me && cls && !ROOM && !G && !ctx.noTake ? ["120"].find(k => isOn(k, cls) && canEnter(me, k, cls) && !((mine(me, k, cls) || {}).in) && !(k === "120" && got(me, P(k, cls).id))) : null;
   const busy = document.querySelector("#pjroot .pjover, #safroot .safover, #cafroot .cafover, #hgroot .hgover");   // Planet JP launch / safari first
   if (!k || busy) { if (el) el.remove(); return; }
   if (el && el.dataset.k === k) return;
@@ -200,16 +203,17 @@ function build() {
   const k = ROOM.k, vip = k === "120", el = document.createElement("div");
   el.id = "partyRoom"; el.dataset.k = k + (ROOM.watch ? "w" : "");
   el.className = "proom p" + k + (ROOM.watch ? " watch" : "") + (ROOM.teacher ? " teach" : "");
-  el.innerHTML = '<div class="pbg" style="background-image:url(' + A + (vip ? "party-vip.webp" : "party-floor.webp") + ')"></div>' +
+  el.innerHTML = '<div class="pbg" style="background-image:url(' + (vip ? roomBg() : A + "party-floor.webp") + ')"></div>' +
     '<div class="ptop"><b class="ptitle">' + (vip ? "\u{1F451} VIP Lounge" : "\u{1F388} 60 XP Party") + '</b><span class="ptime" data-pcount="' + k + '"></span><span class="pnum"></span>' +
     musicBtn() + '<button class="btn ghost small" data-party="close">' + (ROOM.teacher || ROOM.watch ? "✕ Close" : ROOM.k === "120" ? "\u{1F381} Leave & get my prize" : "\u{1F6AA} Leave") + "</button></div>" +
     '<div class="pannounce" aria-live="polite"></div>' +
-    (vip ? '<div class="ppin"><div class="php"><span></span><b></b></div><button class="ppinbtn" data-party="hit" aria-label="Hit the piñata"><img src="' + A + 'pinata.webp" alt=""></button><div class="phits"></div></div>' : "") +
-    '<div class="psolo"></div><div class="pfloor"></div><div class="pdrop"></div><div class="pctl"></div><div class="pmodal"></div>';
+    (vip ? '<div class="ppin"><div class="php"><span></span><b></b></div><button class="ppinbtn" data-party="hit" aria-label="Hit the piñata"><img src="' + pinImg() + '" alt="" onerror="this.onerror=null;this.src=\'' + A + 'pinata.webp\'"></button><div class="phits"></div></div>' + snackHTML() : "") +
+    '<div class="psolo"></div><div class="pfloor"></div><div class="pev"></div><div class="pdrop"></div><div class="pctl"></div>' + (ROOM.teacher && vip ? teachBar() : "") + '<div class="pmodal"></div>';
   document.body.appendChild(el);
-  seen = { in: {}, mn: {}, pops: {}, drop: {}, hits: {}, sig: {} };
-  guestsOf(LAST.students, k, LAST.cls).forEach(s => { const x = mine(s, k, LAST.cls); seen.in[s.id] = x.in; seen.mn[s.id] = x.mn; seen.pops[s.id] = x.pops; seen.drop[s.id] = x.drop; seen.hits[s.id] = x.hits; });
+  seen = { in: {}, mn: {}, pops: {}, drop: {}, hits: {}, sig: {}, cf: {}, lb: {} };
+  guestsOf(LAST.students, k, LAST.cls).forEach(s => { const x = mine(s, k, LAST.cls); seen.in[s.id] = x.in; seen.mn[s.id] = x.mn; seen.pops[s.id] = x.pops; seen.drop[s.id] = x.drop; seen.hits[s.id] = x.hits; seen.cf[s.id] = x.cf; seen.lb[s.id] = x.lb; });
   if (!mineLocal) mineLocal = { pops: 0, hits: 0, cheer: 0 };
+  evKey = ""; lastLines = -1;
 }
 function guestInner(s, k, cls) {
   const c = companionOf(s), x = mine(s, k, cls) || {};
@@ -242,11 +246,13 @@ function update() {
     seen.pops[s.id] = Math.max(pops, before);
     if (!isMe && x.drop && seen.drop[s.id] !== x.drop) { seen.drop[s.id] = x.drop; if (Math.abs(Date.now() - x.drop) < DROP_MS + 5000) fakeDrop(); }
     const sc = g.querySelector(".pgscore"), shown = isMe ? Math.max(pops, mineLocal.pops) : pops;
-    if (sc) sc.textContent = !vip && (shown || x.drop) ? "\u{1F388} " + shown : "";
+    if (sc) sc.textContent = shown || x.drop ? "\u{1F388} " + shown : "";
+    if (!isMe && x.cf && seen.cf[s.id] !== x.cf) { const was = seen.cf[s.id]; seen.cf[s.id] = x.cf; if (was !== undefined || Date.now() - x.cf < 8000) cannonFx(s); }
+    if (!isMe && Number(x.lb) > (Number(seen.lb[s.id]) || 0)) { if (seen.lb[s.id] !== undefined) floatText(g, "\u{1F938} Under the bar!"); dance(g, "limbo"); } seen.lb[s.id] = Number(x.lb) || 0;
     // piñata hits (who's hitting)
     if (vip) { const hits = Number(x.hits) || 0; if (!isMe && hits > (Number(seen.hits[s.id]) || 0)) pinHitBy(s); seen.hits[s.id] = hits; }
   });
-  if (vip) { updatePinata(); updateSolo(); }
+  if (vip) { updatePinata(); updateSolo(); evSync(); bingoCheck(); }
   updateControls();
   if (ROOM.invite && me) { ROOM.invite = false; modal(inviteHTML(me, k)); }
 }
@@ -265,11 +271,20 @@ function updateControls() {
         : x.drop ? '<span class="pmsg">✅ Balloon Drop done: <b>' + Math.max(Number(x.pops) || 0, mineLocal.pops) + '</b> points. Your party favor comes when the party ends!</span>'
         : '<button class="btn gold" data-party="drop">\u{1F388} Drop the balloons!</button>') + "</div>";
     } else {
-      const solo = activeSolo();
+      const solo = activeSolo(), e = curEv(cls), now = Date.now(), live = evLive(e, now) && !(e.w && now < Number(e.t));
+      if (live && e.k === "dance") h = '<div class="pmoves pdmoves">' + DMOVES.map(m => '<button class="pdmv" data-party="dmv" data-mv="' + m[0] + '" aria-label="' + m[1] + '"><img src="' + A + "move-" + m[0] + '.webp" alt=""><small>' + m[1] + "</small></button>").join("") + "</div>";
+      if (live && e.k === "limbo") { const lv = Math.floor((now - Number(e.t) - 1000) / LB_LV); h += '<div class="pextras">' + (lv >= 0 && lv <= 2 && local.lim[lv] == null ? '<div class="plmeter" style="--z:' + lbZone(lv) + '"><i></i><b></b></div><button class="btn gold big" data-party="limbo">\u2B07\uFE0F Go low!</button>' : '<span class="pmsg">\u{1F938} ' + (lv < 0 ? "Get ready…" : "Wait for the next level!") + "</span>") + "</div>"; }
+      if (live && e.k === "conga") h += '<div class="pextras">' + (!x.cg ? '<button class="btn gold" data-party="conga">\u{1F682} Join the conga line!</button>' : '<span class="pmsg">\u{1F682} You\u2019re in the conga line!</span>') + "</div>";
+      if (live && e.k === "guest") h += '<div class="pextras"><button class="btn gold" data-party="hi">\u{1F44B} Say hi!</button></div>';
+      const dl = dropUntil > now;
+      if (live && (e.k === "dance" || e.k === "limbo")) { /* only the game's own buttons */ } else {
+      h += '<div class="pextras">' + (dl ? '<span class="pmsg">\u{1F388} Tap the balloons! <b data-dropleft="1">' + Math.ceil((dropUntil - now) / 1000) + "</b>s</span>" : !x.drop ? '<button class="btn gold" data-party="drop">\u{1F388} Balloon Drop</button>' : "") +
+        (xpOn(me) >= 150 && !x.cf ? '<button class="btn gold" data-party="cannon">\u{1F389} Fire the confetti cannon (150 XP!)</button>' : "") +
+        '<button class="btn ghost" data-party="bingo">\u{1F3AF} Bingo' + (bingoLines(me).lines ? " \u2705" : "") + "</button></div>";
       h += '<div class="pextras">' +
         (solo && solo.s.id !== me.id ? '<button class="btn gold" data-party="cheer">\u{1F44F} Cheer for ' + esc(petName(solo.s)) + "!</button>" : "") +
         (!x.solo ? '<button class="btn gold" data-party="solo">\u{1F3A4} Spotlight Solo' + (solo ? " (get in line)" : "") + "</button>" : soloWaiting(me.id) >= 0 ? '<span class="pmsg small">\u{1F3A4} You’re #' + (soloWaiting(me.id) + 1) + " in line for your solo!</span>" : !solo || solo.s.id !== me.id ? '<span class="pmsg small">✅ You had your solo!</span>' : "") +
-        '<button class="btn ghost" data-party="photo">\u{1F4F8} Group photo</button><button class="btn ghost" data-party="album">\u{1F4D6} Album</button></div>';
+        '<button class="btn ghost" data-party="photo">\u{1F4F8} Group photo</button><button class="btn ghost" data-party="album">\u{1F4D6} Album</button></div>'; }
     }
   }
   if (ctl.dataset.h !== h) { ctl.innerHTML = h; ctl.dataset.h = h; }
@@ -316,6 +331,8 @@ function flush(now) {
     const part = {};
     if (mineLocal.pops > (Number(x.pops) || 0)) part.pops = mineLocal.pops;
     if (mineLocal.hits > (Number(x.hits) || 0)) part.hits = mineLocal.hits;
+    if (mineLocal.dnT && (!x.dn || Number(x.dn.t) !== mineLocal.dnT || Number(x.dn.n) < mineLocal.dn || (mineLocal.dnW && !x.dn.w))) part.dn = { t: mineLocal.dnT, n: mineLocal.dn, w: !!mineLocal.dnW };
+    if ((mineLocal.lb || 0) > (Number(x.lb) || 0)) part.lb = mineLocal.lb;
     if (mineLocal.cheerK && (!x.ch || x.ch.k !== mineLocal.cheerK || x.ch.n < mineLocal.cheer)) part.ch = { k: mineLocal.cheerK, n: mineLocal.cheer };
     if (Object.keys(part).length) save(part);
   };
@@ -325,7 +342,7 @@ function flush(now) {
 
 /* ---------- 🎈 Balloon Drop ---------- */
 function startDrop() {
-  dropUntil = Date.now() + DROP_MS; mineLocal.pops = Math.max(mineLocal.pops, Number((mine(LAST.me, "60", LAST.cls) || {}).pops) || 0);
+  dropUntil = Date.now() + DROP_MS; mineLocal.pops = Math.max(mineLocal.pops, Number((mine(LAST.me, ROOM.k, LAST.cls) || {}).pops) || 0);
   clearInterval(dropTimer);
   dropTimer = setInterval(() => {
     const el = roomEl(); if (!el) { clearInterval(dropTimer); return; }
@@ -379,7 +396,7 @@ function updatePinata() {
   box.querySelector(".php span").style.width = ((hp - t) / hp * 100) + "%";
   box.querySelector(".php b").textContent = broken ? "\u{1F389} BROKEN!" : "\u{1FA85} " + (hp - t) + " / " + hp;
   if (broken && !box.classList.contains("broken")) {
-    box.classList.add("broken"); box.querySelector(".ppinbtn img").src = A + "pinata-broken.webp";
+    box.classList.add("broken");
     candyRain(); claimPinata();
   }
   if (broken) {
@@ -478,22 +495,37 @@ export async function partyClick(el, c) {
     closeRoom(); return c.render(true);
   }
   if (a === "favor") return openFavor(c);
+  if (a === "ev") {   // 🎡 Ms. Ariana's party screen: one class write starts a party game for everyone
+    if (!c.teacher || !c.clsPatch || !p120On(cls)) return;
+    const now = Date.now(), want = el.dataset.ev, k = want === "wheel" ? WHEEL[Math.floor(Math.random() * WHEEL.length)] : want; if (!EVS[k]) return;
+    const cur0 = curEv(cls); if (cur0 && evLive(cur0, now) && !confirm("A party game is still going. Start a new one?")) return;
+    const ev = { k, t: want === "wheel" ? now + WHEEL_SPIN : now + 600, sd: 1 + Math.floor(Math.random() * 1e9) }; if (want === "wheel") ev.w = now;
+    await c.clsPatch({ "party120.ev": ev }); return;
+  }
+  if (a === "bingoclose") { const m = roomEl() && roomEl().querySelector(".pmodal"); if (m) { m.classList.remove("on"); m.innerHTML = ""; } return; }
   if (!ROOM || ROOM.watch || !s) return;
   const k = ROOM.k;
   if (a === "mv") {
     const mv = el.dataset.mv, g = myGuest(); if (g) dance(g, mv);
     if (Date.now() - lastMove < 700) return; lastMove = Date.now();
-    const x = mine(s, k, cls) || {}; seen.mn[s.id] = (Number(x.mn) || 0) + 1;
+    const x = mine(s, k, cls) || {}; seen.mn[s.id] = (Number(x.mn) || 0) + 1; mineLocal.mn = seen.mn[s.id];
     return save({ mv, mn: seen.mn[s.id] });
   }
-  if (a === "drop" && k === "60") { const x = mine(s, k, cls) || {}; if (x.drop || dropUntil > Date.now()) return; seen.drop[s.id] = Date.now(); startDrop(); await save({ drop: seen.drop[s.id] }); updateControls(); return; }
+  if (a === "drop") { const x = mine(s, k, cls) || {}; if (x.drop || dropUntil > Date.now()) return; seen.drop[s.id] = Date.now(); startDrop(); await save({ drop: seen.drop[s.id] }); updateControls(); return; }
   if (a === "pop") { if (dropUntil > Date.now() - 600) popBalloon(el); return; }
   if (a === "hit" && k === "120") {
     if (pinTotal() >= pinHP(cls)) return;
-    mineLocal.hits++; boop(1); const b = el; b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
+    { const e = curEv(cls); mineLocal.hits += e && e.k === "frenzy" && evLive(e, Date.now()) && Date.now() >= Number(e.t) ? 2 : 1; } boop(1); const b = el; b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
     const p = document.createElement("span"); p.className = "pwho mine"; p.textContent = "\u{1F4A5}"; p.style.left = (25 + Math.random() * 50) + "%"; el.parentNode.appendChild(p); setTimeout(() => p.remove(), 900);
     updatePinata(); flush(); return;
   }
+  if (a === "dmv") { danceTap(el.dataset.mv); return; }
+  if (a === "limbo") { limboGo(); return; }
+  if (a === "conga") { if ((mine(s, k, cls) || {}).cg) return; const g = myGuest(); if (g) dance(g, "waddle"); await save({ cg: Date.now() }); updateControls(); bingoCheck(); return; }
+  if (a === "hi") { const g = myGuest(); if (g) { dance(g, "wave"); floatText(g, "\u{1F44B} Hi!"); } return; }
+  if (a === "snack") { const sn = SPECIALS.find(q => q.k === el.dataset.sn), g = myGuest(); if (g && sn) { dance(g, "jump"); floatText(g, "\u{1F60B} Yum! " + sn.name); } boop(3); if (!(mine(s, k, cls) || {}).sn) { await save({ sn: Date.now() }); bingoCheck(); } return; }
+  if (a === "bingo") { modal(bingoHTML(s), 0); return; }
+  if (a === "cannon") { const x = mine(s, k, cls) || {}; if (x.cf || xpOn(s) < 150) return; seen.cf[s.id] = Date.now(); cannonFx(s); await save({ cf: seen.cf[s.id] }); updateControls(); return; }
   if (a === "solo") { if ((mine(s, k, cls) || {}).solo) return; await save({ solo: Date.now() }); updateSolo(); updateControls(); return; }
   if (a === "cheer") {
     const solo = activeSolo(); if (!solo || solo.s.id === s.id) return;
@@ -504,7 +536,7 @@ export async function partyClick(el, c) {
     const list = guestsOf(c.students, k, cls), ph = { id: P(k, cls).id, d: today(), who: list.map(g => ({ id: g.id, n: g.name || "", p: petName(g) })) };
     const album = (s.partyAlbum || []).filter(x => x.id !== ph.id).concat([ph]).slice(-40);
     modal('<div class="pflashall"></div>' + photoHTML(ph, c.students) + '<p class="pmsg">\u{1F4D6} Saved to your Party Album!</p>', 4200);
-    await c.patch({ partyAlbum: album }, true); return;
+    await c.patch({ partyAlbum: album }, true); if (!(mine(s, k, cls) || {}).ph) await save({ ph: Date.now() }); bingoCheck(); return;
   }
 }
 // Walk into the party (writes pty60 / pty120 the first time; the invitation / red carpet shows once)
@@ -522,7 +554,7 @@ async function openFavor(c) {
   const k = pendingFavor(s, cls); if (!k) return;
   const p = P(k, cls), x = mine(s, k, cls) || {}, data = { partyGot: Object.assign({}, s.partyGot || {}, { [p.id]: true }) };
   if (k === "60") { G.pts = Number(x.pops) || 0; G.prize = favor60(G.pts); G.prize.apply(s, data); }
-  else { G.prize = roll(BOX); G.prize[3](s, data); data.vipDay = { d: today(), bg: 1 + Math.floor(Math.random() * 6), hat: randomHat() }; }
+  else { G.prize = roll(BOX); G.prize[3](s, data); G.extra = favorExtras(s); const ex = G.extra.reduce((n, q) => n + q[2], 0); if (ex) addN(s, data, "cpBonus", ex); data.vipDay = { d: today(), bg: 1 + Math.floor(Math.random() * 6), hat: randomHat() }; }
   G.phase = "open"; G.saved = false; boop(5); c.render(true);
   try { await c.patch(data, true); G.saved = true; } catch (e) { G = null; c.flash("That didn’t save — tell Ms. Ariana! (" + (e.code || e.message) + ")"); }
   c.render(true);
@@ -552,10 +584,9 @@ export function partyAdmin(students, cls) {
       ? stats + '<button class="btn small" data-party="watch' + k + '">\u{1F4FA} Party screen</button><button class="btn ghost small" data-act="' + stopAct + '">' + (k === "120" ? "Turn off" : "End early") + "</button>"
       : '<span class="small muted">' + desc + " (" + elig + " can come right now)</span><button class=\"btn small\" data-act=\"" + startAct + '">Start</button>') + "</div>";
   };
-  return '<div class="card" id="partyCard"><div class="card-head"><h2>\u{1F389} Party Time</h2><span class="fact">Both parties: 10 minutes</span></div>' +
-    row("60", "\u{1F388} 60 XP Party", "Dance floor + Balloon Drop for everyone at 60+ XP. Favor when it ends.", "party60Start", "party60Stop") +
-    row("120", "\u{1F451} " + goal + " XP VIP Party", "VIP Lounge, piñata, Spotlight Solos, group photo for everyone at " + goal + " XP today or on the last school day. Mystery Box + VIP look for the day.", "party120On", "party120Off") +
-    '<p class="small muted">The 60 XP Party ends by itself after 10 minutes. The VIP Party also ends by itself after 10 minutes (or tap Turn off). Favors open when a party ends.</p></div>';
+  return '<div class="card" id="partyCard"><div class="card-head"><h2>\u{1F389} Party Time</h2><span class="fact">10 minutes</span></div>' +
+    row("120", "\u{1F451} " + goal + " XP VIP Party", "This month\u2019s party room + piñata, Balloon Drop, Party Games wheel, dance-off vs " + partyBoss(cls).n + ", snack table, bingo and solos for everyone at " + goal + " XP today or on the last school day. Mystery Box + VIP look for the day.", "party120On", "party120Off") +
+    '<p class="small muted">The party ends by itself after 10 minutes (or tap Turn off). Open the \u{1F4FA} Party screen to spin the Party Games wheel or start the dance-off. Favors open when the party ends.</p></div>';
 }
 export function partyAction(act, cls, students) {
   const n = kids(students).length || 10;
@@ -610,3 +641,217 @@ export function startMusic() {
 export function stopMusic() { playing = false; clearInterval(loop); if (OUT) { try { OUT.gain.value = 0; OUT.disconnect(); } catch (e) {} OUT = null; } document.querySelectorAll('[data-party="music"]').forEach(b => { b.textContent = "\u{1F3B5} Party music"; }); }
 export function toggleMusic() { playing ? stopMusic() : startMusic(); }
 function boop(v) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; tone(660 + v * 90, t, 0.08, "sine", 0.18); tone(990 + v * 120, t + 0.04, 0.08, "sine", 0.1); } catch (e) {} }
+
+/* ---------- 🎊 Dec 16 (Ms. Ariana): the new 120 XP Party ----------
+   The 60 XP Party is gone; its Balloon Drop moved in here. The room and the piñata change every month (party-mNN-bg /
+   party-mNN-pinata; August uses the old VIP room). New party games:
+   • 🎡 Party Games wheel (Ms. Ariana spins it on the party screen) → one of 6 class games for everyone at once.
+   • 🕺 Dance-off vs the month's boss: the boss shows a few moves, everyone copies them with the move buttons. Every right move
+     fills the class meter; fill it before the 3rd round ends and the boss gives up (+10 Comfort Points each in the favor).
+   • 🚂 Conga line, 🤸 Limbo (tap "Go low!" in the green), 🚪 Surprise guest (a Legendary drops by), 🪅 Piñata frenzy (hits ×2).
+   • 🍰 Snack table with this month's 2 Space Café specials, 🎉 confetti cannon for a 150 XP day, 🎯 Party bingo.
+   One class write per game (cls.party120.ev = { k, t (start), sd, w (wheel spin time) }); everything a student does is saved
+   in the same bundled pty120 save as before (dn, lb, cg, sn, ph, cf). */
+const MON = () => Number(today().slice(5, 7)) || 1;
+const MM = () => String(MON()).padStart(2, "0");
+const roomBg = () => A + (MON() === 8 ? "party-vip.webp" : "party-m" + MM() + "-bg.webp");
+const pinImg = () => A + "party-m" + MM() + "-pinata.webp";
+const BOSS_M = { 10: ["Ghost-olotl", "assets/ghostolotl.png"], 11: ["Turducken", "assets/gobble/turducken.webp"], 12: ["Grinch-a-Duck", "assets/jingle/grinchaduck.webp"],
+  1: ["Abominable Snowlotl", "assets/frost/snowlotl.webp"], 2: ["Heartbreaker-otl", "assets/heart/heartbreaker.webp"], 3: ["Lepre-quack", "assets/lucky/leprequack.webp", "assets/lucky/leprequack-happy.webp"] };
+export function partyBoss(cls) { const b = BOSS_M[MON()]; if (b) return { n: b[0], img: b[1], happy: b[2] || "" }; const S = seasonOf(cls); return { n: S.boss, img: S.bossImg, happy: "" }; }
+const snacksNow = () => SPECIALS.filter(s => s.month === MON());
+const DMOVES = [["spin", "Spin"], ["clap", "Clap"], ["waddle", "Waddle"], ["jump", "Jump"], ["wave", "Wave"], ["wiggle", "Wiggle"]];
+const EVS = {
+  dance: { ic: "\u{1F57A}", t: "Dance-off" }, conga: { ic: "\u{1F682}", t: "Conga line", ms: 16000 }, limbo: { ic: "\u{1F938}", t: "Limbo", ms: 21000 },
+  drop: { ic: "\u{1F388}", t: "Balloon Drop", ms: DROP_MS + 1500 }, guest: { ic: "\u{1F6AA}", t: "Surprise guest", ms: 14000 }, frenzy: { ic: "\u{1FA85}", t: "Piñata frenzy", ms: 30000 }
+};
+// the wheel's 6 slices clockwise from the pointer: yellow, green, blue, purple, teal, pink
+const WHEEL = ["dance", "drop", "conga", "guest", "limbo", "frenzy"], WHEEL_SPIN = 6500;
+const rng = sd => { let a = (Number(sd) || 1) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const curEv = cls => { const e = cls && cls.party120 && cls.party120.ev; return e && e.k && EVS[e.k] ? e : null; };
+// 🕺 the dance-off plan (the same on every screen, from the seed)
+const DO_INTRO = 4000, DO_SHOW = 900, DO_COPY = 7000, DO_END = 7000;
+function dancePlan(e) {
+  const r = rng(e.sd), rounds = []; let t = Number(e.t) + DO_INTRO;
+  [3, 4, 5].forEach((L, i) => { const seq = []; for (let j = 0; j < L; j++) seq.push(DMOVES[Math.floor(r() * 6)][0]); const show = t, copy = t + L * DO_SHOW + 700; rounds.push({ i, seq, show, copy, end: copy + DO_COPY }); t = copy + DO_COPY; });
+  return { rounds, end: t, done: t + DO_END };
+}
+const evEnd = e => (e.k === "dance" ? dancePlan(e).done : Number(e.t) + EVS[e.k].ms);
+const evLive = (e, now) => e && now < evEnd(e) && now > (e.w ? Number(e.w) : Number(e.t)) - 500;
+function danceScore(e) {
+  const { students, cls, me } = LAST, key = Number(e.t);
+  return guestsOf(students, "120", cls).reduce((n, s) => { const d = (mine(s, "120", cls) || {}).dn, v = d && Number(d.t) === key ? Number(d.n) || 0 : 0;
+    return n + (me && s.id === me.id && mineLocal && mineLocal.dnT === key ? Math.max(v, mineLocal.dn) : v); }, 0);
+}
+const danceGoal = () => Math.max(8, guestsOf(LAST.students, "120", LAST.cls).length * 9);
+const bossHTML = (b, cls) => '<img class="pdboss' + (cls || "") + '" src="' + esc(b.img) + '" alt="">';
+let EVT = null, evKey = "", evDone = {}, local = { pos: 0, round: -1, lim: {}, cg: false };
+function evSync() {
+  const el = roomEl(); if (!el || !LAST) return;
+  const e = curEv(LAST.cls), now = Date.now(), live = evLive(e, now);
+  if (!live) { if (evKey) { evKey = ""; const b = el.querySelector(".pev"); if (b) { b.innerHTML = ""; b.className = "pev"; } el.classList.remove("evon", "conga"); updateControls(); } clearInterval(EVT); EVT = null; return; }
+  const key = e.k + ":" + e.t;
+  if (evKey !== key) { evKey = key; local = { pos: 0, round: -1, lim: {}, cg: false }; el.classList.add("evon"); clearInterval(EVT); EVT = setInterval(() => { if (!roomEl()) { clearInterval(EVT); EVT = null; return; } evPaint(); }, 200); }
+  evPaint();
+}
+function evPaint() {
+  const el = roomEl(), box = el && el.querySelector(".pev"); if (!box || !LAST) return;
+  const e = curEv(LAST.cls), now = Date.now();
+  if (!evLive(e, now)) { evSync(); return; }
+  const key = e.k + ":" + e.t;
+  // 🎡 the wheel first (if she spun it)
+  if (e.w && now < Number(e.t)) {
+    const idx = WHEEL.indexOf(e.k), k = "wheel:" + e.t;
+    if (box.dataset.k !== k) {
+      box.dataset.k = k; box.className = "pev pwheelon";
+      const turns = 6 * 360 + 30 + idx * 60;   // slice centers: 30°, 90°, … clockwise from the pointer
+      box.innerHTML = '<div class="pwheel"><img src="' + A + 'party-wheel.webp" alt=""><i class="pwsel" style="--to:' + turns + 'deg;--ms:' + (WHEEL_SPIN - 900) + 'ms"></i></div><b class="pevsay">\u{1F3A1} Spinning the Party Games wheel…</b>';
+      updateControls();
+    }
+    if (now > Number(e.t) - 900 && !box.dataset.shown) { box.dataset.shown = "1"; const s = box.querySelector(".pevsay"); if (s) s.innerHTML = EVS[e.k].ic + " " + EVS[e.k].t + "!"; boop(5); }
+    return;
+  }
+  if (box.dataset.k !== key) { box.dataset.k = key; box.dataset.shown = ""; box.className = "pev ev-" + e.k; box.innerHTML = evStart(e); evOnce(e); updateControls(); }
+  if (e.k === "dance") paintDance(e, box, now);
+  else if (e.k === "limbo") paintLimbo(e, box, now);
+  else { const l = box.querySelector("[data-evl]"); if (l) l.textContent = Math.max(0, Math.ceil((evEnd(e) - now) / 1000)) + "s"; }
+}
+function evStart(e) {
+  const b = partyBoss(LAST.cls), tl = '<b class="pevtag">' + EVS[e.k].ic + " " + EVS[e.k].t + ' <span data-evl></span></b>';
+  if (e.k === "dance") return '<div class="pdsign"><img src="' + A + 'party-danceoff.webp" alt=""><b>DANCE-OFF</b><img class="pdsbos" src="' + esc(b.img) + '" alt=""></div>' +
+    '<div class="pdmeter"><span class="pdmc">\u{1F57A} Class</span><div class="pdbar"><i></i></div><span class="pdmb">' + esc(b.n) + "</span></div>" +
+    '<div class="pdstage"><img class="pdpad" src="' + A + 'party-spotlight.webp" alt=""><i class="pdbeam"></i>' + bossHTML(b) + '<div class="pdcall"></div></div><b class="pevsay pdsay"></b><div class="pdseq"></div>';
+  if (e.k === "conga") return tl + '<img class="pcgban" src="' + A + 'party-conga.webp" alt=""><b class="pcgword">CONGA LINE!</b><div class="pcgline">' + congaPets() + "</div>";
+  if (e.k === "limbo") return tl + '<div class="plimbo"><img class="plbar" src="' + A + 'party-limbo.webp" alt=""><div class="plunder"></div></div><b class="pevsay plsay">How low can you go?</b>';
+  if (e.k === "guest") { const c = guestOf(e); return tl + '<div class="pgdoor"><img class="pgdimg" src="' + A + 'party-guest.webp" alt="">' + (c ? '<img class="pgcre" src="' + esc(c.img) + '" alt="">' : "") + '</div><b class="pevsay pgsay">Who\u2019s at the door…?</b>'; }
+  if (e.k === "frenzy") return tl + '<b class="pevsay">\u{1FA85} PIÑATA FRENZY! Every hit counts double!</b>';
+  if (e.k === "drop") return tl + '<b class="pevsay">\u{1F388} BALLOON DROP! Tap the balloons!</b>';
+  return tl;
+}
+function evOnce(e) {
+  const key = e.k + ":" + e.t; if (evDone[key]) return; evDone[key] = true;
+  boop(5);
+  if (e.k === "drop" && LAST.me && !ROOM.watch && !ROOM.teacher) startDrop();
+  if (e.k === "drop" && (ROOM.watch || ROOM.teacher)) { for (let i = 0; i < 4; i++) setTimeout(fakeDrop, i * 3500); }
+  if (e.k === "guest") setTimeout(() => { const b = roomEl() && roomEl().querySelector(".pev.ev-guest"); if (!b) return; b.classList.add("open"); const c = guestOf(e), s = b.querySelector(".pgsay"); if (s && c) s.innerHTML = "\u{1F31F} Surprise guest: <b>" + esc(c.name) + "</b>! Show them your best moves!"; boop(5); }, 1800);
+}
+function guestOf(e) { const L = CREATURES.filter(c => c.rarity === "Legendary" && c.img && !c.event); if (!L.length) return null; return L[Math.floor(rng(e.sd)() * L.length)]; }
+function congaPets() {
+  const L = guestsOf(LAST.students, "120", LAST.cls).slice(0, 18);
+  return (L.length ? L : []).map((s, i) => '<span class="pcgpet" style="--i:' + i + '">' + onPet(petHTML(companionOf(s)), partyCrown(companionOf(s))) + "</span>").join("");
+}
+function paintDance(e, box, now) {
+  const P0 = dancePlan(e), R = P0.rounds.find(r => now >= r.show && now < r.end), say = box.querySelector(".pdsay"), call = box.querySelector(".pdcall"), seqEl = box.querySelector(".pdseq");
+  const n = danceScore(e), goal = danceGoal(), bar = box.querySelector(".pdbar i"); if (bar) bar.style.width = Math.min(100, n / goal * 100) + "%";
+  const boss = box.querySelector(".pdboss"), b = partyBoss(LAST.cls);
+  let phase = now < P0.rounds[0].show ? "intro" : R ? (now < R.copy ? "show" : "copy") : "end";
+  if (phase === "end" && n >= goal) phase = "win"; else if (phase === "end") phase = "lose";
+  if (R && local.round !== R.i) { local.round = R.i; local.pos = 0; }
+  const sig = phase + (R ? R.i : "") + (phase === "show" ? Math.floor((now - R.show) / DO_SHOW) : "") + (phase === "copy" ? ":" + local.pos : "");
+  if (box.dataset.sig === sig) { if (phase === "copy" && say) say.dataset.l = Math.max(0, Math.ceil((R.end - now) / 1000)); if (phase === "copy" && say) say.querySelector("span") && (say.querySelector("span").textContent = say.dataset.l + "s"); return; }
+  box.dataset.sig = sig;
+  if (phase === "intro") { say.innerHTML = "\u{1F57A} " + esc(b.n) + " wants a DANCE-OFF! Watch the moves, then copy them!"; call.innerHTML = ""; seqEl.innerHTML = ""; }
+  if (phase === "show") {
+    const j = Math.min(R.seq.length - 1, Math.floor((now - R.show) / DO_SHOW)), mv = R.seq[j];
+    say.innerHTML = "Round " + (R.i + 1) + " of 3 \u00b7 watch " + esc(b.n) + "!";
+    call.innerHTML = '<img class="pdmove" src="' + A + "move-" + mv + '.webp" alt="">';
+    if (boss) { boss.className = "pdboss bm-" + mv; void boss.offsetWidth; }
+    seqEl.innerHTML = R.seq.map((m, k) => k <= j ? '<img src="' + A + "move-" + m + '.webp" alt="">' : "<i></i>").join("");
+  }
+  if (phase === "copy") {
+    say.innerHTML = "Your turn! Copy the moves in order <span>" + Math.max(0, Math.ceil((R.end - now) / 1000)) + "s</span>";
+    call.innerHTML = ""; if (boss) boss.className = "pdboss wait";
+    seqEl.innerHTML = R.seq.map((m, k) => '<img class="' + (LAST.me && k < local.pos ? "ok" : "") + '" src="' + A + "move-" + m + '.webp" alt="">').join("");
+  }
+  if (phase === "win") {
+    if (boss) { boss.className = "pdboss happy"; if (b.happy) boss.src = b.happy; }
+    call.innerHTML = '<img class="pdgive" src="' + A + 'party-giveup.webp" alt=""><img class="pdtrophy" src="' + A + 'party-trophy.webp" alt="">';
+    say.innerHTML = "\u{1F3C6} The class out-danced " + esc(b.n) + "! Everyone who danced gets +10 Comfort Points in their favor!"; seqEl.innerHTML = "";
+    if (!local.won && LAST.me && mineLocal && mineLocal.dnT === Number(e.t) && mineLocal.dn > 0) { local.won = true; mineLocal.dnW = true; flush(); }
+    candyRain();
+  }
+  if (phase === "lose") { if (boss) boss.className = "pdboss bm-spin"; call.innerHTML = ""; say.innerHTML = "\u{1F57A} " + esc(b.n) + " wins this time! (" + n + " / " + goal + " moves) Spin again for a rematch!"; seqEl.innerHTML = ""; }
+}
+function danceTap(mv) {
+  const e = curEv(LAST.cls); if (!e || e.k !== "dance") return;
+  const P0 = dancePlan(e), now = Date.now(), R = P0.rounds.find(r => now >= r.copy && now < r.end); const g = myGuest(); if (g) dance(g, mv);
+  if (!R) return;
+  if (local.round !== R.i) { local.round = R.i; local.pos = 0; }
+  if (local.pos >= R.seq.length) return;
+  if (mineLocal.dnT !== Number(e.t)) { mineLocal.dnT = Number(e.t); mineLocal.dn = 0; }
+  if (R.seq[local.pos] === mv) { local.pos++; mineLocal.dn++; boop(2); if (local.pos === R.seq.length) { mineLocal.dn += 2; if (g) floatText(g, "\u{1F31F} PERFECT! +2"); } }
+  else { boop(0); const b = roomEl() && roomEl().querySelector(".pdseq"); if (b) { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); } }
+  const box = roomEl() && roomEl().querySelector(".pev"); if (box) { box.dataset.sig = ""; paintDance(e, box, now); }
+  flush();
+}
+// 🤸 limbo: 3 levels, the bar goes lower and the green gets smaller
+const LB_LV = 6500;
+function paintLimbo(e, box, now) {
+  const lv = Math.min(2, Math.floor((now - Number(e.t) - 1000) / LB_LV)), bar = box.querySelector(".plbar");
+  if (bar) bar.style.setProperty("--lv", Math.max(0, lv));
+  const l = box.querySelector("[data-evl]"); if (l) l.textContent = "Level " + (Math.max(0, lv) + 1) + " of 3";
+  if (box.dataset.lv !== String(lv)) { box.dataset.lv = lv; updateControls(); }
+  if (!lbRaf) { const step = () => { const m = roomEl() && roomEl().querySelector(".plmeter b"); if (!m) { lbRaf = 0; return; } m.style.left = (lbPos(Date.now()) * 100) + "%"; lbRaf = requestAnimationFrame(step); }; lbRaf = requestAnimationFrame(step); }
+}
+let lbRaf = 0;
+const lbZone = lv => [0.42, 0.3, 0.18][lv] || 0.18;
+const lbPos = now => { const p = ((now / 1300) % 2); return p < 1 ? p : 2 - p; };
+function limboGo() {
+  const e = curEv(LAST.cls); if (!e || e.k !== "limbo") return;
+  const now = Date.now(), lv = Math.floor((now - Number(e.t) - 1000) / LB_LV); if (lv < 0 || lv > 2 || local.lim[lv] != null) return;
+  const p = lbPos(now), z = lbZone(lv), ok = Math.abs(p - 0.5) <= z / 2; local.lim[lv] = ok;
+  const g = myGuest(), say = roomEl() && roomEl().querySelector(".plsay");
+  if (ok) { mineLocal.lb = (mineLocal.lb || 0) + 1; boop(3); if (g) { dance(g, "limbo"); floatText(g, "\u{1F938} Made it under!"); } if (say) say.textContent = "\u{1F389} You made it under level " + (lv + 1) + "!"; flush(); }
+  else { boop(0); if (g) floatText(g, "\u{1F4A5} Bonk!"); if (say) say.textContent = "\u{1F605} Bonk! Try the next level!"; }
+  updateControls();
+}
+// 🎯 party bingo (the card is different for every student; the middle is free)
+const BINGO = [["mv10", "Dance 10 moves"], ["pop5", "Pop 5 balloons"], ["hit10", "Hit the piñata 10 times"], ["cheer", "Cheer for a solo"], ["photo", "Take a group photo"], ["conga", "Join the conga line"], ["limbo", "Get under the limbo bar"], ["snack", "Grab a party snack"]];
+function bingoCard(st) { const r = rng([...String(st.id)].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 7)), L = BINGO.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } L.splice(4, 0, ["free", "Free!"]); return L; }
+function bingoDone(st) {
+  const x = mine(st, "120", LAST.cls) || {}, me = LAST.me && st.id === LAST.me.id, ml = me && mineLocal ? mineLocal : {};
+  return { free: true, mv10: Math.max(Number(x.mn) || 0, ml.mn || 0) >= 10, pop5: Math.max(Number(x.pops) || 0, ml.pops || 0) >= 5, hit10: Math.max(Number(x.hits) || 0, ml.hits || 0) >= 10,
+    cheer: !!x.ch || !!ml.cheerK, photo: !!x.ph, conga: !!x.cg, limbo: Math.max(Number(x.lb) || 0, ml.lb || 0) >= 1, snack: !!x.sn };
+}
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+function bingoLines(st) { const c = bingoCard(st), d = bingoDone(st), on = c.map(q => !!d[q[0]]); return { on, lines: LINES.filter(l => l.every(i => on[i])).length, full: on.every(Boolean) }; }
+function bingoHTML(st) {
+  const c = bingoCard(st), b = bingoLines(st);
+  return '<div class="pbingo"><img src="' + A + 'party-bingo.webp" alt=""><div class="pbgrid">' + c.map((q, i) => '<div class="pbsq' + (b.on[i] ? " on" : "") + '">' + (q[0] === "free" ? "" : "<span>" + esc(q[1]) + "</span>") + (b.on[i] && q[0] !== "free" ? '<img class="pbstamp" src="' + A + 'party-stamp.webp" alt="">' : "") + "</div>").join("") + "</div></div>" +
+    '<p class="pmsg">' + (b.full ? "\u{1F31F} FULL CARD! +15 Comfort Points in your favor!" : b.lines ? "\u{1F389} BINGO! +5 Comfort Points in your favor. Fill the whole card for +15!" : "3 in a row = +5 Comfort Points. The whole card = +15!") + "</p>" +
+    '<button class="btn gold" data-party="bingoclose">Back to the party</button>';
+}
+let lastLines = -1;
+function bingoCheck() {
+  if (!LAST || !LAST.me || !ROOM || ROOM.watch || ROOM.teacher) return;
+  const b = bingoLines(LAST.me), n = b.full ? 9 : b.lines;
+  if (lastLines >= 0 && n > lastLines) announce(b.full ? "\u{1F3AF} FULL BINGO CARD! +15 Comfort Points!" : "\u{1F3AF} BINGO! You got 3 in a row!");
+  lastLines = n;
+}
+// extra Comfort Points in the VIP favor (balloons, bingo, the dance-off)
+function favorExtras(st) {
+  const x = mine(st, "120", LAST && LAST.cls || null) || {}, out = [], pops = Number(x.pops) || 0;
+  if (pops >= 10) out.push(["\u{1F388}", pops + " balloon points", 20]); else if (pops >= 5) out.push(["\u{1F388}", pops + " balloon points", 10]); else if (pops >= 1) out.push(["\u{1F388}", pops + " balloon point" + (pops === 1 ? "" : "s"), 5]);
+  const bl = bingoLines(st); if (bl.full) out.push(["\u{1F3AF}", "a full bingo card", 15]); else if (bl.lines) out.push(["\u{1F3AF}", "BINGO", 5]);
+  if (x.dn && x.dn.w) out.push(["\u{1F3C6}", "beating " + partyBoss(LAST && LAST.cls).n + " in the dance-off", 10]);
+  return out;
+}
+// 🎉 the confetti cannon (one per student with 150+ XP today)
+function cannonFx(s) {
+  const room = roomEl(); if (!room) return;
+  const w = document.createElement("div"); w.className = "pcannon"; w.innerHTML = '<img src="' + A + 'party-cannon.webp" alt=""><b>\u{1F389} ' + esc(s.name || "") + " hit 150 XP!</b>";
+  room.appendChild(w); setTimeout(() => w.remove(), 4200);
+  const c = ["#FF4FA3", "#FFD23F", "#4FD1FF", "#8B5CF6", "#4ADE80", "#FF8A3D"];
+  for (let i = 0; i < 70; i++) { const p = document.createElement("i"); p.className = "pconf"; p.style.background = c[i % 6]; p.style.setProperty("--x", (Math.random() * 120 - 60) + "vw"); p.style.setProperty("--y", (-40 - Math.random() * 50) + "vh"); p.style.setProperty("--r", (Math.random() * 720) + "deg"); p.style.animationDelay = (Math.random() * 0.25) + "s"; room.appendChild(p); setTimeout(() => p.remove(), 3200); }
+  boop(5);
+}
+function snackHTML() {
+  const sn = snacksNow();
+  return '<div class="psnack"><img class="pstable" src="' + A + 'party-snacktable.webp" alt="">' + sn.map((s, i) => '<button class="pstreat t' + i + '" data-party="snack" data-sn="' + esc(s.k) + '" title="' + esc(s.name) + '"><img src="' + esc(s.img) + '" alt="' + esc(s.name) + '"></button>').join("") + "</div>";
+}
+function teachBar() {
+  const b = partyBoss(LAST && LAST.cls);
+  return '<div class="pteach"><button class="btn gold small" data-party="ev" data-ev="wheel">\u{1F3A1} Spin the Party Games wheel</button>' +
+    '<button class="btn small" data-party="ev" data-ev="dance">\u{1F57A} Dance-off vs ' + esc(b.n) + "</button>" +
+    ["conga", "limbo", "drop", "guest", "frenzy"].map(k => '<button class="btn ghost small" data-party="ev" data-ev="' + k + '">' + EVS[k].ic + " " + EVS[k].t + "</button>").join("") + "</div>";
+}

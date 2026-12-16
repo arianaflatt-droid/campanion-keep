@@ -1,7 +1,7 @@
 /* ---------- ☀️ Morning mode / 🌇 Afternoon mode (Nov 16, Ms. Ariana) ----------
    One Start button walks her through the console in order, with a ◀ Back / Next ▶ bar that stays at the top:
      ☀️ Morning:   ⬆️ Level-ups → 🕵️ Secret Students → 📣 Shoutouts → 📰 Announcements → 🎡 Spin wheel → 🦆 Duck Showdown → ⚔️ Battle (or the event screen) → 👑 120 XP VIP Party
-     🌇 Afternoon: 📣 Shoutouts (+ 🚀 replay today's rockets) → 📰 Announcements → ⚔️ Boss attacks (or the event screen) → 🎈 60 XP Party
+     🌇 Afternoon: 📣 Shoutouts (+ 🚀 replay today's rockets) → 📰 Announcements → ⚔️ Boss attacks (or the event screen)
    📺 The Student screen: a second tab of the console (?screen=1) she shares/projects. It shows what students see and follows
    the step she is on (the Keep, the announcements, the Battle Area or event screen, the party). Her controls stay in this tab.
    The step lives on the class doc (cls.mm = { on, k, i, id }), one small write per step.
@@ -12,7 +12,7 @@ import { soloOn } from "./solobrew.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
 import { newsPage, shownNews } from "./news.js?v=20261214x";
 import { secretBanner } from "./secret.js?v=20261214x";
-import { p120On, p60On } from "./party.js?v=20261214x";
+import { p120On, p60On } from "./party.js?v=20261216l";
 import { extraSteps } from "./mmextra.js?v=20261216h";
 import { domeNews } from "./dome.js?v=20261214x";
 import { fsNews, fsRevealed, fsRevealInfo } from "./fashion.js?v=20261214x";
@@ -31,8 +31,7 @@ export const MM_STEPS = {
   pm: [
     { k: "shout", ic: "\u{1F4E3}", t: "Shoutouts", tab: "daily", card: "shoutCard", rockets: true, tip: "Show the shoutouts, then blast off today’s rockets." },
     { k: "news", ic: "\u{1F4F0}", t: "Announcements", tab: "daily", card: "newsCard", tip: "Pop the announcements open on every screen to read them together." },
-    { k: "battle", ic: "⚔️", t: "Boss attacks", tab: "events", card: "", tip: "" },
-    { k: "party", ic: "\u{1F388}", t: "60 XP Party", tab: "daily", card: "partyCard", party: "60", tip: "Start the 60 XP Party. The student screen opens the party when it starts." }]
+    { k: "battle", ic: "⚔️", t: "Boss attacks", tab: "events", card: "", tip: "" }]
 };
 export const MM_NAME = { am: "☀️ Morning mode", pm: "\u{1F307} Afternoon mode" };
 

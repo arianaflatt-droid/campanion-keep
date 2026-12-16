@@ -7,7 +7,7 @@ import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
 import { addDays } from "./doors.js?v=20261214x";
 import { breakRuns } from "./calendar.js?v=20261214x";
-import { atGradeLevel } from "./quest-ui.js?v=20261216k";
+import { atGradeLevel } from "./quest-ui.js?v=20261216l";
 import { planetNow, planetSave } from "./safari.js?v=20261214x";
 import { PERSONALITIES } from "./pets.js?v=20261214x";
 

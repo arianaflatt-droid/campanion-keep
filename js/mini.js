@@ -29,7 +29,7 @@
 import { esc, HEAD_FNS, OUTFITS, candyLeft, companionOf } from "./game.js?v=20261214x";
 import { azToday, creature, FAMILIES } from "./collect.js?v=20261214x";
 import { CREATURES } from "./creatures.js?v=20261214x";
-import { xpOn } from "./surprise.js?v=20261214x";
+import { xpOn } from "./surprise.js?v=20261216l";
 import { SEASON, boostExtra } from "./game.js?v=20261214x";
 import { readingOn, readingOnBoosted } from "./readmap.js?v=20261214x";
 
