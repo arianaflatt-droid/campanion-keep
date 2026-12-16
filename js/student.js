@@ -9,14 +9,14 @@ import { heistCard, heistSync } from "./heist.js?v=20261214x";
 import { gshowCard, gshowSync, gsOn, gsOf, gsOpenNow } from "./gshow.js?v=20261214x";
 import { ultraSync, vaultUltra } from "./ultra.js?v=20261214x";
 import { tinselCard, tinselSync } from "./tinsel.js?v=20261214x";
-import { scCard, scSync } from "./sparkday.js?v=20261215c";
+import { scCard, scSync } from "./sparkday.js?v=20261216a";
 import { secretBanner, secretOverlay, secretOpen } from "./secret.js?v=20261214x";
 import { questTab, questOverlay, questClick, questBusy, setQpEdit, setMyQuestPics } from "./quest-ui.js?v=20261214x";
 import { kindCard, gotKindToday } from "./kindness.js?v=20261214x";
 import { partyCards, partyOverlay, partyClick, partyBusy, partyTicker, partySync, albumPage, albumCount, p60On, p120On } from "./party.js?v=20261214x";
 import { kitchenCard, kitchenOverlay, kitchenClick, kitchenBusy, kitchenPointer } from "./meals.js?v=20261215b";
 import { miniCard, miniOverlay, miniClick, miniBusy, miniSync, miniWhy } from "./mini.js?v=20261214x";
-import { songReqHTML, setSongEdit } from "./mmextra.js?v=20261214x";
+import { songReqHTML, setSongEdit } from "./mmextra.js?v=20261216a";
 import { adventCard, adventSync } from "./advent.js?v=20261214x";
 import { paintCard, paintClick } from "./paint.js?v=20261214x";
 import { surpriseCards, surpriseOverlay, surpriseClick, surpriseBusy, visitorCard } from "./surprise.js?v=20261214x";
@@ -33,15 +33,15 @@ import { axoOn, axoSync } from "./axolotl.js?v=20261214x";
 import { wheelSync } from "./wheel.js?v=20261214x";
 import { showdownSync, sdPill } from "./showdown.js?v=20261214x";
 import { shoutSync } from "./shout.js?v=20261214x";
-import { newsPopSync, mmState } from "./modes.js?v=20261214x";
-import { mxStudentSync } from "./mmextra.js?v=20261214x";
+import { newsPopSync, mmState } from "./modes.js?v=20261216a";
+import { mxStudentSync } from "./mmextra.js?v=20261216a";
 import { lvlSync } from "./lvlup.js?v=20261214x";
 import { kdOn, kdSync, kingdomTab, kdTodo, kdUnlocked, kdOf, kdPass } from "./kingdom.js?v=20261214x";
 import { clubsTab, clubsNew, doneCount, clubPageSet } from "./clubs.js?v=20261214x";
 import { planetBar, planetSync, planetBusy, planetTab, planetZone, planetZoneNow, pjOpen, planetOn, nebbleOut, rocketSync, fuel as pjFuel } from "./planet.js?v=20261214x";
-import { rkStudentSync } from "./projector.js?v=20261214z";
-import { mgStudent, mgSetup } from "./mgame.js?v=20261214z";   // ⚔️ Dec 7: Monday Class Games
-import { incCard, incStudent, incRevealSync, incBig, incOn, incSetCompanion } from "./incentive.js?v=20261214x";   // 🏆 Dec 7: Weekly Incentive   // 🚀 Dec 4: the Rocketship button
+import { rkStudentSync } from "./projector.js?v=20261216a";
+import { mgStudent, mgSetup } from "./mgame.js?v=20261216a";   // ⚔️ Dec 7: Monday Class Games
+import { incCard, incStudent, incRevealSync, incBig, incOn, incSetCompanion, aucActive, aucSetPics, aucCharmSync } from "./incentive.js?v=20261216a";   // 🏆 Dec 7: Weekly Incentive   // 🚀 Dec 4: the Rocketship button
 import { missionsHTML, missionList } from "./missions.js?v=20261214x";
 import { freeOverlay, freeReady, freeDoneCard, showFree } from "./pets.js?v=20261214x";
 import { nebbleSync, nebbleCard } from "./pets.js?v=20261214x";
@@ -76,7 +76,7 @@ import { tourSync } from "./tour.js?v=20261214x";
 import { roomHTML, FIT_SLOTS, slotKind, KIND_NAMES, KIND_ICON, EVERYDAY_PRICE, THEMED_PRICE, TROPHY_PRICE, TYPE_THEMES, SEASON_THEMES, THEME_NAMES, TROPHIES,
   itemArt as roomArt, itemName, parseItem, owned as roomOwned, bought as roomBought, STARTERS as ROOM_STARTERS, fitOf, cpLeft, cpEarned, everydayItems, setItems, setPrice, liveSeason, trophyUnlocked, itemId,
   ROOMS, EXTRA_ROOMS, ROOM_PRICE, hasRoom, roomStarters, fitIn, slotTakes, roomExtras, PET_SPOT_KEYS, petSpotLabel, petSpotOf, ACTIVITY_IDS, ACTIVITY_PRICE } from "./room.js?v=20261214x";
-import { collectorTab, collView, resetCollView, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing, endMyBattle } from "./collector-ui.js?v=20261215b";
+import { collectorTab, collView, resetCollView, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing, endMyBattle } from "./collector-ui.js?v=20261216a";
 
 let fxFor = null;   // the student whose companion is being drawn (for the potion glow)
 const petHTML = (c, worn, held) => { const h = petBase(c, worn, held), fx = fxFor ? potionFx(fxFor) : ""; return fx ? h.replace('class="petwrap', 'class="petwrap' + fx) : h; };
@@ -90,6 +90,7 @@ let tab = "chal",   // 🏆 Dec 7 (Ms. Ariana): the page opens on the Challenges
 // Personal links: student.html?s=ID&k=CODE seats this device as that student (see claimSeat in db.js).
 // After that the page always opens as that student; nobody can switch to someone else's page on this device.
 const Q = new URLSearchParams(location.search), linkK = Q.get("k");
+let aucPicOff = null;   // 🔨 Dec 15
 let seat = (() => { try { return localStorage.getItem("ck-seat"); } catch (e) { return null; } })();
 let me = PREVIEW ? Q.get("s") : seat;   // Nov 6: Google sign-in only; the seat is re-checked in seatUp()
 let seatErr = "", gBusy = false;
@@ -501,6 +502,8 @@ function render(force) {
   }   // ⏸️ Dec 4: paused during Morning/Afternoon mode   // 🎄 the Great Present Heist, also on its own layer   // 🦃 Turducken's Revenge draws on its own layer
   tinselSync({ st: cur && cur.companionId ? cur : null, cls, preview: PREVIEW, rerender: () => render(true) });
   try { scSync({ st: cur && cur.companionId ? cur : null, cls, preview: PREVIEW, patch: d => patch(d, true) }); } catch (e) {}   // ✨ Sparkle Charm Day
+  // 🔨 Dec 15: Auction House prize pictures (one small doc, only while an auction is on or being revealed) + a won Sparkle Charm coupon
+  try { if (aucActive(cls) && !aucPicOff) aucPicOff = watchRewardPic("auction", d => { aucSetPics(d && d.pics); liveRender(); }); if (!PREVIEW && cur && cur.companionId) aucCharmSync(cur, cls, d => patch(d, true), flash); } catch (e) {}
   planetSync({ st: cur && cur.companionId ? cur : null, cls, patch: d => patch(d, true), preview: PREVIEW, rerender: () => render(true), calm: !collectorBusy() && !battleShowing() && !bday && !cape && !party && !hof && !dcBusy() });   // 🚀 Planet JP launch (its own layer)
   playSync({ st: cur && cur.companionId && cls ? cur : null, cls, students, patch: d => patch(d, true), preview: PREVIEW, rerender: () => render(true) });   // 🛝 Pet Playground + 🔔 Nebble Recess
   // ☀️ Nov 30: Morning / Afternoon mode pop-ups (rate the song, the warm-up, a slide's link, "look at the teacher's screen")

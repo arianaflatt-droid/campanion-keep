@@ -5,7 +5,7 @@ import { cpEarnedCalc } from "./room.js?v=20261214x";
 import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261214x";
 import { rewardFor, vaultPrizeFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261214x";
 import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261214x";
-import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261215b";
+import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261216a";
 import {
   newsHTML, boostOn, boostHTML, countdownHTML, applyDisplayNames, displayNames, firstLast, companionOf, DAYS, SHORT, ROSTER, ITEMS, GEAR, BANNER, byId, esc, arr5, five, recordedDays, goalXP,
   boss2Of, boss2Prize, simulate, wornItem, tier, boardDay, sidekickToday, keepHTML, itemArt, isHaunt, battleOn, candyOf, CANDY_FULL, weekCandy, weekCandyBefore, battleHTML, bossState, ghostUnlocked, STORE, candyLeft, storeArt, dmgOf, baseDamage,
@@ -20,30 +20,30 @@ import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./
 import { passAdmin } from "./pass.js?v=20261214x";
 import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261214x";
 import { watchSecret, secretRef, talkRef, watchTalk, weekPicFor, watchWeekPics } from "./db.js?v=20261214x";
-import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261214x";
+import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261216a";
 import { talkCard, talkSync } from "./talk.js?v=20261214x";
 import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261214x";
-import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261214x";
-import { hasIntro, playIntro } from "./intro.js?v=20261214z";
+import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261216a";
+import { hasIntro, playIntro } from "./intro.js?v=20261216a";
 import { catchUpTab, cuConsole } from "./catchup.js?v=20261214x";   // 📝 Dec 14: Catch-Up Notes
 import { domeTeamCard, domeTeamReminder, domeConsole } from "./dome.js?v=20261214x";
 import { fsSetupHTML, fsConsole } from "./fashion.js?v=20261214x";
 import { brConsole, brSync } from "./bracket.js?v=20261214x";
 import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261214x";
 import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261214x";
-import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey } from "./incentive.js?v=20261214x";   // 🏆 Dec 7: Weekly Incentive
-import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261214z";   // 📺 Dec 4: Projector mode
-import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261214x";
+import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey, aucSetPics, aucPic } from "./incentive.js?v=20261216a";   // 🏆 Dec 7: Weekly Incentive
+import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261216a";   // 📺 Dec 4: Projector mode
+import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261216a";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261214x";
 import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261214x";
-import { watchLive, feederKeyRef, watchRewardPics, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261214x";
+import { watchLive, feederKeyRef, watchRewardPics, watchRewardPic, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261214x";
 import { allNews, newsAdminHTML } from "./news.js?v=20261214x";
 import { nebbleAdmin } from "./pets.js?v=20261214x";
 import { mapAdmin } from "./readmap.js?v=20261214x";
 import { wheelTab, wheelClick } from "./subwheel.js?v=20261214x";
 import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261214x";
 import { noteDrop, takeBackPlan, dropCard, vaultTakePlan, openDrops, restoreDrop } from "./clawback.js?v=20261214x";
-import { scAdmin } from "./sparkday.js?v=20261215c";
+import { scAdmin } from "./sparkday.js?v=20261216a";
 import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winnerOf, wsPicked, owedList } from "./wheel.js?v=20261214x";
 import { showdownSync, openShowdown, sdState, sdLine, SD_OFF } from "./showdown.js?v=20261214x";
 import { lvlSync, lvlCard } from "./lvlup.js?v=20261214x";
@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec15c";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec16a";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -354,7 +354,8 @@ function startConsole() {
   unsub.push(watchSpinPrizes(list => { spinPrizes = list || []; if (ctab === "daily") liveRender(); }));   // 🎡 Spin to Pick prize lists
   unsub.push(watchWeekPics((PJEV ? WEEK_PIC_IDS : WEEK_PIC_IDS.concat(PJ_PIC_IDS)).concat(nxWatch() ? WEEK_PIC_IDS.map(x => "nx-" + x) : []), (m, ok) => { wpics = m || {}; if (ok) wkReady = true; if (ctab === "daily" || mode === "class") liveRender(); }));
   unsub.push(watchNewsPics(m => { npics = m || {}; npic = npics.pic || null; if (ctab === "daily" || mode === "class") liveRender(); }));
-  unsub.push(watchRewardPics(m => { rpics = m; if (ctab === "rewards" || ctab === "quest") liveRender(); }));
+  unsub.push(watchRewardPics(m => { rpics = Object.assign(m, { "p:auction": rpics["p:auction"] }); if (ctab === "rewards" || ctab === "quest") liveRender(); }));
+  unsub.push(watchRewardPic("auction", d => { rpics = Object.assign({}, rpics, { "p:auction": (d && d.pics) || {} }); aucSetPics(rpics["p:auction"]); if (ctab === "inc" || ctab === "events" || SCREEN) liveRender(); }));   // 🔨 Dec 15: the auction prize pictures
   unsub.push(watchTalk(d => { if (d === null && talkDoc && (talkDoc.items || talkDoc.tests || talkDoc.reasons)) return; talkDoc = d || {}; if (ctab === "daily") liveRender(); }));   // a read error never wipes the list on screen
   unsub.push(watchSecret(d => { secretDoc = d || {}; secretLoaded = true; secretAuto(); if (ctab === "daily") liveRender(); }));
   unsub.push(watchLive(d => { live = d; autoLive(); feedWarn(); if (ctab === "daily") liveRender(); }, () => {}));
@@ -720,7 +721,11 @@ function render(force) {
   if (PJEV && (!cls || !studentsLoaded)) { app.innerHTML = ""; return; }   // 🩹 Dec 7: nothing (not the Keep) until the class has loaded
   if (SCREEN && !PJEV) try { pjScreenSync({ cls, students, pics: wpics, news: npics, show: !!cls && pjOn(cls) && !mmState(cls) && !dcShowing(cls), evUrl: pjEvUrl }); } catch (e) { console.error(e); }
   if (!SCREEN) cuConsole({ cls: () => cls, students: () => students, flash, rerender: () => render(), save: async d => { try { await updateDoc(classRef, d); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } } });
-  if (!SCREEN) incConsole({ cls: () => cls, students: () => students, flash, save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } } });
+  if (!SCREEN) incConsole({ cls: () => cls, students: () => students, flash,
+    // 🔨 Dec 15: an auction prize picture (shrunk, saved in rewards/auction.pics); file null = remove it
+    aucPic: async (id, file) => { try { const img = file ? await shrinkImage(file, 280) : ""; await setDoc(rewardPicRef("auction"), { pics: { [id]: img } }, { merge: true });
+      const P = Object.assign({}, rpics["p:auction"] || {}, { [id]: img }); rpics = Object.assign({}, rpics, { "p:auction": P }); aucSetPics(P); if (file) flash("\u{1F4F7} Prize picture saved.", true); liveRender(); } catch (e) { flash("Couldn\u2019t save the picture \u2014 " + (e.code || e.message)); } },
+    save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } } });
   if (SCREEN && !PJEV) try { incRevealSync({ cls, teacher: true }); } catch (e) {}
   if (!SCREEN) pjConsole({ cls: () => cls, students: () => students, pics: () => wpics, flash, rerender: () => render(), save: async (d, msg) => { try { await updateDoc(classRef, d); if (msg) flash(msg, true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } },
     upload: async (file, id) => { const img = await fitPic(file, 1400); await setDoc(weekPicFor(id), { img, at: new Date().toISOString() }); wpics = Object.assign({}, wpics, { [id]: img }); },
@@ -1147,6 +1152,9 @@ function prizeRows() {
   const rows = [];
   students.forEach(s => (s.spinLog || []).forEach((e, idx) => { if (e.id === "prize" && !(Number(e.xp) > 0)) rows.push({ s, e, idx }); }));
   // 🗺️ Dec 8: unlocked Grade Level Quest prizes (they leave the list when she checks them off: qPrize[g].given)
+  // 🔨 Dec 15: Auction House winners (her own prizes) come straight from the results: picture + link, checked off in cls.aucDone
+  Object.entries((cls && cls.incHist) || {}).forEach(([wk, H]) => { if (!H || H.k !== "auction" || !H.v2) return; (H.lots || []).forEach(l => { if (!l.sid) return; const s = students.find(x => x.id === l.sid); if (!s) return;
+    const key = wk + ":" + l.id; rows.push({ s, auc: key, lot: l, e: { ordered: !!((cls.aucDone || {})[key]) || !!l.charm, at: H.at || wk + "T12:00:00", prizeName: "\u{1F528} " + (l.big ? "BIG PRIZE: " : "") + l.name + " (Auction House, " + l.paid + " coins)" + (l.charm ? " \u2014 \u{1F31F} given automatically" : ""), link: l.link || "" } }); }); });
   questPrizeRows(students).forEach(q => rows.push({ s: q.s, quest: q.g, e: { ordered: false, at: q.P.setAt || q.P.at || (q.s.qPrizeReq && q.s.qPrizeReq.at) || "", prizeName: q.name + " prize" + (q.P.name ? ": " + q.P.name : " (no prize picked yet)"), link: q.P.link || "" } }));   // XP prizes go straight into their XP: nothing to order
   // XP from Daily Doors presents is already in their XP, so it isn't listed either
   if (false) doorXPRows(students).forEach(r => rows.push({ s: r.s, door: r.date + "/" + r.k, e: { ordered: !!r.e.ordered, at: r.e.openedAt || r.e.at, xp: REWARD_XP[r.e.r.id], prizeName: "+" + REWARD_XP[r.e.r.id] + " XP (" + (r.k === "g" ? "Golden Present" : "door " + (Number(r.k) + 1)) + ")", doorXP: true } }));
@@ -1711,16 +1719,17 @@ function viewPrizes() {
     if (rw) p.link = rw.link;
     if (r.e.src === "wheel") { const sp = spinPrizes.find(x => x.id === r.e.wp); p.link = /^https?:\/\//i.test(String(r.e.link || "")) ? r.e.link : ""; if (sp && sp.img) p.img = sp.img; p.icon = "\u{1F3A1}"; }   // 🎡 Spin to Pick
     if (r.e.src === "inc") { p.link = /^https?:\/\//i.test(String(r.e.link || "")) ? r.e.link : ""; }   // 🏆 Dec 14 (Ms. Ariana): the Weekly Incentive winner's own link
+    if (r.auc) { p.link = /^https?:\/\//i.test(String(r.e.link || "")) ? r.e.link : ""; p.icon = ""; p.img = aucPic(r.lot.id); if (!p.link) p.give = 1; }
     if (r.quest != null) { p.link = r.e.link; p.icon = "\u{1F5FA}\uFE0F"; const qp = qPicOf(rpics, r.s.id, r.quest); if (qp && qp.img) p.img = qp.img; }
     const pimg = rw ? rw.img : p.img;
     const art = pimg ? '<img src="' + esc(pimg) + '" alt="" style="height:28px;vertical-align:middle;border-radius:6px;">' : p.icon;
-    h += "<tr" + (r.e.ordered ? ' style="opacity:.55"' : "") + '><td><input type="checkbox" ' + (r.quest != null ? 'data-qprize="' + r.s.id + ":" + r.quest + ':given"' : r.door ? 'data-doordone="' + r.s.id + ":" + r.door + '"' : 'data-ordered="' + r.s.id + ":" + r.idx + '"') + '' + (r.e.ordered ? " checked" : "") +
+    h += "<tr" + (r.e.ordered ? ' style="opacity:.55"' : "") + '><td><input type="checkbox" ' + (r.auc ? 'data-aucdone="' + esc(r.auc) + '"' : r.quest != null ? 'data-qprize="' + r.s.id + ":" + r.quest + ':given"' : r.door ? 'data-doordone="' + r.s.id + ":" + r.door + '"' : 'data-ordered="' + r.s.id + ":" + r.idx + '"') + '' + (r.e.ordered ? " checked" : "") +
       ' aria-label="Ordered" style="width:20px;height:20px;"></td><td><b>' + esc(r.s.name) + "</b></td><td>" + art + " " + esc(r.e.prizeName || p.name) +
       (r.e.src === "inc" && r.idx != null ? ' <button class="btn ghost small" data-act="pzEdit" data-sid="' + esc(r.s.id) + '" data-i="' + r.idx + '" title="Add or change the link for this prize">\u270F\uFE0F</button>' : "") +
       (rw ? ' <span class="pzfix"><button class="btn ghost small" data-act="pzEdit" data-sid="' + esc(r.s.id) + '" data-i="' + r.idx + '" title="Change the prize name or link for this one">\u270F\uFE0F</button>' +
         '<label class="btn small ' + (rw.img ? "ghost" : "gold") + '" title="The picture for this week\u2019s prize">\u{1F4F7}' + (rw.img ? "" : " Add pic") + '<input type="file" accept="image/*" data-pzpic="' + esc(r.s.id) + ":" + rw.wk + '" hidden></label>' +
         (rw.wk ? '<small class="muted"> week of ' + new Date(rw.wk + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + "</small>" : "") + "</span>" : "") + "</td><td>" +
-      (p.link && /^https?:\/\//i.test(String(p.link)) ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">Open link</a>' : p.xp ? (r.e.xp || r.e.doorXP ? '<span class="muted">\u2705 added to their XP</span>' : '<span class="muted">give ' + p.xp + " XP</span>") : '<span class="muted">\u2014</span>') + '</td><td class="eff">' +
+      (p.link && /^https?:\/\//i.test(String(p.link)) ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">Open link</a>' : p.give ? '<span class="muted">\u{1F39F}\uFE0F give in class</span>' : p.xp ? (r.e.xp || r.e.doorXP ? '<span class="muted">\u2705 added to their XP</span>' : '<span class="muted">give ' + p.xp + " XP</span>") : '<span class="muted">\u2014</span>') + '</td><td class="eff">' +
       esc(new Date(r.e.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + "</td></tr>";
   });
   return h + "</tbody></table></div></div>";
@@ -2992,6 +3001,7 @@ document.addEventListener("click", async ev => {
     ideas[i].seen = !ideas[i].seen; return patch(sid, { ideas });
   }
   if ((el = ev.target.closest("[data-qpass]"))) { await questTeacherClick(el, { students, patch, flash }); return; }
+  if ((el = ev.target.closest("[data-aucdone]"))) { const k = el.dataset.aucdone; try { await updateDoc(classRef, { ["aucDone." + k]: !!el.checked }); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } return; }
   if ((el = ev.target.closest("[data-qprize]"))) { await questPrizeClick(el, { students, patch, flash }); return; }
   if ((el = ev.target.closest("[data-doordone]"))) {
     const [sid, path] = el.dataset.doordone.split(":"); const [d, k] = path.split("/"); const s = sOf(sid);
@@ -3977,19 +3987,26 @@ function morphInto(el, html) {
   const t = document.createElement("template"); t.innerHTML = html; morphKids(el, t.content);
 }
 function morphSame(a, b) { return a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.nodeType !== 1 || (a.id || "") === (b.id || "")); }
+// 🍪 Dec 16 (Ms. Ariana): "the bakery keeps turning off and popping back on". A new box above the event frame shifted
+// everything down one spot, and the frame got swapped out (an iframe reloads when it's removed or moved). Now a box that
+// holds a frame is never replaced: new things are slipped in before it, and it's matched again on the next spot.
+const holdsFrame = n => n && n.nodeType === 1 && (n.nodeName === "IFRAME" || !!n.querySelector("iframe"));
 function morphKids(a, b) {
-  const A = Array.from(a.childNodes), B = Array.from(b.childNodes);
-  B.forEach((y, i) => {
-    const x = A[i];
-    if (!x) { a.appendChild(y); return; }
-    if (!morphSame(x, y)) { a.replaceChild(y, x); return; }
+  const B = Array.from(b.childNodes); let i = 0;
+  B.forEach(y => {
+    let x = a.childNodes[i];
+    const fy = holdsFrame(y);
+    while (x && fy && !holdsFrame(x)) { const nx = x.nextSibling; if (!nx || !Array.from(a.childNodes).slice(i).some(holdsFrame)) break; a.removeChild(x); x = a.childNodes[i]; }   // a box above the frame went away: drop it, keep the frame
+    if (!x) { a.appendChild(y); i++; return; }
+    if (!morphSame(x, y) || holdsFrame(x) !== fy) { if (holdsFrame(x) && !fy) a.insertBefore(y, x); else a.replaceChild(y, x); i++; return; }
+    i++;
     if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
     Array.from(x.attributes).forEach(at => { if (!y.hasAttribute(at.name)) x.removeAttribute(at.name); });
     Array.from(y.attributes).forEach(at => { if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value); });
     if (x.nodeName === "IFRAME" || x.nodeName === "VIDEO" || x.nodeName === "CANVAS") return;   // never reload these
     morphKids(x, y);
   });
-  for (let i = A.length - 1; i >= B.length; i--) if (A[i].parentNode === a) a.removeChild(A[i]);
+  while (a.childNodes.length > B.length) a.removeChild(a.childNodes[B.length]);
 }
 
 /* 🍪 Dec 15 (Ms. Ariana): "the class bakery isn't showing the bottom part" in the projector's event frame. The Bakery is made for a

@@ -34,7 +34,7 @@ async function serverHatch(c, kind, k, look) {
   hatch = Object.assign({ phase: "shake", res: null }, look || {});
   hold(60000); c.render(true);
   try { hatch.res = await ck("hatch", { kind, k }); }
-  catch (e) { hatch = null; busyUntil = 0; c.flash(ckMessage(e)); return c.render(true); }
+  catch (e) { console.error("hatch", kind, e); hatch = { phase: "error", msg: ckMessage(e), code: String((e && e.code) || "") }; busyUntil = 0; return c.render(true); }   // 🥚 Dec 16: the reason stays on screen (it used to flash away)
   const wait = Math.max(0, 1900 - (Date.now() - t0));
   hold(wait + 1400);
   later(wait, () => { hatch.phase = "crack"; hold(1400); });
@@ -374,6 +374,8 @@ function hatchOverlay() {
   if (!hatch) return "";
   const r = hatch.res, c = r && creature(r.id);
   let h = '<div class="hatchover" style="background-image:url(assets/hatch-bg.jpg)"><div class="hatchstage">';
+  if (hatch.phase === "error") return h + '<div class="hatcherr"><img src="assets/egg-common.webp" alt=""><h2>\u{1F95A} The egg didn\u2019t hatch</h2><p>' + esc(hatch.msg || "Something went wrong.") + "</p>" +
+    '<p class="small">Your egg is safe. Show this to Ms. Ariana' + (hatch.code ? ' <span class="muted">(' + esc(hatch.code.replace(/^functions\//, "")) + ")</span>" : "") + '.</p><button class="btn big" data-cc="hatchDone">OK</button></div></div></div>';
   if (hatch.phase !== "reveal") {
     // the egg's colour shows its rarity: Common silver, Uncommon green, Rare blue, Super Rare purple, Legendary gold
     const ek = c ? { "Common": "common", "Uncommon": "uncommon", "Rare": "rare", "Super Rare": "superrare", "Legendary": "legendary" }[c.rarity] : null;
@@ -404,7 +406,7 @@ function hatchOverlay() {
       (r.event === "bday" ? '<p class="eventmsg ev-bday">\u{1F382} HAPPY BIRTHDAY! ' + (r.dupe ? "Another Wisholotl came to celebrate!" : "<b>Wisholotl, " + esc(c.title || "") + "</b>, came to make your wish come true!") + "</p>" : "") +
       (r.ultra ? '<p class="eventmsg ev-ultra">\u{1F308} ULTRA LEGENDARY! <b>' + esc(c.name) + ", " + esc(c.title || "") + "</b>" + (r.dupe ? " came back to train with you!" : " joined your collection!") + "</p>" : "") +
       (r.event && r.event !== "bday" && !r.ultra ? '<p class="eventmsg ev-' + r.event + '">' + (r.event === "hex" ? "\u{1F383}" : r.event === "thanks" ? "\u{1F983}" : r.event === "jingle" ? "\u{1F384}" : r.event === "pickle" ? "\u{1F952}" : r.event === "brew" ? "\u{1F9EA}" : r.event === "harvest" ? "\u{1F983}" : r.event === "gingerbread" ? "\u{1F36A}" : r.event === "snowman" ? "\u2603\uFE0F" : r.event === "frost" ? "\u{1F386}" : r.event === "heart" ? "\u{1F498}" : r.event === "candybox" ? "\u{1F36B}" : r.event === "lucky" ? "\u{1F340}" : r.event === "trap" ? "\u{1F308}" : /2$/.test(r.event) ? ((BOSS2_LIST.find(B => B.fam === r.fam) || {}).icon || "\u{1F47B}") : "\u{1F986}") + (r.event === "pickle" || r.event === "brew" || r.event === "harvest" || r.event === "gingerbread" || r.event === "snowman" || r.event === "candybox" || r.event === "trap" || /2$/.test(r.event) ? " EXCLUSIVE EVENT LEGENDARY! " : " LIMITED EVENT LEGENDARY! ") + (r.dupe ? "Another " + esc(c.name) + "!" : "You caught <b>" + esc(c.name) + ", " + esc(c.title || "") + "</b>! It\u2019s yours forever.") + "</p>" : "") +
-      (r.newSparkle ? '<p class="sparkmsg">WOW! A 1-in-2,000 Sparkle! Your ' + esc(c.name) + " family is now Sparkle forever.</p>" : "") +
+      (r.newSparkle ? '<p class="sparkmsg">WOW! A Sparkle! Your ' + esc(c.name) + " family is now Sparkle forever.</p>" : "") +
       (r.ultra ? (r.dupe ? "<p>You already had " + esc(c.name) + " \u2014 <b>+" + (r.gained || 5) + " levels! Now Lv " + r.lvl + "</b></p>" : "<p><b>NEW!</b> Find it in your \u{1F308} Ultra Legendaries section.</p>")
         : r.dupe && r.kept ? "<p>\u{1F504} Kept as a <b>spare for trading</b>. Find it under My creatures.</p>"
         : r.dupe ? '<p>You already had this family — <b>free level up! Now Lv ' + r.lvl + "</b>" + (r.evolved ? " and it <b>evolved!</b>" : "") + "</p>" +

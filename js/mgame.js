@@ -86,7 +86,7 @@ export const DEF_PATH = [[-4, 29], [6, 31], [12, 36], [15, 43], [21, 47], [28, 4
   [66, 49], [73, 47], [79, 50], [82, 58], [87, 64], [93, 63]];
 // the stone circles (x %, base y %), in build order (the ones closest to the castle first)
 export const DEF_TOWERS = [[84, 78], [84, 45.5], [67, 61], [50, 82], [53, 43], [45.5, 59], [21.5, 67.5], [32.5, 43.5], [20, 29]];
-export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit", "catch", "storm", "defense"];
+export const MG_KEYS = ["raid", "duck", "gp", "esc", "ns", "block", "park", "spirit", "catch", "storm", "defense", "ninja", "build", "pinata"];
 // a point along the path (0 = start on the left, 1 = the castle)
 const DEF_LEN = (() => { const L = [0]; for (let i = 1; i < DEF_PATH.length; i++) L.push(L[i - 1] + Math.hypot(DEF_PATH[i][0] - DEF_PATH[i - 1][0], (DEF_PATH[i][1] - DEF_PATH[i - 1][1]) * 0.56)); return L; })();
 export function defAt(t) {
@@ -136,6 +136,9 @@ const MG_GOAL = {
   spirit: () => "Spirit Forest! The forest spirit is asleep. Every XP you earn grows the magic tree, lights a lantern and wakes a forest friend. Wake the spirit for the lantern festival!",
   park: () => "Magic Kingdom Day! Every XP you earn powers up the park. Open every ride, then light up the castle for the fireworks show!",
   block: () => "Block Builders! Every XP you earn places a block on our castle. Night falls halfway and the slimes come out. Finish the castle before sunrise!",
+  ninja: () => "Ninja Academy! Our ninja ducks are training 5 skills. Every XP you earn fills a training scroll. Master all 5 to graduate with your headbands!",
+  build: () => "Build Battle! A goofy giant robot is stomping toward our fort. Every XP you earn builds it bigger and stronger: wood, stone, then metal. Finish it before the robot gets there!",
+  pinata: () => "Loot Pi\u00f1ata Party! Every XP you earn whacks the pi\u00f1ata and fills it with loot. It drops a prize at every level. Fill it to BURST it for a dance party!",
   ns: () => "Night Shift at the Pizza Palace! The power drains all night. Every XP you earn recharges it. Keep the lights on until 6 AM!"
 };
 export function mgWords(cls, d) { const T = mgToday(cls, d), f = MG_GOAL[T.k]; return (f ? f(T) : MG.raid.how) + " ANY XP counts, in any subject! Prize: bonus eggs for everyone at 120 XP + rings today."; }   // 💬 Dec 14 (Ms. Ariana): any XP adds to the game, rings are only for the prize
@@ -181,6 +184,23 @@ const first = s => String((s && s.name) || "").split(" ")[0];
 const petImg = s => { const c = companionOf(s) || {}, m = /src="([^"]+)"/.exec(c.glyph || ""); return m ? m[1] : ""; };
 
 // today's game + boss: her pick for the day, or the rotation (only the games she left on)
+/* 🥷 Dec 15 (Ms. Ariana): NINJA ACADEMY. Our own ninja duck trains 5 skills in a row (stealth, speed, clones, balance, star toss).
+   Each 1/5 of the class goal fills that skill's training scroll; when it fills, the duck shows the skill off. All 5 = the class
+   graduates and the headband drops (WIN). */
+MG.ninja = { ic: "\u{1F977}", name: "Ninja Academy", bg: A + "ninja-bg.webp", title: A + "ninja-title.webp", word: "NINJA ACADEMY",
+  how: "Our ninja ducks are training! Every XP you earn fills a training scroll. Master all 5 skills to graduate with your headbands!" };
+export const NINJA_SKILLS = [{ k: "stealth", n: "Stealth" }, { k: "speed", n: "Speed" }, { k: "clones", n: "Clones" }, { k: "balance", n: "Balance" }, { k: "star", n: "Star Toss" }];
+/* 🔨 Dec 15 (Ms. Ariana): BUILD BATTLE. A goofy giant robot stomps toward the class fort the whole block. Class XP builds the fort
+   bigger and stronger: wood, then stone, then metal with a shield dome. At 1/4, 1/2 and 3/4 of the time the robot BONKS the fort
+   ("BLOCKED!" when the class is on pace, "OUCH!" when it isn't). The fort finished (class XP reaches the goal) = the robot bounces off (WIN). */
+MG.build = { ic: "\u{1F528}", name: "Build Battle", bg: A + "build-bg.webp", title: A + "build-title.webp", word: "BUILD BATTLE",
+  how: "A goofy giant robot is stomping toward our fort! Every XP you earn builds it bigger and stronger: wood, then stone, then metal. Finish the fort before the robot gets there!" };
+/* 🪅 Dec 15 (Ms. Ariana): LOOT PIÑATA PARTY. A big piñata hangs over the party stage. Every XP is a whack and fills it with loot;
+   at 1/4, 1/2 and 3/4 it drops a prize (a gold chest, a new outfit color, a new dance). Full = it BURSTS into a dance party (WIN). */
+MG.pinata = { ic: "\u{1FA85}", name: "Loot Piñata Party", bg: A + "llama-bg.webp", title: A + "llama-title.webp", word: "LOOT PIÑATA PARTY",
+  how: "Every XP you earn whacks the piñata and fills it with loot! It drops a prize at every level. Fill it all the way to BURST it for a dance party!" };
+// 🪅 the loot is for the PIÑATA (screen only, Ms. Ariana Dec 15): a party hat, then new rainbow colors, then it starts dancing
+const PIN_LOOT = [{ n: "A party hat for the pi\u00f1ata!", ic: "\u{1F389}" }, { n: "New rainbow colors for the pi\u00f1ata!", ic: "\u{1F308}" }, { n: "The pi\u00f1ata starts DANCING!", ic: "\u{1F483}" }];
 export function mgToday(cls, d) {
   d = d || azToday(); const C = (cls && cls.mgc) || {}, off = Array.isArray(C.off) ? C.off : [], on = MG_KEYS.filter(k => !off.includes(k));
   const p = (C.pick || {})[d], k = MG[p] ? p : on.length ? on[mod(wkIdx(d), on.length)] : "raid";
@@ -276,6 +296,16 @@ export function mgScene(host, cls, students, N) {
       [0, 1, 2].map(j => '<img class="stdrop" data-n="' + j + '" style="left:' + [28, 50, 72][j] + '%" src="' + A + 'storm-drop.webp" alt="">').join("") +
       '<img class="stboom" src="' + A + 'catch-burst.webp" alt=""><div class="stpow"></div>' +
       '<img class="stwin" src="' + A + 'storm-victory.webp" alt=""><div class="mgplate st"><b>\u{1F6E1}\uFE0F Fort</b><div class="mghp"><span></span><em></em></div><small class="stnext"></small></div></div>';
+    else if (k === "ninja") mid = '<div class="mgninja"><div class="njduck"><img class="d1" src="' + A + 'ninja-duck.webp" alt=""><img class="d2" src="' + A + 'ninja-duck.webp" alt=""><img class="d0" src="' + A + 'ninja-duck.webp" alt=""><i class="njpoof"></i><i class="njdash"></i></div>' +
+      '<i class="njstar"></i><img class="njband" src="' + A + 'ninja-headband.webp" alt=""><div class="njscroll"><img src="' + A + 'ninja-scroll.webp" alt=""><div class="njsc"><small class="njsk"></small><b class="njsn"></b><span class="njbar"><i></i></span></div></div>' +
+      '<div class="njpow"></div><div class="mgplate nj"><div class="njrow">' + NINJA_SKILLS.map((s, j) => '<span class="njic" data-n="' + j + '"><i style="background-position:' + (j * 25) + '% 50%"></i><small>' + s.n + "</small></span>").join("") + '</div><div class="mghp"><span></span><em></em></div></div></div>';
+    else if (k === "build") mid = '<div class="mgbuild"><div class="bffort"><img class="bfw" src="' + A + 'build-fort-wood.webp" alt=""><img class="bfs" src="' + A + 'build-fort-stone.webp" alt="" onerror="this.onerror=null;this.src=\'' + A + 'build-fort-wood.webp\';this.classList.add(\'fake\')"><img class="bfm" src="' + A + 'build-fort-metal.webp" alt=""><div class="bfbits"></div></div>' +
+      '<img class="bfbot" src="' + A + 'build-robot.webp" alt=""><img class="bfboom" src="' + A + 'build-boom.webp" alt=""><div class="bfpow"></div>' +
+      '<div class="mgplate bf"><b class="bfst">\u{1FAB5} Wood fort</b><div class="mghp"><span></span><em></em></div><small class="bfnext"></small></div></div>';
+    else if (k === "pinata") { const pets = (S ? S.L.map(r => r.s) : kids(students)).map(petImg).filter(Boolean).slice(0, 10);
+      mid = '<div class="mgpin"><i class="pndisco"></i><div class="pnwrap"><div class="pnsw"><b class="pnemo">\u{1FA85}</b><img class="pnp" src="' + A + 'llama-pinata.webp" alt="" onload="this.parentNode.classList.add(\'art\')" onerror="this.remove()"><i class="pnhat"></i></div><div class="pnhits"></div></div>' +
+        '<img class="pnburst" src="' + A + 'llama-burst.webp" alt="">' + '<div class="pndance">' + pets.map((p, j) => '<img style="left:' + (8 + j * 9.2) + "%;animation-delay:-" + (j * 0.17).toFixed(2) + 's" src="' + esc(p) + '" alt="">').join("") + '</div><div class="pnpow"></div>' +
+        '<div class="mgplate pn"><b>\u{1FA85} Loot meter</b><div class="mghp"><span></span><em></em></div><small class="pnnext"></small></div></div>'; }
     else if (k === "park") mid = '<div class="mgpark"><div class="pkstage"><img class="pkfw" src="' + A + 'park-fireworks.webp" alt="">' +
       PARK_RIDES.map((r, j) => '<div class="pkride r-' + r.k + '" data-n="' + j + '" style="left:' + r.x + "%;top:" + r.y + "%;width:" + r.w + "%;z-index:" + Math.round(r.y) + '"><img src="' + A + "park-" + r.k + '.webp" alt=""><i class="pkboom"></i><i class="pktw"><b></b><b></b><b></b><b></b></i><span class="pkchg"><i class="pksp"></i></span></div>').join("") + '<div class="pkfwx"></div>' +
       '</div><div class="mgplate pk"><b>\u{1F3A2} Park power</b><div class="mghp"><span class="pksp"></span><em></em></div><small class="pknext"></small></div></div>';
@@ -401,6 +431,71 @@ export function mgScene(host, cls, students, N) {
     set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : close > 0.6 ? "\u26A1 The storm is CLOSING IN! Build build BUILD!" : "\u{1FA9C} Every XP builds the fort! <b>" + S.L.filter(r => r.e > 0).length + "</b> builders on the island");
     set(end, S.win ? "<b>\u{1F3C6} CLASS VICTORY!</b><small>The fort held and the storm broke! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
       : S.over ? "<b>\u{1F32A}\uFE0F The storm got us this time…</b><small>We built " + built + " of " + NP + ". We’ll hold it next Monday!</small>" : "");
+  } else if (k === "ninja") {
+    const seg = S.target / 5, n = Math.min(5, Math.floor(S.total / seg + 1e-9)), p = Math.min(1, S.total / S.target), box = el.querySelector(".mgninja"), duck = el.querySelector(".njduck");
+    if (box._n == null) box._n = n;
+    // a skill just filled: the duck shows it off (stealth poof, speed dash, clones, balance wobble, star toss) + a pop-up
+    if (n > box._n && !S.wait) { const sk = NINJA_SKILLS[n - 1], pw = el.querySelector(".njpow");
+      duck.classList.remove("act-stealth", "act-speed", "act-clones", "act-balance", "act-star"); void duck.offsetWidth; duck.classList.add("act-" + sk.k);
+      if (sk.k === "star") { const st = el.querySelector(".njstar"); st.classList.remove("go"); void st.offsetWidth; st.classList.add("go"); }
+      clearTimeout(duck._t); duck._t = setTimeout(() => duck.classList.remove("act-" + sk.k), 2800);
+      pw.innerHTML = "\u{1F94B} " + sk.n.toUpperCase() + " MASTERED!<small>" + (n < 5 ? "Next skill: " + NINJA_SKILLS[n].n : "All 5 skills!") + "</small>"; pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go"); }
+    box._n = n; box.classList.toggle("clones", n >= 3);
+    el.querySelectorAll(".njic").forEach(e => { const j = Number(e.dataset.n); e.classList.toggle("done", j < n); e.classList.toggle("now", j === n && !S.win && !S.over); });
+    const cur = NINJA_SKILLS[Math.min(4, n)];
+    set(el.querySelector(".njsk"), S.win ? "Training complete" : "Skill " + Math.min(5, n + 1) + " of 5"); set(el.querySelector(".njsn"), S.win ? "GRADUATED!" : esc(cur.n));
+    el.querySelector(".njbar i").style.width = pct(S.win ? 1 : (S.total - n * seg) / seg);
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), n + " of 5 skills");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : "\u{1F4DC} Training: <b>" + esc(cur.n) + "</b> · " + Math.max(1, Math.ceil((n + 1) * seg - S.total)) + " XP to master it");
+    set(end, S.win ? "<b>\u{1F977} We graduated from Ninja Academy!</b><small>All 5 skills mastered! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F4DC} Training continues…</b><small>We mastered " + n + " of 5 skills. We’ll graduate next Monday!</small>" : "");
+  } else if (k === "build") {
+    const p = Math.min(1, S.total / S.target), stage = S.win ? 2 : Math.min(2, Math.floor(p * 3 + 1e-9)), sp = S.win ? 1 : Math.min(1, p * 3 - stage), box = el.querySelector(".mgbuild");
+    const fort = el.querySelector(".bffort"), STG = ["\u{1FAB5} Wood fort", "\u{1FAA8} Stone fort", "\u{1F6E1}️ Metal fort"];
+    if (box._s == null) box._s = stage;
+    if (stage > box._s && !S.wait) { fort.classList.remove("up"); void fort.offsetWidth; fort.classList.add("up"); }
+    box._s = stage; fort.dataset.s = stage; fort.style.setProperty("--g", (0.72 + 0.28 * sp).toFixed(3));
+    // the robot stomps closer as time goes by (it stops at the fort's front door)
+    const bx = S.win ? 28 : Math.min(38, 8 + S.frac * 30); box.style.setProperty("--bx", bx.toFixed(2) + "%");
+    // 🤖 BONK at 1/4, 1/2 and 3/4 of the time: on pace (XP ≥ 90% of the time gone) = BLOCKED!, behind = OUCH!
+    const bonks = [0.25, 0.5, 0.75].filter(x => S.frac >= x).length; if (box._b == null) box._b = bonks;
+    if (bonks > box._b && !S.wait && !S.win && !S.over) { const ok = p >= S.frac * 0.9, pw = el.querySelector(".bfpow"), bm = el.querySelector(".bfboom");
+      box.classList.remove("bonk"); void box.offsetWidth; box.classList.add("bonk"); clearTimeout(box._bt); box._bt = setTimeout(() => box.classList.remove("bonk"), 1500);
+      setTimeout(() => { bm.classList.remove("go"); void bm.offsetWidth; bm.classList.add("go"); fort.classList.remove("ow"); void fort.offsetWidth; fort.classList.add("ow");
+        pw.innerHTML = (ok ? "\u{1F6E1}️ BLOCKED!<small>The fort held! Keep building!</small>" : "\u{1F4A5} OUCH!<small>The robot is winning. Build faster!</small>"); pw.classList.toggle("bad", !ok); pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go"); }, 650); }
+    box._b = bonks;
+    // 🪵 new XP: building pieces drop onto the fort
+    if (S.total > last.total && !S.wait && !S.win) { const bits = el.querySelector(".bfbits"), ic = ["\u{1FAB5}", "\u{1F9F1}", "\u{1F529}"][stage];
+      for (let j = 0; j < Math.min(4, Math.ceil((S.total - last.total) / 8)); j++) { const b = document.createElement("i"); b.textContent = ic; b.style.left = (18 + Math.random() * 64) + "%"; b.style.animationDelay = (j * 0.16) + "s"; bits.appendChild(b); setTimeout(() => b.remove(), 1700); } }
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), Math.round(p * 100) + "% built");
+    set(el.querySelector(".bfst"), STG[stage]);
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over); el.classList.toggle("close", !S.win && !S.over && S.frac > 0.8);
+    const need = Math.max(1, Math.ceil((stage + 1) / 3 * S.target - S.total));
+    set(el.querySelector(".bfnext"), S.win ? "\u{1F3C6} The fort held!" : S.over ? "" : (stage < 2 ? (stage ? "Metal fort" : "Stone fort") + " in " : "Shield dome in ") + need + " XP · \u{1F916} bonk " + Math.min(3, bonks + 1) + " of 3");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : S.frac > 0.8 ? "\u{1F916} The robot is almost here! BUILD BUILD BUILD!" : "\u{1F528} Every XP builds the fort! <b>" + S.L.filter(r => r.e > 0).length + "</b> builders at work");
+    set(end, S.win ? "<b>\u{1F6E1}️ The fort held!</b><small>The robot bounced right off our metal fort! Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1F916} The robot knocked it down…</b><small>We built " + Math.round(p * 100) + "% of the fort. We’ll build it stronger next Monday!</small>" : "");
+  } else if (k === "pinata") {
+    const p = Math.min(1, S.total / S.target), box = el.querySelector(".mgpin"), lv = [0.25, 0.5, 0.75].filter(x => p >= x).length;
+    box.style.setProperty("--p", p.toFixed(3)); if (box._l == null) box._l = lv;
+    // 🪅 new XP = a WHACK: the piñata jolts, a "+12" pops and a little candy falls
+    if (S.total > last.total && !S.wait && !S.win) { const w = el.querySelector(".pnwrap"), h = el.querySelector(".pnhits"), n = S.total - last.total;
+      w.classList.remove("hit"); void w.offsetWidth; w.classList.add("hit");
+      const b = document.createElement("b"); b.className = "pnplus"; b.textContent = "WHACK! +" + n; b.style.left = (20 + Math.random() * 50) + "%"; h.appendChild(b); setTimeout(() => b.remove(), 1500);
+      for (let j = 0; j < Math.min(3, Math.ceil(n / 10)); j++) { const c = document.createElement("i"); c.className = "pncandy"; c.textContent = ["\u{1F36C}", "\u{1F36D}", "⭐", "\u{1F36B}"][Math.floor(Math.random() * 4)];
+        c.style.left = (30 + Math.random() * 40) + "%"; c.style.animationDelay = (j * 0.15) + "s"; h.appendChild(c); setTimeout(() => c.remove(), 1800); } }
+    // 🎁 a loot level: the prize drops out and lands on the stage floor + a pop-up
+    if (lv > box._l && !S.wait) { const L = PIN_LOOT[lv - 1], pw = el.querySelector(".pnpow"); pw.innerHTML = L.ic + " LOOT DROP!<small>" + esc(L.n) + "</small>"; const sw = el.querySelector(".pnsw"); sw.classList.remove("gift"); void sw.offsetWidth; sw.classList.add("gift"); setTimeout(() => sw.classList.remove("gift"), 1300); pw.classList.remove("go"); void pw.offsetWidth; pw.classList.add("go"); }
+    box._l = lv;
+    [1, 2, 3].forEach(n => box.classList.toggle("l" + n, lv >= n));
+    el.querySelector(".mghp span").style.width = pct(p); set(el.querySelector(".mghp em"), Math.round(p * 100) + "% full");
+    el.classList.toggle("won", S.win); el.classList.toggle("lost", !S.win && S.over);
+    const nl = [0.25, 0.5, 0.75].find(x => p < x);
+    set(el.querySelector(".pnnext"), S.win ? "\u{1F389} BURST!" : S.over ? "" : nl ? "Next loot drop in " + Math.max(1, Math.ceil(nl * S.target - S.total)) + " XP" : "\u{1F4A5} Burst it in " + Math.max(1, Math.ceil(S.target - S.total)) + " XP!");
+    set(msg, S.win || S.over ? "" : S.wait ? esc(I.how) : p >= 0.75 ? "\u{1FA85} It’s almost full! A little more XP to BURST it!" : "\u{1FA85} Every XP is a whack! <b>" + S.L.filter(r => r.e > 0).length + "</b> party guests swinging");
+    set(end, S.win ? "<b>\u{1F389} The piñata BURST! Dance party!</b><small>Everyone who hits 120 XP + closes their rings today gets 2 bonus eggs!</small>"
+      : S.over ? "<b>\u{1FA85} The piñata held on…</b><small>We filled it " + Math.round(p * 100) + "%. We’ll burst it next Monday!</small>" : "");
   } else if (k === "park") {
     const R5 = PARK_RIDES.length + 1, p = Math.min(1, S.total / S.target), seg = S.target / R5, open = Math.min(PARK_RIDES.length, Math.floor(S.total / seg + 1e-9));
     el.querySelectorAll(".pkride").forEach(e => { const j = Number(e.dataset.n), on = j < open, chg = j === open && !S.win;
