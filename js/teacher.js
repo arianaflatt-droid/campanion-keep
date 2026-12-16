@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec16h";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec16i";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -688,22 +688,32 @@ addEventListener("pointerup", ptrUp, true); addEventListener("pointercancel", pt
 // Live updates from the database are bundled into one redraw.
 let liveTimer = null;
 let liveNow = false;   // true while redrawing for a database update (typed text is kept)
-function liveRender() { if (liveTimer) return; liveTimer = setTimeout(() => { liveTimer = null; liveNow = true; try { render(); } finally { liveNow = false; } }, 120); }
+/* ✏️ Dec 16 (Ms. Ariana): "when I edit tomorrow's Morning / Afternoon mode, the screen flashes every few seconds and writes over my edits".
+   Every student XP update redrew the whole console. Now: while you're typing in a box (or have a menu open), the live redraw waits until you
+   click out of it (at most 45 seconds), and boxes without an id keep what you typed too. */
+let liveWaitSince = 0;
+const typingNow = () => { const a = document.activeElement; return !!(a && app && app.contains(a) && a.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]), textarea, select")); };
+function liveRender() { if (liveTimer) return; liveTimer = setTimeout(() => { liveTimer = null;
+  if (typingNow() && !SCREEN) { if (!liveWaitSince) liveWaitSince = Date.now(); if (Date.now() - liveWaitSince < 45000) { liveTimer = setTimeout(() => { liveTimer = null; liveRender(); }, 1500); return; } }
+  liveWaitSince = 0; liveNow = true; try { render(); } finally { liveNow = false; } }, 120); }
+if (typeof document !== "undefined") document.addEventListener("focusout", () => { if (liveWaitSince) setTimeout(() => { if (!typingNow() && liveWaitSince) { liveWaitSince = 0; liveNow = true; try { render(); } finally { liveNow = false; } } }, 400); });
 // Keep what the user typed (and where the cursor is) when the page redraws for someone else's update.
 function saveFields(root) {
   const out = {}, act = document.activeElement;
-  root.querySelectorAll("input[id], textarea[id], select[id]").forEach(el => {
-    if (el.type === "file") return;
+  root.querySelectorAll("input, textarea, select").forEach(el => {
+    if (el.type === "file") return; const key = fieldKey(el); if (!key) return;
     // 🐞 Dec 11 (Ms. Ariana): ticks were lost on a live redraw, so an unticked "Show it to students" came back ticked and the announcement saved as showing
-    if (el.type === "checkbox" || el.type === "radio") { if (el.checked !== el.defaultChecked) out[el.id] = { c: el.checked }; return; }
+    if (el.type === "checkbox" || el.type === "radio") { if (el.checked !== el.defaultChecked) out[key] = { c: el.checked }; return; }
     const changed = el.tagName === "SELECT" ? [...el.options].some(o => o.selected !== o.defaultSelected) : el.value !== el.defaultValue;
-    if (changed || el === act) out[el.id] = { v: el.value, focus: el === act, s: el.selectionStart, e: el.selectionEnd };
+    if (changed || el === act) out[key] = { v: el.value, focus: el === act, s: el.selectionStart, e: el.selectionEnd };
   });
   return out;
 }
+// a field's address: its id, or its first data-… attribute (most Morning / Afternoon mode boxes have no id)
+function fieldKey(el) { if (el.id) return "#" + el.id; const a = [...el.attributes].find(x => /^data-/.test(x.name)); return a ? "[" + a.name + '="' + String(a.value).replace(/["\\]/g, "\\$&") + '"]' : ""; }
 function restoreFields(saved) {
-  Object.entries(saved).forEach(([id, f]) => {
-    const el = document.getElementById(id); if (!el) return;
+  Object.entries(saved).forEach(([key, f]) => {
+    let el = null; try { el = key[0] === "#" ? document.getElementById(key.slice(1)) : app.querySelector(key); } catch (e) {} if (!el) return;
     if ("c" in f) { el.checked = f.c; return; }
     el.value = f.v;
     if (f.focus) { el.focus(); try { el.setSelectionRange(f.s, f.e); } catch (e) {} }
