@@ -121,16 +121,24 @@ const nk = k => String(k || "").trim().toLowerCase().replace(/[\s_]+/g, " ");
 export function clubUpload(rows, students, cls, match) {
   useSeason(cls);
   const per = {}, skipped = new Set(), unknown = new Set(), noPicks = new Set(), notMine = new Set();
+  /* 🏁 Dec 16 (Ms. Ariana): the FINAL CHALLENGES export (student_name, club_name, challenge_title, status) works here too.
+     An approved (or done/complete) final challenge = EVERYTHING for that club: every step filled in (a sticker + egg for each
+     new one), the halfway Rare+ egg, the club's Ultra and badge. Not submitted / submitted / rejected rows change nothing.
+     It also counts clubs from last season (the student already has that club's progress), so it still works after January starts. */
+  const fin0 = rows[0] ? Object.keys(rows[0]).map(nk) : [], FINAL = fin0.includes("challenge title") && !fin0.includes("step name");
+  let finals = 0;
   rows.forEach(r0 => {
     const r = {}; Object.keys(r0).forEach(k => { r[nk(k)] = r0[k]; });
+    if (FINAL) { const st0 = String(r.status || "").trim().toLowerCase(); if (!/^(approved|done|complete|completed)$/.test(st0)) return; r["step name"] = "Final Challenge: " + String(r["challenge title"] || "").trim(); r.status = "approved"; }
     const name = String(r["student name"] || r.name || r.student || "").trim(), club = r["club name"] || r.club, step = String(r["step name"] || r.step || "").trim(), status = String(r.status || "").trim().toLowerCase();
     if (!name) return;
     const k = clubKey(club); if (!k) { if (club) unknown.add(String(club)); return; }
     const st = match(name, k); if (!st || !st.companionId) { skipped.add(name); return; }
-    const picks = clubPicks(st);
-    if (!picks.length) { noPicks.add(st.name); return; }
-    if (!picks.includes(k)) { notMine.add(st.name + " (" + CLUBS[k].name + ")"); return; }
+    const picks = clubPicks(st), had = FINAL && !!((st.clubs || {})[k] || ((st.clubPick || []).includes(k)));
+    if (!picks.length && !had) { noPicks.add(st.name); return; }
+    if (!picks.includes(k) && !had) { notMine.add(st.name + " (" + CLUBS[k].name + ")"); return; }
     const p = per[st.id] = per[st.id] || { st, clubs: {} }, c = p.clubs[k] = p.clubs[k] || { name: String(club).trim(), done: {}, wip: "" };
+    if (FINAL) { c.all = step.slice(0, 80); finals++; return; }
     const n = stepNo(step) || step.slice(0, 40);
     if (status === "done" || status === "complete" || status === "completed" || status === "approved") c.done[n] = step.slice(0, 80);
     else if (step) c.wip = step.slice(0, 80);
@@ -146,6 +154,10 @@ export function clubUpload(rows, students, cls, match) {
     const next = JSON.parse(JSON.stringify(old));
     Object.keys(clubs).forEach(k => {
       const o = next[k] || { name: clubs[k].name, done: {}, wip: "" }, before = doneCount(o), total = clubSteps(cls, k);
+      if (clubs[k].all) {   // 🏁 final challenge approved: fill in every step the student doesn't have yet (the last one = the Final Challenge)
+        const have = new Set(Object.keys(o.done || {}).map(x => stepNo(x) || x));
+        for (let i = 1; i < total; i++) if (!have.has(String(i))) clubs[k].done[String(i)] = "Step " + i;
+        if (!finalDone(o, total)) clubs[k].done[String(total)] = clubs[k].all; o.wip = ""; }
       Object.assign(o.done, clubs[k].done); o.wip = clubs[k].done[stepNo(clubs[k].wip) || ""] ? "" : clubs[k].wip || o.wip; o.name = o.name || clubs[k].name;
       const after = doneCount(o); next[k] = o;
       if (after > before) { eggs += eggsFor(k, after) - eggsFor(k, before); news.push(CLUBS[k].icon + " " + CLUBS[k].name + " +" + (after - before)); }
@@ -163,7 +175,7 @@ export function clubUpload(rows, students, cls, match) {
     }
     ups.push([st.id, data, news.join(" · ") || (ultras.length ? "\u{1F3C1} final challenge done" : "")]);
   });
-  return { ups, skipped: [...skipped], unknownClubs: [...unknown], noPicks: [...noPicks], notMine: [...notMine], rows: rows.length };
+  return { ups, skipped: [...skipped], unknownClubs: [...unknown], noPicks: [...noPicks], notMine: [...notMine], rows: rows.length, final: FINAL, finals };
 }
 // After an Ultra's art is added: give every finished club its Ultra (clubUltra "waiting" → "given")
 export function clubUltraCatchUp(students) {
@@ -207,13 +219,13 @@ export function clubsAdmin(students, cls, busy) {
   const kids = students.filter(s => s.companionId), inClub = kids.filter(s => s.clubs && Object.keys(s.clubs).length);
   let h = '<div class="card" id="clubCard"><div class="card-head"><h2>\u{1F3A8} Clubs</h2><span class="fact">' + (inClub.length ? inClub.length + " students in clubs" : "no uploads yet") + "</span></div>" +
     '<p class="lede" style="font-size:13.5px;">After each club day, upload the <b>clubs progress</b> spreadsheet (CSV or XLSX). It reads <b>student_name</b>, <b>club_name</b>, <b>step_name</b> and <b>status</b>. ' +
-    "Students not on your roster are skipped. Every step marked <b>done</b> gives that student a club sticker + an egg (Language Club: an egg every 2 steps); halfway through a club = a Rare+ egg; finishing a club <b>or getting its Final Challenge approved</b> (marked done) = that club’s own \u{1F308} Ultra Legendary. Steps are only ever added, so uploading the same file twice is safe.</p>" +
+    "Students not on your roster are skipped. Every step marked <b>done</b> gives that student a club sticker + an egg (Language Club: an egg every 2 steps); halfway through a club = a Rare+ egg; finishing a club <b>or getting its Final Challenge approved</b> (marked done) = that club’s own \u{1F308} Ultra Legendary. You can also upload the <b>final challenges</b> spreadsheet (challenge_title + status): every <b>approved</b> final challenge gives that student <b>everything</b> for the club. Steps are only ever added, so uploading the same file twice is safe.</p>" +
     seasonHTML(season) + '<label class="btn" style="cursor:pointer;">\u{1F4C4} Upload club progress<input id="clubFile" type="file" accept=".csv,.xlsx,.xls" hidden></label>';
   const P = busy.clubPreview;
   if (P) {
-    h += '<div class="banner info" style="margin-top:10px;display:block;"><b>' + P.ups.length + "</b> student" + (P.ups.length === 1 ? "" : "s") + " get new steps from " + P.rows + " rows." +
+    h += '<div class="banner info" style="margin-top:10px;display:block;"><b>' + P.ups.length + "</b> student" + (P.ups.length === 1 ? "" : "s") + (P.final ? " get their whole club (every step, eggs, Rare+ egg and the Ultra) from <b>" + P.finals + "</b> approved final challenge" + (P.finals === 1 ? "" : "s") + " (" + P.rows + " rows in the file; only approved ones count)." : " get new steps from " + P.rows + " rows.") +
       (P.ups.length ? '<ul class="small" style="margin:6px 0 0 18px;">' + P.ups.slice(0, 30).map(([id, d, sum]) => "<li><b>" + esc((students.find(s => s.id === id) || {}).name || id) + "</b>: " + esc(sum || "updated") + (d.goalEggs ? " · \u{1F48E} Rare+ egg" : "") + (d.clubUltra ? " · \u{1F308} club finished!" : "") + "</li>").join("") + (P.ups.length > 30 ? "<li>…</li>" : "") + "</ul>" : "") +
-      (P.skipped.length ? '<p class="small muted" style="margin:6px 0 0;">Skipped (not on your roster, or 2 students share that name in that club): ' + P.skipped.map(esc).join(", ") + "</p>" : "") +
+      (P.skipped.length ? '<p class="small muted" style="margin:6px 0 0;">' + (P.final && P.skipped.length > 12 ? P.skipped.length + " students from other classes were skipped (not on your roster)." : "Skipped (not on your roster, or 2 students share that name in that club): " + P.skipped.map(esc).join(", ")) + "</p>" : "") +
       (P.noPicks && P.noPicks.length ? '<p class="small" style="margin:6px 0 0;">⚠️ No clubs chosen yet, so their rows were skipped (choose their clubs below, then upload again): ' + P.noPicks.map(esc).join(", ") + "</p>" : "") +
       (P.notMine && P.notMine.length ? '<p class="small muted" style="margin:6px 0 0;">Skipped, not one of their clubs: ' + P.notMine.map(esc).join(", ") + "</p>" : "") +
       (P.unknownClubs.length ? '<p class="small" style="margin:6px 0 0;">⚠️ Clubs I don’t know yet: ' + P.unknownClubs.map(esc).join(", ") + "</p>" : "") +

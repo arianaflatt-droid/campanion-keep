@@ -65,7 +65,7 @@ import { gshowAdmin, gshowAction, gsOn, gsBossState, gsClass, GS_OUTFIT, gsScree
 import { calendarCard, calendarEdit, autoExcuse } from "./calendar.js?v=20261214x";
 import { axoAdmin } from "./axolotl.js?v=20261214x";
 import { kdAdmin } from "./kingdom.js?v=20261214x";
-import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261214x";
+import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261216f";
 import { planetAdmin, keepLaunchWatch, pjMinsNow, rocketSync } from "./planet.js?v=20261214x";
 import { galTeacherCard, galTeacher } from "./gallery.js?v=20261214x";
 import { soloScreenSync, soloScreenOpenNow, soloScreenOpen, soloScreenClose } from "./soloscreen.js?v=20261214x";
@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec16e";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec16f";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
