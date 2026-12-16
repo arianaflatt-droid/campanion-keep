@@ -29,11 +29,15 @@ function hold(ms) { busyUntil = Date.now() + ms; }
 function later(ms, fn) { setTimeout(() => { fn(); ctx.render(true); }, ms); }
 // Students' eggs hatch on the server (it checks the egg and rolls the creature); the egg shakes while it works.
 // The teacher's own eggs still hatch here (they're saved on the class doc).
+// 🥚 Dec 16 (Ms. Ariana): "You don't have an egg to hatch yet". The page offered "Hatch another" before the server's save
+// (one egg used) had reached it. Eggs hatched on this page count right away, until the save catches up.
+let usedHere = { id: "", used: 0 };
+const eggsLeft = (s, cls) => { const p = pullsLeft(s, cls); if (!s || usedHere.id !== s.id) return p; const lag = usedHere.used - (Number(s.pullsUsed) || 0); return lag > 0 ? Math.max(0, p - lag) : p; };
 async function serverHatch(c, kind, k, look) {
   const t0 = Date.now();
   hatch = Object.assign({ phase: "shake", res: null }, look || {});
   hold(60000); c.render(true);
-  try { hatch.res = await ck("hatch", { kind, k }); }
+  try { hatch.res = await ck("hatch", { kind, k }); if (kind === "normal" && c.me) { const u = Math.max(Number(c.me.pullsUsed) || 0, usedHere.id === c.me.id ? usedHere.used : 0); usedHere = { id: c.me.id, used: u + 1 }; } }
   catch (e) { console.error("hatch", kind, e); hatch = { phase: "error", msg: ckMessage(e), code: String((e && e.code) || "") }; busyUntil = 0; return c.render(true); }   // 🥚 Dec 16: the reason stays on screen (it used to flash away)
   const wait = Math.max(0, 1900 - (Date.now() - t0));
   hold(wait + 1400);
@@ -62,7 +66,7 @@ export function collectorTab(c) {
   ctx = c;
   const s = c.me;
   if (!hasStarter(s)) return starterView();
-  const pulls = pullsLeft(s, c.cls), leg = legendaryLeft(s), bank = bankXP(s, c.cls), seen = seenSet(s);
+  const pulls = eggsLeft(s, c.cls), leg = legendaryLeft(s), bank = bankXP(s, c.cls), seen = seenSet(s);
   let h = '<div class="card collhead"><div class="collstats">' +
     stat('<img src="assets/egg-common.webp" alt="">', pulls, "egg" + (pulls === 1 ? "" : "s") + " to hatch") +
     (leg ? stat("\u{1F31F}", leg, "legendary egg" + (leg === 1 ? "" : "s")) : "") +
@@ -141,7 +145,7 @@ function eventCard(ev, s, cls) {
   return '<div class="card duckcard ev-' + ev.key + (on && !got ? " on" : "") + (got ? " got" : "") + '">' + img(dc, "duckimg", got && isSparkle(s, ev.fam)) +
     '<div class="duckt"><span class="duckk">' + ev.icon + " Limited event \u00b7 " + when + "</span>" +
     "<h3>" + esc(dc.name) + " <small>" + esc(dc.title || "") + "</small></h3><p>" + msg.replace("\u{1F512} ", '<img class="duckl" src="assets/planet/dome/ic-lock.webp" alt=""> ') + "</p>" +
-    (on && !got && pullsLeft(s, cls) ? '<button class="btn gold" data-cc="hatch">\u{1F95A} Hatch an egg</button>' : "") + "</div></div>";
+    (on && !got && eggsLeft(s, cls) ? '<button class="btn gold" data-cc="hatch">\u{1F95A} Hatch an egg</button>' : "") + "</div></div>";
 }
 const goal120 = cls => (cls && Number(cls.goal)) || 120;
 const EGGI = '<img class="bic2" src="assets/egg-common.webp" alt="">';
@@ -347,7 +351,7 @@ export function overlays(c) {
 let bulkHatch = null;   // { done, n, got: [res], over }
 async function hatchAll(c) {
   const s = c.me; if (bulkHatch) return;
-  const n = pullsLeft(s, c.cls); if (n < 1) return;
+  const n = eggsLeft(s, c.cls); if (n < 1) return;
   bulkHatch = { done: 0, n, got: [], over: false }; hold(600000); c.render(true);
   if (s.isTeacher) {   // Ms. Ariana's eggs hatch right here (no server), then ONE save for all of them
     let st = Object.assign({}, s);
@@ -413,7 +417,7 @@ function hatchOverlay() {
           (ctx.cls && ctx.cls.tradeOff ? "" : '<p><button class="btn small ghost" data-cc="keepSpare">\u{1F504} Keep it as a spare for trading instead</button></p>')
         : "<p><b>NEW!</b> Added to your lorebook.</p>") +
       '<div class="row" style="justify-content:center;margin-top:10px;">' +
-      (pullsLeft(ctx.me, ctx.cls) && !hatch.legendary ? '<button class="btn big" data-cc="hatch">\u{1F95A} Hatch another</button>' : "") +
+      (eggsLeft(ctx.me, ctx.cls) && !hatch.legendary ? '<button class="btn big" data-cc="hatch">\u{1F95A} Hatch another</button>' : "") +
       '<button class="btn ghost big" data-cc="hatchDone">Done</button></div></div>';
   }
   return h + "</div></div>";
@@ -811,7 +815,7 @@ export async function onClick(el, c) {
   }
   if (a === "hatch" || a === "hatchLeg" || a === "hatchBday") {
     const leg = a === "hatchLeg", bday = a === "hatchBday";
-    if (bday ? !birthdayLeft(s) : leg ? !legendaryLeft(s) : !pullsLeft(s, c.cls)) return;
+    if (bday ? !birthdayLeft(s) : leg ? !legendaryLeft(s) : !eggsLeft(s, c.cls)) return;
     if (!s.isTeacher) return serverHatch(c, bday ? "bday" : leg ? "leg" : "normal", null, { legendary: leg || bday });
     const res = bday ? doPull(s, "Legendary", c.cls, { force: WISH_FAM })
       : (() => { const eb = s.eggBoost || {}, plain = !leg && !s.isTeacher;
