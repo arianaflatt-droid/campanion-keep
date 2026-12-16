@@ -55,7 +55,7 @@ import { dcSync, dcBusy, dcBigOn, dcMust } from "./dchal.js?v=20261214x";   // �
 import { wcBanner, wcSync } from "./wcup.js?v=20261214x";
 import { newsPage, shownNews, reactSave, pinnedNews, newsCard, likesFor } from "./news.js?v=20261214x";
 import { PREVIEW, configured, auth, googleStudentSignIn, seatInfo, googleReseat, signOut as gSignOut, SCHOOL_DOMAIN, studentRef, watchClass, watchStudents, watchMyBattles, watchMyTrades, anonSignIn, onAuthStateChanged, updateDoc as saveDoc, watchRewardPic, watchNewsPics, claimSeat, mySeat, watchCards, watchMe, saveCard, ck } from "./db.js?v=20261214x";
-import { rewardTab, rewardBadge, rgOf, rgProgress, RG_SUBS, prizeWeek, nameFromLink, prizeLinkOk } from "./weekgoal.js?v=20261216d";
+import { rewardTab, rewardBadge, rgOf, rgProgress, RG_SUBS, prizeWeek, nameFromLink, prizeLinkOk } from "./weekgoal.js?v=20261216j";
 import { soloOn, soloSwap, soloCard, brewOne, freeIngredient, soloReady, soloCfg, potNaming, potNameData } from "./solobrew.js?v=20261214x";
 let rpic = null, npic = null, npics = {};
 // The wheel's slices; with Solo Potion Brewing on, Free Attack becomes Free Ingredient (same slice id, so saves still pass)
@@ -482,7 +482,7 @@ function render(force) {
   const fields = liveNow ? saveFields(app) : {};
   miniSync(cls); fallSync(); emberSync(); kdArt();
   h = teacherize(h);   // Step C: this class's teacher name instead of "Ms. Ariana"
-  app.innerHTML = h + kdPopHtml + (cur && cur.companionId && cls ? miniOverlay(cur, cls) : "") + partyOverlay(cur && cur.companionId ? cur : null, cls) + (cur && cur.companionId && cls ? kitchenOverlay(cur) : "") + (cur && cur.companionId && cls && !PREVIEW && !bday && !cape && !party && !hof ? surpriseOverlay(cur, cls) : "") + passOverlay() + bulkOverlay() + (cur && cur.companionId && !PREVIEW ? secretOverlay(cur) : "") + (cur && cur.companionId && cls && !PREVIEW && !bday && !cape && !party && !hof && !(cur.secretWin && cur.secretSeen !== cur.secretWin.date) ? freeOverlay(cur, cls) : "") + vaultOverlay() + prizeOverlay() + (cur && cur.companionId && cls ? nextPrizeOverlay(cur) : "") + (cur && cur.companionId && cls ? collectorOverlays(collectorCtx(cur)) + questOverlay(cur) + morningOverlay(cur, cls) : "");
+  app.innerHTML = h + kdPopHtml + (cur && cur.companionId && cls ? miniOverlay(cur, cls) : "") + partyOverlay(cur && cur.companionId ? cur : null, cls) + (cur && cur.companionId && cls ? kitchenOverlay(cur) : "") + (cur && cur.companionId && cls && !PREVIEW && !bday && !cape && !party && !hof ? surpriseOverlay(cur, cls) : "") + passOverlay() + bulkOverlay() + (cur && cur.companionId && !PREVIEW ? secretOverlay(cur) : "") + (cur && cur.companionId && cls && !PREVIEW && !bday && !cape && !party && !hof && !(cur.secretWin && cur.secretSeen !== cur.secretWin.date) ? freeOverlay(cur, cls) : "") + vaultOverlay() + prizeOverlay() + (cur && cur.companionId && cls ? nextPrizeOverlay(cur) : "") + (cur && cur.companionId && cls && !PREVIEW ? prizeNoOverlay(cur) : "") + (cur && cur.companionId && cls ? collectorOverlays(collectorCtx(cur)) + questOverlay(cur) + morningOverlay(cur, cls) : "");
   // 🎉 Nov 19: the badge / cape / birthday / Hall of Fame pop-ups live on their own layer and only change when what they show
   // changes. (Before, every page redraw rebuilt them, so they flickered and popped in a second time.)
   celebSync(party + cape + bday + hof);
@@ -1051,6 +1051,15 @@ function vaultMoveCard(s) {
    It asks until they choose (after the vault cutscene and any prize spin). Keep = one small save (prizeKeep = that week; the console
    already carries the same prize over to the new week). New = the usual "Pick your prize" form (prizeReq), right here. */
 let nxpNew = false; const incClosed = {};
+/* ✋ Dec 16 (Ms. Ariana): she said a prize pick won't work. The screen shows her reason until they send a different prize. */
+function prizeNoOverlay(s) {
+  const N = s && s.prizeNo; if (!N || !N.at) return "";
+  if (s.prizeReq && String(s.prizeReq.at || "") > String(N.at)) return "";   // they already picked again
+  const keep = prizeEdit; prizeEdit = true; const form = prizePickHTML(s); prizeEdit = keep;
+  return '<div class="prizeover nxpover prizeno" role="dialog" aria-label="Pick a different prize"><div class="prizebox nxpbox"><h2>\u270B Pick a different prize</h2>' +
+    '<p style="margin:0 0 8px;">Ms. Ariana looked at <b>' + esc(N.name || "your prize") + "</b> and it won\u2019t work:</p>" +
+    '<div class="nxpsame" style="text-align:left;">\u{1F4AC} ' + esc(N.reason || "Please pick a different prize.") + "</div>" + form.replace('data-prizeedit="0"', 'data-prizeedit="0" hidden') + "</div></div>";
+}
 function nextPrizeOverlay(s) {
   if (vaultFx || prizeWheel || present || !s) return "";
   const wk = weekKey(cls); if (((s.vault || {})[wk]) !== "open") return "";

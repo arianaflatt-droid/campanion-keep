@@ -3,7 +3,7 @@ import { questTracker, questTeacherClick, questTeacherChange, questPrizeClick, q
 import { onTradeClick, onTradeChange, onTradeReady, settleTrades } from "./trade-ui.js?v=20261214x";
 import { cpEarnedCalc } from "./room.js?v=20261214x";
 import { TEAM_EVENTS, EVENT_LIST, PER_XP, eventOn, teams as tevTeams, teamOf as tevTeamOf, teamDay, recipeChanged, brewRewards, standings as tevStandings, topTeams, brewCount, legField, topField, SUB_NAMES, subFor } from "./teams.js?v=20261214x";
-import { rewardFor, vaultPrizeFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay } from "./doors.js?v=20261214x";
+import { rewardFor, vaultPrizeFor, wkGoalOf, wkShare, ringDay, hasSwap, portalDay, addDays as pdAdd, fullFloor, realDay, weekGoalAt } from "./doors.js?v=20261214x";
 import { isTeacherCheck, GOAL_SUBJECTS, DOOR_DEFAULT, DOOR_GATE, DOOR_NAMES, doorsFor, doorsLive, autoDoors, FAST_RING, waitingDoors, doorXPRows, REWARD_XP, WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal, weekTotal, histWeekTotal, mondayOf, VAULT_XP, vaultMet, subReq, subRuleOn, SUB_DAY, addDays } from "./doors.js?v=20261214x";
 import { collectorTab, overlays as collectorOverlays, onClick as collectorClick, isBusy as collectorBusy, battleShowing } from "./collector-ui.js?v=20261216d";
 import {
@@ -48,7 +48,7 @@ import { wheelSync, dailyPool, weeklyPool, makeSpin, WS_WEEKLY, testSpin, winner
 import { showdownSync, openShowdown, sdState, sdLine, SD_OFF } from "./showdown.js?v=20261214x";
 import { lvlSync, lvlCard } from "./lvlup.js?v=20261214x";
 import { spinPrizeRef, newSpinPrizeRef, watchSpinPrizes, snapsAt } from "./db.js?v=20261214x";
-import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261216d";
+import { rewardAdmin, rgWaiting, rgOf, shrinkImage, needPicList } from "./weekgoal.js?v=20261216j";
 import { soloAdmin, soloCfg, soloOn, BREW as SOLO_BREW, GOAL_ING as SOLO_GOAL } from "./solobrew.js?v=20261214x";
 import { feederLink } from "./feeder.js?v=20261214x";
 import { glanceTab } from "./glance.js?v=20261214x";   // 👀 Dec 2: the At a glance tab
@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec16i";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec16j";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -1600,12 +1600,12 @@ async function prizeAuto() {
     !rewardFor(x, cls) && !(x.prizeReq && x.prizeReq.wk === wk && !x.prizeReq.used));
   if (!todo.length && !carry.length && !promo.length) return;
   prizeBusy = true; const batch = writeBatch(db), done = [];
-  promo.forEach(x => { const o = x.reward, nx = o.next, nw = { week: wk, sub: nx.sub, xp: nx.sub === "all" ? Number(nx.xp) || wkGoalOf(x, cls) : Number(nx.xp), name: nx.name || "", given: false };
+  promo.forEach(x => { const o = x.reward, nx = o.next, nw = { week: wk, sub: nx.sub, xp: nx.sub === "all" && (nx.xpAuto || !Number(nx.xp)) ? wkGoalOf(x, cls) : Number(nx.xp), name: nx.name || "", given: false }; if (nx.sub === "all" && nx.xpAuto) nw.xpAuto = true;
     if (nx.link) nw.link = nx.link; if (nx.setAt) nw.setAt = nx.setAt; nw.hist = keepHist(o.week ? o : { hist: o.hist }, wk);
     batch.update(studentRef(x.id), { reward: nw }); done.push([x, nw]);
     const img = (rpics["w:" + x.id] || {})[wk]; if (img) setDoc(rewardPicRef(x.id), { img, at: new Date().toISOString() }, { merge: true }).catch(() => {}); });
   carry.forEach(x => {
-    const o = x.reward, nw = { week: wk, sub: o.sub, xp: o.sub === "all" ? wkGoalOf(x, cls) : Number(o.xp), name: o.name || "", given: false, carried: true };
+    const o = x.reward, hand = o.sub === "all" && !o.xpAuto && Number(o.xp) !== weekGoalAt(cls, o.week) && Number(o.xp) !== wkGoalOf(x, cls), nw = { week: wk, sub: o.sub, xp: o.sub === "all" && !hand ? wkGoalOf(x, cls) : Number(o.xp), name: o.name || "", given: false, carried: true }; if (o.sub === "all" && !hand) nw.xpAuto = true;
     if (o.link) nw.link = o.link; if (o.setAt) nw.setAt = o.setAt; if (o.needPic) nw.needPic = true;
     nw.hist = keepHist(o, wk); batch.update(studentRef(x.id), { reward: nw }); done.push([x, nw]);
   });
@@ -3434,7 +3434,7 @@ document.addEventListener("click", async ev => {
       if (link && !/^https?:\/\//i.test(link)) link = "https://" + link.replace(/^\/+/, "");
       const old = x.reward && x.reward.next && x.reward.next.week === wk ? x.reward.next : null;
       let nw = null;
-      if (xp > 0) { if (!sub) { bad.push(x.name); return; } nw = { week: wk, sub, xp, name, setAt: old && old.name === name && (old.link || "") === link && old.setAt ? old.setAt : new Date().toISOString() }; if (link) nw.link = link; }
+      if (xp > 0) { if (!sub) { bad.push(x.name); return; } nw = { week: wk, sub, xp, name, setAt: old && old.name === name && (old.link || "") === link && old.setAt ? old.setAt : new Date().toISOString() }; if (link) nw.link = link; if (sub === "all" && xp === weekGoalAt(cls, wk)) nw.xpAuto = true; }   // 🗓️ an All-subjects goal she didn't change follows that week's own goal
       if (JSON.stringify(nw) === JSON.stringify(old) || (!nw && !old)) return;
       up.push([x, nw]);
     });
@@ -3455,7 +3455,7 @@ document.addEventListener("click", async ev => {
       if (link && !/^https?:\/\//i.test(link)) link = "https://" + link.replace(/^\/+/, "");
       let nw = null;
       if (xp <= 0 && old && link) nw = { week: wk, sub: "", xp: 0, name: "", given: false, link };   // clearing this week's reward keeps the link for later weeks (rewardFor ignores xp 0)
-      if (xp > 0) { if (!sub) { bad.push(x.name); return; } nw = { week: wk, sub, xp, name, given: !!(old && old.given && old.sub === sub && old.xp === xp) }; if (link) nw.link = link; if (old && old.needPic && old.name === name && (old.link || "") === link) nw.needPic = true;
+      if (xp > 0) { if (!sub) { bad.push(x.name); return; } nw = { week: wk, sub, xp, name, given: !!(old && old.given && old.sub === sub && old.xp === xp) }; if (link) nw.link = link; if (sub === "all" && xp === weekGoalAt(cls, wk)) nw.xpAuto = true; if (old && old.needPic && old.name === name && (old.link || "") === link) nw.needPic = true;
         if (old && old.name === name && (old.link || "") === link) { if (old.setAt) nw.setAt = old.setAt; } else nw.setAt = new Date().toISOString(); }   // when she last chose this prize (the last one set wins)
       const same = (a, b) => JSON.stringify(a && Object.keys(a).sort().reduce((o, k) => (o[k] = a[k], o), {})) === JSON.stringify(b && Object.keys(b).sort().reduce((o, k) => (o[k] = b[k], o), {}));
       if (same(nw, old && Object.assign({}, old, { hist: undefined })) || (!nw && !old)) return;   // (the kept earlier weeks don't count as a change)
@@ -3470,6 +3470,17 @@ document.addEventListener("click", async ev => {
     try { await batch.commit(); flash("Saved weekly rewards for " + n + " student" + (n === 1 ? "" : "s") + ".", true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); }
     render(); return;
   }
+  /* ✋ Dec 16 (Ms. Ariana): a student's prize pick isn't okay. She types why; the student's screen shows her reason until they pick a
+     different prize (prizeNo, cleared by their next pick). The rejected prize comes out of the vault so it can't be won by mistake. */
+  if (act === "prizeNo") { const x = students.find(y => y.id === el.dataset.sid); if (!x) return;
+    const q = x.prizeReq || {}, R = x.reward || {}, wk = weekKey(cls), what = q.name || R.name || "that prize";
+    const why = prompt("Why won\u2019t \u201C" + what + "\u201D work for " + x.name + "? (they\u2019ll see this and pick a different prize)", "It costs more than $20. Please pick something under $20."); if (why == null) return;
+    const up = { prizeNo: { wk: q.wk || wk, reason: String(why).trim().slice(0, 200) || "Please pick a different prize.", name: String(what).slice(0, 40), at: new Date().toISOString() } };
+    if (q.wk && !q.used) up["prizeReq.used"] = true;   // a pick that hasn't moved in yet never will
+    if (R.week === wk && (R.needPic || (q.link && R.link === q.link))) { up["reward.name"] = ""; up["reward.link"] = deleteField(); up["reward.setAt"] = deleteField(); up["reward.needPic"] = deleteField(); }   // their pick is out of this week's vault
+    if (R.next && q.link && R.next.link === q.link) up["reward.next"] = deleteField();
+    try { await updateDoc(studentRef(x.id), up); flash("\u270B Sent. " + x.name + " will see your reason and pick a different prize.", true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); }
+    render(); return; }
   if (act === "rgGiven") { const x = students.find(y => y.id === el.dataset.id); if (!x || !x.reward) return; try { await updateDoc(studentRef(x.id), { "reward.given": true }); x.reward = Object.assign({}, x.reward, { given: true }); flash("✅ Marked as given.", true); } catch (e) { flash("Couldn’t save — " + (e.code || e.message)); } render(); return; }
   if (act === "feederMake") {
     const a = new Uint8Array(18); crypto.getRandomValues(a); const key = [...a].map(b => b.toString(16).padStart(2, "0")).join("");

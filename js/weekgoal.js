@@ -6,7 +6,7 @@
    Progress = that subject's XP this week (Mon-Sun, from xpHist[date].sub). The reward only counts in its own week. */
 import { esc, weekKey } from "./game.js?v=20261214x";
 import { SUB_NAMES } from "./teams.js?v=20261214x";
-import { addDays, weekTotal, histWeekTotal, rewardFor } from "./doors.js?v=20261214x";
+import { addDays, weekTotal, histWeekTotal, rewardFor, weekGoalAt } from "./doors.js?v=20261214x";
 
 // "all" = every subject added up (the week's total XP), for students whose goal is total XP (like 600)
 const NAMES = Object.assign({ all: "Total" }, SUB_NAMES);
@@ -75,10 +75,18 @@ export function rewardAdmin(students, cls, pics, busy) {
     '<div class="row rgfill" style="gap:8px;align-items:center;margin-bottom:12px;"><b class="small">Fill everyone:</b><input id="rgFillName" type="text" maxlength="40" placeholder="Reward name" style="width:170px"><select id="rgFillSub">' + subOpts("") + '</select><input id="rgFillXp" type="number" min="1" step="10" placeholder="XP" style="width:90px"><button class="btn ghost small" data-act="rgFill">Fill all rows</button></div>' +
     ('<div id="rgUnsaved" class="banner warn" style="margin-bottom:10px;' + (Object.keys(busy.rgDraft || {}).length ? "" : "display:none;") + '">\u26A0\uFE0F <b>You have changes that aren\u2019t saved yet.</b> Students won\u2019t see them until you click <b>Save this week\u2019s rewards</b>.</div>') +
     '<div class="rgtable">' + kids.map(s => {
-      const g = nx ? (s.reward && s.reward.next && s.reward.next.week === wk ? s.reward.next : null) : rewardFor(s, cls), d = Object.assign({ name: g ? g.name : "", sub: g ? g.sub : "", xp: g ? g.xp : "", link: g ? g.link || "" : (s.reward && s.reward.link) || "" }, (busy.rgDraft || {})[s.id] || {});
+      const g = nx ? (s.reward && s.reward.next && s.reward.next.week === wk ? s.reward.next : null) : rewardFor(s, cls);
+      /* 🔁 Dec 16 (Ms. Ariana): "if I set the prize the week before, it stays until a student sets something over it". With nothing set for
+         this week yet, the row starts from their LAST prize (name, subject, XP, link, picture). A student with no prize at all starts on
+         All subjects. An All-subjects goal follows the week's own goal (a 4-day week = 480, 3 days = 360) unless she typed her own number. */
+      const R = s.reward || {}, last = !g && R.sub && Number(R.xp) > 0 ? R : null, auto = weekGoalAt(cls, wk), src = g || last;
+      const pick = !g && s.prizeReq && s.prizeReq.wk === wk && !s.prizeReq.used ? s.prizeReq : null;
+      const xp0 = src ? (src.sub === "all" && (src.xpAuto || Number(src.xp) === weekGoalAt(cls, src.week || wk) || !g) ? auto : src.xp) : auto;
+      const d = Object.assign({ name: pick ? pick.name || "" : src ? src.name || "" : "", sub: src ? src.sub : "all", xp: xp0, link: pick ? pick.link : src ? src.link || "" : R.link || "" }, (busy.rgDraft || {})[s.id] || {});
+      const carried = !g && !!(last || pick);
       const goal = Number(d.xp) || 0, n = d.sub && !nx ? subWeek(s, wk, d.sub, cls) : 0;
-      return '<div class="rgtr' + (g && g.needPic ? " needpic" : "") + '"><label class="rgpicbtn" title="Pick a picture">' + pic(nx ? (pics["w:" + s.id] || {})[wk] : pics[s.id], g, "rgthumb") + (g && g.needPic ? '<em class="rgneed">\u{1F4F8} add a picture</em>' : "") + '<input type="file" accept="image/*" hidden data-rgpic="' + s.id + '"></label>' + (g && g.needPic ? '<button class="npok" data-act="npOk" data-sid="' + s.id + '" title="The picture that\u2019s there still works">\u00d7 Picture is fine</button>' : "") +
-        '<div class="rgcol"><div class="row" style="gap:8px;align-items:center;"><span class="rgn">' + esc(s.name) + '</span><input id="rgName-' + s.id + '" data-rgf="name" type="text" maxlength="40" placeholder="Reward name" value="' + esc(String(d.name || "")) + '" style="flex:1;min-width:150px">' +
+      return '<div class="rgtr' + (g && g.needPic ? " needpic" : "") + '"><label class="rgpicbtn" title="Pick a picture">' + pic(nx ? (pics["w:" + s.id] || {})[wk] || pics[s.id] : pics[s.id], g || last, "rgthumb") + (g && g.needPic ? '<em class="rgneed">\u{1F4F8} add a picture</em>' : "") + '<input type="file" accept="image/*" hidden data-rgpic="' + s.id + '"></label>' + (g && g.needPic ? '<button class="npok" data-act="npOk" data-sid="' + s.id + '" title="The picture that\u2019s there still works">\u00d7 Picture is fine</button>' : "") +
+        '<div class="rgcol"><div class="row" style="gap:8px;align-items:center;"><span class="rgn">' + esc(s.name) + (carried ? '<small class="rgcar" title="Not saved for this week yet: it keeps this prize by itself">\u21BA ' + (pick ? "their pick" : "same as last week") + "</small>" : "") + "</span>" + (g && g.needPic || pick ? '<button class="btn ghost small rgno" data-act="prizeNo" data-sid="' + s.id + '" title="The prize they picked won\u2019t work: tell them why and they pick again">\u270B Not okay</button>' : "") + '<input id="rgName-' + s.id + '" data-rgf="name" type="text" maxlength="40" placeholder="Reward name" value="' + esc(String(d.name || "")) + '" style="flex:1;min-width:150px">' +
         '<select id="rgSub-' + s.id + '" data-rgf="sub">' + subOpts(d.sub) + '</select><input id="rgXp-' + s.id + '" data-rgf="xp" type="number" min="1" step="10" placeholder="XP" value="' + esc(String(d.xp)) + '" style="width:90px"></div>' +
         '<input id="rgLink-' + s.id + '" data-rgf="link" type="url" maxlength="500" placeholder="\u{1F517} Link to order it (optional, only you see it on Prize winners)" value="' + esc(String(d.link || "")) + '" style="width:100%;margin-top:4px;">' +
         (d.sub && goal ? '<div class="row" style="gap:10px;align-items:center;margin-top:4px;">' + bar(n, goal, true) + '<span class="small muted rgnn">' + n + " / " + goal + " " + NAMES[d.sub] + " XP" + (g && n >= goal ? (((s.vault || {})[wk]) === "open" ? " \u00b7 \u{1F48E} vault opened" : " \u00b7 \u{1F389} goal reached!") : "") + "</span></div>" : "") + "</div></div>";
@@ -88,7 +96,7 @@ export function rewardAdmin(students, cls, pics, busy) {
   const next = kids.filter(s => s.prizeReq && s.prizeReq.wk > wk && /^https:\/\/[^\s"'<>]+$/i.test(String(s.prizeReq.link || "")));
   h += '<div class="card"><div class="card-head"><h2>\u{1F4EC} Students\u2019 prize picks</h2><span class="fact">' + next.length + " for next week</span></div>" +
     '<p class="lede" style="font-size:13.5px;">Students paste a link to the prize they want on their Treasure Vault card. A pick for this week goes into the table above by itself (name + link, with the subject and XP you set), and a \u{1F4F8} reminder shows until you add its picture. Picks for next week move in on Monday.</p>' +
-    (next.length ? '<ul class="small" style="margin:6px 0 0 18px;">' + next.map(s => "<li><b>" + esc(s.name) + "</b>: " + esc(s.prizeReq.name || "a prize") + ' \u00b7 <a href="' + esc(s.prizeReq.link) + '" target="_blank" rel="noopener">open the link</a></li>').join("") + "</ul>" : '<p class="muted small">No picks for next week yet.</p>') + "</div>";
+    (next.length ? '<ul class="small" style="margin:6px 0 0 18px;">' + next.map(s => "<li><b>" + esc(s.name) + "</b>: " + esc(s.prizeReq.name || "a prize") + ' \u00b7 <a href="' + esc(s.prizeReq.link) + '" target="_blank" rel="noopener">open the link</a> <button class="btn ghost small rgno" data-act="prizeNo" data-sid="' + s.id + '">\u270B Not okay</button></li>').join("") + "</ul>" : '<p class="muted small">No picks for next week yet.</p>') + "</div>";
   return h;
 }
 function subWeek(st, wk, sub, cls) {
