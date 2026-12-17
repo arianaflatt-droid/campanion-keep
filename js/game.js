@@ -1,7 +1,7 @@
 import { PARTY_SPOT } from "./party-spot.js?v=20261214x";
 import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261214x";
 import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261214x";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261214x";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261217e";
 import { heldWeapon } from "./quest.js?v=20261214x";
 import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261214x";
 import { orbitImgOf } from "./shop-data.js?v=20261214x";

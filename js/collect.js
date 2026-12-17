@@ -154,6 +154,12 @@ export function goalLeft(st) { return Math.max(0, ((st && st.goalEggs) || []).le
 export function nextGoal(st) { return ((st && st.goalEggs) || [])[Number(st && st.goalUsed) || 0] || null; }
 // Rare or better: Rare 80%, Super Rare 20% (the same 8:2 split as normal eggs).
 export function rollRareUp() { return Math.random() < 0.8 ? "Rare" : "Super Rare"; }
+// 🔨 Dec 17 (Ms. Ariana): Auction House egg lots put "a:FAM" (an egg) or "as:FAM" (a Sparkle egg) in goalEggs: that creature hatches.
+export function goalInfo(key) { const m = /^(as?):(.+)$/.exec(String(key || "")), f = m && family(m[2]);
+  return m ? { auction: true, fam: f ? f.id : "", sparkle: m[1] === "as", legendary: !!(f && (f.rarity === "Legendary" || f.event)) } : { auction: false, fam: key === "rare" ? "" : key, sparkle: false, legendary: key !== "rare" }; }
+export function goalPull(st, cls) { const key = nextGoal(st), G = goalInfo(key);
+  if (G.auction) { const f = family(G.fam); return f ? doPull(st, f.event ? "Legendary" : f.rarity, cls, { force: f.id, sparkle: G.sparkle }) : doPull(st, rollRareUp(), cls, { sparkle: G.sparkle }); }
+  return key === "rare" ? doPull(st, rollRareUp(), cls) : doPull(st, "Legendary", cls, { force: key }); }
 export function themeLeft(st) { return Math.max(0, ((st && st.themeEggs) || []).length - (Number(st && st.themeUsed) || 0)); }
 export function nextTheme(st) { return ((st && st.themeEggs) || [])[Number(st && st.themeUsed) || 0] || null; }
 /* ---------- releasing ----------

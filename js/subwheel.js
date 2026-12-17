@@ -10,10 +10,10 @@
    The wheels use the season's wheel frame and colours (same look as the student Prize Wheel), with slices sized by entries.
    Class doc: cls.wheel = { on, mode, date, week, sub ("r" | "?"), pool:[subs], picked, prize:{ pick, text, candy, cp, egg, rare, leg, sparkle }, winners:[sid], log:[{ sid, name, sub, prize, at }] }
    Student doc: wheelWin = { at, prize, sub } (teacher writes it), wheelSeen = at (the student closes the 🎉 pop-up). */
-import { esc, SEASON, weekKey, displayNames } from "./game.js?v=20261214x";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261217c";
-import { addDays } from "./doors.js?v=20261217c";
-import { azToday } from "./collect.js?v=20261214x";
+import { esc, SEASON, weekKey, displayNames } from "./game.js?v=20261217e";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217e";
+import { addDays } from "./doors.js?v=20261217e";
+import { azToday } from "./collect.js?v=20261217e";
 import { classRef, studentRef, updateDoc } from "./db.js?v=20261214x";
 
 export const WHEEL_SUBS = ["r", "m", "l", "f", "w", "v", "sc", "ss"];

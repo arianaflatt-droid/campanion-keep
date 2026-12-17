@@ -3,9 +3,9 @@
    Every record has an all-time plaque (changes only when someone beats it) and, where the data has dates, a "this month" plaque.
    XP records never show how much XP (Ms. Ariana's rule); streaks show how many days.
    Saved on the student: hofSeen = [record keys they've already celebrated]. Just for glory: no rewards. */
-import { esc, goalXP } from "./game.js?v=20261214x";
-import { azToday, owned, family, formOf } from "./collect.js?v=20261214x";
-import { mondayOf } from "./doors.js?v=20261217c";
+import { esc, goalXP } from "./game.js?v=20261217e";
+import { azToday, owned, family, formOf } from "./collect.js?v=20261217e";
+import { mondayOf } from "./doors.js?v=20261217e";
 import { artConfetti } from "./confetti.js?v=20261214x";
 
 const inMonth = (date, key) => String(date || "").slice(0, 7) === key;

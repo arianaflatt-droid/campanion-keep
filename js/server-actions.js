@@ -7,12 +7,12 @@
 import {
   doPull, owned, spares, spareId, formOf, formIndex, family, FAMILIES, MAX_LEVEL, LEVEL_XP, bankXP, releaseXP, releaseProblem,
   isStarterFam, hasStarter, STARTERS, rollRarity, rollRareUp, pullsLeft, dayXPs, eggsFromXP, lunchBonusDays, LUNCH_BONUS_EGGS, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft,
-  boss2EggLeft, BOSS2_LIST, revengeLegLeft, REVENGE_FAM, heistLegLeft, HEIST_FAM, candyLegLeft, snowLegLeft, gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, nextGoal, themeLeft, nextTheme,
+  boss2EggLeft, BOSS2_LIST, revengeLegLeft, REVENGE_FAM, heistLegLeft, HEIST_FAM, candyLegLeft, snowLegLeft, gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, nextGoal, goalPull, themeLeft, nextTheme,
   ultraLeft, ultraPull, trapLegLeft, PRISM_FAM, THEME_TYPES, WISH_FAM, PICKLE_FAM, CANDY_FAM, SNOW_FAM, GINGER_FAM, HARVEST_FAM, BREW_FAM, LIVE, staleBattle, ownedFams, teacherPlayer, TEACHER_ID, tradeOpenFor
-} from "./collect.js?v=20261214x";
+} from "./collect.js?v=20261217e";
 const eggWhy = (s, cls) => { const D = dayXPs(s, cls), x = D.reduce((n, d) => n + eggsFromXP(d.xp), 0), mg = Object.values((cls && cls.mgWins) || {}).reduce((n, w) => n + (w && Array.isArray(w.ok) && w.ok.includes(s.id) ? (Number(w.eggs) || 2) + (Array.isArray(w.top) && w.top.includes(s.id) ? 1 : 0) : 0), 0);
   return "xp " + x + " (" + D.length + " days, last " + ((D[D.length - 1] || {}).date || "-") + " " + ((D[D.length - 1] || {}).xp || 0) + ") · lunch " + lunchBonusDays(s, cls) * LUNCH_BONUS_EGGS + " · bonus " + (Number(s.bonusPulls) || 0) + " · door " + (Number(s.doorEggs) || 0) + " · monday " + mg + " · used " + (Number(s.pullsUsed) || 0) + " · start " + ((cls && cls.collectorStart) || "-"); };   // 🔎 Dec 16: why the server says no
-import { creditCompanion, simulate, setSeason } from "./game.js?v=20261214x";
+import { creditCompanion, simulate, setSeason } from "./game.js?v=20261217e";
 
 export class CkError extends Error {}
 const no = msg => { throw new CkError(msg); };
@@ -37,7 +37,7 @@ const EGGS = {
   heist: { left: heistLegLeft, used: "heistLegUsed", legendary: true, pull: (s, cls) => doPull(s, "Legendary", cls, { force: HEIST_FAM, sparkle: true }) },   // ✨ Sparkle Grinch-a-Duck (the Great Present Heist)
   ultra: { left: ultraLeft, used: "ultraUsed", legendary: true, pull: s => ultraPull(s) },   // 🌈 an Ultra Legendary egg (from the Ultra goals): new at Lv 1 or +5 levels
   vault: { left: vaultLegLeft, used: "vaultLegUsed", legendary: true, pull: (s, cls) => doPull(s, "Legendary", cls, { sparkle: true, noEvent: true }) },
-  goal: { left: goalLeft, used: "goalUsed", pull: (s, cls) => { const key = nextGoal(s); return key === "rare" ? doPull(s, rollRareUp(), cls) : doPull(s, "Legendary", cls, { force: key }); } },
+  goal: { left: goalLeft, used: "goalUsed", pull: (s, cls) => goalPull(s, cls) },   // 🔨 Dec 17: also Auction House eggs ("a:FAM" / "as:FAM")
   theme: { left: themeLeft, used: "themeUsed", pull: (s, cls) => doPull(s, rollRarity(), cls, { types: THEME_TYPES[nextTheme(s)] || [] }) },
   leg: { left: legendaryLeft, used: "legendaryUsed", legendary: true, pull: (s, cls) => doPull(s, "Legendary", cls, { legendaryEgg: true }) }
 };

@@ -12,11 +12,11 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261214x";
-import { azToday, azNow } from "./collect.js?v=20261214x";
-import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261217c";
-import { dailyPool } from "./wheel.js?v=20261217c";
-import { CREATURES } from "./creatures.js?v=20261214x";
+import { esc, weekKey } from "./game.js?v=20261217e";
+import { azToday, azNow, family, sparkleImg } from "./collect.js?v=20261217e";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261217e";
+import { dailyPool } from "./wheel.js?v=20261217e";
+import { CREATURES, FAMILIES } from "./creatures.js?v=20261214x";
 import { duckImgOf } from "./shop-data.js?v=20261214x";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
 import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261214x";   // 🌍 Dec 10
 
@@ -234,18 +234,41 @@ let AUC_PICS = {};
 export const aucSetPics = m => { AUC_PICS = m || {}; };
 export const aucPic = id => AUC_PICS[id] || "";
 export const aucActive = cls => !!cls && (incKey(cls) === "auction" || !!(cls.incWin && cls.incWin.k === "auction"));
+/* 🔨 Dec 17 (Ms. Ariana): lot kinds. t = "" (her own prize: name, picture, link) · "coupon" (one of her 6 coupons, with its art) ·
+   "cp" (amt Comfort Points, up to 200) · "egg" / "segg" (an egg / a Sparkle egg holding the creature family fam she picks).
+   Comfort Points, eggs and the Sparkle Charm coupon are given by themselves on the winner's page (aucCharmSync). */
+export const AUC_COUPONS = [["game", "Pick the class game"], ["charm", "Sparkle Charm"], ["duck", "Dress Duck for the week"], ["room", "Private breakout room"], ["bg", "Pick Ms. Ariana\u2019s background"], ["costume", "Ms. Ariana wears a costume"]];
+export const AUC_AUTO = ["cp", "egg", "segg"];
+const aucCpn = k => AUC_COUPONS.find(c => c[0] === k);
+const aucFamC = fam => { const f = family(fam); return f ? CREATURES.find(c => c.id === f.forms[0]) || null : null; };
+export const AUC_FAMS = FAMILIES.filter(f => f.rarity !== "Ultra" && aucFamC(f.id)).map(f => { const c = aucFamC(f.id); return { id: f.id, name: c.name, rarity: f.event ? "Event Legendary" : f.rarity }; });
+function aucAuto(x) {   // the name + picture a lot gets from its kind (her own name/picture win if she set them)
+  const t = x.t || "", c = t === "egg" || t === "segg" ? aucFamC(x.fam) : null, amt = Math.max(0, Math.min(200, Math.round(Number(x.amt) || 0)));
+  if (t === "coupon") { const k = aucCpn(x.cpn); return { name: k ? k[1] + " coupon" : "", pic: k ? "assets/incentive/coupon-" + k[0] + ".webp" : "" }; }
+  if (t === "cp") return { name: amt ? amt + " Comfort Points" : "", pic: "" };
+  if (c) return { name: (t === "segg" ? "\u2728 Sparkle egg: " : "\u{1F95A} Egg: ") + c.name, pic: t === "segg" ? sparkleImg(c) : c.img };
+  return { name: "", pic: "" };
+}
+export const aucLotPic = l => (l && (aucPic(l.id) || l.dpic)) || "";
 // 🌟 Dec 15: a won Sparkle Charm coupon goes into the winner's charms by itself (once per prize: st.aucCh["wk:id"])
+// 🔨 Dec 17: Comfort Points (cpBonus) and eggs (goalEggs "a:FAM" / "as:FAM", hatched by the server) too: one prize per save
 let aucChBusy = false;
 export function aucCharmSync(st, cls, patch, flash) {
-  if (!st || !cls || !patch || aucChBusy) return; const got = st.aucCh || {}, add = {};
-  Object.entries(cls.incHist || {}).forEach(([wk, H]) => { if (H && H.k === "auction" && H.v2) (H.lots || []).forEach(l => { if (l.charm && l.sid === st.id && !got[wk + ":" + l.id]) add[wk + ":" + l.id] = new Date().toISOString(); }); });
-  const n = Object.keys(add).length; if (!n) return;
-  const eb = Object.assign({}, st.eggBoost || {}); eb.sc = (Number(eb.sc) || 0) + n; aucChBusy = true;
-  Promise.resolve(patch({ eggBoost: eb, aucCh: Object.assign({}, got, add) })).then(() => { if (flash) flash("\u{1F31F} Your Auction House Sparkle Charm is in your charms! Your next egg has a 20% Sparkle chance.", true); }).catch(() => {}).finally(() => { aucChBusy = false; });
+  if (!st || !cls || !patch || aucChBusy) return; const got = st.aucCh || {}, todo = [];
+  Object.entries(cls.incHist || {}).forEach(([wk, H]) => { if (H && H.k === "auction" && H.v2) (H.lots || []).forEach(l => { if ((l.charm || AUC_AUTO.includes(l.t)) && l.sid === st.id && !got[wk + ":" + l.id]) todo.push([wk + ":" + l.id, l]); }); });
+  if (!todo.length) return;
+  const [key, l] = todo[0], d = { aucCh: Object.assign({}, got, { [key]: new Date().toISOString() }) }; let msg = "";
+  if (l.t === "cp") { const n = Math.max(0, Math.min(200, Math.round(Number(l.amt) || 0))); d.cpBonus = (Number(st.cpBonus) || 0) + n; msg = "\u{1F6CF}\uFE0F +" + n + " Comfort Points from the Auction House! Spend them on your room."; }
+  else if (l.t === "egg" || l.t === "segg") { if (l.fam) d.goalEggs = ((st.goalEggs || []).slice()).concat([(l.t === "segg" ? "as:" : "a:") + l.fam]); msg = "\u{1F528} Your Auction House " + (l.t === "segg" ? "Sparkle egg" : "egg") + " is in your Creature Collector. Go hatch it!"; }
+  else { const eb = Object.assign({}, st.eggBoost || {}); eb.sc = (Number(eb.sc) || 0) + 1; d.eggBoost = eb; msg = "\u{1F31F} Your Auction House Sparkle Charm is in your charms! Your next egg has a 20% Sparkle chance."; }
+  aucChBusy = true;
+  Promise.resolve(patch(d)).then(() => { if (flash) flash(msg, true); }).catch(() => {}).finally(() => { aucChBusy = false; });   // the next one goes on the next render
 }
 export function aucLots(cls) { const A = (((cls && cls.inc) || {}).auc) || {}, I = A.items || {}, old = A.little || [], it = id => I[id] || {}, nm = id => String(it(id).n || "").trim();
-  const big = ["b1", "b2", "b3"].filter(id => nm(id)).map(id => ({ id, big: 1, name: nm(id), link: it(id).link || "" }));
-  const little = AUC_IDS.slice(3).map((id, i) => ({ id, name: nm(id) || (!A.items && i < 6 ? String(old[i] || "").trim() : ""), link: it(id).link || "", charm: !!it(id).charm })).filter(l => l.name);
+  const one = (id, big, i) => { const x = it(id), au = aucAuto(x), t = x.t || "";
+    return { id, big: big ? 1 : 0, name: nm(id) || au.name || (!big && !A.items && i < 6 ? String(old[i] || "").trim() : ""), link: t ? "" : x.link || "", charm: t === "coupon" ? x.cpn === "charm" : !t && !!x.charm, t, amt: t === "cp" ? Math.max(0, Math.min(200, Math.round(Number(x.amt) || 0))) : 0, fam: t === "egg" || t === "segg" ? x.fam || "" : "", dpic: au.pic }; };
+  const big = ["b1", "b2", "b3"].map((id, i) => one(id, true, i)).filter(l => l.name);
+  const little = AUC_IDS.slice(3).map((id, i) => one(id, false, i)).filter(l => l.name);
   return (big.length ? big : [{ id: "b1", big: 1, name: "Big prize (coming soon)", unset: true }]).concat(little.length ? little : [{ id: "l0", name: "Little prize (coming soon)", unset: true }]); }
 const aucWeeks = cls => { const P = (((cls && cls.inc) || {}).plan) || {}, cur = weekKey(cls), W = new Set(Object.keys(P).filter(w => P[w] === "auction" && w <= cur)); if (incKey(cls, cur) === "auction") W.add(cur); return [...W].sort(); };
 const fsCache = new WeakMap();
@@ -270,7 +293,7 @@ export function aucResults(students, cls, wk) {
   const lots = aucLots(cls).filter(l => !l.unset), K = kids(students).filter(s => { const n = Math.round(weekXP(s, wk)); return n >= wkGoalOf(s, cls); });
   const ok = K.map(s => { const b = aucBidOf(s, wk); return { s, b, n: bidSum(b), bank: aucCoins(s, cls, students).bank }; }).filter(x => x.n > 0 && x.n <= x.bank);
   const bigWon = new Set(), out = [];
-  lots.forEach(l => { const C = ok.filter(x => (Number(x.b[l.id]) || 0) > 0 && !(l.big && bigWon.has(x.s.id))); const X = { id: l.id, name: l.name, big: !!l.big, link: l.link || "", charm: !!l.charm }; if (!C.length) { out.push(X); return; }
+  lots.forEach(l => { const C = ok.filter(x => (Number(x.b[l.id]) || 0) > 0 && !(l.big && bigWon.has(x.s.id))); const X = { id: l.id, name: l.name, big: !!l.big, link: l.link || "", charm: !!l.charm, t: l.t || "", amt: l.amt || 0, fam: l.fam || "", dpic: l.dpic || "" }; if (!C.length) { out.push(X); return; }
     const top = Math.max(...C.map(x => Number(x.b[l.id]) || 0)), T = C.filter(x => (Number(x.b[l.id]) || 0) === top), w = T[Math.floor(Math.random() * T.length)];
     if (l.big) bigWon.add(w.s.id); out.push(Object.assign(X, { sid: w.s.id, n: w.s.name || "?", paid: top, tie: T.length > 1 })); });
   return out;
@@ -733,9 +756,9 @@ function twGuardHTML(d, beat, o) { const g = towerGuard(d); if (!g) return ""; o
 function twDoors(floor, face, IN) { IN = IN || TW_IN; return '<div class="twdoors">' + Array.from({ length: TW_TOP }, (_, i) => { const n = TW_TOP - i, open = n <= floor;
   return '<span class="twfl' + (open ? " open" : "") + (n === floor ? " me" : "") + (n >= IN ? " spin" : "") + '"><img src="assets/incentive/tower-door' + (open ? "-open" : "") + '.webp" alt=""><b>' + n + "</b>" + (n === floor && face ? face : "") + "</span>"; }).join("") + "</div>"; }
 // 🔨 the 8 prizes
-function aucLotHTML(l, o) { o = o || {}; const p = aucPic(l.id);
+function aucLotHTML(l, o) { o = o || {}; const p = aucLotPic(l);
   return '<div class="auclot' + (l.big ? " big" : "") + (l.unset ? " unset" : "") + (p ? " haspic" : "") + '"><span class="aucart"><img src="assets/incentive/auction-' + (l.big ? "big" : "little") + '.webp" alt="">' + (p ? '<img class="aucpz" src="' + esc(p) + '" alt="">' : "") + "</span><b>" + esc(l.name) + "</b>" +
-    (l.big ? "<small>\u2B50 BIG PRIZE</small>" : l.charm ? "<small>\u{1F31F} goes right into your charms</small>" : "") + (l.unset ? "" : (o.extra || "")) + "</div>"; }
+    (l.big ? "<small>\u2B50 BIG PRIZE</small>" : l.charm ? "<small>\u{1F31F} goes right into your charms</small>" : l.t === "cp" ? "<small>\u{1F6CF}\uFE0F goes right into your Comfort Points</small>" : l.t === "egg" || l.t === "segg" ? "<small>\u{1F95A} goes right into your Creature Collector</small>" : "") + (l.unset ? "" : (o.extra || "")) + "</div>"; }
 // 🎱 a bingo card · 🪑 the chairs · ⚔️ a duel line
 function bingoHTML(r, o) { o = o || {}; return '<div class="bgcard' + (o.cls ? " " + o.cls : "") + '"><img class="bgframe" src="assets/incentive/bingo-card.webp" alt=""><div class="bggrid">' + (r.card || []).map((g, i) => '<span class="bgsq' + (r.got[i] ? " on" : "") + (i === 4 ? " free" : "") + '"><b>' + esc(g.t) + "</b>" + (r.got[i] ? '<img class="bgstamp" src="assets/incentive/bingo-stamp.webp" alt="">' : "") + "</span>").join("") + "</div></div>"; }
 const chairHTML = (name, alive, me) => '<span class="chseat' + (alive ? "" : " out") + (me ? " me" : "") + '"><img src="assets/incentive/chairs-chair.webp" alt=""><small>' + esc(String(name || "").split(" ")[0]) + "</small></span>";
@@ -802,7 +825,7 @@ export function incRevealSync(o) {
   if (W.k === "auction") {   // 🔨 SOLD! one prize at a time
     const myL = (W.lots || []).filter(l => l.sid && l.sid === o.me);
     rRoot.innerHTML = '<div class="incrv"><div class="incrvbox aucrv"><span class="mxwtag">' + I.ic + " AUCTION HOUSE</span><h2>The auction results!</h2>" + '<img class="aucgavel" src="assets/incentive/auction-gavel.webp" alt="" onerror="this.remove()">' +
-      '<div class="aucsold">' + (W.lots || []).map((l, i) => '<div class="aucsl' + (l.big ? " big" : "") + '" style="animation-delay:' + (0.8 + i * 0.7).toFixed(1) + 's"><img src="' + esc(aucPic(l.id) || "assets/incentive/auction-" + (l.big ? "big" : "little") + ".webp") + '" alt=""><span><small>' + esc(l.big ? "BIG PRIZE: " + l.name : l.name) + "</small><b>" + (l.sid ? "SOLD to " + esc(l.n) + "!" : "No bids") + "</b>" + (l.sid ? "<em>" + l.paid + " coins" + (l.tie ? " (tie, picked at random)" : "") + "</em>" : "") + "</span></div>").join("") + "</div>" +
+      '<div class="aucsold">' + (W.lots || []).map((l, i) => '<div class="aucsl' + (l.big ? " big" : "") + '" style="animation-delay:' + (0.8 + i * 0.7).toFixed(1) + 's"><img src="' + esc(aucLotPic(l) || "assets/incentive/auction-" + (l.big ? "big" : "little") + ".webp") + '" alt=""><span><small>' + esc(l.big ? "BIG PRIZE: " + l.name : l.name) + "</small><b>" + (l.sid ? "SOLD to " + esc(l.n) + "!" : "No bids") + "</b>" + (l.sid ? "<em>" + l.paid + " coins" + (l.tie ? " (tie, picked at random)" : "") + "</em>" : "") + "</span></div>").join("") + "</div>" +
       (myL.length ? '<p class="incme" style="animation-delay:' + (1.2 + (W.lots || []).length * 0.7).toFixed(1) + 's">You won ' + myL.map(l => esc(l.name)).join(" + ") + "! Check your page \u{1F381}</p>" : "") +
       (o.teacher ? "" : '<button class="btn" data-incrv="close" style="animation-delay:7s">\u{1F389} Yay!</button>') + "</div></div>";
     rRoot.onclick = e => { if (e.target.closest("[data-incrv]")) { if (o.closed) o.closed[W.id] = 1; rRoot.remove(); rRoot = null; } };
@@ -841,7 +864,7 @@ export function incCard(st, cls, students) {
   // 🔨 Dec 15: auction winners don't send anything: every prize they won is already on Ms. Ariana's list (the charm is already in their charms)
   const myWon = W && W.k === "auction" && W.v2 ? (W.lots || []).filter(l => l.sid === st.id) : [], seenK = "ck-aucseen-" + st.id;
   let seen = ""; try { seen = localStorage.getItem(seenK) || ""; } catch (e) {}
-  if (myWon.length && seen !== W.id) h += '<div class="card inccard incwin aucwon"><div class="card-head"><h2>\u{1F528} You won in the Auction House!</h2></div><div class="aucwl">' + myWon.map(l => '<div class="aucw"><img src="' + esc(aucPic(l.id) || "assets/incentive/auction-" + (l.big ? "big" : "little") + ".webp") + '" alt=""><span><b>' + esc(l.name) + "</b><small>" + l.paid + " coins · " + (l.charm ? "\u{1F31F} It\u2019s in your charms now!" : "Ms. Ariana will get it to you!") + "</small></span></div>").join("") +
+  if (myWon.length && seen !== W.id) h += '<div class="card inccard incwin aucwon"><div class="card-head"><h2>\u{1F528} You won in the Auction House!</h2></div><div class="aucwl">' + myWon.map(l => '<div class="aucw"><img src="' + esc(aucLotPic(l) || "assets/incentive/auction-" + (l.big ? "big" : "little") + ".webp") + '" alt=""><span><b>' + esc(l.name) + "</b><small>" + l.paid + " coins · " + (l.charm ? "\u{1F31F} It\u2019s in your charms now!" : "Ms. Ariana will get it to you!") + "</small></span></div>").join("") +
     '</div><button class="btn small" data-incp="aucseen:' + esc(W.id) + '">\u{1F389} Got it!</button></div>';
   const myLittle = W && W.k === "auction" && !W.v2 ? (W.lots || []).filter(l => !l.big && l.sid === st.id && !((st.aucGot || {})[W.id + ":" + l.id])) : [];
   if (myLittle.length) h += '<div class="card inccard incwin"><div class="card-head"><h2>\u{1F528} You won in the Auction House!</h2></div>' + myLittle.map(l => '<p style="margin:0 0 6px;"><b>' + esc(l.name) + "</b> (" + l.paid + ' coins) <button class="btn gold small" data-incp="little:' + l.id + '">\u{1F4E8} Tell Ms. Ariana</button></p>').join("") + "</div>";
@@ -884,17 +907,27 @@ export function incStudent(c) { SC = c; }
 let TC = null;
 export function incConsole(c) { TC = c; }
 // 🔨 Dec 15: the prize editor (up to 3 big + 12 little: name, link, picture; the little ones can be the auto Sparkle Charm)
+let aucEdOpen = null;
+if (typeof document !== "undefined") document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.classList && d.classList.contains("aucedit")) aucEdOpen = !!d.open; }, true);
 function aucEditor(cls, open) {
   const A = (((cls && cls.inc) || {}).auc) || {}, I = A.items || {}, old = A.little || [], it = id => I[id] || {};
-  const row = (id, big, i) => { const x = it(id), n = x.n != null ? x.n : !A.items && !big && i < 6 ? old[i] || "" : "", p = aucPic(id);
+  const KIND = [["", "\u{1F381} Prize"], ["coupon", "\u{1F39F}\uFE0F Coupon"], ["cp", "\u{1F6CF}\uFE0F Comfort Points"], ["egg", "\u{1F95A} Egg"], ["segg", "\u2728 Sparkle egg"]];
+  const famOpts = sel => '<option value="">Pick a creature\u2026</option>' + ["Common", "Uncommon", "Rare", "Super Rare", "Legendary", "Event Legendary"].map(R => '<optgroup label="' + R + '">' + AUC_FAMS.filter(f => f.rarity === R).sort((a, b) => a.name.localeCompare(b.name)).map(f => '<option value="' + f.id + '"' + (sel === f.id ? " selected" : "") + ">" + esc(f.name) + "</option>").join("") + "</optgroup>").join("");
+  const row = (id, big, i) => { const x = it(id), t = x.t || "", au = aucAuto(x), n = x.n != null ? x.n : !A.items && !big && i < 6 ? old[i] || "" : "", p = aucPic(id) || au.pic;
     return '<div class="aucrow' + (big ? " big" : "") + '"><label class="aucph" title="Add a picture">' + (p ? '<img src="' + esc(p) + '" alt="">' : "\u{1F4F7}") + '<input type="file" accept="image/*" data-aucpic="' + id + '" hidden></label>' +
-      '<input data-aucf="' + id + ':n" maxlength="50" value="' + esc(n) + '" placeholder="' + (big ? "Big prize " + i : "Little prize " + (i + 1)) + ' name">' +
-      '<input data-aucf="' + id + ':link" type="url" maxlength="500" value="' + esc(x.link || "") + '" placeholder="\u{1F517} Link to order it (optional)">' +
-      (big ? "" : '<label class="small" title="The winner gets a Sparkle Charm (20% Sparkle egg) right away"><input type="checkbox" data-aucc="' + id + '"' + (x.charm ? " checked" : "") + "> \u{1F31F} Sparkle Charm</label>") +
-      (n || x.link || p ? '<button class="btn ghost small" data-inc="aucclr:' + id + '" title="Remove this prize">\u2715</button>' : "") + "</div>"; };
-  const L = AUC_IDS.slice(3), lastFull = L.reduce((m, id, i) => (String(it(id).n || (!A.items && i < 6 ? old[i] || "" : "")).trim() ? i : m), -1), showN = Math.min(AUC_LITTLE, Math.max(3, lastFull + 2));
+      '<select data-auct="' + id + '" title="What kind of prize">' + KIND.map(k => '<option value="' + k[0] + '"' + (t === k[0] ? " selected" : "") + ">" + k[1] + "</option>").join("") + "</select>" +
+      (t === "coupon" ? '<select data-aucf="' + id + ':cpn"><option value="">Pick a coupon\u2026</option>' + AUC_COUPONS.map(c => '<option value="' + c[0] + '"' + (x.cpn === c[0] ? " selected" : "") + ">" + esc(c[1]) + "</option>").join("") + "</select>" : "") +
+      (t === "cp" ? '<input data-aucf="' + id + ':amt" type="number" min="1" max="200" step="5" value="' + esc(x.amt || "") + '" placeholder="How many (up to 200)" style="width:150px">' : "") +
+      (t === "egg" || t === "segg" ? '<select data-aucf="' + id + ':fam">' + famOpts(x.fam) + "</select>" : "") +
+      '<input data-aucf="' + id + ':n" maxlength="50" value="' + esc(n) + '" placeholder="' + esc(au.name ? au.name + " (or type a name)" : (big ? "Big prize " + i : "Little prize " + (i + 1)) + " name") + '">' +
+      (t ? "" : '<input data-aucf="' + id + ':link" type="url" maxlength="500" value="' + esc(x.link || "") + '" placeholder="\u{1F517} Link to order it (optional)">') +
+      (big || t ? "" : '<label class="small" title="The winner gets a Sparkle Charm (20% Sparkle egg) right away"><input type="checkbox" data-aucc="' + id + '"' + (x.charm ? " checked" : "") + "> \u{1F31F} Sparkle Charm</label>") +
+      (t === "cp" || t === "egg" || t === "segg" || (t === "coupon" && x.cpn === "charm") ? '<span class="small muted">given by itself</span>' : "") +
+      (n || x.link || aucPic(id) || t ? '<button class="btn ghost small" data-inc="aucclr:' + id + '" title="Remove this prize">\u2715</button>' : "") + "</div>"; };
+  const L = AUC_IDS.slice(3), lastFull = L.reduce((m, id, i) => (String(it(id).n || aucAuto(it(id)).name || (!A.items && i < 6 ? old[i] || "" : "")).trim() ? i : m), -1), showN = Math.min(AUC_LITTLE, Math.max(3, lastFull + 2));
+  if (aucEdOpen != null) open = aucEdOpen;   // 🔨 Dec 17 (Ms. Ariana): it stays the way she left it (open while she types, adds pictures or links)
   return '<details class="incbm aucedit"' + (open ? " open" : "") + '><summary><b>\u{1F528} Auction House prizes</b> <span class="muted small">(up to 3 big + 12 little; only the ones you fill in show up; coins carry over all year)</span></summary>' +
-    '<p class="small muted" style="margin:6px 0;">Winners go straight to your \u{1F381} Prize winners list with the picture and link. A prize with no link (like a coupon) says \u201Cgive in class\u201D. Check \u{1F31F} Sparkle Charm and the winner gets the charm by itself.</p>' +
+    '<p class="small muted" style="margin:6px 0;">Winners go straight to your \u{1F381} Prize winners list with the picture and link. A prize with no link (like a coupon) says \u201Cgive in class\u201D. Pick the kind first: \u{1F39F}\uFE0F Coupon (your 6 coupons, with their pictures), \u{1F6CF}\uFE0F Comfort Points, \u{1F95A} Egg or \u2728 Sparkle egg (you pick the creature). Comfort Points, eggs and the Sparkle Charm go to the winner by themselves.</p>' +
     '<b class="small">\u2B50 Big prizes (1 per student)</b>' + ["b1", "b2", "b3"].map((id, i) => row(id, true, i + 1)).join("") +
     '<b class="small" style="display:block;margin-top:8px;">\u{1F381} Little prizes (win as many as you like)</b>' + L.slice(0, showN).map((id, i) => row(id, false, i)).join("") +
     (showN < AUC_LITTLE ? '<p class="small muted" style="margin:4px 0 0;">Fill in the last one to get another row (up to 12).</p>' : "") + "</details>";
@@ -931,7 +964,7 @@ if (typeof document !== "undefined") {
   document.addEventListener("click", async ev => {
     const b = ev.target.closest && ev.target.closest("[data-inc]"); if (!b || !TC || b.type === "checkbox") return;
     const cls = TC.cls(), students = TC.students(), wk = weekKey(cls), [a, x] = b.dataset.inc.split(/:(.*)/);
-    if (a === "aucclr") { if (!confirm("Remove this prize?")) return; if (TC.aucPic) TC.aucPic(x, null); return TC.save({ ["inc.auc.items." + x]: { n: "", link: "", charm: false } }, "\u{1F528} Prize removed."); }
+    if (a === "aucclr") { if (!confirm("Remove this prize?")) return; if (TC.aucPic) TC.aucPic(x, null); return TC.save({ ["inc.auc.items." + x]: { n: "", link: "", charm: false, t: "", cpn: "", amt: 0, fam: "" } }, "\u{1F528} Prize removed."); }
     if (a === "k") return TC.save({ "inc.k": x || "", ["inc.plan." + wk]: x || "" }, x ? INC[x].ic + " " + INC[x].name + " is this week’s incentive." : "No incentive this week.");
     if (a === "today") { const cur = bountyFor(cls, azToday()).map(b => b.k); let L = cur.includes(x) ? cur.filter(y => y !== x) : cur.concat([x]); if (L.length > 3) L = L.slice(L.length - 3);
       return TC.save({ ["incBm." + azToday()]: L }, L.length < 3 ? "Pick " + (3 - L.length) + " more for today." : "\u{1F5FA}️ Today’s bounties are set."); }
@@ -960,9 +993,10 @@ if (typeof document !== "undefined") {
     if (el.dataset.inc === "sitout") return TC.save({ "inc.sitout": !!el.checked });
     if (el.dataset.incbm) { const cls = TC.cls(), cur = bountyAllowed(cls).map(b => b.k); const L = el.checked ? [...new Set(cur.concat([el.dataset.incbm]))] : cur.filter(k => k !== el.dataset.incbm); return TC.save({ "inc.bm": L }); }
     if (el.dataset.aucf) { const [id, f] = el.dataset.aucf.split(":"), cls = TC.cls(), A = ((cls.inc || {}).auc) || {};
-      const upd = { ["inc.auc.items." + id + "." + f]: String(el.value || "").trim().slice(0, f === "n" ? 50 : 500) };
+      const upd = { ["inc.auc.items." + id + "." + f]: f === "amt" ? Math.max(0, Math.min(200, Math.round(Number(el.value) || 0))) : String(el.value || "").trim().slice(0, f === "n" ? 50 : 500) };
       if (!A.items) (A.little || []).forEach((nm, i) => { if (String(nm || "").trim() && "l" + i !== id) upd["inc.auc.items.l" + i + ".n"] = String(nm).trim(); });   // first save: bring the old 6 names along
       return TC.save(upd, "\u{1F528} Prize saved."); }
+    if (el.dataset.auct) return TC.save({ ["inc.auc.items." + el.dataset.auct + ".t"]: el.value || "" }, "\u{1F528} Prize kind saved.");   // 🔨 Dec 17
     if (el.dataset.aucc) return TC.save({ ["inc.auc.items." + el.dataset.aucc + ".charm"]: !!el.checked }, el.checked ? "\u{1F31F} The winner gets a Sparkle Charm by itself." : "Saved.");
     if (el.dataset.aucpic && el.files && el.files[0] && TC.aucPic) { const id = el.dataset.aucpic; return TC.aucPic(id, el.files[0]); }
     if (el.dataset.incauc != null) { const cls = TC.cls(), L = (((cls.inc || {}).auc || {}).little || []).slice(); while (L.length < AUC_LITTLE) L.push(""); L[Number(el.dataset.incauc)] = String(el.value || "").trim().slice(0, 40); return TC.save({ "inc.auc.little": L }, "\u{1F528} Little prize saved."); }
