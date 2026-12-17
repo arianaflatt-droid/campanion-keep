@@ -5,8 +5,8 @@
    mystery nest (pick 1 of 3 eggs) and training (level up a creature). Higher quests = rarer creatures and a better Sparkle chance.
    Every finished quest also pays a bonus (MQ_BONUS). Saved on the student: mq = { date, done: { tier: {...} }, hunt: { tier: [dug squares] } },
    mqCatch (creatures caught here), mqFull (whole boards finished). */
-import { esc, eventMode, seasonOf } from "./game.js?v=20261217e";
-import { soloOn, soloCfg, freeIngredient } from "./solobrew.js?v=20261217e";
+import { esc, eventMode, seasonOf } from "./game.js?v=20261217i";
+import { soloOn, soloCfg, freeIngredient } from "./solobrew.js?v=20261217i";
 import { CREATURES, FAMILIES } from "./creatures.js?v=20261214x";
 import { azToday, azNow, owned, ownedFams, formOf, fighterFrom, resolveRound, hitDamage, MOVES, doPull, MAX_LEVEL, sparkleImg, RARITY_COLOR } from "./collect.js?v=20261217e";
 
@@ -49,7 +49,7 @@ export function bonusText(tier, cls) {
   if (b.cur && ev) return S.coin + " +" + b.cur + " " + S.cur;
   if (b.attack && ev) return soloOn(cls) ? soloCfg(cls).icon + " a free ingredient" : "⚔️ an extra attack";
   if (b.spin && ev) return "\u{1F3A1} a free wheel spin";
-  return "⭐ +" + b.xp + " XP";
+  return "\u2728 +" + b.xp + " Sparks";
 }
 // Adds the bonus to a save. golden(data) gives the Golden Present (handled by the student page) and returns a Prize Wheel slice or null.
 export function applyBonus(s, tier, cls, data, golden) {
@@ -242,8 +242,8 @@ export async function morningClick(el, c) {
     const small = (mq.dug.length - (found ? 1 : 0)) * 5;   // +5 XP for every non-chest dig
     const chestXP = q.tier * 3, egg = found && q.tier >= 60;
     return setTimeout(() => finish(c, { img: found ? "assets/morning/mq-chest-open.webp" : null, icon: found ? "\u{1F4B0}" : "⛏️", title: found ? "You found the treasure chest!" : "Out of shovels!",
-      sub: found ? "+" + (chestXP + small) + " XP" + (egg ? " and an egg!" : "") : "The chest stayed hidden, but you dug up +" + (small + Math.round(q.tier / 2)) + " XP.",
-      r: found ? "\u{1F4B0} Found the chest" : "⛏️ +" + (small + Math.round(q.tier / 2)) + " XP",
+      sub: found ? "+" + (chestXP + small) + " Sparks" + (egg ? " and an egg!" : "") : "The chest stayed hidden, but you dug up +" + (small + Math.round(q.tier / 2)) + " Sparks.",
+      r: found ? "\u{1F4B0} Found the chest" : "⛏️ +" + (small + Math.round(q.tier / 2)) + " Sparks",
       data: d => { d.doorXP = (d.doorXP != null ? d.doorXP : Number(s.doorXP) || 0) + (found ? chestXP + small : small + Math.round(q.tier / 2)); if (egg) d.doorEggs = (d.doorEggs != null ? d.doorEggs : Number(s.doorEggs) || 0) + 1; } }), 700);
   }
   if (el.dataset.mqegg != null && q.type === "nest") {

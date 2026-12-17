@@ -8,10 +8,10 @@
    Each potion: +20 candy and a potion glow for the day. Shelf rewards at 3 / 6 / 10 / 15 potions.
    Saved on the student (student-writable): soloBrew = { days: { date: potions }, fx: { date: effect }, extra: { date: { e|b|s: n } }, got: { "3": true, ... } }
    Shelf rewards use fields the student page may write: doorEggs, candyBonus, doorXP, legendaryPulls, soloBrewLeg (counted by brewLegLeft). */
-import { esc, isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, boostMult } from "./game.js?v=20261217e";
+import { esc, isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, boostMult } from "./game.js?v=20261217i";
 import { azToday } from "./collect.js?v=20261217e";
-import { TEAM_EVENTS, ingOf, subFor, SUB_NAMES, PER_XP, EFFECTS, effect, cauldronHTML, soloTableHTML, soloHouseHTML, soloBoxHTML, soloTrapHTML, DISHES } from "./teams.js?v=20261217e";
-import { SUBJECT_KEYS, addDays } from "./doors.js?v=20261217e";
+import { TEAM_EVENTS, ingOf, subFor, SUB_NAMES, PER_XP, EFFECTS, effect, cauldronHTML, soloTableHTML, soloHouseHTML, soloBoxHTML, soloTrapHTML, DISHES } from "./teams.js?v=20261217i";
+import { SUBJECT_KEYS, addDays } from "./doors.js?v=20261217i";
 
 export const BREW = TEAM_EVENTS.potion;
 const FEAST_ING = { key: "solofeast", ing: [
@@ -29,7 +29,7 @@ const HAUNT = { key: "haunt", E: BREW, goal: GOAL_ING, field: "soloBrew", legFie
   hide: ["attack", "brew", "witchhat"], badge: "Master Brewer", legLabel: "a Brewraith egg", shelfTitle: "Your potion shelf", shelfIcon: "\u{1F9EA}",
   shelf: [
     { n: 3, icon: "\u{1F95A}", label: "an egg" },
-    { n: 6, icon: "\u{1F36C}", label: "100 candy + 50 XP" },
+    { n: 6, icon: "\u{1F36C}", label: "100 candy + 50 Sparks" },
     { n: 10, icon: "\u{1F3C5}", label: "Master Brewer badge + a Legendary egg" },
     { n: 15, icon: "\u{1F9EA}", label: "a Brewraith egg" }] };
 const GOBBLE = { key: "gobble", E: FEAST_ING, goal: { k: "g", name: "Pie Spice", icon: "\u{1F967}", goal: true }, field: "soloFeast", legField: "soloFeastLeg", sw: "feastSolo", fx: false,
@@ -37,7 +37,7 @@ const GOBBLE = { key: "gobble", E: FEAST_ING, goal: { k: "g", name: "Pie Spice",
   hide: ["attack", "pie", "pilgrimhat"], badge: "Feast Master", legLabel: "a Cornucopia egg", shelfTitle: "Your Feast Table", shelfIcon: "\u{1F37D}\uFE0F",
   shelf: [
     { n: 3, icon: "\u{1F95A}", label: "an egg" },
-    { n: 6, icon: "\u{1F33D}", label: "100 corn + 50 XP" },
+    { n: 6, icon: "\u{1F33D}", label: "100 corn + 50 Sparks" },
     { n: 10, icon: "\u{1F3C5}", label: "Feast Master badge + a Legendary egg" },
     { n: 15, icon: "\u{1F983}", label: "a Cornucopia egg" }] };
 export const soloCfg = cls => isLucky(cls) ? LUCKY : isGobble(cls) ? GOBBLE : isJingle(cls) ? JINGLE : isFrost(cls) ? FROST : isHeart(cls) ? HEART : HAUNT;
@@ -50,7 +50,7 @@ const JINGLE = { key: "jingle", E: JINGLE_ING, goal: { k: "g", name: "Sprinkles"
   hide: ["attack", "cocoa", "antlers"], badge: "Master Baker", legLabel: "a Gingermischief egg", shelfTitle: "Your gingerbread bakes", shelfIcon: "\u{1F36A}", name: "Gingerbread Baking", tabName: "Jingle Jam", cls: "ginger",
   shelf: [
     { n: 3, icon: "\u{1F95A}", label: "an egg" },
-    { n: 6, icon: "\u{1F381}", label: "100 presents + 50 XP" },
+    { n: 6, icon: "\u{1F381}", label: "100 presents + 50 Sparks" },
     { n: 10, icon: "\u{1F3C5}", label: "Master Baker badge + a Legendary egg" },
     { n: 15, icon: "\u{1F36A}", label: "a Gingermischief egg" }] };
 const FROST_ING = { key: "solosnow", ing: [
@@ -62,7 +62,7 @@ const FROST = { key: "frost", E: FROST_ING, goal: { k: "g", name: "Carrots", ico
   hide: ["snowball", "cocoa", "earmuffs"], badge: "Snow Sculptor", legLabel: "a Snowmorrow egg", shelfTitle: "Your snowman steps", shelfIcon: "\u26C4", name: "Snowman Building", tabName: "Frostbite Festival", cls: "snowman", ingFor: "snowman", art: "snowman",
   shelf: [
     { n: 3, icon: "\u{1F95A}", label: "an egg" },
-    { n: 6, icon: "\u2744\uFE0F", label: "100 snowflakes + 50 XP" },
+    { n: 6, icon: "\u2744\uFE0F", label: "100 snowflakes + 50 Sparks" },
     { n: 10, icon: "\u{1F3C5}", label: "Snow Sculptor badge + a Legendary egg" },
     { n: 15, icon: "\u2603\uFE0F", label: "a Snowmorrow egg" }] };
 const HEART_ING = { key: "solobox", ing: [
@@ -74,7 +74,7 @@ const HEART = { key: "heart", E: HEART_ING, goal: { k: "g", name: "Pink Frosting
   hide: ["attack", "strawberry", "cupidcrown"], badge: "Master Chocolatier", legLabel: "a Candivora egg", shelfTitle: "Your chocolates", shelfIcon: "\u{1F36B}", name: "Chocolate Making", tabName: "Sweetheart Showdown", cls: "candybox", ingFor: "chocolate", art: "box",
   shelf: [
     { n: 3, icon: "\u{1F95A}", label: "an egg" },
-    { n: 6, icon: "\u{1F496}", label: "100 hearts + 50 XP" },
+    { n: 6, icon: "\u{1F496}", label: "100 hearts + 50 Sparks" },
     { n: 10, icon: "\u{1F3C5}", label: "Master Chocolatier badge + a Legendary egg" },
     { n: 15, icon: "\u{1F36B}", label: "a Candivora egg" }] };
 // 🍀 Solo Trap Building (Lucky Leprechaun Hunt): each 120 XP builds the next piece of the student's own leprechaun trap.
@@ -87,7 +87,7 @@ const LUCKY = { key: "lucky", E: LUCKY_ING, goal: { k: "g", name: "Shamrocks", i
   hide: ["attack", "charms", "luckyhat"], badge: "Master Trapper", legLabel: "a Prismalotl egg", shelfTitle: "Your trap pieces", shelfIcon: "\u{1FAA4}", name: "Trap Building", tabName: "Lucky Leprechaun Hunt", cls: "trap", ingFor: "trap piece", art: "trap",
   shelf: [
     { n: 3, icon: "\u{1F95A}", label: "an egg" },
-    { n: 6, icon: "\u{1FA99}", label: "100 coins + 50 XP" },
+    { n: 6, icon: "\u{1FA99}", label: "100 coins + 50 Sparks" },
     { n: 10, icon: "\u{1F3C5}", label: "Master Trapper badge + a Legendary egg" },
     { n: 15, icon: "\u{1F308}", label: "a Prismalotl egg" }] };
 JINGLE.ingFor = "gingerbread"; JINGLE.art = "ginger"; HAUNT.ingFor = "potion"; GOBBLE.ingFor = "dish";

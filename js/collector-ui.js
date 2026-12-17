@@ -10,10 +10,10 @@ import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, se
 let locking = null, leaving = null;   // battle id while "Lock in team" is saving
 const changeBattle = (id, fn) => changeBattleRaw(id, bt => { const n = fn(bt); if (n) n.upd = new Date().toISOString(); return n; });
 
-import { tradeCard } from "./trade-ui.js?v=20261217e";
+import { tradeCard } from "./trade-ui.js?v=20261217i";
 import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261217e";
-import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261217e";
-import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261217e";
+import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261217i";
+import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261217i";
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PER_PAGE = 20;
@@ -87,11 +87,11 @@ export function collectorTab(c) {
     (feastLegLeft(s) ? stat("\u{1F983}", feastLegLeft(s), "Cornucopia egg" + (feastLegLeft(s) === 1 ? "" : "s")) : "") +
     (themeLeft(s) ? stat("\u2728", themeLeft(s), "event egg" + (themeLeft(s) === 1 ? "" : "s")) : "") +
     (goalLeft(s) ? (goalInfo(nextGoal(s)).auction ? stat("\u{1F528}", goalLeft(s), (goalInfo(nextGoal(s)).sparkle ? "Sparkle " : "") + "Auction egg" + (goalLeft(s) === 1 ? "" : "s")) : stat("\u{1F3AF}", goalLeft(s), "Goal egg" + (goalLeft(s) === 1 ? "" : "s") + " (Rare+)")) : "") +
-    stat('<img src="assets/ui/ck/lv-star.webp" alt="">', bank.toLocaleString(), "XP in your bank") +
+    stat('<img src="assets/ui/ck/lv-star.webp" alt="">', bank.toLocaleString(), "Sparks to level up") +
     stat('<img src="assets/badges/lore-50.webp" alt="">', seen.size + " / " + CREATURES.length, "in your lorebook") + "</div>" +
     (s.isTeacher
       ? '<p class="muted" style="margin:10px 0 12px;">Each day you finalize gives you <b>1 egg for every student who hit 120 XP</b> (excused days don\u2019t count). You don\u2019t earn XP: tap <b>\u2B06 Set to Lv 100</b> on a Legendary to max it out. Your other creatures stay at Lv 1.</p>'
-      : '<p class="muted" style="margin:10px 0 12px;">Reach ' + PULL_XP + " XP in a day for an egg, and every " + PULL_XP + " more that day earns another." + (c.cls && c.cls.lunchBonus === false ? "" : " \u2600\uFE0F Hit " + PULL_XP + " <b>before lunch</b> for a bonus egg!") + " Next egg today in <b>" + xpToNextPull(s, c.cls) + " XP</b>. All your XP also goes into your bank to level up creatures (" + LEVEL_XP + " XP = 1 level).</p>") +
+      : '<p class="muted" style="margin:10px 0 12px;">Reach ' + PULL_XP + " XP in a day for an egg, and every " + PULL_XP + " more that day earns another." + (c.cls && c.cls.lunchBonus === false ? "" : " \u2600\uFE0F Hit " + PULL_XP + " <b>before lunch</b> for a bonus egg!") + " Next egg today in <b>" + xpToNextPull(s, c.cls) + " XP</b>. Every XP you earn also gives you a \u2728 <b>Spark</b> to level up creatures (" + LEVEL_XP + " Sparks = 1 level).</p>") +
     '<div class="row"><button class="btn big" data-cc="hatch"' + (pulls ? "" : " disabled") + ">" + EGGI + " Hatch an egg</button>" +
     (pulls >= 2 ? '<button class="btn big gold" data-cc="hatchAll">' + EGGI + EGGI + " Hatch all " + pulls + "</button>" : "") +
     (leg ? '<button class="btn big gold" data-cc="hatchLeg">\u{1F31F} Hatch a legendary egg</button>' : "") +
@@ -169,9 +169,9 @@ let RELS = null;   // the student whose collection is on screen (for the starter
 function releaseRow(key, fam, name) {
   const xp = releaseXP(fam);
   if (releaseMsg && releaseMsg.key === key) return '<small class="relwhy">\u26A0\uFE0F ' + esc(releaseMsg.why) + "</small>";
-  if (releasing === key) return '<div class="relask"><small>Release ' + esc(name) + " for <b>" + xp + ' XP</b>? It\u2019s gone for good.' + (RELS && isStarterFam(RELS, fam) ? " <b>This is your starter!</b> Your companion becomes your new starter and its companion level starts over." : "") + "</small>" +
+  if (releasing === key) return '<div class="relask"><small>Release ' + esc(name) + " for <b>" + xp + ' Sparks</b>? It\u2019s gone for good.' + (RELS && isStarterFam(RELS, fam) ? " <b>This is your starter!</b> Your companion becomes your new starter and its companion level starts over." : "") + "</small>" +
     '<div class="row" style="gap:4px;justify-content:center;"><button class="btn small danger" data-cc="releaseOk" data-key="' + esc(key) + '">Yes, release</button><button class="btn ghost small" data-cc="releaseCancel">Keep it</button></div></div>';
-  return '<button class="relbtn" data-cc="release" data-key="' + esc(key) + '" title="Release it for ' + xp + ' XP">\u{1F54A}\uFE0F Release \u00b7 ' + xp + " XP</button>";
+  return '<button class="relbtn" data-cc="release" data-key="' + esc(key) + '" title="Release it for ' + xp + ' Sparks">\u{1F54A}\uFE0F Release \u00b7 ' + xp + " Sparks</button>";
 }
 const NICK_MAX = 16;
 function nameRow(f, e, c) {
@@ -202,7 +202,7 @@ function myCreatures(s, bank) {
   RELS = s;
   const fams = sortedFams(s).filter(f => !isUltra(f)), nFav = fams.filter(f => owned(s)[f].fav).length, nSp = spares(s).length;   // Ultras are in their own section
   const minBtn = '<button class="mcmin" data-cc="collMin"><img src="assets/ui/ck/btn-paw.webp" alt=""><b>' + (collMin ? "Show all" : "Fold up") + "</b><i>" + (collMin ? "\u25BE" : "\u25B4") + "</i></button>";
-  const head = '<span class="mchead">' + (s.isTeacher ? "" : '<span class="ucount mcxp" title="XP you can spend on leveling up"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + Number(bank).toLocaleString() + "</b><small>XP to level up \u00b7 " + Math.floor(bank / LEVEL_XP) + " level" + (Math.floor(bank / LEVEL_XP) === 1 ? "" : "s") + "</small></span>") + '<span class="ucount mcfam"><img src="assets/ui/ck/btn-paw.webp" alt=""><b>' + fams.length + "</b><small>families</small></span>" + (nFav ? '<span class="ucount mcfav"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + nFav + "</b></span>" : "") + minBtn + "</span>";
+  const head = '<span class="mchead">' + (s.isTeacher ? "" : '<span class="ucount mcxp" title="Sparks: spend them on leveling up (every XP you earn gives you one)"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + Number(bank).toLocaleString() + "</b><small>Sparks to level up \u00b7 " + Math.floor(bank / LEVEL_XP) + " level" + (Math.floor(bank / LEVEL_XP) === 1 ? "" : "s") + "</small></span>") + '<span class="ucount mcfam"><img src="assets/ui/ck/btn-paw.webp" alt=""><b>' + fams.length + "</b><small>families</small></span>" + (nFav ? '<span class="ucount mcfav"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + nFav + "</b></span>" : "") + minBtn + "</span>";
   if (collMin) return '<div class="card mycreatures"><div class="card-head"><h2>My creatures</h2>' + head + "</div>" +
     '<p class="muted small" style="margin:0;">Your creatures are hidden. Tap <b>\u2795 Show</b> to see them.</p></div>';
   let h = '<div class="card mycreatures"><div class="card-head"><h2>My creatures</h2>' + head + "</div>" + '<p class="muted small" style="margin:-4px 0 10px;">Tap \u2606 to favorite a creature. Favorites show first here and when you pick a battle team.</p>' + '<div class="mygrid">';
@@ -215,7 +215,7 @@ function myCreatures(s, bank) {
       (op ? '<small class="muted">❤ ' + st.hp + " · \u{1F6E1} " + st.df + " · ⚔ " + st.dmg + "</small>" +
       (next && evoAt ? '<small class="evo">Evolves at Lv ' + evoAt + "</small>" : "") : "") +
       (s.isTeacher ? (teacherLegFam(f) ? '<button class="btn small" data-cc="lvl100" data-fam="' + f + '"' + (maxed ? " disabled" : "") + ">" + (maxed ? "Lv 100 \u2705" : "\u2B06 Set to Lv 100") + "</button>" : "")
-        : '<button class="lvbtn" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "<b>Max level!</b>" : '<img src="assets/ui/ck/lv-star.webp" alt=""><b>Level up</b><small>' + LEVEL_XP + " XP</small>") + "</button>") +
+        : '<button class="lvbtn" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "<b>Max level!</b>" : '<img src="assets/ui/ck/lv-star.webp" alt=""><b>Level up</b><small>' + LEVEL_XP + " Sparks</small>") + "</button>") +
       (op ? (fams.length > 1 && !family(f).event ? (e.fav ? '<small class="muted" style="margin-top:4px;">\u2B50 Favorites can\u2019t be traded</small>' : tradeBtn("m:" + f, e.forTrade)) : "") +
       (fams.length > 1 && !family(f).event && s.petCreature !== f ? releaseRow("m:" + f, f, e.nick || c.name) : "") : "") +
       '<button class="mymore" data-cc="cardMore" data-fam="' + f + '">' + (op ? "\u25B2 Less" : "\u22EF More") + "</button></div>";
@@ -478,7 +478,7 @@ function detailPage(c, seen) {
   if (e && e.sparkle) h += '<div class="dalt"><span class="dalt-k">\u2728 Your Sparkle form</span>' + img(c, "dalt-img", true) + "</div>";
   h += '<p class="dlore">' + esc(c.lore) + "</p>";
   if (cur && ctx.me && ctx.me.isTeacher) { if (teacherLegFam(c.fam)) h += '<div class="row" style="justify-content:center;"><button class="btn" data-cc="lvl100" data-fam="' + c.fam + '"' + (lvl >= MAX_LEVEL ? " disabled" : "") + ">" + (lvl >= MAX_LEVEL ? "Lv 100 \u2705" : "\u2B06 Set to Lv 100") + "</button></div>"; }
-  else if (cur) h += '<div class="row" style="justify-content:center;"><button class="btn" data-cc="lvl" data-fam="' + c.fam + '"' + (bank >= LEVEL_XP && lvl < MAX_LEVEL ? "" : " disabled") + ">⬆ Level up · " + LEVEL_XP + " XP</button><span class=\"muted\">Bank: " + bank + " XP</span></div>";
+  else if (cur) h += '<div class="row" style="justify-content:center;"><button class="btn" data-cc="lvl" data-fam="' + c.fam + '"' + (bank >= LEVEL_XP && lvl < MAX_LEVEL ? "" : " disabled") + ">⬆ Level up · " + LEVEL_XP + " Sparks</button><span class=\"muted\">You have " + bank + " Sparks</span></div>";
   return h + '<div class="row" style="justify-content:center;margin-top:10px;"><button class="btn ghost small" data-cc="bookClose">Close lorebook</button></div>';
 }
 
@@ -862,7 +862,7 @@ export async function onClick(el, c) {
     const key = el.dataset.key; releasing = null;
     const why = releaseProblem(s, key, c.battles, c.trades);
     if (why) { releaseMsg = { key, why }; c.render(true); setTimeout(() => { if (releaseMsg && releaseMsg.key === key) { releaseMsg = null; c.render(true); } }, 5000); return; }
-    if (!s.isTeacher) return serverDo(c, "release", { key }, x => c.flash("Bye, " + x.name + "! +" + x.xp + " XP in your bank.", true));
+    if (!s.isTeacher) return serverDo(c, "release", { key }, x => c.flash("Bye, " + x.name + "! +" + x.xp + " Sparks.", true));
     let fam, name, data;
     if (key.startsWith("s:")) {
       const sp = spares(s).find(x => x.id === key.slice(2)); fam = sp.fam; name = formOf(fam, sp.lvl || 1).name;
@@ -877,7 +877,7 @@ export async function onClick(el, c) {
       if (isStarterFam(s, fam)) { data.starter = s.petCreature; const bar = Object.assign({}, s.compBar || {}); delete bar.starter; delete bar[s.petCreature]; data.compBar = bar; }
     }
     const xp = releaseXP(fam); data.xpReleased = (Number(s.xpReleased) || 0) + xp;
-    c.flash("Bye, " + name + "! +" + xp + " XP in your bank.", true);
+    c.flash("Bye, " + name + "! +" + xp + " Sparks.", true);
     return c.patch(data);
   }
   if (a === "book") { book = { open: false, page: 0 }; return c.render(true); }

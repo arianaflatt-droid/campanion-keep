@@ -17,10 +17,10 @@
       pty60 / pty120 = { id, in, hat, mv, mn, pops, drop, solo, ch: { k, n }, hits }   (live party state; others read it)
       partyGot = { partyId: true, partyId + "-p": true }   partyAlbum = [ { id, d, who: [{ id, n, p }] } ]   vipDay
    Party music is made in the browser (no sound files); it only starts when someone taps 🎵. */
-import { esc, goalXP, companionOf, petHTML, wornItem, simulate, eventMode, seasonOf, hatHTML, randomHat, onPet, vipToday, partyHat, partyCrown, headFree } from "./game.js?v=20261217e";
+import { esc, goalXP, companionOf, petHTML, wornItem, simulate, eventMode, seasonOf, hatHTML, randomHat, onPet, vipToday, partyHat, partyCrown, headFree } from "./game.js?v=20261217i";
 import { azToday } from "./collect.js?v=20261217e";
 import { heldWeapon } from "./quest.js?v=20261214x";
-import { tricksFor } from "./bond.js?v=20261217e";
+import { tricksFor } from "./bond.js?v=20261217i";
 import { CREATURES } from "./creatures.js?v=20261214x";
 import { SPECIALS } from "./cafe-data.js?v=20261214x";
 

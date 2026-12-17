@@ -10,9 +10,9 @@
      • regular eggs: eggs come from XP, so the egg count drops by itself; eggs already hatched are taken back by removing the
        newest creatures hatched since that day (not their companion or starter)
    Things worked out from XP fix themselves: streaks, gear, companion health, 120-day spins, event tickets, Kingdom entry. */
-import { esc } from "./game.js?v=20261217e";
+import { esc } from "./game.js?v=20261217i";
 import { pullsEarned, owned, formOf } from "./collect.js?v=20261217e";
-import { doorsFor, dayDoors, doorMet, approved, addDays, mondayOf, vaultMet, vaultGift, subReq, ringDay, REWARD_XP, GOAL_CANDY, DOOR_OPEN_DUST, WEEK_DOOR_DUST, DOOR_DUST } from "./doors.js?v=20261217e";
+import { doorsFor, dayDoors, doorMet, approved, addDays, mondayOf, vaultMet, vaultGift, subReq, ringDay, REWARD_XP, GOAL_CANDY, DOOR_OPEN_DUST, WEEK_DOOR_DUST, DOOR_DUST } from "./doors.js?v=20261217i";
 
 const DROP_MIN = 3;   // ignore wobbles of 1–2 XP
 const SUBN = { m: "Math", f: "Fast Math", r: "Reading", w: "Writing", l: "Language", v: "Vocabulary", sc: "Science", ss: "Social Studies" };
@@ -44,7 +44,7 @@ export function openDrops(st) {
 function undoPresent(st, r, d, say) {
   if (!r || !r.id) return;
   const num = k => (d[k] != null ? Number(d[k]) : Number(st[k])) || 0, take = (k, n) => { d[k] = Math.max(0, num(k) - n); };
-  if (REWARD_XP[r.id]) { take("doorXP", REWARD_XP[r.id]); say.push("+" + REWARD_XP[r.id] + " XP from a present"); }
+  if (REWARD_XP[r.id]) { take("doorXP", REWARD_XP[r.id]); say.push("+" + REWARD_XP[r.id] + " Sparks from a present"); }
   if (r.id === "cur20") { take("candyBonus", 20); say.push("20 event candy/corn from a present"); }
   if (GOAL_CANDY[r.id]) { take("candyBonus", GOAL_CANDY[r.id]); say.push(GOAL_CANDY[r.id] + " event candy/corn from a present"); }
   if (r.id === "dust25") { d.__dust = (d.__dust || 0) + DOOR_DUST; say.push(DOOR_DUST + " Stardust from a present"); }

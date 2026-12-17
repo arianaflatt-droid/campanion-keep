@@ -7,7 +7,7 @@
    Saved: the class doc cls.mmx.br = { on, id, q, ph: "submit" | "vote" | "done", e: [{ i: student id, t: answer }], m: matchup #, w: { matchup #: entry # } }
    Student: brs = { id, t } (their answer) and brv = { id, m, v } (their vote for matchup m). One small save per answer / vote.
    No new reads: the class doc + students the screens already watch. Names are never shown on the projector or student screens. */
-import { esc } from "./game.js?v=20261217e";
+import { esc } from "./game.js?v=20261217i";
 import { azToday } from "./collect.js?v=20261217e";
 
 export const br = cls => ((cls && cls.mmx) || {}).br || {};

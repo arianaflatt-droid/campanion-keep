@@ -4,10 +4,10 @@
    chests (XP, event currency or Comfort Points), Water creatures to catch, eggs, and a Rare-or-better egg at the end.
    Students with their own plan read from their swapped subject (cls.subSwap[id].r), same as the core subjects rule.
    Ms. Ariana turns it on/off in the console (cls.readMap). Saved on the student: rmap = { wk, got: [island indexes], log: { i: text } } */
-import { esc, SEASON, boostMult } from "./game.js?v=20261217e";
+import { esc, SEASON, boostMult } from "./game.js?v=20261217i";
 import { azToday, doPull, formOf } from "./collect.js?v=20261217e";
-import { weekKey, addDays } from "./doors.js?v=20261217e";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261217e";
+import { weekKey, addDays } from "./doors.js?v=20261217i";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217i";
 
 export const PER_ISLAND = 25;
 export const ISLANDS = [
@@ -79,10 +79,10 @@ export async function mapClick(el, c) {
   let res;
   if (p.k === "chest" || p.k === "final") {
     const roll = Math.floor(Math.random() * 3);
-    if (p.k === "final" || roll === 0) { const n = p.k === "final" ? 50 : 30; data.doorXP = (Number(s.doorXP) || 0) + n; res = { img: CHEST, icon: "⭐", title: "+" + n + " XP", sub: "Use it to level up your creatures!" }; }
+    if (p.k === "final" || roll === 0) { const n = p.k === "final" ? 50 : 30; data.doorXP = (Number(s.doorXP) || 0) + n; res = { img: CHEST, icon: "⭐", title: "+" + n + " Sparks", sub: "Use them to level up your creatures!" }; }
     else if (roll === 1) { data.candyBonus = (Number(s.candyBonus) || 0) + 20; res = { img: CHEST, icon: coin, title: "+20 " + cur, sub: "It’s in your " + (SEASON.basket || "basket") + "." }; }
     else { data.cpBonus = (Number(s.cpBonus) || 0) + 20; res = { img: CHEST, icon: "\u{1F6CB}️", title: "+20 Comfort Points", sub: "Spend them on your room!" }; }
-    if (p.k === "final") { data.goalEggs = (s.goalEggs || []).concat(["rare"]); res = { img: "assets/readmap/map-island-final.webp", icon: "\u{1F451}", title: "Treasure Isle! A Rare-or-better egg + 50 XP", sub: "Hatch your egg in the Creature Collector!" }; }
+    if (p.k === "final") { data.goalEggs = (s.goalEggs || []).concat(["rare"]); res = { img: "assets/readmap/map-island-final.webp", icon: "\u{1F451}", title: "Treasure Isle! A Rare-or-better egg + 50 Sparks", sub: "Hatch your egg in the Creature Collector!" }; }
   } else if (p.k === "egg") { data.doorEggs = (Number(s.doorEggs) || 0) + 1; res = { icon: "\u{1F95A}", title: "An egg!", sub: "Hatch it in the Creature Collector." }; }
   else {
     const r = doPull(s, p.rar, cls, { types: ["Water"] }), cr = formOf(r.fam, r.lvl);

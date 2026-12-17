@@ -12,7 +12,7 @@
    Saved on the student:
      potionDays:   { "2026-10-07": { fx, team } }                potions brewed (rewards given) + that day's effect
      potionLegEggs: special Legendary eggs from being on the top team */
-import { isHaunt, esc } from "./game.js?v=20261217e";
+import { isHaunt, esc } from "./game.js?v=20261217i";
 import { azToday } from "./collect.js?v=20261217e";
 
 export const INGREDIENTS = [
@@ -126,7 +126,7 @@ export function potionCard(st, cls, students) {
   let h = '<div class="card potion"><div class="card-head"><h2>\u{1F9EA} ' + esc(t.name) + '</h2><span class="fact">' + brewCount(cls, t.id) + " potion" + (brewCount(cls, t.id) === 1 ? "" : "s") + " brewed</span></div>" +
     cauldronHTML(c);
   h += c.brewed
-    ? '<div class="banner info" style="margin:10px 0;">✨ <b>Potion brewed!</b>' + (fx ? " You got +" + POTION_CANDY + " candy, +" + POTION_XP + " XP, an egg and a <b>" + fx.icon + " " + esc(fx.name) + "</b> — your companion is glowing today!" : "") + "</div>"
+    ? '<div class="banner info" style="margin:10px 0;">✨ <b>Potion brewed!</b>' + (fx ? " You got +" + POTION_CANDY + " candy, +" + POTION_XP + " Sparks, an egg and a <b>" + fx.icon + " " + esc(fx.name) + "</b> — your companion is glowing today!" : "") + "</div>"
     : '<p class="lede" style="margin:8px 0;"><b>Today’s recipe</b> — fill the cauldron with your team!</p>';
   h += '<div class="recipe">' + INGREDIENTS.map(g => '<div class="pring"><span class="ri-ic">' + g.icon + '</span><span class="ri-nm">' + g.name + ' <small>(' + g.subject + ')</small></span>' + bar(c.have[g.k], c.need[g.k]) +
     '<b class="ri-n">' + c.have[g.k] + " / " + c.need[g.k] + (c.have[g.k] >= c.need[g.k] ? " ✅" : "") + "</b></div>").join("") + "</div>";

@@ -9,8 +9,8 @@
    plus lastDoor = "YYYY-MM-DD/<door>" (which door the last save touched; the save rules check it).
    Class: doorsOn (on/off), doorList (default list), doorDays = { "YYYY-MM-DD": [..] } (one-day lists). */
 import { azToday } from "./collect.js?v=20261217e";
-import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal, AUTO_GOAL_FROM } from "./game.js?v=20261217e";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261217e";
+import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal, AUTO_GOAL_FROM } from "./game.js?v=20261217i";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217i";
 
 // A door that starts with "!" is always open (not locked behind the first doors). The "!" isn't shown.
 export const DOOR_DEFAULT = [
@@ -135,7 +135,7 @@ export const DOOR_DUST = 25, WEEK_DOOR_DUST = 100, WHEEL_DUST = 50, DOOR_OPEN_DU
 export function rewardText(r, S) {
   S = S || SEASON;
   switch (r && r.id) {
-    case "xp25": case "xp50": case "xp500": return { icon: "⭐", big: "+" + REWARD_XP[r.id] + " XP", sub: "It’s in your XP — use it to level up your creatures!" };
+    case "xp25": case "xp50": case "xp500": return { icon: "⭐", big: "+" + REWARD_XP[r.id] + " Sparks", sub: "Sparks level up your creatures in the Creature Collector!" };
     case "dust25": return { icon: "\u2B50", big: "+" + DOOR_DUST + " Stardust", sub: "Added to your Planet JP Stardust. Spend it on Nebbles and in the Space Shop!" };
     case "cur20": return { icon: S.coin, big: "+20 " + S.Cur, sub: "Added to your " + S.basket + "." };
     case "brew": return { icon: S.brewIcon, big: S.brewName, sub: "Your next attack does +10 damage." };

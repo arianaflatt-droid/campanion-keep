@@ -11,12 +11,12 @@
    Sick: 1 missed school day = slow, 2 = sick. Weekends, school breaks (cls.offDays) and excused days don't count.
    The save is s.axo (private: not on the public card, so classmates' pages don't re-read anything). */
 import { azToday } from "./collect.js?v=20261217e";
-import { goalXP, arr5, dateOfDay } from "./game.js?v=20261217e";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261217e";
-import { addDays } from "./doors.js?v=20261217e";
-import { subRuleOn, SUB_DAY, SUB_REQ, ringDay, subReq, weekTotal, histWeekTotal, mondayOf, VAULT_MIN, vaultMinOf } from "./doors.js?v=20261217e";
-import { weekKey } from "./game.js?v=20261217e";
-import { APP_V } from "./game.js?v=20261217e";
+import { goalXP, arr5, dateOfDay } from "./game.js?v=20261217i";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217i";
+import { addDays } from "./doors.js?v=20261217i";
+import { subRuleOn, SUB_DAY, SUB_REQ, ringDay, subReq, weekTotal, histWeekTotal, mondayOf, VAULT_MIN, vaultMinOf } from "./doors.js?v=20261217i";
+import { weekKey } from "./game.js?v=20261217i";
+import { APP_V } from "./game.js?v=20261217i";
 
 export const axoOn = cls => !!(cls && cls.axoOn);
 export const axoFrom = cls => (cls && cls.axoFrom) || azToday();

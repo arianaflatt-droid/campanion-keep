@@ -6,12 +6,12 @@
    It counts the day from the XP history, so the console's ⭐ Full day and the single-ring buttons count too.
    Saved on the student: advent = { "2026-12-01": 1, ... } plus the prize fields (all student-writable, within the rules' limits).
    Shows on My Companion and as a Checklist step from Dec 1 to Dec 31. A teacher preview can try it early with ?advent=1. */
-import { esc, goalXP } from "./game.js?v=20261217e";
+import { esc, goalXP } from "./game.js?v=20261217i";
 import { azToday } from "./collect.js?v=20261217e";
-import { ringDay, SUB_REQ } from "./doors.js?v=20261217e";
-import { subFor } from "./teams.js?v=20261217e";
-import { kdOf } from "./kingdom.js?v=20261217e";
-import { planetNow } from "./safari.js?v=20261217e";
+import { ringDay, SUB_REQ } from "./doors.js?v=20261217i";
+import { subFor } from "./teams.js?v=20261217i";
+import { kdOf } from "./kingdom.js?v=20261217i";
+import { planetNow } from "./safari.js?v=20261217i";
 
 export const ADVENT_DAYS = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
   "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
@@ -25,7 +25,7 @@ export const ADVENT_PRIZES = [
   { t: "80 Comfort Points", ic: "\u{1F6CF}️", give: { cp: 80 } },
   { t: "50 pearls", ic: "⚪", give: { pearl: 50 } },
   { t: "a Present Wheel spin", ic: "\u{1F3A1}", give: { spin: 1 } },
-  { t: "50 presents + 25 XP", ic: "assets/xmas/ic-present.webp", give: { candy: 50, xp: 25 } },
+  { t: "50 presents + 25 Sparks", ic: "assets/xmas/ic-present.webp", give: { candy: 50, xp: 25 } },
   { t: "an egg", ic: "assets/egg-common.webp", give: { egg: 1 } },
   { t: "30 Stardust", ic: "⭐", give: { dust: 30 } },
   { t: "100 pearls", ic: "⚪", give: { pearl: 100 } },

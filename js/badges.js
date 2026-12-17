@@ -1,15 +1,15 @@
-import { owned as roomOwned, fitOf as roomFit, FIT_SLOTS, setItems as roomSet } from "./room.js?v=20261217e";
-import { presentsOpened } from "./doors.js?v=20261217e";
-import { PASS_THEMES, passDone } from "./pass.js?v=20261217e";
+import { owned as roomOwned, fitOf as roomFit, FIT_SLOTS, setItems as roomSet } from "./room.js?v=20261217i";
+import { presentsOpened } from "./doors.js?v=20261217i";
+import { PASS_THEMES, passDone } from "./pass.js?v=20261217i";
 import { shopBuys, swapBuys, outfitsOwned, cabinOwned, paintsOwned } from "./shop-data.js?v=20261214x";
 import { REGULARS as CF_REG, SPECIALS as CF_SP, keptCount as cfKept, perfectTotal as cfPerfect, monthPairs as cfPairs } from "./cafe-data.js?v=20261214x";
-import { ZONES as PJ_ZONES, pageCount as pjPage, pageSize as pjSize, aliensFound as pjAl, allAliensFound as pjAllAl, ALIEN_LIST as PJ_ALIENS } from "./safari.js?v=20261217e";
+import { ZONES as PJ_ZONES, pageCount as pjPage, pageSize as pjSize, aliensFound as pjAl, allAliensFound as pjAllAl, ALIEN_LIST as PJ_ALIENS } from "./safari.js?v=20261217i";
 // Badges: worked out from each student's saved data, so nothing extra is stored and no rules change.
 // To add a badge: add an entry with a check(st) that returns how far along the student is,
 // and a goal. Put its picture in assets/badges/ (a transparent WEBP or PNG). Without a picture, the emoji shows.
 const nebOf = st => ((st && st.planet) || {}).pets || {}, nebN = st => Object.keys(nebOf(st).o || {}).length;
 const NEB_SEASON = ["pumpkin", "pie", "candycane", "snowball", "sweetheart", "clover", "egg", "springflower", "sunbeam", "pencil"];
-import { esc, goalXP, candyOf, ghostUnlocked } from "./game.js?v=20261217e";
+import { esc, goalXP, candyOf, ghostUnlocked } from "./game.js?v=20261217i";
 import { seenSet, ownedFams, owned, family, formIndex, formOf, STARTERS, CREATURES } from "./collect.js?v=20261217e";
 
 export const hatches = st => (Number(st.pullsUsed) || 0) + (Number(st.legendaryUsed) || 0);
@@ -181,9 +181,9 @@ export const BADGES = [
   { id: "level-25",  group: "level", name: "Power Up: Level 25",  desc: "Get a creature to level 25",  goal: 25,  img: "assets/badges/level-25.webp",  emoji: "\u2B06\uFE0F", check: topLevel },
   { id: "level-50",  group: "level", name: "Power Up: Level 50",  desc: "Get a creature to level 50",  goal: 50,  img: "assets/badges/level-50.webp",  emoji: "\u23EB", check: topLevel },
   { id: "level-100", group: "level", name: "Max Power: Level 100", desc: "Get a creature to level 100", goal: 100, img: "assets/badges/level-100.webp", emoji: "\u{1F4AF}", check: topLevel },
-  { id: "xp-1000",  group: "level", name: "XP Spender 1,000",  desc: "Spend 1,000 banked XP on levels",  goal: 1000,  img: "assets/badges/xp-1000.webp",  emoji: "\u{1F4D8}", check: xpSpent },
-  { id: "xp-5000",  group: "level", name: "XP Spender 5,000",  desc: "Spend 5,000 banked XP on levels",  goal: 5000,  img: "assets/badges/xp-5000.webp",  emoji: "\u{1F4D5}", check: xpSpent },
-  { id: "xp-10000", group: "level", name: "XP Spender 10,000", desc: "Spend 10,000 banked XP on levels", goal: 10000, img: "assets/badges/xp-10000.webp", emoji: "\u{1F4D2}", check: xpSpent },
+  { id: "xp-1000",  group: "level", name: "Spark Spender 1,000",  desc: "Spend 1,000 Sparks on levels",  goal: 1000,  img: "assets/badges/xp-1000.webp",  emoji: "\u{1F4D8}", check: xpSpent },
+  { id: "xp-5000",  group: "level", name: "Spark Spender 5,000",  desc: "Spend 5,000 Sparks on levels",  goal: 5000,  img: "assets/badges/xp-5000.webp",  emoji: "\u{1F4D5}", check: xpSpent },
+  { id: "xp-10000", group: "level", name: "Spark Spender 10,000", desc: "Spend 10,000 Sparks on levels", goal: 10000, img: "assets/badges/xp-10000.webp", emoji: "\u{1F4D2}", check: xpSpent },
   { id: "battle-1",  group: "arena", name: "First Battle", desc: "Finish your first arena battle", goal: 1, img: "assets/badges/battle-1.webp", emoji: "\u2694\uFE0F", check: battlesDone },
   { id: "win-1",     group: "arena", name: "First Win",    desc: "Win your first arena battle",    goal: 1, img: "assets/badges/win-1.webp",    emoji: "\u{1F3C6}", check: wins },
   { id: "streak-3",  group: "arena", name: "Win Streak 3",  desc: "Win 3 battles in a row",  goal: 3,  img: "assets/badges/streak-3.webp",  emoji: "\u{1F525}", check: bestStreak },

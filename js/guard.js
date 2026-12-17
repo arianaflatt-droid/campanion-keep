@@ -4,10 +4,10 @@
    Rollback: once a day the console saves a snapshot of every student (snaps/{stamp}__{id}, teacher only).
    You can put back a student's creatures, or their whole game save, from any snapshot. Your own records
    (XP, attendance, names, the eggs and bonuses you give) are never rolled back. */
-import { esc } from "./game.js?v=20261217e";
+import { esc } from "./game.js?v=20261217i";
 import { azToday } from "./collect.js?v=20261217e";
 import { cardOf, sameData } from "./card.js?v=20261214x";
-import { BADGES } from "./badges.js?v=20261217e";
+import { BADGES } from "./badges.js?v=20261217i";
 import { cardRef } from "./db.js?v=20261214x";
 import { setDoc, updateDoc, deleteDoc, writeBatch, db, classRef, studentRef, keysRef, getKeys, seatRef, snapRef, snapsFor, snapsAt, snapsBefore, deleteField } from "./db.js?v=20261214x";
 
@@ -144,7 +144,7 @@ function odd(c) {
   return now.filter(f => !was[f]).length >= 4 || now.some(f => was[f] && lv(c.s, f) - lv(c.d, f) >= 10);
 }
 // Rewards that grew more than a normal day allows since the snapshot (the rules cap each save; this catches many saves in a row).
-const JUMPS = [["legendaryPulls", 3, "Legendary eggs"], ["doorEggs", 10, "eggs"], ["doorXP", 2000, "bonus XP"], ["candyBonus", 1000, "candy"], ["cpBonus", 500, "Comfort Points"], ["spins", 10, "spins"], ["extraAttacks", 10, "extra attacks"]];
+const JUMPS = [["legendaryPulls", 3, "Legendary eggs"], ["doorEggs", 10, "eggs"], ["doorXP", 2000, "bonus Sparks"], ["candyBonus", 1000, "candy"], ["cpBonus", 500, "Comfort Points"], ["spins", 10, "spins"], ["extraAttacks", 10, "extra attacks"]];
 function rewardJumps(students) {
   return (G.classSnaps || []).map(x => { const d = JSON.parse(x.json || "{}"), s = students.find(y => y.id === x.sid); if (!s) return null;
     const big = JUMPS.map(([k, most, label]) => [(Number(s[k]) || 0) - (Number(d[k]) || 0), most, label]).filter(([n, most]) => n > most).map(([n, , label]) => "+" + n.toLocaleString() + " " + label);

@@ -1,6 +1,6 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261217e";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261217e";
+import { esc } from "./game.js?v=20261217i";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261217i";
 import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261217e";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
   testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261214x";
@@ -105,7 +105,7 @@ export function questTab(s, petMarkup) {
       return '<div class="qprog"><div class="qprogt"><b>' + passed + " of 27 tests passed</b><small>K → 8th grade</small></div>" +
         '<span class="tube ' + AREA_TUBE[Math.min(8, cur)] + '"><span class="tfill" style="width:' + Math.max(2, pct).toFixed(1) + '%"><i class="tshine"></i></span><span class="tlabel">' + Math.round(pct) + "%</span></span>" +
         '<div class="qprogdots">' + GRADES.map((G, g) => '<i class="' + (g < cur ? "done" : g === cur ? "here" : "") + '" title="' + esc(G.name) + '">' + esc(G.short) + "</i>").join("") + "</div></div>"; })() +
-    '<p class="lede" style="font-size:13.5px;">Pass a Math, Reading or Language test and Ms. Ariana unlocks a <b>guardian battle</b>. Win it for a <b>Legendary egg</b>, XP, Comfort Points and a new weapon! ' +
+    '<p class="lede" style="font-size:13.5px;">Pass a Math, Reading or Language test and Ms. Ariana unlocks a <b>guardian battle</b>. Win it for a <b>Legendary egg</b>, Sparks, Comfort Points and a new weapon! ' +
     "Finish all 3 tests at a grade to go through the portal to the next area.</p>";
   if (ready.length) h += '<div class="qready">' + ready.map(r => { const n = doneCount(s, r.g) + 1, fam = GRADES[r.g].guardians[n - 1], gc = formOf(fam, 1);
     return '<button class="qbattle" data-qfight="' + r.g + ":" + r.s + '"><img src="' + esc(gc.img) + '" alt=""><span><b>⚔️ Battle ' + esc(gc.name) + "!</b><small>" +
@@ -253,7 +253,7 @@ export function questOverlay(s) {
     const n = qb.n, w = weapon(weaponId(qb.g, n - 1));
     h += '<div class="qbpanel win">' + crest(true) + '<h3>\u{1F3C6} You beat ' + esc(gd.name) + "!</h3>" +
       '<div class="qchest"><img class="c1" src="assets/kingdom/quest-chest-closed.webp" alt=""><img class="c2" src="assets/kingdom/quest-chest-open.webp" alt=""><span class="burst"></span><img class="wpn" src="' + esc(w.img) + '" alt=""><b>New weapon: ' + esc(w.name) + "!</b></div>" +
-      '<div class="qrewards"><span>\u{1F95A}<b>Legendary egg</b></span><span>⭐<b>+' + QUEST_XP[n - 1] + " XP</b></span><span>\u{1F6CB}️<b>+" + QUEST_CP[n - 1] + ' Comfort Points</b></span><span><img src="' + esc(w.img) + '" alt=""><b>' + esc(w.name) + "</b></span></div>" +
+      '<div class="qrewards"><span>\u{1F95A}<b>Legendary egg</b></span><span>⭐<b>+' + QUEST_XP[n - 1] + " Sparks</b></span><span>\u{1F6CB}️<b>+" + QUEST_CP[n - 1] + ' Comfort Points</b></span><span><img src="' + esc(w.img) + '" alt=""><b>' + esc(w.name) + "</b></span></div>" +
       (qb.saved ? '<button class="btn big" data-qact="done">Yay! \u{1F389}</button>' : '<p class="muted">Saving your rewards…</p>') + "</div>";
   } else {
     const btn = (m, label, sub, ok) => '<button class="mvbtn mv-' + m + '" data-qmove="' + m + '"' + (ok ? "" : " disabled") + ">" + MOVES[m].icon + " <b>" + label + "</b><small>" + sub + "</small></button>";

@@ -6,7 +6,7 @@
    Saved on the class (p = the event's prefix, e.g. "potion" or "feast"):
      <p>On, <p>Teams [{ id, name, members }], <p>Recipe { date: { teamId: { e, b, s } } }, <p>Brews { date: [teamId] }, <p>Top { at, teams }
    Saved on the student: <p>Days { date: { team, fx? } } (days done + rewards given), <p>LegEggs (special Legendary eggs from the top team) */
-import { isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, esc, boostMult } from "./game.js?v=20261217e";
+import { isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, esc, boostMult } from "./game.js?v=20261217i";
 import { azToday } from "./collect.js?v=20261217e";
 
 export const PER_XP = 25;
@@ -331,7 +331,7 @@ export function teamCard(E, st, cls, students) {
   const c = teamDay(E, cls, t, students, date), mine = daysOf(E, st)[date], fx = E.fx && mine ? effect(mine.fx) : null, n = doneCount(E, st), bc = brewCount(E, cls, t.id);
   let h = '<div class="card potion tev-' + E.key + '"><div class="card-head"><h2>' + E.icon + " " + esc(t.name) + '</h2><span class="fact">' + bc + " " + (bc === 1 ? E.one : E.many) + (E.key === "potion" ? " brewed" : E.countWord) + "</span></div>" +
     (E.key === "feast" ? tableHTML(c, cls) : E.box ? boxHTML(c, cls) : E.build ? houseHTML(c, cls) : cauldronHTML(c));
-  const got = "You got +" + E.cur + " " + E.curName + ", +" + E.xp + " XP" + (E.eggs ? " and an egg" : "");
+  const got = "You got +" + E.cur + " " + E.curName + ", +" + E.xp + " Sparks" + (E.eggs ? " and an egg" : "");
   if (c.brewed) h += '<div class="banner info" style="margin:10px 0;">✨ <b>' + E.done + "</b> " + (mine ? got + (fx ? " — plus a <b>" + fx.icon + " " + esc(fx.name) + "</b>: your companion is glowing today!" : "!") : "") +
     (c.dish ? " <b>" + esc(c.dish.name) + "</b> " + (c.second && !E.build ? "(" + E.againWord + "!) " : "") + E.doneLine : "") + "</div>";
   else h += c.dish ? '<p class="lede" style="margin:8px 0;"><b>' + E.today + ": " + esc(c.dish.name) + (c.second && !E.build ? " (" + E.againWord + ")" : "") + "</b> — " + (E.makeLine ? E.makeLine : E.build ? "build it with your team to add it to your " + E.thing + "!" : "cook it with your team to put it on your table!") + "</p>"
