@@ -10710,3 +10710,22 @@ body.ck .card.ckfold.paintcard{ border:16px solid transparent !important; border
 /* 🔍 Keep vs Timeback check */
 .xctab{ width:100%; border-collapse:collapse; font-size:14px; } .xctab th, .xctab td{ padding:4px 6px; border-bottom:1px solid rgba(0,0,0,.08); text-align:left; vertical-align:top; }
 .xctab tr.muted td{ opacity:.6; } .xcup{ color:#1E8A3C; font-weight:800; font-size:12px; } .xcdn{ color:#C0392B; font-weight:800; font-size:12px; }
+
+/* 🔨 Dec 17: up to 20 little prizes, in her order */
+.aucedit .aucmv{ display:inline-flex; align-items:center; gap:2px; min-width:66px; }
+.aucedit .aucmv b{ width:18px; text-align:right; color:#8a6a2a; }
+.aucedit .aucmv .btn{ padding:1px 5px; min-width:0; line-height:1.2; }
+.aucedit .aucmv .btn[disabled]{ opacity:.3; }
+.aucpj.some{ grid-template-columns:repeat(6,1fr) !important; gap:.8vh .8vw; }
+.aucpj.many{ grid-template-columns:repeat(8,1fr) !important; gap:.6vh .6vw; width:min(1400px,96vw); }
+.aucpj.many .auclot{ padding:4px 3px; } .aucpj.many .auclot > b{ font-size:clamp(10px,1vw,13px); } .aucpj.many .auclot > small{ display:none; }
+.aucpj.many .auclot.haspic:not(.big) .aucpz{ height:min(5vw,7vh); } .aucpj.many .auclot .aucart > img:first-child{ width:min(4.5vw,6.5vh); height:min(4vw,6vh); }
+.aucsold.many{ grid-template-columns:repeat(3,1fr); gap:.6vh .6vw; } .aucsold.many .aucsl{ padding:.3vh .5vw; } .aucsold.many .aucsl img{ width:min(3.6vw,5vh); height:min(3.6vw,5vh); }
+.aucsold.many .aucsl b{ font-size:clamp(11px,1.1vw,17px); }
+.aucsold.tons{ grid-template-columns:repeat(4,1fr); } .aucsold.tons .aucsl small{ font-size:clamp(9px,.8vw,12px); }
+.aucpj.many{ grid-template-columns:repeat(10,1fr) !important; }
+.incrvbox.aucrv:has(.aucsold.many) .aucgavel{ height:min(9vh,70px); width:auto; }
+.incrvbox.aucrv:has(.aucsold.tons){ max-width:96vw; width:96vw; } .incrvbox.aucrv:has(.aucsold.tons) h2{ font-size:clamp(22px,4vh,40px); margin:.3vh 0; }
+.incrvbox.aucrv:has(.aucsold.tons) .aucgavel{ display:none; }
+.aucsold.tons{ grid-template-columns:repeat(5,1fr); gap:.5vh .5vw; } .aucsold.tons .aucsl{ padding:.25vh .4vw; gap:.4vw; }
+.aucsold.tons .aucsl b{ font-size:clamp(10px,1.6vh,15px); } .aucsold.tons .aucsl img{ width:min(3vw,4.5vh); height:min(3vw,4.5vh); }

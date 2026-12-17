@@ -227,9 +227,11 @@ function tower(students, cls, wk) {
    set on the console (cls.inc.auc.items = { b1..b3, l0..l11: { n, link, charm } }; pictures in rewards/auction = { pics: { id: dataURL } }).
    No more "2,000 XP or a $20 prize" choice. Winners go straight to her Prize winners list (incHist[wk].v2), and the Sparkle Charm coupon
    (charm: true) goes into the winner's charms by itself. Only the prizes she fills in show up. */
-export const AUC_BIG = 3, AUC_LITTLE = 12;
+export const AUC_BIG = 10, AUC_LITTLE = 20;   // 🔨 Dec 17 (Ms. Ariana): up to 20 little prizes and 10 big ones
 let aucDraft = { wk: "", b: {} };   // what they typed but haven't placed yet (survives a re-render)
-const AUC_IDS = ["b1", "b2", "b3"].concat(Array.from({ length: AUC_LITTLE }, (_, i) => "l" + i));
+const AUC_IDS = Array.from({ length: AUC_BIG }, (_, i) => "b" + (i + 1)).concat(Array.from({ length: AUC_LITTLE }, (_, i) => "l" + i));
+// 🔨 Dec 17 (Ms. Ariana): the little prizes go in HER order (cls.inc.auc.order = little ids), and they come first: little prizes, then the big ones last
+const aucOrder = (A, big) => { const L = AUC_IDS.filter(id => id[0] === (big ? "b" : "l")), o = ((A && (big ? A.orderB : A.order)) || []).filter((id, i, a) => L.includes(id) && a.indexOf(id) === i); return o.concat(L.filter(id => !o.includes(id))); };
 let AUC_PICS = {};
 export const aucSetPics = m => { AUC_PICS = m || {}; };
 export const aucPic = id => AUC_PICS[id] || "";
@@ -268,11 +270,11 @@ export function aucCharmSync(st, cls, patch, flash) {
 // pub: what students see before the results (eggs stay a mystery: Dec 17, Ms. Ariana)
 export function aucLots(cls, pub) { const A = (((cls && cls.inc) || {}).auc) || {}, I = A.items || {}, old = A.little || [], it = id => I[id] || {}, nm = id => String(it(id).n || "").trim();
   const one = (id, big, i) => { const x = it(id), au = aucAuto(x), t = x.t || "";
-    const L = { id, big: big ? 1 : 0, name: nm(id) || au.name || (!big && !A.items && i < 6 ? String(old[i] || "").trim() : ""), link: t ? "" : x.link || "", charm: t === "charm" || (t === "coupon" ? x.cpn === "charm" : !t && !!x.charm), t, amt: t === "cp" ? Math.max(0, Math.min(200, Math.round(Number(x.amt) || 0))) : 0, fam: t === "egg" || t === "segg" ? x.fam || "" : "", dpic: au.pic };
+    const L = { id, big: big ? 1 : 0, name: nm(id) || au.name || (!big && !A.items && Number(id.slice(1)) < 6 ? String(old[Number(id.slice(1))] || "").trim() : ""), link: t ? "" : x.link || "", charm: t === "charm" || (t === "coupon" ? x.cpn === "charm" : !t && !!x.charm), t, amt: t === "cp" ? Math.max(0, Math.min(200, Math.round(Number(x.amt) || 0))) : 0, fam: t === "egg" || t === "segg" ? x.fam || "" : "", dpic: au.pic };
     return pub && (t === "egg" || t === "segg") ? { id, big: big ? 1 : 0, name: t === "segg" ? "\u2728 Mystery Sparkle egg" : "\u{1F95A} Mystery egg", link: "", charm: false, t, amt: 0, fam: "", dpic: "assets/incentive/auction-egg.webp", mystery: true } : L; };
-  const big = ["b1", "b2", "b3"].map((id, i) => one(id, true, i)).filter(l => l.name);
-  const little = AUC_IDS.slice(3).map((id, i) => one(id, false, i)).filter(l => l.name);
-  return (big.length ? big : [{ id: "b1", big: 1, name: "Big prize (coming soon)", unset: true }]).concat(little.length ? little : [{ id: "l0", name: "Little prize (coming soon)", unset: true }]); }
+  const big = aucOrder(A, true).map((id, i) => one(id, true, i)).filter(l => l.name);
+  const little = aucOrder(A).map((id, i) => one(id, false, i)).filter(l => l.name);
+  return (little.length ? little : [{ id: "l0", name: "Little prize (coming soon)", unset: true }]).concat(big.length ? big : [{ id: "b1", big: 1, name: "Big prize (coming soon)", unset: true }]); }
 const aucWeeks = cls => { const P = (((cls && cls.inc) || {}).plan) || {}, cur = weekKey(cls), W = new Set(Object.keys(P).filter(w => P[w] === "auction" && w <= cur)); if (incKey(cls, cur) === "auction") W.add(cur); return [...W].sort(); };
 const fsCache = new WeakMap();
 const fullOn = (students, cls, d) => { let M = fsCache.get(students); if (!M) { M = {}; fsCache.set(students, M); } return M[d] || (M[d] = fullSet(students, cls, d)); };
@@ -296,10 +298,10 @@ export function aucResults(students, cls, wk) {
   const lots = aucLots(cls).filter(l => !l.unset), K = kids(students).filter(s => { const n = Math.round(weekXP(s, wk)); return n >= wkGoalOf(s, cls); });
   const ok = K.map(s => { const b = aucBidOf(s, wk); return { s, b, n: bidSum(b), bank: aucCoins(s, cls, students).bank }; }).filter(x => x.n > 0 && x.n <= x.bank);
   const bigWon = new Set(), out = [];
-  lots.forEach(l => { const C = ok.filter(x => (Number(x.b[l.id]) || 0) > 0 && !(l.big && bigWon.has(x.s.id))); const X = { id: l.id, name: l.name, big: !!l.big, link: l.link || "", charm: !!l.charm, t: l.t || "", amt: l.amt || 0, fam: l.fam || "", dpic: l.dpic || "" }; if (!C.length) { out.push(X); return; }
+  lots.filter(l => l.big).concat(lots.filter(l => !l.big)).forEach(l => { const C = ok.filter(x => (Number(x.b[l.id]) || 0) > 0 && !(l.big && bigWon.has(x.s.id))); const X = { id: l.id, name: l.name, big: !!l.big, link: l.link || "", charm: !!l.charm, t: l.t || "", amt: l.amt || 0, fam: l.fam || "", dpic: l.dpic || "" }; if (!C.length) { out.push(X); return; }
     const top = Math.max(...C.map(x => Number(x.b[l.id]) || 0)), T = C.filter(x => (Number(x.b[l.id]) || 0) === top), w = T[Math.floor(Math.random() * T.length)];
     if (l.big) bigWon.add(w.s.id); out.push(Object.assign(X, { sid: w.s.id, n: w.s.name || "?", paid: top, tie: T.length > 1 })); });
-  return out;
+  return out.filter(l => !l.big).concat(out.filter(l => l.big));   // revealed little first (in her order), big last
 }
 /* ----- 🎱 Bingo Week (Dec 9, Ms. Ariana) -----
    Each student gets their own 3×3 card (picked from their id + the week, same on every screen). The middle square is
@@ -787,7 +789,7 @@ export function incScreen(cls, students, view) {
   if (k === "survivor") { const a = L.filter(r => r.alive).length; const bk = L.filter(r => r.alive && r.back).length; mid += '<div class="incbig"><img class="incbigic" src="assets/incentive/survivor-icon.webp" alt="" onerror="this.remove()"><b>' + a + "</b> still on the island · " + (L.length - a) + " voted off" + (bk ? " · \u{1F504} " + bk + " came back" : "") + '</div><div class="incsub">Voted off? A 120 XP day with ALL your rings brings you back (weekends too!), then 600 XP for the week gets you in the spin.</div>'; }
   if (k === "tower") { const fl = n => L.filter(r => r.floor === n), IN = twIn(cls, weekKey(cls)); mid += '<div class="twpj">' + twGuardHTML(today, false, { cls: "pj" }) + '<div class="twboard">' + Array.from({ length: TW_TOP + 1 }, (_, i) => { const n = TW_TOP - i, P = fl(n);
       return '<div class="twrow' + (n >= IN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n ? "Floor " + n : "Ground") + (n >= IN ? " \u{1F3A1}" : "") + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div></div>"; }
-  if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += '<div class="aucpj">' + aucLots(cls, true).map(l => aucLotHTML(l)).join("") + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()"><b>' + nb + "</b> secret bid" + (nb === 1 ? "" : "s") + ' so far · bidding closes Sunday night!</div>'; }
+  if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += (() => { const LL = aucLots(cls, true); return '<div class="aucpj' + (LL.length > 15 ? " many" : LL.length > 10 ? " some" : "") + '">' + LL.map(l => aucLotHTML(l)).join(""); })() + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()"><b>' + nb + "</b> secret bid" + (nb === 1 ? "" : "s") + ' so far · bidding closes Sunday night!</div>'; }
   if (k === "coaster") mid += coasterPJ(L, coNeed(cls, weekKey(cls)));
   if (k === "wiz") mid += wizardPJ(L, cls, today);
   if (k === "slive") return '<div class="mxscreen incscreen inc-slive slpj"><div class="slwrap">' + slStage(students, cls, { pj: 1 }) + '<img class="sltitle" src="assets/incentive/sl-title.webp" alt=""><b class="sltt">Squishy Live</b><div class="slchat" id="slchat">' + SLS.msgs.slice(-14).map(slMsgHTML).join("") + "</div></div></div>";
@@ -828,8 +830,8 @@ export function incRevealSync(o) {
   if (W.k === "auction") {   // 🔨 SOLD! one prize at a time
     const myL = (W.lots || []).filter(l => l.sid && l.sid === o.me);
     rRoot.innerHTML = '<div class="incrv"><div class="incrvbox aucrv"><span class="mxwtag">' + I.ic + " AUCTION HOUSE</span><h2>The auction results!</h2>" + '<img class="aucgavel" src="assets/incentive/auction-gavel.webp" alt="" onerror="this.remove()">' +
-      '<div class="aucsold">' + (W.lots || []).map((l, i) => '<div class="aucsl' + (l.big ? " big" : "") + '" style="animation-delay:' + (0.8 + i * 0.7).toFixed(1) + 's"><img src="' + esc(aucLotPic(l) || "assets/incentive/auction-" + (l.big ? "big" : "little") + ".webp") + '" alt=""><span><small>' + esc(l.big ? "BIG PRIZE: " + l.name : l.name) + "</small><b>" + (l.sid ? "SOLD to " + esc(l.n) + "!" : "No bids") + "</b>" + (l.sid ? "<em>" + l.paid + " coins" + (l.tie ? " (tie, picked at random)" : "") + "</em>" : "") + "</span></div>").join("") + "</div>" +
-      (myL.length ? '<p class="incme" style="animation-delay:' + (1.2 + (W.lots || []).length * 0.7).toFixed(1) + 's">You won ' + myL.map(l => esc(l.name)).join(" + ") + "! Check your page \u{1F381}</p>" : "") +
+      '<div class="aucsold' + ((W.lots || []).length > 21 ? " many tons" : (W.lots || []).length > 12 ? " many" : "") + '">' + (W.lots || []).map((l, i) => '<div class="aucsl' + (l.big ? " big" : "") + '" style="animation-delay:' + (0.8 + i * ((W.lots || []).length > 12 ? 0.5 : 0.7)).toFixed(1) + 's"><img src="' + esc(aucLotPic(l) || "assets/incentive/auction-" + (l.big ? "big" : "little") + ".webp") + '" alt=""><span><small>' + esc(l.big ? "BIG PRIZE: " + l.name : l.name) + "</small><b>" + (l.sid ? "SOLD to " + esc(l.n) + "!" : "No bids") + "</b>" + (l.sid ? "<em>" + l.paid + " coins" + (l.tie ? " (tie, picked at random)" : "") + "</em>" : "") + "</span></div>").join("") + "</div>" +
+      (myL.length ? '<p class="incme" style="animation-delay:' + (1.2 + (W.lots || []).length * ((W.lots || []).length > 12 ? 0.5 : 0.7)).toFixed(1) + 's">You won ' + myL.map(l => esc(l.name)).join(" + ") + "! Check your page \u{1F381}</p>" : "") +
       (o.teacher ? "" : '<button class="btn" data-incrv="close" style="animation-delay:7s">\u{1F389} Yay!</button>') + "</div></div>";
     rRoot.onclick = e => { if (e.target.closest("[data-incrv]")) { if (o.closed) o.closed[W.id] = 1; rRoot.remove(); rRoot = null; } };
     return;
@@ -916,8 +918,8 @@ function aucEditor(cls, open) {
   const A = (((cls && cls.inc) || {}).auc) || {}, I = A.items || {}, old = A.little || [], it = id => I[id] || {};
   const KIND = [["", "\u{1F381} Prize"], ["coupon", "\u{1F39F}\uFE0F Coupon"], ["charm", "\u{1F31F} Sparkle Charm"], ["cp", "\u{1F6CF}\uFE0F Comfort Points"], ["egg", "\u{1F95A} Egg"], ["segg", "\u2728 Sparkle egg"]];
   const famOpts = sel => '<option value="">Pick a creature\u2026</option>' + ["Common", "Uncommon", "Rare", "Super Rare", "Legendary", "Event Legendary"].map(R => '<optgroup label="' + R + '">' + AUC_FAMS.filter(f => f.rarity === R).sort((a, b) => a.name.localeCompare(b.name)).map(f => '<option value="' + f.id + '"' + (sel === f.id ? " selected" : "") + ">" + esc(f.name) + "</option>").join("") + "</optgroup>").join("");
-  const row = (id, big, i) => { const x = it(id), t = x.t || "", au = aucAuto(x), n = x.n != null ? x.n : !A.items && !big && i < 6 ? old[i] || "" : "", p = aucPic(id) || au.pic;
-    return '<div class="aucrow' + (big ? " big" : "") + '"><label class="aucph" title="Add a picture">' + (p ? '<img src="' + esc(p) + '" alt="">' : "\u{1F4F7}") + '<input type="file" accept="image/*" data-aucpic="' + id + '" hidden></label>' +
+  const row = (id, big, i, pre) => { const x = it(id), t = x.t || "", au = aucAuto(x), oi = Number(id.slice(1)), n = x.n != null ? x.n : !A.items && !big && oi < 6 ? old[oi] || "" : "", p = aucPic(id) || au.pic;
+    return '<div class="aucrow' + (big ? " big" : "") + '">' + (pre || "") + '<label class="aucph" title="Add a picture">' + (p ? '<img src="' + esc(p) + '" alt="">' : "\u{1F4F7}") + '<input type="file" accept="image/*" data-aucpic="' + id + '" hidden></label>' +
       '<select data-auct="' + id + '" title="What kind of prize">' + KIND.map(k => '<option value="' + k[0] + '"' + (t === k[0] ? " selected" : "") + ">" + k[1] + "</option>").join("") + "</select>" +
       (t === "coupon" ? '<select data-aucf="' + id + ':cpn"><option value="">Pick a coupon\u2026</option>' + AUC_COUPONS.map(c => '<option value="' + c[0] + '"' + (x.cpn === c[0] ? " selected" : "") + ">" + esc(c[1]) + "</option>").join("") + "</select>" : "") +
       (t === "cp" ? '<input data-aucf="' + id + ':amt" type="number" min="1" max="200" step="5" value="' + esc(x.amt || "") + '" placeholder="How many (up to 200)" style="width:150px">' : "") +
@@ -927,13 +929,15 @@ function aucEditor(cls, open) {
       (big || t ? "" : '<label class="small" title="The winner gets a Sparkle Charm (20% Sparkle egg) right away"><input type="checkbox" data-aucc="' + id + '"' + (x.charm ? " checked" : "") + "> \u{1F31F} Sparkle Charm</label>") +
       (t === "cp" || t === "egg" || t === "segg" || t === "charm" || (t === "coupon" && x.cpn === "charm") ? '<span class="small muted">given by itself</span>' : "") +
       (n || x.link || aucPic(id) || t ? '<button class="btn ghost small" data-inc="aucclr:' + id + '" title="Remove this prize">\u2715</button>' : "") + "</div>"; };
-  const L = AUC_IDS.slice(3), lastFull = L.reduce((m, id, i) => (String(it(id).n || aucAuto(it(id)).name || (!A.items && i < 6 ? old[i] || "" : "")).trim() ? i : m), -1), showN = Math.min(AUC_LITTLE, Math.max(3, lastFull + 2));
+  const filled = id => !!String(it(id).n || aucAuto(it(id)).name || (id[0] === "l" && !A.items && Number(id.slice(1)) < 6 ? old[Number(id.slice(1))] || "" : "")).trim() || !!it(id).t;
+  const list = (big, MAX, MIN) => { const O = aucOrder(A, big), last = O.reduce((m, id, i) => filled(id) ? i : m, -1), N = Math.min(MAX, Math.max(MIN, last + 2));
+    const mv = (id, i) => '<span class="aucmv"><b class="small">' + (i + 1) + "</b>" + (filled(id) ? '<button class="btn ghost small" data-inc="aucup:' + id + '" title="Move up"' + (i ? "" : " disabled") + '>\u25B2</button><button class="btn ghost small" data-inc="aucdn:' + id + '" title="Move down"' + (i < last ? "" : " disabled") + ">\u25BC</button>" : "") + "</span>";
+    return O.slice(0, N).map((id, i) => row(id, big, i + (big ? 1 : 0), mv(id, i))).join("") + (N < MAX ? '<p class="small muted" style="margin:4px 0 0;">Fill in the last one to get another row (up to ' + MAX + ").</p>" : ""); };
   if (aucEdOpen != null) open = aucEdOpen;   // 🔨 Dec 17 (Ms. Ariana): it stays the way she left it (open while she types, adds pictures or links)
-  return '<details class="incbm aucedit"' + (open ? " open" : "") + '><summary><b>\u{1F528} Auction House prizes</b> <span class="muted small">(up to 3 big + 12 little; only the ones you fill in show up; coins carry over all year)</span></summary>' +
+  return '<details class="incbm aucedit"' + (open ? " open" : "") + '><summary><b>\u{1F528} Auction House prizes</b> <span class="muted small">(up to 20 little + 10 big; little ones are sold first in your order, big ones last; coins carry over all year)</span></summary>' +
     '<p class="small muted" style="margin:6px 0;">Winners go straight to your \u{1F381} Prize winners list with the picture and link. A prize with no link (like a coupon) says \u201Cgive in class\u201D. Pick the kind first: \u{1F39F}\uFE0F Coupon (your 6 coupons, with their pictures), \u{1F31F} Sparkle Charm, \u{1F6CF}\uFE0F Comfort Points, \u{1F95A} Egg or \u2728 Sparkle egg (you pick the creature). Comfort Points, eggs and the Sparkle Charm go to the winner by themselves.</p>' +
-    '<b class="small">\u2B50 Big prizes (1 per student)</b>' + ["b1", "b2", "b3"].map((id, i) => row(id, true, i + 1)).join("") +
-    '<b class="small" style="display:block;margin-top:8px;">\u{1F381} Little prizes (win as many as you like)</b>' + L.slice(0, showN).map((id, i) => row(id, false, i)).join("") +
-    (showN < AUC_LITTLE ? '<p class="small muted" style="margin:4px 0 0;">Fill in the last one to get another row (up to 12).</p>' : "") + "</details>";
+    '<b class="small">\u{1F381} Little prizes (sold first, in this order: use \u25B2\u25BC to move them \u00B7 win as many as you like)</b>' + list(false, AUC_LITTLE, 3) +
+    '<b class="small" style="display:block;margin-top:8px;">\u2B50 Big prizes (sold last, in this order \u00B7 1 per student)</b>' + list(true, AUC_BIG, 3) + "</details>";
 }
 export function incAdmin(students, cls) {
   if (!cls) return "";
@@ -967,6 +971,9 @@ if (typeof document !== "undefined") {
   document.addEventListener("click", async ev => {
     const b = ev.target.closest && ev.target.closest("[data-inc]"); if (!b || !TC || b.type === "checkbox") return;
     const cls = TC.cls(), students = TC.students(), wk = weekKey(cls), [a, x] = b.dataset.inc.split(/:(.*)/);
+    if (a === "aucup" || a === "aucdn") { const cls = TC.cls(), A = ((cls.inc || {}).auc) || {}, bg = x[0] === "b", O = aucOrder(A, bg), I = A.items || {}, has = id => !!(String((I[id] || {}).n || aucAuto(I[id] || {}).name || "").trim() || (I[id] || {}).t);
+      const i = O.indexOf(x); let j = i; do { j += a === "aucup" ? -1 : 1; } while (j >= 0 && j < O.length && !has(O[j]));
+      if (i < 0 || j < 0 || j >= O.length) return; [O[i], O[j]] = [O[j], O[i]]; return TC.save({ [bg ? "inc.auc.orderB" : "inc.auc.order"]: O }, "\u{1F528} Order saved."); }   // 🔨 Dec 17
     if (a === "aucclr") { if (!confirm("Remove this prize?")) return; if (TC.aucPic) TC.aucPic(x, null); return TC.save({ ["inc.auc.items." + x]: { n: "", link: "", charm: false, t: "", cpn: "", amt: 0, fam: "" } }, "\u{1F528} Prize removed."); }
     if (a === "k") return TC.save({ "inc.k": x || "", ["inc.plan." + wk]: x || "" }, x ? INC[x].ic + " " + INC[x].name + " is this week’s incentive." : "No incentive this week.");
     if (a === "today") { const cur = bountyFor(cls, azToday()).map(b => b.k); let L = cur.includes(x) ? cur.filter(y => y !== x) : cur.concat([x]); if (L.length > 3) L = L.slice(L.length - 3);
