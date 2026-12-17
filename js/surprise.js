@@ -10,7 +10,7 @@
    Confetti: a burst the first time a student opens their page after crossing halfway and the goal. Student: confSeen = { date: [..] }.
    Shout-outs: a ticker on The Keep built from today's pastes. */
 import { esc, goalXP } from "./game.js?v=20261214x";
-import { musicBtn, stopMusic } from "./party.js?v=20261216l";
+import { musicBtn, stopMusic } from "./party.js?v=20261216m";
 import { azToday, azNow, doPull, formOf, sparkleImg, FAMILIES, RARITY_COLOR } from "./collect.js?v=20261214x";
 
 export const SNACK_XP = 25, TARGET_MIN = 30, TARGET_MAX = 80, VISIT_SPARKLE = 0.05;

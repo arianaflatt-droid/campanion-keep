@@ -14,9 +14,9 @@ import {
 } from "./game.js?v=20261214x";
 import { MQ_CUTOFF } from "./morning.js?v=20261214x";
 import { kindAdmin } from "./kindness.js?v=20261214x";
-import { partyAdmin, partyAction, partyBanner, partyTicker, toggleMusic, partyClick, partySync, p120On, p60On } from "./party.js?v=20261216l";
-import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261216l";
-import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./surprise.js?v=20261216l";
+import { partyAdmin, partyAction, partyBanner, partyTicker, toggleMusic, partyClick, partySync, p120On, p60On } from "./party.js?v=20261216m";
+import { miniAdmin, miniAction, miniBanner, miniSync } from "./mini.js?v=20261216m";
+import { surpriseAdmin, surpriseAction, shoutTicker, surpriseBaseFill } from "./surprise.js?v=20261216m";
 import { passAdmin } from "./pass.js?v=20261214x";
 import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayLeft, teacherPlayer, teacherReward, TEACHER_XP_PER_MISS, hasStarter, duckWindow, duckOpen, azToday, azNow, xpTotal, pullsLeft, legendaryLeft, bankXP, ownedFams, seenSet, arenaOpen, ARENA_HOURS, CREATURES, family, creature, formOf, ULTRA_FAMS, CLUB_ULTRA_FAMS } from "./collect.js?v=20261214x";
 import { watchSecret, secretRef, talkRef, watchTalk, weekPicFor, watchWeekPics } from "./db.js?v=20261214x";
@@ -33,7 +33,7 @@ import { dcConsole, dcShowing, dcScreen } from "./dchal.js?v=20261214x";
 import { wcCard, wcConsole, wcPull, wcOn, wcPage } from "./wcup.js?v=20261214x";
 import { incAdmin, incConsole, incScreen, incRevealSync, incOn, incAnn, incKey, aucSetPics, aucPic } from "./incentive.js?v=20261216h";   // 🏆 Dec 7: Weekly Incentive
 import { pjScreenSync, pjCard, pjConsole, pjRkGlance, pjOn, PJ_PIC_IDS, rkNeedsLink, mgSetupCard } from "./projector.js?v=20261216h";   // 📺 Dec 4: Projector mode
-import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261216l";
+import { mmState, mmStartCard, mmBar, mmScreenChip, mmNewsScreen, newsPopSync, battleKind, launchedToday, MM_NAME } from "./modes.js?v=20261216m";
 import { kdDiveWatch, kdDiveTest } from "./divewatch.js?v=20261214x";
 import { secretAdmin, secretClick, autoPick, secretBanner } from "./secret.js?v=20261214x";
 import { watchLive, feederKeyRef, watchRewardPics, watchRewardPic, rewardPicRef, newBattleRef, newsPicRef, watchNewsPics, newsPicFor } from "./db.js?v=20261214x";
@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec16l";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec16m";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
