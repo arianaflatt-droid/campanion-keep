@@ -31,7 +31,7 @@ import { azToday, creature, FAMILIES } from "./collect.js?v=20261214x";
 import { CREATURES } from "./creatures.js?v=20261214x";
 import { xpOn } from "./surprise.js?v=20261216m";
 import { SEASON, boostExtra } from "./game.js?v=20261214x";
-import { readingOn, readingOnBoosted } from "./readmap.js?v=20261214x";
+import { readingOn, readingOnBoosted } from "./readmap.js?v=20261217c";
 
 export const PER_TICKET = 10, OUTFIT_COST = 60;
 const typesOf = fam => { const f = FAMILIES.find(x => x.id === fam); const c = f && CREATURES.find(x => x.id === f.forms[0]); return (c && c.types) || []; };

@@ -7,8 +7,8 @@
 import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
 import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261214x";
-import { cafeDone, safariDone, zooHas, zooDone } from "./missions.js?v=20261214x";
-import { careDone, hasNebble } from "./petpark.js?v=20261214x";
+import { cafeDone, safariDone, zooHas, zooDone } from "./missions.js?v=20261217c";
+import { careDone, hasNebble } from "./petpark.js?v=20261217c";
 
 const B = "assets/planet/board/";
 const plOf = st => (st && st.planet) || {};

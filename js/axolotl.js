@@ -12,9 +12,9 @@
    The save is s.axo (private: not on the public card, so classmates' pages don't re-read anything). */
 import { azToday } from "./collect.js?v=20261214x";
 import { goalXP, arr5, dateOfDay } from "./game.js?v=20261214x";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261214x";
-import { addDays } from "./doors.js?v=20261214x";
-import { subRuleOn, SUB_DAY, SUB_REQ, ringDay, subReq, weekTotal, histWeekTotal, mondayOf, VAULT_MIN, vaultMinOf } from "./doors.js?v=20261214x";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217c";
+import { addDays } from "./doors.js?v=20261217c";
+import { subRuleOn, SUB_DAY, SUB_REQ, ringDay, subReq, weekTotal, histWeekTotal, mondayOf, VAULT_MIN, vaultMinOf } from "./doors.js?v=20261217c";
 import { weekKey } from "./game.js?v=20261214x";
 import { APP_V } from "./game.js?v=20261214x";
 
@@ -30,7 +30,7 @@ export function axoDay(st, cls, iso) {
   let xp = Number(h.d != null ? h.d : h.l != null ? h.l : 0) || 0;
   for (let d = 0; d < 5; d++) if (dateOfDay(d) === iso) { const b = Number(arr5(st.xp, null)[d] != null ? arr5(st.xp, null)[d] : arr5(st.lunchXp, null)[d]) || 0; if (b > xp) xp = b; }
   const sub = h.sub || {}, by = {}, rows = [];
-  if (subRuleOn(cls)) SUB_REQ.forEach(k => { const src = subFor(cls, st, k);
+  if (subRuleOn(cls)) SUB_REQ.forEach(k => { const src = subFor(cls, st, k, iso);
     const rd = ringDay(st, cls);
     if (by[src]) { by[src].need += rd; return; }
     rows.push(by[src] = { src, name: SUB_NAMES[src] || src, have: Math.round(Number(sub[src]) || 0), need: rd }); });

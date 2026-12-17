@@ -8,9 +8,9 @@
    Shows on My Companion and as a Checklist step from Dec 1 to Dec 31. A teacher preview can try it early with ?advent=1. */
 import { esc, goalXP } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { ringDay, SUB_REQ } from "./doors.js?v=20261214x";
-import { subFor } from "./teams.js?v=20261214x";
-import { kdOf } from "./kingdom.js?v=20261214x";
+import { ringDay, SUB_REQ } from "./doors.js?v=20261217c";
+import { subFor } from "./teams.js?v=20261217c";
+import { kdOf } from "./kingdom.js?v=20261217c";
 import { planetNow } from "./safari.js?v=20261214x";
 
 export const ADVENT_DAYS = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
@@ -41,7 +41,7 @@ export function adventEarned(st, cls, date) {
   const xp = Math.max(Number(h.d) || 0, Number(h.l) || 0);
   if (!(xp >= goalXP(cls) || h.h)) return false;
   const rd = ringDay(st, cls), sub = h.sub || {};
-  return SUB_REQ.every(k => (Number(sub[subFor(cls, st, k)]) || 0) >= rd);
+  return SUB_REQ.every(k => (Number(sub[subFor(cls, st, k, date)]) || 0) >= rd);
 }
 // "open" (done) | "ready" (earned, tap to open) | "today" (still to earn today) | "missed" | "soon"
 export function adventState(st, cls, i) {

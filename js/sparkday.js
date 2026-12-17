@@ -6,7 +6,7 @@
    The student's page adds the new charms by itself, one save each time the number goes up: scd = { d, n } (what it already gave). */
 import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { subReq, ringDay, mondayOf, addDays } from "./doors.js?v=20261214x";
+import { subReq, ringDay, mondayOf, addDays } from "./doors.js?v=20261217c";
 
 const dayTot = (st, d) => { const h = (((st && st.xpHist) || {})[d]) || {}; return Math.round(Math.max(Number(h.d) || 0, Number(h.l) || 0)); };
 export const scOn = (cls, d) => !!(((cls && cls.scDays) || {})[d || azToday()]);

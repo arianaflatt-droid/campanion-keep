@@ -10,7 +10,7 @@
    Class: doorsOn (on/off), doorList (default list), doorDays = { "YYYY-MM-DD": [..] } (one-day lists). */
 import { azToday } from "./collect.js?v=20261214x";
 import { SEASON, eventMode, esc, dayXP, WEEK_DOOR_XP, weekKey, weekGoal, autoWeekGoal, AUTO_GOAL_FROM } from "./game.js?v=20261214x";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261214x";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217c";
 
 // A door that starts with "!" is always open (not locked behind the first doors). The "!" isn't shown.
 export const DOOR_DEFAULT = [
@@ -260,12 +260,13 @@ export function subReq(st, cls, wk) {
   // Dec 14 (Ms. Ariana): rings stay 25 a school day no matter the weekly goal (the old "lower goal = smaller rings" share is off from this week on)
   const wg = weekGoalAt(cls, wk), share = wk < AUTO_GOAL_FROM && days === 5 && wg > 0 && wg < WEEK_DOOR_XP ? wg / WEEK_DOOR_XP : 1;
   // Any swap that sends two or three core subjects to the same subject adds them up (Oct 26): all three → Math = one Math row of 375 a week, not 125 three times
-  const rows = [], by = {};
-  SUB_REQ.forEach(k => { const src = subFor(cls, st, k);
-    const rd = ringDay(st, cls), add = Math.round(days * rd * share * wkShare(st, cls));
-    if (by[src]) { by[src].need += add; by[src].ks.push(k); return; }
-    let have = 0; for (let i = 0; i < 7; i++) have += Number((((hist[addDays(wk, i)] || {}).sub) || {})[src]) || 0;
-    rows.push(by[src] = { k, ks: [k], src, name: SUB_NAMES[src] || src, have: Math.round(have), need: add }); });
+  // 🗓️ Dec 17: each school day uses the swaps it had that day (subFor with the date), so a swap changed mid-week only counts from that day on
+  const rows = [], by = {}, rd = ringDay(st, cls), per = rd * share * wkShare(st, cls);
+  const row = src => by[src] || (rows.push(by[src] = { k: null, ks: [], src, name: SUB_NAMES[src] || src, have: 0, need: 0, perDay: [0, 0, 0, 0, 0, 0, 0] }), by[src]);
+  for (let i = 0; i < 5; i++) { const date = addDays(wk, i); if (off[date]) continue;
+    SUB_REQ.forEach(k => { const r = row(subFor(cls, st, k, date)); r.need += per; r.perDay[i] += rd; if (!r.ks.includes(k)) r.ks.push(k); if (!r.k) r.k = k; }); }
+  SUB_REQ.forEach(k => { const r = row(subFor(cls, st, k)); if (!r.ks.includes(k)) r.ks.push(k); if (!r.k) r.k = k; });   // today's plan always has its rows
+  rows.forEach(r => { let have = 0; for (let i = 0; i < 7; i++) have += Number((((hist[addDays(wk, i)] || {}).sub) || {})[r.src]) || 0; r.have = Math.round(have); r.need = Math.round(r.need); });
   const cells = SUB_REQ.map(k => Object.assign({}, by[subFor(cls, st, k)], { k }));   // one per Math / Reading / Language (the console table)
   const on = subRuleOn(cls) && wk >= SUB_SINCE;
   return { on, rows, cells, days, ok: !on || rows.every(r => r.have >= r.need), short: rows.filter(r => r.have < r.need) };
@@ -282,9 +283,10 @@ export function todayPlan(st, cls, today) {
   const weekend = idx >= 5, schoolToday = !weekend && !off[today];
   let soFar = 0; for (let i = 0; i <= Math.min(idx, 4); i++) if (!off[addDays(wk, i)]) soFar++;
   const rows = q.rows.map(r => {
-    const per = r.ks.length * ringDay(st, cls), tdy = Math.round(Number((((hist[today] || {}).sub) || {})[r.src]) || 0), before = r.have - tdy;
+    const pd = r.perDay || [], per = schoolToday ? pd[idx] || 0 : SUB_REQ.filter(k => subFor(cls, st, k) === r.src).length * ringDay(st, cls), tdy = Math.round(Number((((hist[today] || {}).sub) || {})[r.src]) || 0), before = r.have - tdy;
+    let pace = 0; for (let i = 0; i <= Math.min(idx, 4); i++) pace += pd[i] || 0;   // what this subject needed on the school days so far (swaps by day)
     const left = Math.max(0, r.need - before);   // never ask for more than the week still needs (a lower weekly goal)
-    const target = weekend ? left : Math.max(schoolToday ? per : 0, Math.min(left, soFar * per - before));   // a school day is always at least 25
+    const target = weekend ? left : Math.max(schoolToday ? per : 0, Math.min(left, pace - before));   // a school day is always at least 25
     return { name: r.name, src: r.src, per, today: tdy, target, extra: Math.max(0, target - (schoolToday ? per : 0)), week: r.have, need: r.need };
   });
   return { rows, weekend, schoolToday };
@@ -294,8 +296,9 @@ export function todayPlan(st, cls, today) {
 export const hasSwap = (st, cls) => { const o = ((cls && cls.subSwap) || {})[st && st.id] || {}; return SUB_REQ.some(k => o[k] && o[k] !== k); };
 export function portalDay(st, cls, date) {
   const h = (((st && st.xpHist) || {})[date]) || {}, total = Math.round(Math.max(Number(h.d) || 0, Number(h.l) || 0));
-  const goal = (cls && Number(cls.goal)) || 120, q = subReq(st, cls, mondayOf(date)), rd = ringDay(st, cls);
-  const rings = q.rows.map(r => ({ name: r.name, have: Math.round(Number((h.sub || {})[r.src]) || 0), need: r.ks.length * rd }));
+  const goal = (cls && Number(cls.goal)) || 120, rd = ringDay(st, cls), by = {};
+  SUB_REQ.forEach(k => { const src = subFor(cls, st, k, date); (by[src] = by[src] || { name: SUB_NAMES[src] || src, have: Math.round(Number((h.sub || {})[src]) || 0), need: 0 }).need += rd; });   // that day's swaps
+  const rings = Object.values(by);
   return { total, goal, rings, ok: total >= goal && rings.every(r => r.have >= r.need) };
 }
 /* ⭐ Nov 19 (Ms. Ariana): "Full day" — when a ring or the XP didn't record (a tech problem), she marks the student's day as a

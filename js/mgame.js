@@ -9,7 +9,7 @@
 import { esc, companionOf } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
 import { CREATURES } from "./creatures.js?v=20261214x";
-import { dailyPool } from "./wheel.js?v=20261214x";
+import { dailyPool } from "./wheel.js?v=20261217c";
 
 const A = "assets/monday/";
 export const MG = {

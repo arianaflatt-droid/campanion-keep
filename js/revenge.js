@@ -10,7 +10,7 @@
    legendaryPulls, outfits, roomOwned, revengeLeg (✨ Sparkle Turducken egg, hatched by the server kind "revenge"). */
 import { esc, SEASON } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { subFor } from "./teams.js?v=20261214x";
+import { subFor } from "./teams.js?v=20261217c";
 
 export const PER_ENERGY = 10, ROUND_SEC = 20;
 const A = "assets/revenge/";
@@ -50,7 +50,7 @@ export function rvOf(st, cls) {
   return r && r.id === id ? r : { id };
 }
 const dayXP = (st, d) => { const h = ((st && st.xpHist) || {})[d] || {}; return Math.max(Number(h.d) || 0, Number(h.l) || 0, Number(h.mo) || 0); };
-const subOn = (st, cls, d, k) => Number((((((st && st.xpHist) || {})[d]) || {}).sub || {})[subFor(cls, st, k)]) || 0;
+const subOn = (st, cls, d, k) => Number((((((st && st.xpHist) || {})[d]) || {}).sub || {})[subFor(cls, st, k, d)]) || 0;
 export function rvStock(st, cls) {
   const r = rvOf(st, cls), pw = r.pw || {}, days = eventDays(cls);
   let en = 0, pie = 0, shield = 0, cry = 0, rage = 0;

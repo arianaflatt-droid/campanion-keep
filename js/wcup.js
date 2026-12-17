@@ -9,7 +9,7 @@
    Everything else (scores, seeds, bracket, champion) is worked out on each screen from those numbers. */
 import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { realDay } from "./doors.js?v=20261214x";   // Dec 2: a teacher-marked "Full day" counts its REAL XP here
+import { realDay } from "./doors.js?v=20261217c";   // Dec 2: a teacher-marked "Full day" counts its REAL XP here
 
 export const WC_SHEET = "1Nm8huiKnOxO85wgn6qhlim0jEWX6k_n3FqSMMVVEkaE";
 export const WC_CLASSES = ["Kennedy", "Kameryn", "Ariana", "Kristen", "Hasina", "Katy", "Erica", "Paola"];

@@ -6,8 +6,8 @@
    Ms. Ariana turns it on/off in the console (cls.readMap). Saved on the student: rmap = { wk, got: [island indexes], log: { i: text } } */
 import { esc, SEASON, boostMult } from "./game.js?v=20261214x";
 import { azToday, doPull, formOf } from "./collect.js?v=20261214x";
-import { weekKey, addDays } from "./doors.js?v=20261214x";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261214x";
+import { weekKey, addDays } from "./doors.js?v=20261217c";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217c";
 
 export const PER_ISLAND = 25;
 export const ISLANDS = [

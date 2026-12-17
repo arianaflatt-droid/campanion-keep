@@ -6,7 +6,7 @@
 import { esc } from "./game.js?v=20261214x";
 import { planetCtx } from "./safari.js?v=20261214x";
 import { PREVIEW, GAL_SLOTS, galFor, galSave, galDel } from "./db.js?v=20261214x";
-import { drawLook } from "./fashion.js?v=20261214x";
+import { drawLook } from "./fashion.js?v=20261217c";
 
 const A = "assets/planet/gallery/";
 const W = 800, H = 600;

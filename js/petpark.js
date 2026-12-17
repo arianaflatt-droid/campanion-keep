@@ -12,8 +12,8 @@
    The 🐾 My Room pet corner (Phase 3) also lives here: the buddy sits on its bed in My Room (display only). */
 import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { schoolDayFor } from "./axolotl.js?v=20261214x";
-import { addDays } from "./doors.js?v=20261214x";
+import { schoolDayFor } from "./axolotl.js?v=20261217c";
+import { addDays } from "./doors.js?v=20261217c";
 import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261214x";
 import { playOpen, playgroundHTML } from "./playground.js?v=20261214x";
 import { bedOf, bedWithPet, careUse } from "./nebshop.js?v=20261214x";

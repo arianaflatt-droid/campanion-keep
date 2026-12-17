@@ -21,7 +21,7 @@
        and follows you around your Keep all day. First win: the Space Snack Jar for My Room. Finish after it: 20. */
 import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261214x";
 import { azToday, azNow, BOSS2_LIST, family, creature } from "./collect.js?v=20261214x";
-import { portalDay, addDays } from "./doors.js?v=20261214x";
+import { portalDay, addDays } from "./doors.js?v=20261217c";
 import { chestHTML } from "./chest.js?v=20261214x";
 import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261214x";
 import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261214x";

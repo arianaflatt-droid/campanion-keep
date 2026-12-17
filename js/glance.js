@@ -4,9 +4,9 @@
    Reads nothing new: it uses the student saves the console already has (xpHist) and the Planet JP fuel check. */
 import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { portalDay, hasSwap, addDays, ringDay } from "./doors.js?v=20261214x";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261214x";
-import { planetOn, phase, fuel } from "./planet.js?v=20261214x";
+import { portalDay, hasSwap, addDays, ringDay } from "./doors.js?v=20261217c";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217c";
+import { planetOn, phase, fuel } from "./planet.js?v=20261217c";
 
 const nm = x => esc(x.fullName || x.name);
 const kidsOf = students => (students || []).filter(x => x.companionId && !x.isTeacher).slice().sort((a, b) => String(a.fullName || a.name).localeCompare(String(b.fullName || b.name)));
@@ -33,12 +33,12 @@ function xpCard(students, cls, back, only) {
   let date = today;
   for (let i = 0; i < back; i++) { date = addDays(date, -1); while ([0, 6].includes(new Date(date + "T12:00:00").getDay())) date = addDays(date, -1); }
   const label = date === today ? "Today" : new Date(date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-  const doneK = (x, k) => { const sub = (((x.xpHist || {})[date] || {}).sub) || {}; return Math.round(Number(sub[subFor(cls, x, k)]) || 0) >= ringDay(x, cls); };
+  const doneK = (x, k) => { const sub = (((x.xpHist || {})[date] || {}).sub) || {}; return Math.round(Number(sub[subFor(cls, x, k, date)]) || 0) >= ringDay(x, cls); };
   // 🔎 Dec 2 (Ms. Ariana): tap a subject to see only that subject; who still needs it comes first
   const list = only ? kids.slice().sort((a, b) => doneK(a, only) - doneK(b, only)) : kids, nDone = only ? kids.filter(x => doneK(x, only)).length : 0;
   const rows = list.map(x => { const p = portalDay(x, cls, date), sw = hasSwap(x, cls), sub = (((x.xpHist || {})[date] || {}).sub) || {}, need = ringDay(x, cls);
     // each core spot shows its own subject, or the subject that replaces it on the student's own plan (with that name)
-    const td = k => { const src = subFor(cls, x, k), have = Math.round(Number(sub[src]) || 0);
+    const td = k => { const src = subFor(cls, x, k, date), have = Math.round(Number(sub[src]) || 0);
       return '<td class="' + (have >= need ? "ok" : have ? "part" : "none") + '">' + (src !== k ? "<em>" + esc(SUB_NAMES[src] || src) + "</em> " : "") + "<b>" + have + "</b><small>/" + need + "</small></td>"; };
     if (only) return "<tr><th>" + nm(x) + (sw && subFor(cls, x, only) !== only ? ' <span class="glswap">own plan</span>' : "") + "</th>" + td(only) + "</tr>";
     return "<tr><th>" + nm(x) + (sw ? ' <span class="glswap" title="On their own plan (a replacement subject)">own plan</span>' : "") + "</th>" +

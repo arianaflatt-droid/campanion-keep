@@ -14,8 +14,8 @@
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
 import { esc, weekKey } from "./game.js?v=20261214x";
 import { azToday, azNow } from "./collect.js?v=20261214x";
-import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261214x";
-import { dailyPool } from "./wheel.js?v=20261214x";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261217c";
+import { dailyPool } from "./wheel.js?v=20261217c";
 import { CREATURES } from "./creatures.js?v=20261214x";
 import { duckImgOf } from "./shop-data.js?v=20261214x";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
 import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261214x";   // 🌍 Dec 10

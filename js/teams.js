@@ -194,10 +194,18 @@ export const recipeChanged = (E, cls, team, date) => !!(((cls && cls[F(E, "Recip
 // Subject swaps: Ms. Ariana can have a student's ingredient come from a different subject
 // (cls.subSwap = { studentId: { m|r|l: "sc" } } means that ingredient uses that student's Science XP instead).
 export const SUB_NAMES = { m: "Math", f: "Fast Math", r: "Reading", w: "Writing", l: "Language", v: "Vocabulary", sc: "Science", ss: "Social Studies" };
-export function subFor(cls, st, sub) { const o = ((cls && cls.subSwap) || {})[st && st.id] || {}; return o[sub] && SUB_NAMES[o[sub]] ? o[sub] : sub; }
+/* 🗓️ Dec 17 (Ms. Ariana): a swap change starts on a day. cls.subSwapLog[id] = [{ at: "YYYY-MM-DD", map }] (sorted): the map
+   that applied from each day on ("0000-00-00" = before any logged change). With a date, a day uses the map it had then, so
+   swapping back on Friday only asks for Friday's Reading, not the whole week's. Without a date: today's map (cls.subSwap). */
+export function subMapAt(cls, st, date) {
+  const id = st && st.id, log = ((cls && cls.subSwapLog) || {})[id];
+  if (date && Array.isArray(log) && log.length) { let m = null; for (const e of log) if (e && String(e.at) <= String(date)) m = e.map || {}; if (m) return m; }
+  return ((cls && cls.subSwap) || {})[id] || {};
+}
+export function subFor(cls, st, sub, date) { const o = subMapAt(cls, st, date); return o[sub] && SUB_NAMES[o[sub]] ? o[sub] : sub; }
 export function ingOf(E, st, date, cls) {
   const s = ((((st && st.xpHist) || {})[date] || {}).sub) || {};
-  return E.ing.reduce((r, g) => { const k = subFor(cls, st, g.sub); r[g.k] = Math.floor((Number(s[k]) || 0) * boostMult(cls, k, date) / PER_XP); return r; }, {});   // ⚡ boosted subjects count extra
+  return E.ing.reduce((r, g) => { const k = subFor(cls, st, g.sub, date); r[g.k] = Math.floor((Number(s[k]) || 0) * boostMult(cls, k, date) / PER_XP); return r; }, {});   // ⚡ boosted subjects count extra
 }
 // A team's day: what each member added, the totals, what's needed and whether it's done.
 // Extra ingredients Ms. Ariana added by hand (for students working on other subjects): <p>Extra[date][team] = { k: n }

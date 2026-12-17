@@ -8,8 +8,8 @@
    (cls.pron[id] = "he" | "she" | "they", one small save when she changes one). Nothing else is saved. */
 import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { SUB_NAMES, subFor } from "./teams.js?v=20261214x";
-import { SUB_REQ, ringDay, subReq, mondayOf, addDays, histWeekTotal, weekGoalAt, ringPass } from "./doors.js?v=20261214x";
+import { SUB_NAMES, subFor } from "./teams.js?v=20261217c";
+import { SUB_REQ, ringDay, subReq, mondayOf, addDays, histWeekTotal, weekGoalAt, ringPass } from "./doors.js?v=20261217c";
 
 let TC = null;
 export function cuConsole(c) { TC = c; }
@@ -43,7 +43,7 @@ function dayInfo(st, cls, date) {
   const h = ((st.xpHist || {})[date]) || {}, sub = h.sub || {}, rd = ringDay(st, cls), fix = h.fix || [];
   const xp = Math.round(Number(h.d != null ? h.d : h.l != null ? h.l : 0) || 0);
   const skip = h.full || ringPass(st, cls, mondayOf(date));
-  const by = {}; SUB_REQ.forEach(k => { const src = subFor(cls, st, k); (by[src] = by[src] || { src, name: SUB_NAMES[src] || src, need: 0, ks: [] }).need += rd; by[src].ks.push(k); });
+  const by = {}; SUB_REQ.forEach(k => { const src = subFor(cls, st, k, date); (by[src] = by[src] || { src, name: SUB_NAMES[src] || src, need: 0, ks: [] }).need += rd; by[src].ks.push(k); });
   const shortfalls = skip ? [] : Object.values(by).filter(r => !r.ks.every(k => fix.includes(k))).map(r => { const have = Math.round(Number(sub[r.src]) || 0); return { subject: r.name, required: r.need, have, short: Math.max(0, r.need - have) }; }).filter(r => r.short > 0);
   const rings = joinWithAnd([...new Set(SUB_REQ.map(k => SUB_NAMES[subFor(cls, st, k)] || k))]);
   return { xp, shortfalls, rings, rd };

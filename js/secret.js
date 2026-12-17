@@ -12,8 +12,8 @@
    Winner's save (teacher writes): secretWin = { date, m, prize, note }, secretWins (count). Student writes secretSeen = date. */
 import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { subFor, SUB_NAMES } from "./teams.js?v=20261214x";
-import { doorsFor, doorState, approved } from "./doors.js?v=20261214x";
+import { subFor, SUB_NAMES } from "./teams.js?v=20261217c";
+import { doorsFor, doorState, approved } from "./doors.js?v=20261217c";
 
 export const MISSIONS = {
   rings: { icon: "\u{1F3AF}", name: "Close all 3 rings", short: "Rings", how: "25 Math, 25 Reading and 25 Language (or their own subjects)" },

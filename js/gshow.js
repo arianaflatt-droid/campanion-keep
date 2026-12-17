@@ -12,9 +12,9 @@
    Classmates' totals come from their public cards (gs isn't private), so no extra reads. One save per round. */
 import { esc, SEASON, companionOf } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { subFor } from "./teams.js?v=20261214x";
-import { adventEarned } from "./advent.js?v=20261214x";
-import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261214x";
+import { subFor } from "./teams.js?v=20261217c";
+import { adventEarned } from "./advent.js?v=20261217c";
+import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261217c";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days
 const A = "assets/heist/", J = "assets/jingle/";
@@ -48,7 +48,7 @@ export const gsStarted = cls => gsOn(cls) && azToday() >= win(cls).from;
 const gsEnded = cls => azToday() > win(cls).to;
 export function gsOf(st, cls) { const r = st && st.gs, id = cls && cls.gshow && cls.gshow.id; return r && r.id === id ? r : { id }; }
 const dayXP = (st, d) => { const h = ((st && st.xpHist) || {})[d] || {}; return Math.max(Number(h.d) || 0, Number(h.l) || 0, Number(h.mo) || 0); };
-const subOn = (st, cls, d, k) => Number((((((st && st.xpHist) || {})[d]) || {}).sub || {})[subFor(cls, st, k)]) || 0;
+const subOn = (st, cls, d, k) => Number((((((st && st.xpHist) || {})[d]) || {}).sub || {})[subFor(cls, st, k, d)]) || 0;
 export function gsStock(st, cls) {
   const r = gsOf(st, cls), pw = r.pw || {}, days = eventDays(cls);
   let en = (Number(st && st.extraAttacks) || 0) + (Number(r.bonus) || 0),   // 🎡 + Free Attacks from the Present Wheel (gs.bonus)

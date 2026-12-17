@@ -8,8 +8,8 @@ import { azToday } from "./collect.js?v=20261214x";
 import { freshSt, planetSave, planetNow, planetCtx, filmLeft } from "./safari.js?v=20261214x";
 import { zooPicks } from "./zoo.js?v=20261214x";
 import { swapDeal } from "./spaceshop.js?v=20261214x";
-import { careDone, hasNebble } from "./petpark.js?v=20261214x";
-import { boardWaiting, boardLeft, missionPic } from "./board.js?v=20261214x";
+import { careDone, hasNebble } from "./petpark.js?v=20261217c";
+import { boardWaiting, boardLeft, missionPic } from "./board.js?v=20261217c";
 
 export const MISSION_BONUS = 5;
 const plOf = st => (st && st.planet) || {};

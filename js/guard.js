@@ -7,7 +7,7 @@
 import { esc } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
 import { cardOf, sameData } from "./card.js?v=20261214x";
-import { BADGES } from "./badges.js?v=20261214x";
+import { BADGES } from "./badges.js?v=20261217c";
 import { cardRef } from "./db.js?v=20261214x";
 import { setDoc, updateDoc, deleteDoc, writeBatch, db, classRef, studentRef, keysRef, getKeys, seatRef, snapRef, snapsFor, snapsAt, snapsBefore, deleteField } from "./db.js?v=20261214x";
 

@@ -13,7 +13,7 @@
    legendaryPulls, outfits, roomOwned, heistLeg (✨ Sparkle Grinch-a-Duck egg, hatched by the server kind "heist"). */
 import { esc, SEASON } from "./game.js?v=20261214x";
 import { azToday } from "./collect.js?v=20261214x";
-import { subFor } from "./teams.js?v=20261214x";
+import { subFor } from "./teams.js?v=20261217c";
 
 export const PER_ENERGY = 10, ROUND_SEC = 20, XMAS_DAY = 4;
 const A = "assets/heist/";
@@ -68,7 +68,7 @@ export function hsOf(st, cls) {
   return r && r.id === id ? r : { id };
 }
 const dayXP = (st, d) => { const h = ((st && st.xpHist) || {})[d] || {}; return Math.max(Number(h.d) || 0, Number(h.l) || 0, Number(h.mo) || 0); };
-const subOn = (st, cls, d, k) => Number((((((st && st.xpHist) || {})[d]) || {}).sub || {})[subFor(cls, st, k)]) || 0;
+const subOn = (st, cls, d, k) => Number((((((st && st.xpHist) || {})[d]) || {}).sub || {})[subFor(cls, st, k, d)]) || 0;
 export function hsStock(st, cls) {
   const r = hsOf(st, cls), pw = r.pw || {}, days = eventDays(cls);
   let en = Number(r.bonus) || 0, pie = 0, shield = 0, cry = 0, rage = 0;
