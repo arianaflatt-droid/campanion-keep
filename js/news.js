@@ -21,7 +21,7 @@ export function allNews(cls) {
 }
 // 🌅 Nov 30 (Ms. Ariana): an optional FIRST day too, so she can post after school and it shows up (and stays) from tomorrow morning
 const live = (n, d) => n && n.on && (n.title || n.text || n.pic) && (!n.end || n.end >= d) && (!n.start || n.start <= d);
-export function nextSchoolDay(cls) { let t = new Date(azToday() + "T12:00:00"); for (let i = 0; i < 14; i++) { t.setDate(t.getDate() + 1); const iso = t.toISOString().slice(0, 10), w = t.getDay(); if (w && w < 6 && !((cls && cls.offDays) || {})[iso]) return iso; } return ""; }
+export function nextSchoolDay(cls) { let t = new Date(azToday() + "T12:00:00"); for (let i = 0; i < 60; i++) { t.setDate(t.getDate() + 1); const iso = t.toISOString().slice(0, 10), w = t.getDay(); if (w && w < 6 && !((cls && cls.offDays) || {})[iso]) return iso; } return ""; }
 export const shownNews = cls => { const d = azToday(); return allNews(cls).filter(n => live(n, d)).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0)); };
 // ⭐ the starred one stays at the top of every page of the Keep (Nov 9)
 export const pinnedNews = cls => shownNews(cls).find(n => n.pin) || null;

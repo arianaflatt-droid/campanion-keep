@@ -16,7 +16,7 @@
 import { esc } from "./game.js?v=20261217e";
 import { azToday, azNow } from "./collect.js?v=20261217e";
 import { dailyPool } from "./wheel.js?v=20261217e";
-import { shownNews } from "./news.js?v=20261217e";
+import { shownNews } from "./news.js?v=20261217h";
 import { mgScene, mgStart, mgState, mgResult, mgGrow, mgPanel, mgToday, mgNextMon, MG, MG_BOSSES, escCracked, mgWords } from "./mgame.js?v=20261217e";
 import { playIntro } from "./intro.js?v=20261216h";   // 🎬 Dec 14: Monday Class Game intros   // ⚔️ Dec 7: Monday Class Games
 

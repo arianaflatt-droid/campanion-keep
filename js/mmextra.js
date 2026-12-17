@@ -15,9 +15,9 @@ import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261217e";
 import { wcOn, wcPage } from "./wcup.js?v=20261217e";
 import { esc } from "./game.js?v=20261217e";
 import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261217e";
-import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261217e";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261217h";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
 import { azToday } from "./collect.js?v=20261217e";
-import { incOn, incScreen, INC, incKey, incRulesShown, incWinStepOn, incWinScreen, incLastWk } from "./incentive.js?v=20261217g";   // 🏆 Dec 7: Weekly Incentive check-in
+import { incOn, incScreen, INC, incKey, incRulesShown, incWinStepOn, incWinScreen, incLastWk, aucLiveOn, aucLiveScreen } from "./incentive.js?v=20261217h";   // 🏆 Dec 7: Weekly Incentive check-in
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -77,6 +77,9 @@ export function extraSteps(cls, k, base) { const o = extraSteps0(cls, k, base); 
   if (k === "am" && incWinStepOn(cls)) { const N = (INC[incKey(cls, incLastWk(cls))] || {}).name || "last week\u2019s incentive", W = { k: "incwin", ic: "\u{1F3C6}", t: "Last week\u2019s winners", tab: "inc", card: "incCard",
       tip: "Who won " + N + "? Press \u{1F389} Reveal on the Weekly Incentive card: the winners pop up on every screen. Then Next for this week\u2019s rules." };
     let i = out.findIndex(x => x.k === "inc"); if (i < 0) { i = Math.max(out.map(x => x.k).lastIndexOf("news"), out.map(x => x.k).lastIndexOf("wcup")) + 1; if (i <= 0) i = Math.min(out.length, 2); } out.splice(i, 0, W); }
+  // 🔨 Dec 17 (Ms. Ariana): the LIVE auction the Monday after an Auction House week, right after Music and Warm-up
+  if (k === "am" && aucLiveOn(cls)) { const wi = out.map(x => x.k).lastIndexOf("warm"); out.splice(wi >= 0 ? wi + 1 : 0, 0, { k: "auclive", ic: "\u{1F528}", t: "Live auction", tab: "inc", card: "incCard",
+      tip: "Start the live auction on the Weekly Incentive card, then for each prize: Open bidding \u2192 SOLD! Little prizes first, big prizes last." }); }
   return out; }   // 🏆 Dec 11: Monday's "Last week's winners" step
 function extraSteps0(cls, k, base) {
   // 🎬 Nov 30: as many videos as she adds, each its own step, in her order (none = no video steps)
@@ -163,6 +166,7 @@ export function mxScreen(step, cls, students, pics) {
   if (step && step.k === "dchal") return dcScreen(cls, students);
   if (step && step.k === "inc") return incScreen(cls, students, step.v);
   if (step && step.k === "incwin") return incWinScreen(cls, students);
+  if (step && step.k === "auclive") return aucLiveScreen(cls, students);
   if (!step) return "";
   if (step.k === "music") {
     const V = musicVotes(cls, students), link = safeUrl(music(cls).link);
@@ -217,7 +221,9 @@ export function mxCards(cls, students, pics, S) {
    the next song in the line-up for the next school day (link blank, she adds it that afternoon). */
 const isoD = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 export const songWeek = () => { if (planNextOk()) return nxWeek(); const t = new Date(azToday() + "T12:00:00"), w = t.getDay(); t.setDate(t.getDate() - (w === 0 ? 6 : w - 1)); return isoD(t); };   // 📅 Dec 11: after Friday 1 pm, requests are for next week
-function nextDay(cls) { const t = new Date(azToday() + "T12:00:00"); for (let i = 0; i < 14; i++) { t.setDate(t.getDate() + 1); const iso = isoD(t), w = t.getDay(); if (w && w < 6 && !((cls && cls.offDays) || {})[iso]) return iso; } return azToday(); }
+// 🗓️ Dec 17 (Ms. Ariana): look up to 60 days ahead, so the morning set-up before a long break (marked on the break calendar)
+// is for the first school day AFTER the break (it used to give up after 14 days and use today)
+function nextDay(cls) { const t = new Date(azToday() + "T12:00:00"); for (let i = 0; i < 60; i++) { t.setDate(t.getDate() + 1); const iso = isoD(t), w = t.getDay(); if (w && w < 6 && !((cls && cls.offDays) || {})[iso]) return iso; } return azToday(); }
 const songQ = cls => (mx(cls).songQ || []).slice();
 const songSeen = cls => mx(cls).songSeen || {};
 export const songInbox = (cls, students) => (students || []).filter(x => !x.isTeacher && x.songReq && x.songReq.song && songSeen(cls)[x.id] !== x.songReq.at)

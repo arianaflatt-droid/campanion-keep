@@ -16,7 +16,7 @@ import { kindCard, gotKindToday } from "./kindness.js?v=20261217e";
 import { partyCards, partyOverlay, partyClick, partyBusy, partyTicker, partySync, albumPage, albumCount, p60On, p120On } from "./party.js?v=20261217e";
 import { kitchenCard, kitchenOverlay, kitchenClick, kitchenBusy, kitchenPointer } from "./meals.js?v=20261217e";
 import { miniCard, miniOverlay, miniClick, miniBusy, miniSync, miniWhy } from "./mini.js?v=20261217e";
-import { songReqHTML, setSongEdit } from "./mmextra.js?v=20261217g";
+import { songReqHTML, setSongEdit } from "./mmextra.js?v=20261217h";
 import { adventCard, adventSync } from "./advent.js?v=20261217e";
 import { paintCard, paintClick } from "./paint.js?v=20261217e";
 import { surpriseCards, surpriseOverlay, surpriseClick, surpriseBusy, visitorCard } from "./surprise.js?v=20261217e";
@@ -32,28 +32,28 @@ import { wheelBanner, wheelWinOverlay, wheelSeen } from "./subwheel.js?v=2026121
 import { axoOn, axoSync } from "./axolotl.js?v=20261217e";
 import { wheelSync } from "./wheel.js?v=20261217e";
 import { showdownSync, sdPill } from "./showdown.js?v=20261214x";
-import { shoutSync } from "./shout.js?v=20261217e";
-import { newsPopSync, mmState } from "./modes.js?v=20261217g";
-import { mxStudentSync } from "./mmextra.js?v=20261217g";
+import { shoutSync } from "./shout.js?v=20261217h";
+import { newsPopSync, mmState } from "./modes.js?v=20261217h";
+import { mxStudentSync } from "./mmextra.js?v=20261217h";
 import { lvlSync } from "./lvlup.js?v=20261217e";
 import { kdOn, kdSync, kingdomTab, kdTodo, kdUnlocked, kdOf, kdPass } from "./kingdom.js?v=20261217e";
 import { clubsTab, clubsNew, doneCount, clubPageSet } from "./clubs.js?v=20261217e";
 import { planetBar, planetSync, planetBusy, planetTab, planetZone, planetZoneNow, pjOpen, planetOn, nebbleOut, rocketSync, fuel as pjFuel } from "./planet.js?v=20261217e";
-import { rkStudentSync } from "./projector.js?v=20261217e";
+import { rkStudentSync } from "./projector.js?v=20261217h";
 import { mgStudent, mgSetup } from "./mgame.js?v=20261217e";   // ⚔️ Dec 7: Monday Class Games
-import { incCard, incStudent, incRevealSync, incBig, incOn, incSetCompanion, aucActive, aucSetPics, aucCharmSync } from "./incentive.js?v=20261217g";   // 🏆 Dec 7: Weekly Incentive   // 🚀 Dec 4: the Rocketship button
+import { incCard, incStudent, incRevealSync, incBig, incOn, incSetCompanion, aucActive, aucSetPics, aucCharmSync, aucLiveSync } from "./incentive.js?v=20261217h";   // 🏆 Dec 7: Weekly Incentive   // 🚀 Dec 4: the Rocketship button
 import { missionsHTML, missionList } from "./missions.js?v=20261217e";
 import { freeOverlay, freeReady, freeDoneCard, showFree } from "./pets.js?v=20261217e";
 import { nebbleSync, nebbleCard } from "./pets.js?v=20261217e";
 import { nebbleCorner } from "./petpark.js?v=20261217e";
 import { playSync } from "./playground.js?v=20261217e";
-import { checklistTab, todoCount, markSeen, newsKey, newsRead } from "./checklist.js?v=20261217e";
-import { rewardSync } from "./reward.js?v=20261217e";
+import { checklistTab, todoCount, markSeen, newsKey, newsRead } from "./checklist.js?v=20261217h";
+import { rewardSync } from "./reward.js?v=20261217h";
 import { domeNews, domeBusy } from "./dome.js?v=20261217e";
 import { fsNews } from "./fashion.js?v=20261217e";
-import { dcSync, dcBusy, dcBigOn, dcMust } from "./dchal.js?v=20261217e";   // 🏁 Dec 2: Daily Challenge card (left margin)
+import { dcSync, dcBusy, dcBigOn, dcMust } from "./dchal.js?v=20261217h";   // 🏁 Dec 2: Daily Challenge card (left margin)
 import { wcBanner, wcSync } from "./wcup.js?v=20261217e";
-import { newsPage, shownNews, reactSave, pinnedNews, newsCard, likesFor } from "./news.js?v=20261217e";
+import { newsPage, shownNews, reactSave, pinnedNews, newsCard, likesFor } from "./news.js?v=20261217h";
 import { PREVIEW, configured, auth, googleStudentSignIn, seatInfo, googleReseat, signOut as gSignOut, SCHOOL_DOMAIN, studentRef, watchClass, watchStudents, watchMyBattles, watchMyTrades, anonSignIn, onAuthStateChanged, updateDoc as saveDoc, watchRewardPic, watchNewsPics, claimSeat, mySeat, watchCards, watchMe, saveCard, ck } from "./db.js?v=20261214x";
 import { rewardTab, rewardBadge, rgOf, rgProgress, RG_SUBS, prizeWeek, nameFromLink, prizeLinkOk } from "./weekgoal.js?v=20261217e";
 import { soloOn, soloSwap, soloCard, brewOne, freeIngredient, soloReady, soloCfg, potNaming, potNameData } from "./solobrew.js?v=20261217e";
@@ -496,7 +496,7 @@ function render(force) {
   revengeSync({ st: cur && cur.companionId ? cur : null, cls, students, patch: d => patch(d, true), flash, preview: PREVIEW });
   heistSync({ st: cur && cur.companionId ? cur : null, cls, students, patch: d => patch(d, true), flash, preview: PREVIEW });
   try { mgSetup({ st: () => students.find(x => x.id === me), cls: () => cls, flash, patch: PREVIEW ? null : d => patch(d, true), rerender: () => render(true) }); } catch (e) {}
-  try { incStudent({ st: () => students.find(x => x.id === me), cls: () => cls, students: () => students, flash, patch: d => patch(d, true) }); incRevealSync({ cls, me, closed: incClosed }); } catch (e) {}   // 🏆 Dec 7
+  try { incStudent({ st: () => students.find(x => x.id === me), cls: () => cls, students: () => students, flash, patch: d => patch(d, true) }); incRevealSync({ cls, me, closed: incClosed }); aucLiveSync({ cls, me, students }); } catch (e) {}   // 🏆 Dec 7
   try { const me = cur && cur.companionId ? cur : null; rkStudentSync({ cls, st: me, full: !!(me && cls && pjFuel(me, cls).full), patch: PREVIEW ? null : d => patch(d, true) }); } catch (e) {}   // 🚀 Dec 4
   { gshowSync({ st: cur && cur.companionId ? cur : null, cls, students, patch: d => patch(d, true), flash, preview: PREVIEW, pause: gsHold(), isPaused: gsHold });   // 🎈 Dec 4 (Ms. Ariana): a 60 XP / VIP Party always wins: the Showdown waits until it ends, so nobody misses their balloons
   }   // ⏸️ Dec 4: paused during Morning/Afternoon mode   // 🎄 the Great Present Heist, also on its own layer   // 🦃 Turducken's Revenge draws on its own layer

@@ -37,7 +37,7 @@ export const INC = {
   slive: { ic: "\u{1F4FA}", name: "Squishy Live", short: "The whole class runs a squishy unboxing livestream all week! Every XP you earn shows up in the stream chat under your own cute username and fills the bar to open the next blind box. Up to 3 squishies a day join the shelves (weekend boxes need half the XP). 120 XP + ALL rings = a SUPER CHAT boost; opening your Vault = a COLLAB that unlocks the secret squishy. 600 XP + ALL your rings for the week = your own blind box in Monday\u2019s reveal: 2 hold the golden bear = 2 winners!" },
   chef: { ic: "\u{1F469}\u200D\u{1F373}", name: "Chef Cook-Off", short: "Pick your signature dish! Every day the 3 judges give up to 3 stars: one for serving your dish (120 XP + ALL rings), one for 150 XP, and one for the day's twist. Weekend Bake Sale: a full day = 2 stars. Your Vault = +2 stars. The 2 chefs with the most stars win the Golden Apron! You need 600 XP for the week to win." },
   race: { ic: "\u{1F30D}", name: "Race Around the World", short: "Every day is a new country (weekends too)! Solve the Route Info clue, play the Roadblock game at 60 XP, pick your Detour at 90 XP, and hit 120 XP + ALL rings to check in at the Pit Stop and get your passport stamp. The 2 racers with the most points win! You need 600 XP for the week to win." },
-  auction: { ic: "\u{1F528}", name: "Auction House", short: "Earn coins all week: 10 for every 120 XP + ALL rings day (weekends too), +5 for a 150 XP day, +10 for opening your Vault. Bid them in SECRET on the big prizes and the little prizes by Sunday night. Didn't win? You keep every coin for the next auction! You need 600 XP for the week to bid." },
+  auction: { ic: "\u{1F528}", name: "Auction House", short: "Earn coins all week: 10 for every 120 XP + ALL rings day (weekends too), +5 for a 150 XP day, +10 for opening your Vault. Next Monday morning we hold a LIVE auction: one prize at a time, little prizes first, big prizes last. Bid your coins to win! Didn't win? You keep every coin for the next auction! You need 600 XP for the week to bid." },
   king: { ic: "\u{1F451}", name: "Dethrone the King", short: "The crown goes to whoever earns the most XP each day (with 120 XP + ALL rings). Next Monday: the King at the end of the week + the runner-up win! You need 600 XP for the week to win, and weekend work counts." }
 };
 // 🗺️ Every mission the Bounty Board can use. Ms. Ariana ticks which ones are allowed (cls.inc.bm = [keys]; none ticked = the ★ starters).
@@ -83,7 +83,7 @@ export const N_WIN = 2;   // 🏆🏆 two winners every week
 /* 🏆 Dec 11 (Ms. Ariana): a "Last week's winners" step in Morning mode, right before the new rules, on the morning(s) until last week's
    winners are revealed (and for the rest of the reveal day). The Reveal button is on the step's card (the Weekly Incentive card). */
 export const incLastWk = cls => addDays(weekKey(cls), -7);
-export const incWinStepOn = cls => { const lw = incLastWk(cls); if (!incKey(cls, lw)) return false; if (!((cls && cls.incHist) || {})[lw]) return true;
+export const incWinStepOn = cls => { const lw = incLastWk(cls); if (!incKey(cls, lw) || incKey(cls, lw) === "auction") return false; if (!((cls && cls.incHist) || {})[lw]) return true;
   const W = cls.incWin; return !!(W && W.wk === lw && String(W.at || "").slice(0, 10) === new Date().toISOString().slice(0, 10)); };
 export function incWinScreen(cls, students) {
   const lw = incLastWk(cls), k = incKey(cls, lw), I = INC[k] || { ic: "\u{1F3C6}", name: "Weekly Incentive" }, H = ((cls && cls.incHist) || {})[lw], W = cls && cls.incWin && cls.incWin.wk === lw ? cls.incWin : null;
@@ -303,6 +303,92 @@ export function aucResults(students, cls, wk) {
     if (l.big) bigWon.add(w.s.id); out.push(Object.assign(X, { sid: w.s.id, n: w.s.name || "?", paid: top, tie: T.length > 1 })); });
   return out.filter(l => !l.big).concat(out.filter(l => l.big));   // revealed little first (in her order), big last
 }
+/* ----- 🔨 LIVE auction (Dec 17, Ms. Ariana) -----
+   No more secret bids all week. The Monday after an Auction House week, in Morning mode (after Music and Warm-up), she runs it
+   live: one prize at a time (little prizes first in her order, big prizes last). She shows the prize, presses Open bidding,
+   students raise the bid on their own screens (the top bid + name show on the big screen), and SOLD! gives it to the top bid
+   and moves to the next prize. A student can bid up to the coins they have left (spent coins come off right away), only with
+   the week's XP goal, and only 1 big prize each.
+   Saved: cls.aucLive = { wk, on, i, open, last: { name, n, paid } } (her console, one small write per step) · each sale goes
+   into incHist[wk].lots right away (so coins, the Prize winners list and the automatic prizes work as it goes) · a bid is
+   st.aucLive = { wk, id, amt, at } on the student (shows up for everyone through the public cards). */
+export function aucLiveOn(cls) { const lw = incLastWk(cls); if (incKey(cls, lw) !== "auction") return false; const H = ((cls && cls.incHist) || {})[lw];
+  return !H || (!!H.live && (!H.done || String(H.doneAt || "").slice(0, 10) === azToday())); }
+const aucLS = cls => { const L = (cls && cls.aucLive) || {}, lw = incLastWk(cls); return L.wk === lw ? L : { wk: lw, on: false, i: 0, open: false }; };
+const firstName = n => String(n || "?").split(" ")[0];
+export function aucLiveTop(cls, students, lot) {
+  if (!lot) return null; const wk = incLastWk(cls), H = ((cls && cls.incHist) || {})[wk] || {}, bigWon = new Set((H.lots || []).filter(x => x.big && x.sid).map(x => x.sid)); let best = null;
+  kids(students).forEach(s => { const b = s.aucLive; if (!b || b.wk !== wk || b.id !== lot.id) return; const amt = Math.floor(Number(b.amt) || 0); if (amt <= 0) return;
+    if (Math.round(weekXP(s, wk)) < wkGoalOf(s, cls) || (lot.big && bigWon.has(s.id)) || amt > aucCoins(s, cls, students).bank) return;
+    if (!best || amt > best.amt || (amt === best.amt && String(b.at || "") < String(best.at || ""))) best = { sid: s.id, n: s.name, amt, at: b.at }; });
+  return best; }
+function aucLiveCur(cls) { const L = aucLS(cls), full = aucLots(cls).filter(l => !l.unset), pub = aucLots(cls, true).filter(l => !l.unset); return { L, full, pub, lot: full[L.i] || null, show: pub[L.i] || null, n: full.length, done: L.i >= full.length }; }
+function aucLiveCard(show, C) {   // the prize as everyone sees it (mystery eggs stay a mystery until SOLD)
+  const p = aucLotPic(show) || "assets/incentive/auction-" + (show.big ? "big" : "little") + ".webp";
+  return '<div class="alcard' + (show.big ? " big" : "") + '"><small class="altag">' + (show.big ? "\u2B50 BIG PRIZE" : "\u{1F381} LITTLE PRIZE") + " \u00B7 " + (C.L.i + 1) + " of " + C.n + '</small><img src="' + esc(p) + '" alt=""><b>' + esc(show.name) + "</b></div>"; }
+function aucSoldLine(L) { const x = L.last; if (!x) return ""; return '<div class="alsold">' + (x.n ? "\u{1F528} SOLD! <b>" + esc(x.name) + "</b> to <b>" + esc(firstName(x.n)) + "</b> for " + x.paid + " coin" + (x.paid === 1 ? "" : "s") + "!" : "No bids for <b>" + esc(x.name) + "</b>.") + "</div>"; }
+// 📺 the big screen (Morning mode step "auclive")
+export function aucLiveScreen(cls, students) {
+  const C = aucLiveCur(cls), L = C.L, wk = L.wk;
+  let mid;
+  if (!L.on) mid = '<div class="almsg"><b>\u{1F528} The LIVE auction is about to start!</b><small>Little prizes first, big prizes last. Get your coins ready!</small></div>';
+  else if (C.done) { const H = ((cls && cls.incHist) || {})[wk] || {}, sold = (H.lots || []).filter(l => l.sid);
+    mid = aucSoldLine(L) + '<div class="almsg"><b>\u{1F389} That\u2019s the auction!</b><small>' + sold.length + " prize" + (sold.length === 1 ? "" : "s") + " sold. Didn\u2019t win? You keep every coin for next time!</small></div>" +
+      '<div class="aucsold' + (sold.length > 21 ? " many tons" : sold.length > 12 ? " many" : "") + '">' + sold.map(l => '<div class="aucsl' + (l.big ? " big" : "") + '" style="opacity:1;animation:none"><img src="' + esc(aucLotPic(l) || "assets/incentive/auction-" + (l.big ? "big" : "little") + ".webp") + '" alt=""><span><small>' + esc(l.name) + "</small><b>" + esc(firstName(l.n)) + "</b><em>" + l.paid + " coins</em></span></div>").join("") + "</div>"; }
+  else { const top = L.open ? aucLiveTop(cls, students, C.lot) : null, nb = L.open ? kids(students).filter(s => s.aucLive && s.aucLive.wk === wk && s.aucLive.id === C.lot.id && Number(s.aucLive.amt) > 0).length : 0;
+    mid = aucSoldLine(L) + aucLiveCard(C.show, C) + (L.open ? '<div class="alopen"><span class="alpulse">BIDDING IS OPEN!</span>' + (top ? '<div class="altop"><img src="assets/incentive/auction-coin.webp" alt=""><b>' + top.amt + "</b><span>coins \u00B7 " + esc(firstName(top.n)) + "</span></div>" : '<div class="altop none">No bids yet. Be the first!</div>') + "<small>" + nb + " bidder" + (nb === 1 ? "" : "s") + "</small></div>" : '<div class="alwait">Get ready to bid\u2026</div>'); }
+  return '<div class="mxscreen incscreen inc-auction alive"><div class="incbg" style="background-image:url(assets/incentive/auction-bg.webp)"></div><div class="inchead"><span class="mxwtag">\u{1F528} LIVE AUCTION</span><span class="inctitle"><img src="assets/incentive/auction-title.webp" alt="" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"><h1>Auction House</h1></span></div>' + mid + "</div>"; }
+// 🎛️ her controls (on the Weekly Incentive card)
+function aucLiveAdmin(cls, students) {
+  const C = aucLiveCur(cls), L = C.L, btn = (a, l, c) => '<button class="btn small ' + (c || "") + '" data-inc="' + a + '">' + l + "</button>";
+  let h = '<div class="alctl"><b>\u{1F528} LIVE auction for the week of ' + new Date(L.wk + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + "</b> <span class=\"small muted\">(Morning mode puts it right after Music and Warm-up; you can also run it from here)</span><div>";
+  if (!L.on) h += btn("alstart", "\u25B6 Start the live auction", "gold");
+  else if (C.done) h += '<span class="small">\u{1F389} All ' + C.n + " prizes done.</span> " + btn("alundo", "\u21A9 Undo the last sale", "ghost");
+  else { const top = aucLiveTop(cls, students, C.lot);
+    h += '<span class="small">Prize <b>' + (L.i + 1) + " of " + C.n + "</b>: <b>" + esc(C.lot.name) + "</b>" + (C.lot.big ? " \u2B50" : "") + (L.open ? " \u00B7 top bid: <b>" + (top ? top.amt + " (" + esc(top.n) + ")" : "none yet") + "</b>" : "") + "</span><br>" +
+      (L.open ? btn("alsold", top ? "\u{1F528} SOLD to " + esc(firstName(top.n)) + "! (next prize)" : "No bids: next prize", "gold") + btn("alclose", "\u23F8 Close bidding", "ghost") : btn("alopen", "\u{1F7E2} Open bidding", "gold")) +
+      (L.i > 0 ? btn("alundo", "\u21A9 Undo the last sale", "ghost") : ""); }
+  return h + "</div></div>"; }
+async function aucLiveAct(a, cls, students) {
+  const C = aucLiveCur(cls), L = C.L, wk = L.wk, now = new Date().toISOString(), H = Object.assign({ k: "auction", v2: 1, live: 1, at: now, lots: [] }, ((cls.incHist || {})[wk]) || {});
+  if (a === "alstart") return TC.save({ aucLive: { wk, on: true, i: 0, open: false, last: null } }, "\u{1F528} Live auction started. Open bidding when you\u2019re ready!");
+  if (a === "alopen") return TC.save({ aucLive: Object.assign({}, L, { wk, on: true, open: true }) });
+  if (a === "alclose") return TC.save({ aucLive: Object.assign({}, L, { open: false }) });
+  if (a === "alsold") { if (!C.lot) return; const top = aucLiveTop(cls, students, C.lot), l = C.lot;
+    const X = { id: l.id, name: l.name, big: !!l.big, link: l.link || "", charm: !!l.charm, t: l.t || "", amt: l.amt || 0, fam: l.fam || "", dpic: l.dpic || "" };
+    if (top) Object.assign(X, { sid: top.sid, n: top.n || "?", paid: top.amt });
+    const lots = (H.lots || []).filter(x => x.id !== l.id).concat([X]), done = L.i + 1 >= C.n;
+    const H2 = Object.assign({}, H, { k: "auction", v2: 1, live: 1, lots, done, doneAt: done ? now : "", at: H.at || now });
+    return TC.save({ ["incHist." + wk]: H2, incWin: { id: "live" + wk, wk, k: "auction", v2: 1, live: 1, lots, name: lots.filter(x => x.sid).map(x => x.n).filter((v, i, A) => A.indexOf(v) === i).join(" & ") || "No bids", winners: [], pool: [], at: now, open: false },
+      aucLive: { wk, on: true, i: L.i + 1, open: false, last: { name: l.name, n: top ? top.n : "", paid: top ? top.amt : 0 } } }, top ? "\u{1F528} SOLD to " + top.n + "!" : "No bids. On to the next prize."); }
+  if (a === "alundo") { if (L.i <= 0) return; const prev = C.full[L.i - 1]; if (!confirm("Undo the sale of " + (prev ? prev.name : "the last prize") + "? Its coins go back and it comes up again.")) return;
+    const lots = (H.lots || []).filter(x => !prev || x.id !== prev.id);
+    return TC.save({ ["incHist." + wk]: Object.assign({}, H, { lots, done: false, doneAt: "" }), incWin: Object.assign({}, cls.incWin || {}, { lots }), aucLive: { wk, on: true, i: L.i - 1, open: false, last: null } }, "\u21A9 Undone."); }
+}
+// 📱 the student's screen: the current prize + a bid box, over their page while it runs
+let alRoot = null, alDraft = { id: "", v: "" }, alHide = "";
+export function aucLiveSync(o) {
+  const cls = o && o.cls, students = (o && o.students) || [], me = o && o.me, C = cls && aucLiveOn(cls) ? aucLiveCur(cls) : null, L = C && C.L;
+  const show = !!(C && L.on && me && alHide !== L.wk + ":" + (C.done ? "done" : "run"));
+  if (!show) { if (alRoot) { alRoot.remove(); alRoot = null; } return; }
+  if (!alRoot) { alRoot = document.createElement("div"); alRoot.id = "auclive"; document.body.appendChild(alRoot); }
+  const st = students.find(x => x.id === me) || {}, bank = aucCoins(st, cls, students).bank, okGoal = Math.round(weekXP(st, L.wk)) >= wkGoalOf(st, cls);
+  let body;
+  if (C.done) { const H = ((cls.incHist || {})[L.wk]) || {}, mine = (H.lots || []).filter(l => l.sid === me);
+    body = aucSoldLine(L) + '<div class="almsg"><b>\u{1F389} That\u2019s the auction!</b><small>' + (mine.length ? "You won: " + mine.map(l => esc(l.name)).join(", ") + "!" : "You keep all " + bank + " coins for next time!") + "</small></div>" + '<button class="btn gold" data-incp="alhide">Close</button>'; }
+  else { const top = L.open ? aucLiveTop(cls, students, C.lot) : null, H = ((cls.incHist || {})[L.wk]) || {}, bigDone = C.lot.big && (H.lots || []).some(x => x.big && x.sid === me), mineTop = top && top.sid === me;
+    const min = (top ? top.amt : 0) + 1, why = !okGoal ? "You need " + wkGoalOf(st, cls) + " XP last week to bid. Watch and cheer!" : bigDone ? "You already won a big prize, so you can\u2019t bid on this one." : bank < min ? "You have " + bank + " coins. Not enough to beat the top bid." : "";
+    if (alDraft.id !== C.lot.id) alDraft = { id: C.lot.id, v: "" };
+    body = aucSoldLine(L) + aucLiveCard(C.show, C) + (L.open ? '<div class="alopen"><span class="alpulse">BIDDING IS OPEN!</span>' + (top ? '<div class="altop"><img src="assets/incentive/auction-coin.webp" alt=""><b>' + top.amt + "</b><span>coins \u00B7 " + (mineTop ? "YOU!" : esc(firstName(top.n))) + "</span></div>" : '<div class="altop none">No bids yet. Be the first!</div>') + "</div>" +
+      (mineTop ? '<p class="alme">\u{1F389} You have the top bid!</p>' : why ? '<p class="alme no">' + esc(why) + "</p>" :
+        '<div class="albid"><input type="number" min="' + min + '" max="' + bank + '" step="1" inputmode="numeric" id="alBidIn" value="' + esc(alDraft.v || String(min)) + '"><button class="btn gold" data-incp="albid">\u{1F528} Bid!</button><small>You have <b>' + bank + "</b> coins</small></div>") :
+      '<div class="alwait">Get ready to bid\u2026 You have <b>' + bank + "</b> coins.</div>"); }
+  const focus = document.activeElement && document.activeElement.id === "alBidIn";
+  if (focus) return;   // don't wipe the box while they type
+  alRoot.innerHTML = '<div class="alpop">' + body + "</div>";
+}
+if (typeof document !== "undefined") document.addEventListener("input", ev => { if (ev.target && ev.target.id === "alBidIn") alDraft.v = ev.target.value; });
+
 /* ----- 🎱 Bingo Week (Dec 9, Ms. Ariana) -----
    Each student gets their own 3×3 card (picked from their id + the week, same on every screen). The middle square is
    "Open your Treasure Vault" (a free square). The Keep stamps a square by itself when its goal happens any day this week.
@@ -727,8 +813,8 @@ const RULES = {
     "\u{1F370} <b>Weekend Bake Sale:</b> a full day = <b>2 stars</b>! \u{1F513} Your <b>Treasure Vault</b> = <b>+2 stars</b>.", "\u{1F4C5} You need <b>600 XP for the week</b>. The <b>2 chefs with the most stars</b> win the <b>Golden Apron</b> next Monday! Ties go to the wheel."],
   race: ["Every day is a <b>new country</b>, <b>weekends too!</b>", "\u{1F5FA}\uFE0F <b>Route Info:</b> open the clue and pick the right place: <b>+1</b>", "\u{1F6A7} <b>Roadblock</b> (at <b>60 XP</b>): play the country's game, 3 tries, best try counts: <b>+1 to +3</b>",
     "\u{1F500} <b>Detour</b> (at <b>90 XP</b>): pick Brain Power (40 Math) or Word Power (40 Reading or Language): <b>+1</b>", "\u{1F3C1} <b>Pit Stop:</b> 120 XP + ALL rings = your passport stamp: <b>+3</b> (full by lunch: <b>+2</b> more)", "\u{1F513} Your <b>Treasure Vault</b> = a Fast Forward: <b>+3</b>", "\u{1F4C5} You need <b>600 XP for the week</b>. The <b>2 racers with the most points</b> win next Monday!"],
-  auction: ["Earn <b>auction coins</b>: <b>10</b> for every day with 120 XP + ALL your rings, <b>weekends too!</b>", "A <b>150 XP</b> day earns <b>+5</b> more. \u{1F513} <b>Open your Treasure Vault</b> = <b>+10 coins</b>!", "Bid your coins in <b>SECRET</b> on the <b>BIG prizes</b> and the <b>little prizes</b> on your \u{1F3C6} Challenges tab, until Sunday night.",
-    "The <b>highest bid</b> wins each prize. You can win only <b>1 big prize</b>. A tie goes to a random pick.", "\u{1F437} Didn't win? You <b>keep every coin</b>! Coins save all year for the next auction.", "\u{1F4C5} You need <b>600 XP for the week</b> (your weekly goal) for your bids to count.", "\u{1F3C6} <b>Next Monday</b> we reveal who won each prize!"]
+  auction: ["Earn <b>auction coins</b>: <b>10</b> for every day with 120 XP + ALL your rings, <b>weekends too!</b>", "A <b>150 XP</b> day earns <b>+5</b> more. \u{1F513} <b>Open your Treasure Vault</b> = <b>+10 coins</b>!", "\u{1F528} <b>Next Monday morning</b> we hold a <b>LIVE auction</b>: one prize at a time, <b>little prizes first</b>, <b>big prizes last</b>. Bid on your own screen!",
+    "The <b>highest bid</b> wins each prize (the top bid shows on the big screen). You can win only <b>1 big prize</b>.", "\u{1F437} Didn't win? You <b>keep every coin</b>! Coins save all year for the next auction.", "\u{1F4C5} You need <b>600 XP for the week</b> (your weekly goal) for your bids to count.", "\u{1F3C6} <b>SOLD!</b> Winners get their prize: Comfort Points, eggs and charms go right to you."]
 };
 // was this week's rules announcement already done? (ann = { wk, d, m }) Stays put for the rest of the screen it was shown on, so the
 // step doesn't flip to the check-in the moment it's saved. Morning: done on an EARLIER day. Afternoon: done in this morning's mode or earlier.
@@ -789,7 +875,7 @@ export function incScreen(cls, students, view) {
   if (k === "survivor") { const a = L.filter(r => r.alive).length; const bk = L.filter(r => r.alive && r.back).length; mid += '<div class="incbig"><img class="incbigic" src="assets/incentive/survivor-icon.webp" alt="" onerror="this.remove()"><b>' + a + "</b> still on the island · " + (L.length - a) + " voted off" + (bk ? " · \u{1F504} " + bk + " came back" : "") + '</div><div class="incsub">Voted off? A 120 XP day with ALL your rings brings you back (weekends too!), then 600 XP for the week gets you in the spin.</div>'; }
   if (k === "tower") { const fl = n => L.filter(r => r.floor === n), IN = twIn(cls, weekKey(cls)); mid += '<div class="twpj">' + twGuardHTML(today, false, { cls: "pj" }) + '<div class="twboard">' + Array.from({ length: TW_TOP + 1 }, (_, i) => { const n = TW_TOP - i, P = fl(n);
       return '<div class="twrow' + (n >= IN ? " spin" : "") + (n === 0 ? " ground" : "") + '"><b>' + (n ? "Floor " + n : "Ground") + (n >= IN ? " \u{1F3A1}" : "") + "</b><span>" + (P.length ? P.map(r => "<i>" + esc(String(r.s.name || "").split(" ")[0]) + "</i>").join("") : "<em>nobody yet</em>") + "</span></div>"; }).join("") + "</div></div>"; }
-  if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += (() => { const LL = aucLots(cls, true); return '<div class="aucpj' + (LL.length > 15 ? " many" : LL.length > 10 ? " some" : "") + '">' + LL.map(l => aucLotHTML(l)).join(""); })() + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()"><b>' + nb + "</b> secret bid" + (nb === 1 ? "" : "s") + ' so far · bidding closes Sunday night!</div>'; }
+  if (k === "auction") { const nb = L.filter(r => r.bid > 0).length; mid += (() => { const LL = aucLots(cls, true); return '<div class="aucpj' + (LL.length > 15 ? " many" : LL.length > 10 ? " some" : "") + '">' + LL.map(l => aucLotHTML(l)).join(""); })() + '</div><div class="incbig"><img class="incbigic" src="assets/incentive/auction-bank.webp" alt="" onerror="this.remove()">Save your coins! The <b>LIVE auction</b> is next Monday morning.</div>'; }
   if (k === "coaster") mid += coasterPJ(L, coNeed(cls, weekKey(cls)));
   if (k === "wiz") mid += wizardPJ(L, cls, today);
   if (k === "slive") return '<div class="mxscreen incscreen inc-slive slpj"><div class="slwrap">' + slStage(students, cls, { pj: 1 }) + '<img class="sltitle" src="assets/incentive/sl-title.webp" alt=""><b class="sltt">Squishy Live</b><div class="slchat" id="slchat">' + SLS.msgs.slice(-14).map(slMsgHTML).join("") + "</div></div></div>";
@@ -884,6 +970,12 @@ export function incCard(st, cls, students) {
 }
 if (typeof document !== "undefined") document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-incp]"); if (!b || !SC) return;
+  if (b.dataset.incp === "alhide") { const cls = SC.cls(), C = aucLiveCur(cls); alHide = C.L.wk + ":" + (C.done ? "done" : "run"); aucLiveSync({ cls, students: SC.students(), me: SC.st().id }); return; }
+  if (b.dataset.incp === "albid") { const st = SC.st(), cls = SC.cls(), students = SC.students(), C = aucLiveCur(cls), L = C.L; if (!st || !L.open || !C.lot) return;
+    const inp = document.getElementById("alBidIn"), amt = Math.floor(Number(inp && inp.value) || 0), top = aucLiveTop(cls, students, C.lot), bank = aucCoins(st, cls, students).bank;
+    if (amt <= (top ? top.amt : 0)) return SC.flash("Bid more than " + (top ? top.amt : 0) + " coins to take the top spot!");
+    if (amt > bank) return SC.flash("You only have " + bank + " coins.");
+    alDraft.v = ""; if (inp) inp.blur(); await SC.patch({ aucLive: { wk: L.wk, id: C.lot.id, amt, at: new Date().toISOString() } }); SC.flash("\u{1F528} You bid " + amt + " coins!", true); return; }
   if (b.dataset.incp.startsWith("aucseen:")) { try { localStorage.setItem("ck-aucseen-" + SC.st().id, b.dataset.incp.slice(8)); } catch (e) {} const c = b.closest(".aucwon"); if (c) c.remove(); return; }
   if (b.dataset.incp.startsWith("little:")) { const st = SC.st(), cls = SC.cls(), W = cls && cls.incWin, id = b.dataset.incp.slice(7), l = W && (W.lots || []).find(x => x.id === id && x.sid === st.id); if (!l) return;
     const at = new Date().toISOString(); await SC.patch({ aucGot: Object.assign({}, st.aucGot || {}, { [W.id + ":" + id]: at }), spinLog: (st.spinLog || []).concat([{ id: "prize", src: "inc", wk: W.wk, prizeName: "\u{1F528} " + l.name + " (Auction House, " + l.paid + " coins)", at }]) });
@@ -949,6 +1041,7 @@ export function incAdmin(students, cls) {
   // plan the next 3 weeks
   h += '<p class="small" style="margin:10px 0 4px;"><b>\u{1F5D3}️ Next weeks</b></p><div class="incplan">' + [1, 2, 3].map(n => { const w = addDays(wk, 7 * n), v = incKey(cls, w);
     return '<label class="small">Week of ' + new Date(w + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ' <select data-incplan="' + w + '"><option value="">Off</option>' + Object.entries(INC).map(([x, o]) => '<option value="' + x + '"' + (v === x ? " selected" : "") + ">" + esc(o.name) + "</option>").join("") + "</select></label>"; }).join("") + "</div>";
+  if (aucLiveOn(cls)) h += aucLiveAdmin(cls, students);   // 🔨 Dec 17: last week was an Auction House week: run it LIVE
   if (k === "auction" || [1, 2, 3].some(n => incKey(cls, addDays(wk, 7 * n)) === "auction")) h += aucEditor(cls, k === "auction");
   h += '<label class="small" style="display:block;margin-top:8px;"><input type="checkbox" data-inc="sitout"' + (I.sitout === false ? "" : " checked") + "> Last week’s winners sit out (still play, can’t win)</label>";
   if (INC[k]) {
@@ -961,9 +1054,9 @@ export function incAdmin(students, cls) {
             (A.includes(b.k) ? '<button class="linkbtn" data-inc="today:' + b.k + '">' + (today.includes(b.k) ? "✅ today" : "＋ today") + "</button>" : "") + "</div>"; }).join("") + "</div>").join("") + "</details>"; }
     h += '<p class="small" style="margin:10px 0 4px;"><b>Standings</b> <span class="muted">(updates by itself from the XP the Keep already has)</span></p><ol class="incboardc">' +
       L.map(r => '<li class="' + (r.alive === false ? "off" : "") + (r.out ? " sit" : "") + '"><b>' + esc(r.s.name) + "</b> <span>" + esc(r.lineT || r.line) + (r.out ? " · sits out" : "") + (r.wkShort ? " · " + r.wkHave + "/" + r.wkNeed + " XP week" : "") + (r.why ? ' <small class="muted">(from: ' + esc(r.why) + ")</small>" : "") + "</span></li>").join("") + "</ol>" +
-      '<p class="small" style="margin:8px 0 4px;">' + (k === "auction" ? "\u{1F528} <b>" + L.filter(r => r.bid > 0).length + " of " + L.length + "</b> have placed secret bids. The reveal gives each prize to its highest bid." : F.length > 1 ? "\u{1F3A1} <b>" + F.length + " in the running</b>: the reveal spins between them." : F.length ? "\u{1F3C6} Winning right now: <b>" + esc(F[0].s.name) + "</b>" : "Nobody can win yet.") + "</p>";
+      '<p class="small" style="margin:8px 0 4px;">' + (k === "auction" ? "\u{1F528} <b>" + L.filter(r => (r.coins || 0) > 0).length + " of " + L.length + "</b> have coins. The LIVE auction runs next Monday in Morning mode (after Music and Warm-up), one prize at a time." : F.length > 1 ? "\u{1F3A1} <b>" + F.length + " in the running</b>: the reveal spins between them." : F.length ? "\u{1F3C6} Winning right now: <b>" + esc(F[0].s.name) + "</b>" : "Nobody can win yet.") + "</p>";
   }
-  h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' + (INC[incKey(cls, rw)] && !(W && W.wk === rw) && (rw !== wk || azToday() >= addDays(wk, 4)) ? btn("reveal", "\u{1F389} Reveal " + (incKey(cls, rw) === "auction" ? "the auction results of " : "the 2 winners of ") + (rw === wk ? "this week (early)" : "last week (" + INC[incKey(cls, rw)].name + ")") + " on every screen", "gold") : "") +
+  h += '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' + (INC[incKey(cls, rw)] && incKey(cls, rw) !== "auction" && !(W && W.wk === rw) && (rw !== wk || azToday() >= addDays(wk, 4)) ? btn("reveal", "\u{1F389} Reveal " + (incKey(cls, rw) === "auction" ? "the auction results of " : "the 2 winners of ") + (rw === wk ? "this week (early)" : "last week (" + INC[incKey(cls, rw)].name + ")") + " on every screen", "gold") : "") +
     (W ? "<span class=\"small\">\u{1F3C6} " + (W.wk === wk ? "This week" : "Last week") + ": <b>" + esc(W.name) + "</b>" + (W.open ? " · \u{1F4FA} on every screen" : "") + "</span>" + (W.open ? btn("close", "✖ Close it on every screen") : "") + btn("undo", "↩ Undo the reveal", "ghost") : "") + "</div>";
   return h + "</div>";
 }
@@ -971,6 +1064,7 @@ if (typeof document !== "undefined") {
   document.addEventListener("click", async ev => {
     const b = ev.target.closest && ev.target.closest("[data-inc]"); if (!b || !TC || b.type === "checkbox") return;
     const cls = TC.cls(), students = TC.students(), wk = weekKey(cls), [a, x] = b.dataset.inc.split(/:(.*)/);
+    if (["alstart", "alopen", "alclose", "alsold", "alundo"].includes(a)) return aucLiveAct(a, cls, students);   // 🔨 Dec 17: the LIVE auction
     if (a === "aucup" || a === "aucdn") { const cls = TC.cls(), A = ((cls.inc || {}).auc) || {}, bg = x[0] === "b", O = aucOrder(A, bg), I = A.items || {}, has = id => !!(String((I[id] || {}).n || aucAuto(I[id] || {}).name || "").trim() || (I[id] || {}).t);
       const i = O.indexOf(x); let j = i; do { j += a === "aucup" ? -1 : 1; } while (j >= 0 && j < O.length && !has(O[j]));
       if (i < 0 || j < 0 || j >= O.length) return; [O[i], O[j]] = [O[j], O[i]]; return TC.save({ [bg ? "inc.auc.orderB" : "inc.auc.order"]: O }, "\u{1F528} Order saved."); }   // 🔨 Dec 17
@@ -1058,11 +1152,10 @@ export function incBig(st, cls, students) {
       '<p class="inctip">' + (fl >= TW_IN ? "\u{1F3A1} You have <b>" + r.spots + " spot" + (r.spots === 1 ? "" : "s") + "</b> on Monday\u2019s wheel!" + (fl < TW_TOP ? " Keep climbing for more!" : " You reached the TOP! \u{1F31F}") : "<b>" + (TW_IN - fl) + " more floor" + (TW_IN - fl === 1 ? "" : "s") + "</b> to reach floor 5 and the spin!") + (r.vault ? " \u{1F513} Your vault added a floor!" : "") + "</p></div></div>";
   }
   if (k === "auction") {
-    const lots = aucLots(cls, true), b = aucBidOf(st, wk), tot = bidSum(b), c = { bank: r.coins || 0, week: r.wkCoins || 0 };
+    const lots = aucLots(cls, true), c = { bank: r.coins || 0, week: r.wkCoins || 0 };   // 🔨 Dec 17: no secret bids any more: the bidding is LIVE next Monday
     mid = '<div class="aucme"><img src="assets/incentive/auction-bank.webp" alt=""><span><b>' + c.bank + " coins</b><small>" + c.week + " earned this week · saved coins carry over all year</small></span></div>" +
-      '<div class="aucgrid">' + lots.map(l => aucLotHTML(l, { extra: '<label class="aucbid"><img src="assets/incentive/auction-coin.webp" alt=""><input type="number" min="0" step="1" inputmode="numeric" data-aucbid="' + l.id + '" value="' + (aucDraft.wk === wk && aucDraft.b[l.id] != null ? esc(aucDraft.b[l.id]) : (Number(b[l.id]) || "")) + '" placeholder="0"></label>' })).join("") + "</div>" +
-      '<div class="aucfoot"><span id="aucLeft">Your bids: <b>' + tot + "</b> of " + c.bank + " coins</span>" + '<button class="btn gold" data-incx="aucsave">\u{1F92B} Place my secret bids</button></div>' +
-      '<p class="inctip">Bids are secret and you can change them until Sunday night. You can win only 1 big prize. If you don\u2019t win, you keep every coin!</p>';
+      '<div class="aucgrid">' + lots.map(l => aucLotHTML(l)).join("") + "</div>" +
+      '<p class="inctip">\u{1F528} <b>LIVE auction next Monday morning</b> (after Music and Warm-up): one prize at a time, little prizes first, big prizes last. Bid on your screen! You can win only 1 big prize, and you keep every coin you don\u2019t spend.</p>';
   }
   if (k === "coaster") {
     const picked = !!r.car;

@@ -10729,3 +10729,23 @@ body.ck .card.ckfold.paintcard{ border:16px solid transparent !important; border
 .incrvbox.aucrv:has(.aucsold.tons) .aucgavel{ display:none; }
 .aucsold.tons{ grid-template-columns:repeat(5,1fr); gap:.5vh .5vw; } .aucsold.tons .aucsl{ padding:.25vh .4vw; gap:.4vw; }
 .aucsold.tons .aucsl b{ font-size:clamp(10px,1.6vh,15px); } .aucsold.tons .aucsl img{ width:min(3vw,4.5vh); height:min(3vw,4.5vh); }
+/* 🔨 Dec 17: the LIVE auction (big screen + student pop-up) */
+.alcard{ display:flex; flex-direction:column; align-items:center; gap:1vh; padding:2vh 3vw; border-radius:24px; background:rgba(255,250,240,.95); box-shadow:0 0 0 4px #C9A24A, 0 8px 24px rgba(0,0,0,.35); color:#5A1A1A; text-align:center; }
+.alcard.big{ background:linear-gradient(#FFF3C4,#FFE08A); box-shadow:0 0 0 5px #E0A21A, 0 0 30px rgba(255,200,60,.7); }
+.alcard img{ width:min(34vw,36vh); height:min(26vw,28vh); object-fit:contain; }
+.alcard b{ font:900 clamp(20px,4vh,44px) Lora,Georgia,serif; } .altag{ font:900 clamp(11px,1.8vh,18px) Karla,sans-serif; letter-spacing:.08em; color:#8a3a2a; }
+.alopen{ display:flex; flex-direction:column; align-items:center; gap:.6vh; }
+.alpulse{ font:900 clamp(16px,3vh,32px) Karla,sans-serif; color:#FFE07A; text-shadow:0 2px 0 #6a1020; animation:alp 1s ease-in-out infinite; } @keyframes alp{ 50%{ transform:scale(1.08); } }
+.altop{ display:flex; align-items:center; gap:.8vw; padding:.6vh 1.6vw; border-radius:999px; background:#fff; color:#5A1A1A; box-shadow:0 0 0 3px #E0A21A; }
+.altop img{ width:min(4vw,5vh); } .altop b{ font:900 clamp(22px,5vh,56px) Lora,Georgia,serif; } .altop span{ font:800 clamp(14px,2.4vh,26px) Karla,sans-serif; } .altop.none{ font:800 clamp(14px,2.4vh,24px) Karla,sans-serif; }
+.alopen small{ font:700 clamp(11px,1.8vh,18px) Karla,sans-serif; opacity:.85; }
+.alwait{ font:800 clamp(16px,3vh,30px) Karla,sans-serif; color:#FFE9B0; }
+.alsold{ padding:.6vh 1.4vw; border-radius:14px; background:rgba(255,255,255,.92); color:#5A1A1A; font:700 clamp(13px,2.2vh,22px) Karla,sans-serif; animation:aucin .5s ease-out; }
+.almsg{ display:flex; flex-direction:column; align-items:center; gap:.6vh; text-align:center; } .almsg b{ font:900 clamp(22px,5vh,52px) Lora,Georgia,serif; color:#FFE07A; text-shadow:0 3px 0 #5a1020; } .almsg small{ font:700 clamp(13px,2.2vh,22px) Karla,sans-serif; }
+.incscreen.alive{ justify-content:center; align-items:center; gap:1.6vh; }
+#auclive{ position:fixed; inset:0; z-index:9000; display:flex; align-items:center; justify-content:center; background:rgba(26,10,62,.72); padding:12px; }
+#auclive .alpop{ display:flex; flex-direction:column; align-items:center; gap:10px; max-width:520px; width:100%; max-height:96vh; overflow:auto; padding:16px; border-radius:22px; background:radial-gradient(circle at 50% 0%,#7B3AB8,#2A0F55 75%); color:#fff; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+#auclive .alcard img{ width:min(60vw,220px); height:160px; } #auclive .alcard b{ font-size:24px; } #auclive .alpulse{ font-size:22px; } #auclive .altop b{ font-size:34px; } #auclive .altop img{ width:30px; } #auclive .altop span{ font-size:16px; }
+#auclive .albid{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; } #auclive .albid input{ width:110px; font:900 24px Karla,sans-serif; text-align:center; padding:6px; border-radius:12px; border:3px solid #E0A21A; }
+#auclive .albid small{ width:100%; text-align:center; } #auclive .alme{ font:800 17px Karla,sans-serif; color:#B8FFB0; margin:0; text-align:center; } #auclive .alme.no{ color:#FFD9A0; }
+#auclive .alwait{ font-size:18px; text-align:center; } #auclive .almsg b{ font-size:30px; } #auclive .almsg small{ font-size:16px; } #auclive .alsold{ font-size:15px; }
