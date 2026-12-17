@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec17a";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec17b";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -2525,14 +2525,14 @@ function xpCheck() {
       const h = ((st.xpHist || {})[date]) || {}, real = realDay2(h), kp = Math.round(keepDayXP(st, i, date)), hx = Math.round(Math.max(Number(real.d) || 0, Number(real.l) || 0));
       if (kp === tb && hx === tb) return;
       const why = [];
-      if (marked(h)) why.push(h.full ? "full-credit day you set" : h.sw ? "subject swap you set" : "excused-ring fix you set");
+      if (h.full) why.push("full-credit day you set (stays)");
       if (h.keep) why.push("XP was put back after a drop (stays high)");
       if (date === today && arr5(st.xp, null)[i] == null) why.push("today: lunch number until the end-of-day save");
       if (i < 5 && fin[i] && kp > tb) why.push("finalized day (only goes up)");
-      if (kp !== hx && !marked(h)) why.push("week box (" + kp + ") \u2260 history (" + hx + ")");
+      if (kp !== hx && !h.full) why.push("week box (" + kp + ") \u2260 history (" + hx + ")");
       if (multi[sid]) why.push("2 Timeback names match this student: " + multi[sid].join(", "));
       if (!why.length) why.push(kp < tb ? "Timeback added XP later" : "Timeback lowered it later");
-      (out[sid] = out[sid] || []).push({ i, date, kp, tb, why, lock: marked(h) || (date === today && arr5(st.xp, null)[i] == null), sub: r.sub || null });
+      (out[sid] = out[sid] || []).push({ i, date, kp, tb, why, lock: !!h.full || (date === today && arr5(st.xp, null)[i] == null), sub: r.sub || null });
     });
   }
   return Object.entries(out).map(([sid, days]) => ({ st: students.find(x => x.id === sid), days })).sort((a, b) => String(a.st.name).localeCompare(String(b.st.name)));
@@ -2543,7 +2543,7 @@ function xpCheckCard() {
   if (!L) return '<div class="card" id="xpChkCard"><h2>\u{1F50D} Keep vs Timeback</h2><p class="lede">The live feed has no numbers right now. Open the CK Feeder tab on Timeback, then check again.</p></div>';
   const fixable = L.filter(x => x.days.some(d => !d.lock)).length;
   return '<div class="card" id="xpChkCard"><div class="card-head"><h2>\u{1F50D} This week: Keep vs Timeback</h2><span class="fact">' + L.length + " student" + (L.length === 1 ? " differs" : "s differ") + "</span></div>" +
-    '<p class="lede" style="font-size:13.5px;">Every day of this week that Timeback has, next to what the Keep counts. <b>Use Timeback\u2019s numbers</b> copies them over (days you set on purpose and today\u2019s lunch number are left alone).</p>' +
+    '<p class="lede" style="font-size:13.5px;">Every day of this week that Timeback has, next to what the Keep counts. <b>Use Timeback\u2019s numbers</b> copies them over. Excused rings and subject swaps stay excused (they only change the rings, never the XP). Full-credit days and today\u2019s lunch number are left alone.</p>' +
     (L.length ? '<table class="xctab"><tr><th>Student</th><th>Day</th><th>Keep</th><th>Timeback</th><th>Why</th><th></th></tr>' + L.map(x => x.days.map((d, j) => "<tr" + (d.lock ? ' class="muted"' : "") + ">" +
       (j ? "<td></td>" : "<td><b>" + esc(x.st.name) + "</b></td>") + "<td>" + XC_DAY[d.i] + "</td><td>" + d.kp + "</td><td><b>" + d.tb + "</b> " + (d.tb > d.kp ? '<span class="xcup">+' + (d.tb - d.kp) + "</span>" : '<span class="xcdn">' + (d.tb - d.kp) + "</span>") + "</td><td class=\"small\">" + d.why.map(esc).join("; ") + "</td>" +
       (j ? "<td></td>" : "<td>" + (x.days.some(q => !q.lock) ? '<button class="btn small" data-act="xpSync" data-sid="' + x.st.id + '">Use Timeback\u2019s numbers</button>' : "") + "</td>") + "</tr>").join("")).join("") + "</table>" : '<p class="lede">\u2705 Every student matches Timeback for this week.</p>') +
@@ -2554,8 +2554,12 @@ async function xpSync(list) {
   list.forEach(({ st, days }) => {
     const todo = days.filter(d => !d.lock); if (!todo.length) return;
     const hist = Object.assign({}, st.xpHist || {}), xps = arr5(st.xp, null), data = {};
-    todo.forEach(d => { const day = Object.assign({}, hist[d.date] || {}); day.d = d.tb; delete day.keep;
-      if (d.sub) day.sub = Object.assign({}, d.sub); hist[d.date] = day; if (d.i < 5) { xps[d.i] = d.tb; data.xp = xps; } });
+    todo.forEach(d => { const h0 = hist[d.date] || {}, day = Object.assign({}, realDay2(h0)); day.d = d.tb; delete day.keep;
+      if (d.sub) day.sub = Object.assign({}, d.sub);
+      // 💍 excused rings / subject swaps only change the RINGS, never the XP: keep the marks, real numbers = Timeback's
+      if (h0.fix || h0.sw) { day.real = { d: d.tb }; if (day.sub) day.real.sub = Object.assign({}, day.sub);
+        if (h0.sw) { day.sw = Object.assign({}, h0.sw); swFloor(day, st, day.sw); } if (h0.fix) { day.fix = h0.fix.slice(); fixFloor(day, st, day.fix); } }
+      hist[d.date] = day; if (d.i < 5) { xps[d.i] = d.tb; data.xp = xps; } });
     data.xpHist = hist;
     if (st.xpDrop && todo.some(d => st.xpDrop[d.date])) { const dr = Object.assign({}, st.xpDrop); todo.forEach(d => delete dr[d.date]); data.xpDrop = Object.keys(dr).length ? dr : null; }
     batch.update(studentRef(st.id), data); Object.assign(st, data); n++;
@@ -3554,7 +3558,7 @@ document.addEventListener("click", async ev => {
   if (act === "xpChk") { busy.xpChk = !busy.xpChk; render(); if (busy.xpChk) setTimeout(() => { const c = document.getElementById("xpChkCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
   if (act === "xpSync" || act === "xpSyncAll") { const L = xpCheck() || [], pick = act === "xpSync" ? L.filter(x => x.st.id === el.dataset.sid) : L;
     const k = pick.filter(x => x.days.some(d => !d.lock)).length; if (!k) return flash("Nothing to change.");
-    if (!confirm("Copy Timeback\u2019s numbers over the Keep\u2019s for " + (act === "xpSync" ? pick[0].st.name : k + " students") + "? (Days you set on purpose stay.)")) return;
+    if (!confirm("Copy Timeback\u2019s numbers over the Keep\u2019s for " + (act === "xpSync" ? pick[0].st.name : k + " students") + "? (Excused rings stay excused. Full-credit days stay.)")) return;
     return xpSync(pick); }
   if (act === "livePull") {
     if (!live) return flash("The live feed isn\u2019t connected, so there\u2019s nothing to re-pull.");
