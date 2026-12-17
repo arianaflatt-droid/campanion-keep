@@ -74,7 +74,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261214x";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261214x";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec16m";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec17a";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -1005,7 +1005,7 @@ function viewDaily() {
       ? '<button class="btn ghost" data-act="unfinalize">\u{1F512} ' + SHORT[day] + " finalized \u00b7 undo</button>"
       : '<button class="btn" data-act="finalize" style="background:var(--good);">\u2705 Finalize ' + DAYS[day] + "</button>") +
     '<button class="btn ghost small" data-act="autoFinToggle" title="Each school morning, once yesterday\u2019s XP has come in from the live feed, earlier days this week finalize by themselves.">\u{1F916} Auto-finalize: ' + (cls.autoFinOff ? "Off" : "On") + "</button></div>" + lunchLateBox() + pasteBox() + finalizeBox() +
-    liveCard() +
+    liveCard() + xpCheckCard() +
     '<p class="lede" style="font-size:13px;margin-bottom:12px;">CSV or XLSX with <b>name</b> and <b>completed</b> columns. The <b>lunch</b> file marks who already hit ' + goal +
     ' (their sidekick joins them today). The <b>end-of-day</b> file decides health and turns the day on.</p>';
 
@@ -2501,6 +2501,69 @@ function feederBox() {
     "<li>Each school morning: Timeback \u2192 <b>Learning Metrics</b> \u2192 <b>My Class</b> \u2192 click <b>CK Feeder</b> once. A dark card shows up in the corner and says <b>Feeder running</b>. Leave that tab open on that page (don\u2019t click to other pages in it).</li></ol>" +
     '<p class="muted small" style="margin:0;">Making a new button turns the old one off. The feeder only reads from Timeback, and can only drop off XP numbers here.</p><button class="btn ghost small" data-act="feederHide">Done</button></div>';
 }
+
+/* 🔍 Dec 17 (Ms. Ariana): "XP for the week looks off for a bunch of students: Timeback shows different numbers than their Keep."
+   Compares every day of THIS week (Mon–Sun) in the live feed with what the Keep counts, says why each one is different,
+   and can copy Timeback's numbers over (one write per student, only when she taps it). Days she set on purpose
+   (full-credit, excused-ring fix or subject swap) are shown but never changed. */
+const XC_DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function keepDayXP(st, i, date) {
+  if (i < 5) { const b = arr5(st.xp, null)[i], l = arr5(st.lunchXp, null)[i]; return Number(b != null ? b : l != null ? l : 0) || 0; }
+  const h = ((st.xpHist || {})[date]) || {}; return Number(h.d != null ? h.d : h.l != null ? h.l : 0) || 0;
+}
+function xpCheck() {
+  const P = liveData(); if (!P || !P.days) return null;
+  const today = azToday(), fin = arr5(cls.finalized, false), out = {}, multi = {};
+  for (let i = 0; i < 7; i++) {
+    const date = dateOfDay(i); if (date > today || !P.days[date]) continue;
+    const byStu = {};
+    liveRows(P, date).forEach(r => { const st = matchStudent(r.name); if (!st) return; (byStu[st.id] = byStu[st.id] || []).push(r); });
+    Object.entries(byStu).forEach(([sid, rs]) => {
+      const st = students.find(x => x.id === sid); if (!st || !st.companionId) return;
+      if (rs.length > 1) multi[sid] = rs.map(r => r.name);
+      const r = rs.slice().sort((a, b) => b.completed - a.completed)[0], tb = Math.round(Number(r.completed) || 0);
+      const h = ((st.xpHist || {})[date]) || {}, real = realDay2(h), kp = Math.round(keepDayXP(st, i, date)), hx = Math.round(Math.max(Number(real.d) || 0, Number(real.l) || 0));
+      if (kp === tb && hx === tb) return;
+      const why = [];
+      if (marked(h)) why.push(h.full ? "full-credit day you set" : h.sw ? "subject swap you set" : "excused-ring fix you set");
+      if (h.keep) why.push("XP was put back after a drop (stays high)");
+      if (date === today && arr5(st.xp, null)[i] == null) why.push("today: lunch number until the end-of-day save");
+      if (i < 5 && fin[i] && kp > tb) why.push("finalized day (only goes up)");
+      if (kp !== hx && !marked(h)) why.push("week box (" + kp + ") \u2260 history (" + hx + ")");
+      if (multi[sid]) why.push("2 Timeback names match this student: " + multi[sid].join(", "));
+      if (!why.length) why.push(kp < tb ? "Timeback added XP later" : "Timeback lowered it later");
+      (out[sid] = out[sid] || []).push({ i, date, kp, tb, why, lock: marked(h) || (date === today && arr5(st.xp, null)[i] == null), sub: r.sub || null });
+    });
+  }
+  return Object.entries(out).map(([sid, days]) => ({ st: students.find(x => x.id === sid), days })).sort((a, b) => String(a.st.name).localeCompare(String(b.st.name)));
+}
+function xpCheckCard() {
+  if (!busy.xpChk) return "";
+  const L = xpCheck();
+  if (!L) return '<div class="card" id="xpChkCard"><h2>\u{1F50D} Keep vs Timeback</h2><p class="lede">The live feed has no numbers right now. Open the CK Feeder tab on Timeback, then check again.</p></div>';
+  const fixable = L.filter(x => x.days.some(d => !d.lock)).length;
+  return '<div class="card" id="xpChkCard"><div class="card-head"><h2>\u{1F50D} This week: Keep vs Timeback</h2><span class="fact">' + L.length + " student" + (L.length === 1 ? " differs" : "s differ") + "</span></div>" +
+    '<p class="lede" style="font-size:13.5px;">Every day of this week that Timeback has, next to what the Keep counts. <b>Use Timeback\u2019s numbers</b> copies them over (days you set on purpose and today\u2019s lunch number are left alone).</p>' +
+    (L.length ? '<table class="xctab"><tr><th>Student</th><th>Day</th><th>Keep</th><th>Timeback</th><th>Why</th><th></th></tr>' + L.map(x => x.days.map((d, j) => "<tr" + (d.lock ? ' class="muted"' : "") + ">" +
+      (j ? "<td></td>" : "<td><b>" + esc(x.st.name) + "</b></td>") + "<td>" + XC_DAY[d.i] + "</td><td>" + d.kp + "</td><td><b>" + d.tb + "</b> " + (d.tb > d.kp ? '<span class="xcup">+' + (d.tb - d.kp) + "</span>" : '<span class="xcdn">' + (d.tb - d.kp) + "</span>") + "</td><td class=\"small\">" + d.why.map(esc).join("; ") + "</td>" +
+      (j ? "<td></td>" : "<td>" + (x.days.some(q => !q.lock) ? '<button class="btn small" data-act="xpSync" data-sid="' + x.st.id + '">Use Timeback\u2019s numbers</button>' : "") + "</td>") + "</tr>").join("")).join("") + "</table>" : '<p class="lede">\u2705 Every student matches Timeback for this week.</p>') +
+    '<div class="row" style="margin-top:10px;gap:8px;">' + (fixable > 1 ? '<button class="btn gold" data-act="xpSyncAll">Use Timeback\u2019s numbers for all ' + fixable + "</button>" : "") + '<button class="btn ghost small" data-act="xpChk">Close</button></div></div>';
+}
+async function xpSync(list) {
+  const batch = writeBatch(db); let n = 0;
+  list.forEach(({ st, days }) => {
+    const todo = days.filter(d => !d.lock); if (!todo.length) return;
+    const hist = Object.assign({}, st.xpHist || {}), xps = arr5(st.xp, null), data = {};
+    todo.forEach(d => { const day = Object.assign({}, hist[d.date] || {}); day.d = d.tb; delete day.keep;
+      if (d.sub) day.sub = Object.assign({}, d.sub); hist[d.date] = day; if (d.i < 5) { xps[d.i] = d.tb; data.xp = xps; } });
+    data.xpHist = hist;
+    if (st.xpDrop && todo.some(d => st.xpDrop[d.date])) { const dr = Object.assign({}, st.xpDrop); todo.forEach(d => delete dr[d.date]); data.xpDrop = Object.keys(dr).length ? dr : null; }
+    batch.update(studentRef(st.id), data); Object.assign(st, data); n++;
+  });
+  if (!n) return flash("Nothing to change.");
+  try { await batch.commit(); flash("\u2705 Copied Timeback\u2019s numbers for " + n + " student" + (n === 1 ? "" : "s") + ".", true); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); }
+  render();
+}
 function liveCard() {
   if (!live) return '<div class="banner info" style="margin-bottom:12px;">\u{1F4E1} <b>Live XP from Timeback isn\u2019t connected yet.</b> Uploads and paste work as usual.<div style="margin-top:6px;">' + feederBox() + "</div></div>";
   const at = liveAt(), mins = at ? Math.round((Date.now() - at) / 60000) : null, t = azNow(), now = t.h * 60 + t.m, wd = new Date().getDay(), school = wd >= 1 && wd <= 5;
@@ -2517,7 +2580,7 @@ function liveCard() {
       um.map(n => '<div class="row" style="gap:6px;align-items:center;margin-top:4px;"><span class="chip">' + esc(n) + '</span> = <select class="linkpick" data-link="' + esc(n) + '"><option value="">Pick a student\u2026</option><option value="__gone">\u{1F6AB} Not in my class anymore (hide this name)</option>' +
         students.slice().sort((a, b) => String(a.fullName || a.name).localeCompare(String(b.fullName || b.name))).map(x => '<option value="' + x.id + '">' + esc(x.fullName || x.name) + "</option>").join("") + "</select></div>").join("") + "</div>" : "") +
     (goneNames().length ? '<div class="small muted" style="margin-top:6px;">\u{1F6AB} Hidden (not in your class): ' + goneNames().map(k => esc(k) + ' <button class="linkbtn" data-unhide="' + esc(k) + '" title="Show this name again">\u21A9</button>').join(", ") + "</div>" : "") +
-    '<div class="row" style="margin-top:6px;"><button class="btn ghost small" data-act="livePull" title="Checks the live feed for the last school day and today right now and saves anything higher (it never lowers a finished day). Excused rings and full-credit days stay.">\u{1F504} Re-pull yesterday + today</button><button class="btn ghost small" data-act="liveToggle">' + (cls.liveOff ? "▶️ Turn live XP back on" : "⏸️ Pause live XP") + "</button>" + feederBox() + "</div></div>";
+    '<div class="row" style="margin-top:6px;"><button class="btn ghost small" data-act="livePull" title="Checks the live feed for the last school day and today right now and saves anything higher (it never lowers a finished day). Excused rings and full-credit days stay.">\u{1F504} Re-pull yesterday + today</button><button class="btn ghost small" data-act="xpChk">\u{1F50D} Check this week vs Timeback</button><button class="btn ghost small" data-act="liveToggle">' + (cls.liveOff ? "▶️ Turn live XP back on" : "⏸️ Pause live XP") + "</button>" + feederBox() + "</div></div>";
 }
 
 document.addEventListener("input", ev => {
@@ -3488,6 +3551,11 @@ document.addEventListener("click", async ev => {
     busy.feeder = feederLink({ key, apiKey: firebaseConfig.apiKey, project: firebaseConfig.projectId, cls: CLASS_ID }); render(); return;
   }
   if (act === "feederHide") { busy.feeder = null; render(); return; }
+  if (act === "xpChk") { busy.xpChk = !busy.xpChk; render(); if (busy.xpChk) setTimeout(() => { const c = document.getElementById("xpChkCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
+  if (act === "xpSync" || act === "xpSyncAll") { const L = xpCheck() || [], pick = act === "xpSync" ? L.filter(x => x.st.id === el.dataset.sid) : L;
+    const k = pick.filter(x => x.days.some(d => !d.lock)).length; if (!k) return flash("Nothing to change.");
+    if (!confirm("Copy Timeback\u2019s numbers over the Keep\u2019s for " + (act === "xpSync" ? pick[0].st.name : k + " students") + "? (Days you set on purpose stay.)")) return;
+    return xpSync(pick); }
   if (act === "livePull") {
     if (!live) return flash("The live feed isn\u2019t connected, so there\u2019s nothing to re-pull.");
     if (liveBusy) return flash("Live XP is saving right now. Try again in a few seconds.");

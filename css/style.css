@@ -10707,3 +10707,6 @@ body.ck .card.ckfold.paintcard{ border:16px solid transparent !important; border
 @keyframes pconga2{ from{ transform:translateX(-100%); } to{ transform:translateX(100vw); } }
 .pfzword{ top:175px; } .pcannon{ bottom:190px; }
 .pconf.sq{ width:14px; height:18px; } .pconf.strip{ width:8px; height:30px; } .pconf.dot{ width:15px; height:15px; } .pconf.star{ font-size:28px; }
+/* 🔍 Keep vs Timeback check */
+.xctab{ width:100%; border-collapse:collapse; font-size:14px; } .xctab th, .xctab td{ padding:4px 6px; border-bottom:1px solid rgba(0,0,0,.08); text-align:left; vertical-align:top; }
+.xctab tr.muted td{ opacity:.6; } .xcup{ color:#1E8A3C; font-weight:800; font-size:12px; } .xcdn{ color:#C0392B; font-weight:800; font-size:12px; }
