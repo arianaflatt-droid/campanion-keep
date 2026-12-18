@@ -19,15 +19,15 @@
      · No Nebble yet on race day: the free starter picker opens and stays open until they pick one.
      · Beat it: 50 Stardust (Friday: 50 Pearls) and the NEXT school day your Nebble wears the Star Racer Crown everywhere
        and follows you around your Keep all day. First win: the Space Snack Jar for My Room. Finish after it: 20. */
-import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261218i";
-import { azToday, azNow, BOSS2_LIST, family, creature } from "./collect.js?v=20261218i";
-import { portalDay, addDays } from "./doors.js?v=20261218i";
+import { esc, companionOf, HEAD_FNS } from "./game.js?v=20261218k";
+import { azToday, azNow, BOSS2_LIST, family, creature } from "./collect.js?v=20261218a";
+import { portalDay, addDays } from "./doors.js?v=20261218k";
 import { chestHTML } from "./chest.js?v=20261214x";
 import { icePicks, iceSave, icePending, iceFill, icePicker, iceTower, flavorName, ICE_MAX, ICE_NEED, ICE_XP } from "./icecream.js?v=20261214x";
 import { snPicks, snSave, snPending, snFill, snPicker, snowView, snBalls, snHatName, snScarfName } from "./snowbuild.js?v=20261214x";
 import { ggPicks, ggSave, ggPending, ggFill, ggPicker, gardenView, ggColorName } from "./garden.js?v=20261214x";
 import { hbPick, hbSave, hbPicker, balloonView, hbColorName } from "./balloon.js?v=20261214x";
-import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261218i";
+import { petsOf, ownedOf, NEB, nebImg, nebHappy, setNebRace, NEB_CROWN } from "./pets.js?v=20261218k";
 
 const CA = "assets/challenge/";
 export const CHALLENGES = {
@@ -75,7 +75,32 @@ export const dcPlan = (cls, d) => ((cls && cls.dcp) || {})[d || azToday()] || ""
    demo pages (Student demo + the console demo), so she can try it; the real class sees nothing. Flip to true to launch. */
 export const DC_LAUNCH = true;   // 🚀 Dec 3 (Ms. Ariana): 5 challenges = a week, so it's launched
 const DC_ON = () => DC_LAUNCH || (typeof location !== "undefined" && /demo\.html$/.test(location.pathname));
-export const dcToday = cls => DC_ON() && CHALLENGES[dcPlan(cls)] ? dcPlan(cls) : "";
+/* 🎯 Dec 18 (Ms. Ariana): students PICK their own challenge every school day (instead of her planning one for the class).
+   Any challenge except the ones that need the whole class (Class Light-Up); Bubble's Baby only while its tab is on.
+   Until they pick, the Challenges tab opens full screen with the pick list and they can't use the rest of the Keep.
+   The pick is locked for the day. Saved on the student: dcPick = { d: "YYYY-MM-DD", k }. Her old day plan still works if she
+   switches pick mode off on the console (cls.dcPick === false). */
+const CLASS_ONLY = { lightup: 1 };
+export const dcPickMode = cls => !(cls && cls.dcPick === false);
+const schoolToday = cls => { const d = azToday(), w = new Date(d + "T12:00:00").getDay(); return w > 0 && w < 6 && !((cls && cls.offDays) || {})[d]; };
+export const dcPickable = cls => Object.keys(CHALLENGES).filter(k => !CLASS_ONLY[k] && (k !== "baby" || (cls && cls.axoOn)));
+export const dcToday = (cls, st) => { if (!DC_ON()) return "";
+  if (dcPickMode(cls)) { const p = st && st.dcPick; return p && p.d === azToday() && CHALLENGES[p.k] && !CLASS_ONLY[p.k] ? p.k : ""; }
+  return CHALLENGES[dcPlan(cls)] ? dcPlan(cls) : ""; };
+export const dcNeedPick = (cls, st) => DC_ON() && dcPickMode(cls) && !!st && !st.isTeacher && !!st.companionId && schoolToday(cls) && !dcToday(cls, st);
+export const dcClassOn = cls => DC_ON() && (dcPickMode(cls) ? schoolToday(cls) : !!dcToday(cls));
+export const dcClassName = cls => dcPickMode(cls) ? "everyone picks their own" : ((CHALLENGES[dcToday(cls)] || {}).name || "");
+const DC_IC = { duck: "\u{1F986}", vol: "\u{1F30B}", dragon: "\u{1F409}", claw: "\u{1F3AE}", comeback: "\u{1F4AA}", balance: "\u2696\uFE0F", champion: "\u{1F3C6}", squishy: "\u{1F381}", fish: "\u{1F3A3}", ghost: "\u{1F47B}",
+  whack: "\u{1F528}", puzzle: "\u{1F9E9}", star: "\u2B50", sand: "\u{1F3D6}\uFE0F", castle: "\u{1F3F0}", cookie: "\u{1F36A}", dig: "\u{1F3F4}\u200D\u2620\uFE0F", potion: "\u{1F9EA}", pizza: "\u{1F355}", bot: "\u{1F916}",
+  rocket: "\u{1F680}", bean: "\u{1F331}", mountain: "\u26F0\uFE0F", balloon: "\u{1F388}", garden: "\u{1F33B}", snow: "\u26C4", ice: "\u{1F366}", baby: "\u{1FAE7}", neb: "\u{1F43E}", lightup: "\u{1F4A1}" };
+let pickSel = "";
+function pickHTML(cls) {
+  const L = dcPickable(cls), fri = isFri(azToday());
+  return '<div class="dccard dcpick"><span class="dctag">BEFORE ANYTHING ELSE</span><span class="dctitle">Pick your Daily Challenge!</span>' +
+    '<p class="dcpsub">Choose one challenge for today. Once you lock it in, it\u2019s yours for the whole day!</p><div class="dcpgrid">' +
+    L.map(k => { const c = CHALLENGES[k]; return '<button class="dcpopt' + (pickSel === k ? " on" : "") + '" data-dc="pick:' + k + '"><span class="dcpic">' + (DC_IC[k] || "\u{1F3C1}") + "</span><b>" + esc(c.name) + "</b><small>" + esc(c.short) + "</small><em>+" + c.win + (fri ? " Pearls" : " Stardust") + "</em></button>"; }).join("") +
+    "</div>" + (pickSel && CHALLENGES[pickSel] ? '<div class="dcpgo"><button class="btn gold big" data-dc="pickgo">\u{1F512} Lock in ' + esc(CHALLENGES[pickSel].name) + "!</button></div>" : '<p class="dcpsub small">Tap a challenge to pick it.</p>') + "</div>";
+}
 const isFri = d => new Date(d + "T12:00:00").getDay() === 5;
 const isoD = t => t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
 const mins = () => { const t = azNow(); return t.h * 60 + t.m; };
@@ -115,7 +140,7 @@ function bigSync() { const b = typeof document !== "undefined" && document.getEl
   if (!b._on) { b._on = 1; b.addEventListener("click", onClick); }
   const h = lastH || '<div class="dcbignone"><b>\u{1F3C1} No Daily Challenge today</b><small>Check back tomorrow!</small></div>';
   if (b._h !== h) { b._h = h; b.innerHTML = h; b.className = "dcbig " + (root ? root.className : ""); } }
-export const dcBigOn = cls => !!dcToday(cls);
+export const dcBigOn = (cls, st) => !!dcToday(cls, st) || dcNeedPick(cls, st);
 let root = null, sig = "", open = false, C = null, cheer = 0, claimBusy = "", lastRings = -1, slipUntil = 0;   // 🍌/🍪 the rival shows its slip / munch picture for 2.5 s after a new ring
 const racerImg = st => { const c = companionOf(st) || {}, m = /src="([^"]+)"/.exec(c.glyph || ""); return m ? m[1] : ""; };
 /* 🔒 Dec 10 (Ms. Ariana): once a student has the XP + rings for today's challenge but still has to do their part (a pick, a choice…),
@@ -124,10 +149,12 @@ let must = false;
 export const dcMust = () => must;
 const setMust = m => { must = m; if (typeof document !== "undefined") document.body.classList.toggle("dcforce", m); };
 export function dcSync(o) {   // o = { st, cls, patch, preview }
-  C = o; const k = o && o.cls && o.st ? dcToday(o.cls) : "";
+  C = o; const k = o && o.cls && o.st ? dcToday(o.cls, o.st) : "";
   // 👑 / 🎁 tell pets.js about the crown (the day after a Nebble Race win) and the must-pick starter (race day, no Nebble)
   try { const st0 = o && o.st, w = st0 && st0.dcWear, cr = DC_ON() && w && w.k === "neb" && w.d === azToday() && w.nb ? w.nb : "";
     setNebRace({ crown: cr, force: k === "neb" && !!st0 && !nebOf(st0) && !(o && o.preview) }); } catch (e) {}
+  const needPick = !k && !!(o && o.st) && dcNeedPick(o.cls, o.st); if (typeof document !== "undefined") document.body.classList.toggle("dcpick", needPick);
+  if (needPick) { if (root) { root.remove(); root = null; sig = ""; } lastH = pickHTML(o.cls); setMust(true); setTimeout(bigSync, 0); finaleSync(null); return; }   // 🎯 pick first
   if (!k) { setMust(false); if (root) { root.remove(); root = null; sig = ""; } lastH = ""; setTimeout(bigSync, 0); finaleSync(null); return; }
   if (!root) { root = document.createElement("div"); root.id = "dcroot"; document.body.appendChild(root); root.addEventListener("click", onClick); dcMinWatch(); }
   const st = o.st, R = raceState(st, o.cls), mine = st.dc && st.dc.d === R.d ? st.dc : null;
@@ -1502,6 +1529,10 @@ async function claim(R, k) {
 function onClick(ev) {
   const b = ev.target.closest("[data-dc]"); if (!b || !C) return; const a = b.dataset.dc;
   if (a === "toggle") { open = !open; sig = ""; return dcSync(C); }
+  if (a.startsWith("pick:")) { pickSel = a.slice(5); lastH = pickHTML(C.cls); setTimeout(bigSync, 0); return; }
+  if (a === "pickgo") { const k = pickSel; if (!k || !CHALLENGES[k] || !C.st || dcToday(C.cls, C.st)) return; pickSel = "";
+    const v = { d: azToday(), k }; C.st = Object.assign({}, C.st, { dcPick: v }); sig = ""; dcSync(C);
+    Promise.resolve(C.patch && C.patch({ dcPick: v })).then(() => { if (C.rerender) C.rerender(); }).catch(() => {}); return; }
   if (a.startsWith("ice:")) {   // 🍦 a flavor / topping pick (kept on this computer until the finish)
     if (a === icePickA && Date.now() - icePickAt < 600) return; icePickAt = Date.now(); icePickA = a;   // a double tap doesn't pick the same thing twice
     const [, t, v] = a.split(":"), st = C.st, d = azToday(), p = icePicks(st.id, d);
@@ -1740,6 +1771,7 @@ function nebScene(st, mine, stage) {
 /* 🎬 Dec 3 (Ms. Ariana): the announcement plays like a short movie first (about 8 seconds: two shots + the title slam), then the
    rules board settles in. All CSS timing, so it plays once each time the step (or "Announce it now") opens on the big screen. */
 export function dcScreen(cls, kids) {
+  if (DC_ON() && dcPickMode(cls)) return pickScreen(cls, kids);
   let html = dcBoard(cls, kids); if (!html) return "";
   // 💎 Dec 10 (Ms. Ariana): every board says what they earn (Stardust, or Pearls on Fridays). A few boards were missing that line.
   if (!/(Finish|Win): <b>\+/.test(html)) { const c0 = CHALLENGES[dcToday(cls)], fr = isFri(azToday()); if (c0) html = html.replace("</ul>", "<li>Finish: <b>+" + c0.win + (fr ? " Pearls" : " Stardust") + "</b></li></ul>"); }
@@ -1899,9 +1931,26 @@ function dcBoard(cls, kids) {
     art("dd-peel", "assets/battle/st-stun.webp", "dcspeel") + "</div><p>Watch the left side of your page all day!</p></div></div>";
 }
 
+/* 🎯 the big screen in pick mode: what everyone picked today, who finished, who still has to pick */
+function pickScreen(cls, kids) {
+  const today = azToday(), K = (kids || []).filter(s => !s.isTeacher && s.companionId), by = {}, none = [];
+  K.forEach(s => { const k = dcToday(cls, s); if (k) (by[k] = by[k] || []).push(s); else none.push(s); });
+  const keys = Object.keys(by).sort((a, b) => by[b].length - by[a].length);
+  return '<div class="mxscreen dcscreen dcpscreen"><div class="dcsboard"><span class="dcsign"><b>DAILY CHALLENGE</b></span><h1>' + (keys.length ? "Today\u2019s picks!" : "Pick your Daily Challenge!") + "</h1>" +
+    '<div class="dcpsgrid">' + keys.map(k => '<div class="dcpscard"><span class="dcpic">' + (DC_IC[k] || "\u{1F3C1}") + "</span><b>" + esc(CHALLENGES[k].name) + "</b><small>" +
+      by[k].map(s => esc(s.name) + (s.dc && s.dc.d === today && s.dc.fin ? " \u2705" : "")).join(", ") + "</small></div>").join("") + "</div>" +
+    (none.length ? '<p class="dcpsnone">Still picking: ' + none.map(s => esc(s.name)).join(", ") + "</p>" : '<p class="dcpsnone">Everyone has picked! \u{1F389}</p>') + "</div></div>";
+}
+
 /* ---------- 📣 next morning's Shoutouts ---------- */
 export function dcShoutGroups(kids, cls, d) {
-  const k = dcPlan(cls, d); if (!DC_ON() || !CHALLENGES[k]) return [];
+  if (!DC_ON()) return [];
+  if (dcPickMode(cls)) { const by = {}; (kids || []).forEach(s => { const p = s.dcPick; if (p && p.d === d && CHALLENGES[p.k]) (by[p.k] = by[p.k] || []).push(s); });   // 🎯 grouped by what each one picked
+    return Object.keys(by).flatMap(k => shoutK(k, by[k], d).map(g => Object.assign({}, g, { key: g.key + "-" + k }))); }
+  const k = dcPlan(cls, d); if (!CHALLENGES[k]) return [];
+  return shoutK(k, kids, d);
+}
+function shoutK(k, kids, d) {
   const L = (kids || []).filter(s => s.dc && s.dc.d === d && s.dc.fin), dn = s => s.name;
   const won = L.filter(s => s.dc.won), fin = L.filter(s => !s.dc.won);
   if (k === "dragon") return L.length ? [{ key: "dcwin", ic: "\u{1F409}", t: "Hatched a baby dragon!", names: L.map(s => ({ id: s.id, n: dn(s), w: (DGC[(s.dc.dg || {}).c] || "Ruby Red").toLowerCase() + " dragon" })) }] : [];
@@ -1963,6 +2012,7 @@ export function dcRandomize(cls) {
 }
 export function dcCard(cls, students, live) {
   if (!DC_ON()) return "";
+  if (dcPickMode(cls)) return pickCard(cls, students, live);
   const today = azToday(), k = dcToday(cls), kids = (students || []).filter(s => !s.isTeacher && s.companionId);
   const fin = kids.filter(s => s.dc && s.dc.d === today && s.dc.fin), won = fin.filter(s => s.dc.won);
   const dl = d => d === today ? "Today" : new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
@@ -1975,10 +2025,27 @@ export function dcCard(cls, students, live) {
       (R => Object.entries(CHALLENGES).map(([key, c]) => { const off = key === "baby" && !(cls && cls.axoOn) && v !== key, done = !off && v !== key && R.used.has(key);   // 🫧 needs the Bubble's Baby tab on · 🎲 done this round
         return '<option value="' + key + '"' + (v === key ? " selected" : "") + (off || done ? " disabled" : "") + ">" + esc(c.name) + (off ? " (turn on Bubble’s Baby first)" : done ? " (done this round)" : "") + "</option>"; }).join(""))(dcRound(cls, d)) + "</select></div>"; }).join("") + "</div>" +
     (R => '<p class="small muted" style="margin:8px 0 0;">\u{1F3B2} <b>This round:</b> ' + (R.used.size ? R.pool.filter(x => R.used.has(x)).map(x => esc(CHALLENGES[x].name)).join(", ") + " done or planned" : Object.keys((cls && cls.dcp) || {}).length ? "every challenge is done or planned, so the next empty day starts a new round" : "nothing used yet") + " · <b>Still to go:</b> " + R.left.map(x => esc(CHALLENGES[x].name)).join(", ") +
-      '. Once every challenge has been used, they all come back.</p><p style="margin:6px 0 0;"><button class="btn small" data-dcrand="1">\u{1F3B2} Fill the empty days at random</button></p>')(dcRound(cls)) + "</div>";
+      '. Once every challenge has been used, they all come back.</p><p style="margin:6px 0 0;"><button class="btn small" data-dcrand="1">\u{1F3B2} Fill the empty days at random</button> <button class="btn small gold" data-dcpickmode="1">\u{1F3AF} Let students pick their own</button></p>')(dcRound(cls)) + "</div>";
 }
 // 📺 Dec 3: announce today's challenge on the projector any time (cls.dcShow = today), not only in Morning mode
-export const dcShowing = cls => !!dcToday(cls) && (cls && cls.dcShow) === azToday();
+export const dcShowing = cls => dcClassOn(cls) && (cls && cls.dcShow) === azToday();
+/* 🎯 the console card in pick mode: today's picks, who finished, who hasn't picked */
+function pickCard(cls, students, live) {
+  const today = azToday(), kids = (students || []).filter(s => !s.isTeacher && s.companionId), by = {}, none = [];
+  kids.forEach(s => { const k = dcToday(cls, s); if (k) (by[k] = by[k] || []).push(s); else none.push(s); });
+  const n = kids.length - none.length, showing = dcShowing(cls), on = schoolToday(cls);
+  return '<div class="card mxcard dccardc' + (live ? " live" : "") + '" id="dcCard"><div class="card-head"><h2>\u{1F3C1} Daily Challenge</h2><span class="fact">' + (on ? n + " / " + kids.length + " picked" : "no school today") + "</span></div>" +
+    '<p class="small muted" style="margin:0 0 8px;">Students pick their own challenge every school day (any challenge except Class Light-Up). Until they pick, their Challenges tab covers the Keep. Their pick is locked for the day.</p>' +
+    (on ? '<p style="margin:0 0 8px;"><button class="btn small ' + (showing ? "ghost" : "gold") + '" data-dcshow="' + (showing ? "0" : "1") + '">' + (showing ? "\u2716 Take it off the big screen" : "\u{1F4FA} Show today\u2019s picks on the big screen") + "</button></p>" : "") +
+    (Object.keys(by).length ? '<ul class="dcpicks">' + Object.keys(by).sort((a, b) => by[b].length - by[a].length).map(k => "<li>" + (DC_IC[k] || "") + " <b>" + esc(CHALLENGES[k].name) + "</b> (" + by[k].length + "): " +
+      by[k].map(s => esc(s.name) + (s.dc && s.dc.d === today && s.dc.fin ? " \u2705" : "")).join(", ") + "</li>").join("") + "</ul>" : "") +
+    (on && none.length ? '<p class="small"><b>Still picking:</b> ' + none.map(s => esc(s.name)).join(", ") + "</p>" : "") +
+    '<p style="margin:8px 0 0;"><button class="btn small ghost" data-dcpickmode="0">Switch back to me planning one challenge for everyone</button></p></div>';
+}
+if (typeof document !== "undefined") document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-dcpickmode]"); if (!b || !TC) return;
+  const on = b.dataset.dcpickmode === "1"; TC.save({ dcPick: on }, on ? "\u{1F3AF} Students pick their own Daily Challenge now." : "You plan the Daily Challenge again.");
+});
 if (typeof document !== "undefined") document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-dcshow]"); if (!b || !TC) return;
   const on = b.dataset.dcshow === "1"; TC.save({ dcShow: on ? azToday() : null }, on ? "\u{1F4FA} Today\u2019s challenge is on the big screen." : "Off the big screen.");

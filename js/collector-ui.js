@@ -1,19 +1,19 @@
 // Student side of the Creature Collector: the tab, egg hatching, the lorebook and arena battles.
-import { meter as jMeter, moveNote as jNote, spellable as jWords, WORDS as J_WORDS } from "./jmech.js?v=20261218i";   // 🌳 January club Ultras
+import { meter as jMeter, moveNote as jNote, spellable as jWords, WORDS as J_WORDS } from "./jmech.js?v=20261218a";   // 🌳 January club Ultras
 import {
   CREATURES, FAMILIES, creature, family, xpTotal, pullsLeft, dayXPs, eggsFromXP, lunchBonusDays, LUNCH_BONUS_EGGS, legendaryLeft, bankXP, xpToNextPull, owned, ownedFams, hasStarter,
   formIndex, formOf, statsOf, seenSet, rollRarity, doPull, arenaOpen, arenaOpenFor, lunchHour, hitGoalToday, LUNCH_ARENA, ARENA_HOURS, fighterFrom, teamSize, alive, resolve, resolveRound, moveOk, MOVES, hitDamage,
   birthdayLeft, pickleLeft, PICKLE_FAM, brewLegLeft, BREW_FAM, feastLegLeft, HARVEST_FAM, gingerLegLeft, GINGER_FAM, snowLegLeft, SNOW_FAM, candyLegLeft, CANDY_FAM, ghostEggLeft, GHOST_FAM, BOSS2_LIST, boss2EggLeft, vaultLegLeft, revengeLegLeft, heistLegLeft, goalLeft, nextGoal, goalInfo, goalPull, rollRareUp, themeLeft, nextTheme, THEME_TYPES, THEME_EGG, WISH_FAM, spares, spareId, releaseXP, releaseProblem, isStarterFam, STARTERS, RARITY_COLOR, LEVEL_XP, MAX_LEVEL, PULL_XP, ODDS, isSparkle, sparkleImg, hasSparkleArt,
-  EVENTS, eventOpen, eventWindow, eventStreak, hasEvent, eventUnlocked, azToday, rollTeacherRarity, teacherPull, TEACHER_ODDS, LIVE, staleBattle, personalBoss } from "./collect.js?v=20261218i";
-import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261218i";
+  EVENTS, eventOpen, eventWindow, eventStreak, hasEvent, eventUnlocked, azToday, rollTeacherRarity, teacherPull, TEACHER_ODDS, LIVE, staleBattle, personalBoss } from "./collect.js?v=20261218a";
+import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, setDoc, liveBattlesNow, ck, ckMessage } from "./db.js?v=20261218b";
 // every change to a battle is stamped with the time (upd), so a battle nobody has touched in a while can be ended
 let locking = null, leaving = null;   // battle id while "Lock in team" is saving
 const changeBattle = (id, fn) => changeBattleRaw(id, bt => { const n = fn(bt); if (n) n.upd = new Date().toISOString(); return n; });
 
-import { tradeCard } from "./trade-ui.js?v=20261218i";
-import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam, faberLegLeft, FABER_FAM } from "./collect.js?v=20261218i";
-import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261218i";
-import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261218i";
+import { tradeCard } from "./trade-ui.js?v=20261218k";
+import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam, faberLegLeft, FABER_FAM } from "./collect.js?v=20261218a";
+import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261218k";
+import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261218k";
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PER_PAGE = 20;
@@ -201,26 +201,58 @@ const favBtn = (f, e) => '<button class="favbtn' + (e.fav ? " on" : "") + '" dat
 const tradeBtn = (key, on) => '<button class="tradebtn' + (on ? " on" : "") + '" data-cc="forTrade" data-key="' + key + '" title="' + (on ? "Take it off the trade list" : "Put it up for trade") + '">\u{1F504} ' + (on ? "Up for trade" : "Trade?") + "</button>";
 // ➖ Minimize "My creatures" (saved on this device only, no database write). Fewer pictures on the page also keeps redraws fast.
 let collMin = (() => { try { return localStorage.getItem("ck-collMin") === "1"; } catch (e) { return false; } })();
+/* 🔎 Dec 18 (Ms. Ariana): sort, filter by type and search by name on My creatures (this device only, no database writes) */
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let mcSort = lsGet("ck-mcSort", "fav"), mcType = lsGet("ck-mcType", ""), mcQ = "";
+const R_ORDER = { "Ultra": 6, "Legendary": 5, "Super Rare": 4, "Rare": 3, "Uncommon": 2, "Common": 1 };
+const MC_SORTS = { fav: "\u2B50 Favorites first", lvl: "\u2B06 Highest level", name: "\u{1F524} Name A\u2013Z", rarity: "\u{1F48E} Rarest first", num: "#\uFE0F\u20E3 Creature number", new: "\u{1F195} Newest" };
+function mcOrder(s, fams) {
+  const o = owned(s), lv = f => o[f].lvl || 1, cf = f => formOf(f, lv(f)), nm = f => String(o[f].nick || cf(f).name || "").toLowerCase(), num = f => formOf(f, 1).id;
+  const by = { lvl: (a, b) => lv(b) - lv(a) || num(a) - num(b), name: (a, b) => nm(a).localeCompare(nm(b)), rarity: (a, b) => (R_ORDER[cf(b).rarity] || 0) - (R_ORDER[cf(a).rarity] || 0) || lv(b) - lv(a),
+    num: (a, b) => num(a) - num(b), new: (a, b) => String(o[b].at || "").localeCompare(String(o[a].at || "")) }[mcSort];
+  let out = by ? fams.slice().sort(by) : fams;
+  if (mcType) out = out.filter(f => (cf(f).types || []).includes(mcType));
+  return out;
+}
+function mcToolbar(s, fams, shown) {
+  const o = owned(s), types = [...new Set(fams.flatMap(f => formOf(f, o[f].lvl || 1).types || []))].sort();
+  return '<div class="mctools"><input id="mcSearch" type="search" placeholder="\u{1F50E} Search my creatures by name" value="' + esc(mcQ) + '" autocomplete="off">' +
+    '<select id="mcSort" aria-label="Sort">' + Object.keys(MC_SORTS).map(k => '<option value="' + k + '"' + (k === mcSort ? " selected" : "") + ">" + MC_SORTS[k] + "</option>").join("") + "</select>" +
+    '<select id="mcType" aria-label="Type"><option value="">\u{1F308} All types</option>' + types.map(t => '<option value="' + esc(t) + '"' + (t === mcType ? " selected" : "") + ">" + esc(t) + "</option>").join("") + "</select></div>" +
+    '<p class="mcnone muted small"' + (shown ? " hidden" : "") + '>No creatures match. Try a different name or type.</p>';
+}
+function mcFilterDom() {
+  const q = mcQ.trim().toLowerCase(); let n = 0;
+  document.querySelectorAll(".mycreatures .mygrid:not(.spares) .mycard").forEach(el => { const hit = !q || (el.dataset.n || "").includes(q); el.hidden = !hit; if (hit) n++; });
+  const none = document.querySelector(".mycreatures .mcnone"); if (none) none.hidden = n > 0;
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("input", e => { if (e.target && e.target.id === "mcSearch") { mcQ = e.target.value; mcFilterDom(); } });
+  document.addEventListener("change", e => { const t = e.target; if (!t || (t.id !== "mcSort" && t.id !== "mcType")) return;
+    if (t.id === "mcSort") { mcSort = t.value; lsSet("ck-mcSort", mcSort); } else { mcType = t.value; lsSet("ck-mcType", mcType); }
+    if (ctx && ctx.render) { ctx.render(true); setTimeout(mcFilterDom, 0); } });
+}
 function myCreatures(s, bank) {
   RELS = s;
-  const fams = sortedFams(s).filter(f => !isUltra(f)), nFav = fams.filter(f => owned(s)[f].fav).length, nSp = spares(s).length;   // Ultras are in their own section
+  const all = sortedFams(s).filter(f => !isUltra(f)), fams = mcOrder(s, all), nFav = fams.filter(f => owned(s)[f].fav).length, nSp = spares(s).length;   // Ultras are in their own section
   const minBtn = '<button class="mcmin" data-cc="collMin"><img src="assets/ui/ck/btn-paw.webp" alt=""><b>' + (collMin ? "Show all" : "Fold up") + "</b><i>" + (collMin ? "\u25BE" : "\u25B4") + "</i></button>";
   const head = '<span class="mchead">' + (s.isTeacher ? "" : '<span class="ucount mcxp" title="Sparks: spend them on leveling up (every XP you earn gives you one)"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + Number(bank).toLocaleString() + "</b><small>Sparks to level up \u00b7 " + Math.floor(bank / LEVEL_XP) + " level" + (Math.floor(bank / LEVEL_XP) === 1 ? "" : "s") + "</small></span>") + '<span class="ucount mcfam"><img src="assets/ui/ck/btn-paw.webp" alt=""><b>' + fams.length + "</b><small>families</small></span>" + (nFav ? '<span class="ucount mcfav"><img src="assets/ui/ck/lv-star.webp" alt=""><b>' + nFav + "</b></span>" : "") + minBtn + "</span>";
   if (collMin) return '<div class="card mycreatures"><div class="card-head"><h2>My creatures</h2>' + head + "</div>" +
     '<p class="muted small" style="margin:0;">Your creatures are hidden. Tap <b>\u2795 Show</b> to see them.</p></div>';
-  let h = '<div class="card mycreatures"><div class="card-head"><h2>My creatures</h2>' + head + "</div>" + '<p class="muted small" style="margin:-4px 0 10px;">Tap \u2606 to favorite a creature. Favorites show first here and when you pick a battle team.</p>' + '<div class="mygrid">';
+  let h = '<div class="card mycreatures"><div class="card-head"><h2>My creatures</h2>' + head + "</div>" + '<p class="muted small" style="margin:-4px 0 10px;">Tap \u2606 to favorite a creature. Favorites show first here and when you pick a battle team.</p>' + (all.length > 1 ? mcToolbar(s, all, fams.length) : "") + '<div class="mygrid">';
   fams.forEach(f => {
     const e = owned(s)[f], lvl = e.lvl || 1, c = formOf(f, lvl), st = statsOf(c, lvl), maxed = lvl >= MAX_LEVEL;
     const next = family(f).forms[formIndex(f, lvl) + 1], evoAt = c.evolvesAt;
     const op = !!cardOpen[f];   // 🗂️ Dec 1: small cards; "More" shows stats, trade and release
-    h += '<div class="mycard' + (e.fav ? " fav" : "") + (op ? " open" : " compact") + '" style="--rc:' + RARITY_COLOR[c.rarity] + '">' + favBtn(f, e) + '<button class="mypic" data-cc="detail" data-id="' + c.id + '">' + img(c, "", spOf(f)) + "</button>" +
+    h += '<div class="mycard' + (e.fav ? " fav" : "") + (op ? " open" : " compact") + '" data-n="' + esc(String((e.nick || "") + " " + c.name).toLowerCase()) + '"' + (mcQ && !String((e.nick || "") + " " + c.name).toLowerCase().includes(mcQ.trim().toLowerCase()) ? " hidden" : "") + ' style="--rc:' + RARITY_COLOR[c.rarity] + '">' + favBtn(f, e) + '<button class="mypic" data-cc="detail" data-id="' + c.id + '">' + img(c, "", spOf(f)) + "</button>" +
       nameRow(f, e, c) + '<span class="lv">Lv ' + lvl + "</span>" +
       (op ? '<small class="muted">❤ ' + st.hp + " · \u{1F6E1} " + st.df + " · ⚔ " + st.dmg + "</small>" +
       (next && evoAt ? '<small class="evo">Evolves at Lv ' + evoAt + "</small>" : "") : "") +
       (s.isTeacher ? (teacherLegFam(f) ? '<button class="btn small" data-cc="lvl100" data-fam="' + f + '"' + (maxed ? " disabled" : "") + ">" + (maxed ? "Lv 100 \u2705" : "\u2B06 Set to Lv 100") + "</button>" : "")
         : '<button class="lvbtn" data-cc="lvl" data-fam="' + f + '"' + (bank >= LEVEL_XP && !maxed ? "" : " disabled") + ">" + (maxed ? "<b>Max level!</b>" : '<img src="assets/ui/ck/lv-star.webp" alt=""><b>Level up</b><small>' + LEVEL_XP + " Sparks</small>") + "</button>") +
-      (op ? (fams.length > 1 && !family(f).event ? (e.fav ? '<small class="muted" style="margin-top:4px;">\u2B50 Favorites can\u2019t be traded</small>' : tradeBtn("m:" + f, e.forTrade)) : "") +
-      (fams.length > 1 && !family(f).event && s.petCreature !== f ? releaseRow("m:" + f, f, e.nick || c.name) : "") : "") +
+      (op ? (all.length > 1 && !family(f).event ? (e.fav ? '<small class="muted" style="margin-top:4px;">\u2B50 Favorites can\u2019t be traded</small>' : tradeBtn("m:" + f, e.forTrade)) : "") +
+      (all.length > 1 && !family(f).event && s.petCreature !== f ? releaseRow("m:" + f, f, e.nick || c.name) : "") : "") +
       '<button class="mymore" data-cc="cardMore" data-fam="' + f + '">' + (op ? "\u25B2 Less" : "\u22EF More") + "</button></div>";
   });
   h += "</div>";

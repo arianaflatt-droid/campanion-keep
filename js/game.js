@@ -1,7 +1,7 @@
 import { PARTY_SPOT } from "./party-spot.js?v=20261214x";
 import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261214x";
 import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261214x";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261218i";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261218a";
 import { heldWeapon } from "./quest.js?v=20261214x";
 import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261214x";
 import { orbitImgOf } from "./shop-data.js?v=20261214x";
@@ -342,7 +342,10 @@ export function itemArt(it, cls) {
   return it.img ? '<img class="' + (cls || "") + '" src="' + it.img + '" alt="">' : emojiImg("gear-" + it.id);
 }
 export const SIDEKICKS = { axolotl: "Axolotl", duck: "Duck", ghost: "Ghost-olotl", turkey: "Turducken", grinch: "Grinch-a-Duck", yeti: "Snowlotl", heartotl: "Heartbreaker-otl", ghostsp: "Sparkle Ghost-olotl",
-  turkeysp: "Sparkle Turducken", grinchsp: "Sparkle Grinch-a-Duck", yetisp: "Sparkle Snowlotl", heartsp: "Sparkle Heartbreaker-otl", lepre: "Lepre-quack", leprsp: "Sparkle Lepre-quack", hopp: "Hoppalotl", hoppsp: "Sparkle Hoppalotl" };
+  turkeysp: "Sparkle Turducken", grinchsp: "Sparkle Grinch-a-Duck", yetisp: "Sparkle Snowlotl", heartsp: "Sparkle Heartbreaker-otl", lepre: "Lepre-quack", leprsp: "Sparkle Lepre-quack", hopp: "Hoppalotl", hoppsp: "Sparkle Hoppalotl", nebble: "My Nebble", flame: "My Streak Flame" };
+/* 🐾🔥 Dec 18 (Ms. Ariana): the student's own Nebble and streak flame can be the lunch sidekick. Their pictures depend on the student,
+   so pets.js and streakpass.js fill these in: SIDE_RESOLVE[kind](st) = { src, style } (or null = fall back to the axolotl). */
+export const SIDE_RESOLVE = {};
 // The Ghost-olotl reward: set once the class defeats the first Ghost-olotl. Stays after Haunt-O-Ween ends.
 export function ghostUnlocked(cls) { return !!(cls && cls.ghostDefeated); }
 export function ghost2Unlocked(cls) { return !!(cls && cls.ghost2Done); }   // the 2nd Ghost-olotl was beaten and its rewards given
@@ -503,7 +506,7 @@ export function boardDay(cls, students, date) {
 // Sidekick only appears on days the student hit 120 by lunch.
 export function sidekickToday(st, day) {
   if (day < 0 || !arr5(st.early, false)[day]) return null;
-  return ["duck", "ghost", "turkey", "grinch", "yeti", "heartotl", "ghostsp", "turkeysp", "grinchsp", "yetisp", "heartsp", "lepre", "leprsp"].includes(st.sidekick) ? st.sidekick : "axolotl";
+  return ["duck", "ghost", "turkey", "grinch", "yeti", "heartotl", "ghostsp", "turkeysp", "grinchsp", "yetisp", "heartsp", "lepre", "leprsp", "hopp", "hoppsp", "nebble", "flame"].includes(st.sidekick) ? st.sidekick : "axolotl";
 }
 
 /* ---------- art ----------
@@ -512,7 +515,9 @@ export const SIDEKICK_ART = { axolotl: "assets/axolotl.png", duck: "assets/duck.
   turkeysp: "assets/gobble/turkeysp.webp", grinchsp: "assets/jingle/grinchsp.webp", yetisp: "assets/frost/yetisp.webp", heartsp: "assets/heart/heartsp.webp",
   lepre: "assets/lucky/leprequack-happy.webp", leprsp: "assets/lucky/leprequack-sparkle.webp",
   hopp: "assets/spring/hoppalotl-sidekick.webp", hoppsp: "assets/spring/hoppalotl-sparkle.webp" };
-export function sidekickSVG(kind, big) {
+export function sidekickSVG(kind, big, st) {
+  if (SIDE_RESOLVE[kind]) { let r = null; try { r = st ? SIDE_RESOLVE[kind](st) : null; } catch (e) {}
+    if (r && r.src) return '<img class="side ' + kind + (big ? " big" : "") + '" src="' + r.src + '" alt="' + SIDEKICKS[kind] + ' sidekick"' + (r.style ? ' style="' + r.style + '"' : "") + ">"; }
   const k = SIDEKICK_ART[kind] ? kind : "axolotl";
   return '<img class="side ' + k + (big ? " big" : "") + '" src="' + SIDEKICK_ART[k] + '" alt="' + SIDEKICKS[k] + ' sidekick">';
 }
@@ -853,7 +858,7 @@ export function tileHTML(st, sim, rank, day, popped, haunt) {
     '<span class="rank">' + rank + "</span>" + pinnedBadgeHTML(st) +
     (haunt ? basketHTML(candyLeft(st), "corner") : "") +
     (side ? '<span class="lunch">LUNCH HERO</span>' : "") +
-    '<div class="stage' + potionFx(st) + vipStage(st) + '" aria-hidden="true">' + petWithHead(st, c, worn, heldWeapon(st)) + (side ? sidekickSVG(side) : "") + "</div>" +
+    '<div class="stage' + potionFx(st) + vipStage(st) + '" aria-hidden="true">' + petWithHead(st, c, worn, heldWeapon(st)) + (side ? sidekickSVG(side, false, st) : "") + "</div>" +
     '<div class="tname2">' + esc(st.petName || c.name) + "</div>" +
     '<div class="towner">' + esc(st.name || "") + "</div>" + (st.passTitle ? '<div class="ttitle">' + esc(st.passTitle) + "</div>" : "") +
     '<div class="tspec">' + esc(c.name) + "</div>" +

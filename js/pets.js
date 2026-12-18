@@ -15,11 +15,11 @@
      page-only (localStorage), no database writes.
    Saved in planet.pets = { o: { key: { n: name, p: personality, h: outfit id or "", at: date adopted } }, buddy: key, rel: releases }
    through safari.js planetSave, so the other Planet JP saves aren't overwritten. */
-import { esc, OUTFITS } from "./game.js?v=20261218i";
-import { azToday } from "./collect.js?v=20261218i";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261218i";
+import { esc, OUTFITS, SIDE_RESOLVE } from "./game.js?v=20261218k";
+import { azToday } from "./collect.js?v=20261218a";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261218k";
 import { lookHTML } from "./nebmakeup.js?v=20261214x";
-import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261218i";
+import { shopTab, shopTabs, bedShopHTML, careShopHTML } from "./nebshop.js?v=20261218k";
 
 export const PA = "assets/pets/", PP = PA + "place/";
 export const TIERS = [
@@ -362,3 +362,6 @@ export function nebbleAdmin(students, cls) {
     '<div class="row" style="gap:8px;margin-top:8px;"><button class="btn' + (on ? " ghost" : "") + '" data-act="' + (on ? "nebFreeOff" : "nebFreeOn") + '">' + (on ? "Turn the free Nebble off" : "\u{1F381} Turn on the free starter Nebble") + "</button>" +
     (on ? '<span class="small" style="align-self:center;">✅ On · ' + (kids.length - have) + " still to pick</span>" : "") + "</div></div>";
 }
+
+/* 🐾 Dec 18 (Ms. Ariana): "My Nebble" lunch sidekick = their buddy Nebble (else the first one they adopted) */
+SIDE_RESOLVE.nebble = st => { const own = ownedOf(st), b = petsOf(st).buddy, k = b && own[b] && NEB[b] ? b : Object.keys(own).find(x => NEB[x]); return k ? { src: nebImg(k) } : null; };

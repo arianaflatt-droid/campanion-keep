@@ -10,14 +10,14 @@
    Each finished activity is ONE save (so at most 3 a day): planet.pets.care = { d: date, f, p, b: done today (1),
    st: full-care days in a row, last: last full-care date, cards: full streaks, n: full-care days } through planetSave.
    The 🐾 My Room pet corner (Phase 3) also lives here: the buddy sits on its bed in My Room (display only). */
-import { esc } from "./game.js?v=20261218i";
-import { azToday } from "./collect.js?v=20261218i";
-import { schoolDayFor } from "./axolotl.js?v=20261218i";
-import { addDays } from "./doors.js?v=20261218i";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261218i";
-import { playOpen, playgroundHTML } from "./playground.js?v=20261218i";
-import { bedOf, bedWithPet, careUse } from "./nebshop.js?v=20261218i";
-import { NEB, PP, PERS, PERSONALITIES, ownedOf, petsOf, nebHTML, nebImg, nebHappy } from "./pets.js?v=20261218i";
+import { esc } from "./game.js?v=20261218k";
+import { azToday } from "./collect.js?v=20261218a";
+import { schoolDayFor } from "./axolotl.js?v=20261218k";
+import { addDays } from "./doors.js?v=20261218k";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261218k";
+import { playOpen, playgroundHTML } from "./playground.js?v=20261218k";
+import { bedOf, bedWithPet, careUse } from "./nebshop.js?v=20261218k";
+import { NEB, PP, PERS, PERSONALITIES, ownedOf, petsOf, nebHTML, nebImg, nebHappy } from "./pets.js?v=20261218k";
 
 export const CARE_EACH = 5, CARE_ALL = 3,   // Nov 10 (Ms. Ariana): +5 each, was +3
                    CARE_STREAK = 5, CARE_STREAK_BONUS = 25;

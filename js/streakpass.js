@@ -8,11 +8,11 @@
    🧊 Streak Freeze (her rule): earned for every 600 XP week AND every 5 days in a row at 120. Hold up to 2. A freeze is used by
    itself on a missed school day, so the daily streak keeps going. Worked out from xpHist (nothing saved), from FREEZE_FROM on.
    Saved on the student: spass = { d: { s: run start, got: [milestones] }, w: { s, got }, dEver: [], wEver: [], rd: record day paid, rw }. */
-import { esc, goalXP, weekKey } from "./game.js?v=20261218i";
-import { azToday } from "./collect.js?v=20261218i";
-import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218i";
-import { weekRun, WEEK_XP } from "./ultra.js?v=20261218i";
-import { kdOf } from "./kingdom.js?v=20261218i";
+import { esc, goalXP, weekKey, SIDE_RESOLVE } from "./game.js?v=20261218k";
+import { azToday } from "./collect.js?v=20261218a";
+import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218k";
+import { weekRun, WEEK_XP } from "./ultra.js?v=20261218k";
+import { kdOf } from "./kingdom.js?v=20261218k";
 
 /* 🗓️ Dec 18 (Ms. Ariana): streaks start FRESH on Monday, January 4. Before then students don't see the Streak Pass (or the
    Limitless tab), and nothing before Jan 4 counts toward a streak, a freeze, a best or a flame color.
@@ -230,3 +230,8 @@ export function flameAdmin(students) {
     kids.map(s => { const F = flameOf(s); return "<tr><td>" + esc(s.name || s.id) + "</td><td><b>" + esc(F.n) + '</b></td><td><span style="' + flameStyle(F.c) + '">\u{1F525}</span> ' + esc(F.c[1]) +
       '</td><td><button class="btn ghost small" data-flclear="' + esc(s.id) + '">Clear name</button></td></tr>'; }).join("") + "</table>";
 }
+
+/* 🔥 Dec 18 (Ms. Ariana): "My Streak Flame" lunch sidekick = their flame in the color they picked (the big flame at 10+ days) */
+SIDE_RESOLVE.flame = st => { let D = { cur: 0, best: 0 }; try { if (spLive()) D = dailyRun(st, null); } catch (e) {}
+  const F = flameOf(st), c = flameOk(F.c, Math.max(D.best || 0, D.cur || 0)) ? F.c : FLAMES[0];
+  return { src: "assets/streak/" + (D.cur >= 10 ? "sp-flame-big" : "sp-flame") + ".webp", style: c[3] === "rainbow" ? "animation:sprain 3s linear infinite" : flameStyle(c).replace(/;$/, "") }; };

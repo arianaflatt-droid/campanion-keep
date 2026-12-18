@@ -11,13 +11,13 @@
    • 🎬 Videos: links (YouTube, Google Drive or a video file) for the morning and the afternoon, played on the projector only.
      Each video is its own step. Students just get a "Look at the teacher's screen!" pop-up. cls.mmx.vid = { am: [{ id, url, t }], pm: [...] }.
    No new reads: everything is on the class doc / students / news pictures that every screen already watches. */
-import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261218i";
-import { wcOn, wcPage } from "./wcup.js?v=20261218i";
-import { esc } from "./game.js?v=20261218i";
-import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261218i";
-import { dcToday, dcScreen, dcCard, CHALLENGES } from "./dchal.js?v=20261218i";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
-import { azToday } from "./collect.js?v=20261218i";
-import { incOn, incScreen, INC, incKey, incRulesShown, incWinStepOn, incWinScreen, incLastWk, aucLiveOn, aucLiveScreen } from "./incentive.js?v=20261218i";   // 🏆 Dec 7: Weekly Incentive check-in
+import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261218k";
+import { wcOn, wcPage } from "./wcup.js?v=20261218k";
+import { esc } from "./game.js?v=20261218k";
+import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261218k";
+import { dcToday, dcScreen, dcCard, CHALLENGES, dcClassOn, dcClassName } from "./dchal.js?v=20261218k";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { azToday } from "./collect.js?v=20261218a";
+import { incOn, incScreen, INC, incKey, incRulesShown, incWinStepOn, incWinScreen, incLastWk, aucLiveOn, aucLiveScreen } from "./incentive.js?v=20261218k";   // 🏆 Dec 7: Weekly Incentive check-in
 
 const WD = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DEF_WARM = { 1: "Add an emoji for how you’re feeling, or tell us what you’re watching or listening to right now!", 2: "How are you feeling today? Pick an emoji and tell us why!",
@@ -87,13 +87,13 @@ function extraSteps0(cls, k, base) {
   // 🏆 Dec 3 (Ms. Ariana): Afternoon mode shows the updated Winter Cup right after the Duck Showdown
   if (k === "pm") { const out = V.concat(base), d = azToday();
     // 🏁 Dec 10 (Ms. Ariana): the Daily Challenge in Afternoon mode too (right after the Announcements): how everyone did today
-    if (dcToday(cls)) { const ni = out.findIndex(x => x.k === "news"); out.splice(ni >= 0 ? ni + 1 : out.length, 0, { k: "dchal", ic: "\u{1F3C1}", t: "Daily Challenge", tab: "daily", card: "dcCard", tip: "Today\u2019s challenge: " + CHALLENGES[dcToday(cls)].name + ". Everyone\u2019s Challenges tab is open so they can finish it and open their prize." }); }
+    if (dcClassOn(cls)) { const ni = out.findIndex(x => x.k === "news"); out.splice(ni >= 0 ? ni + 1 : out.length, 0, { k: "dchal", ic: "\u{1F3C1}", t: "Daily Challenge", tab: "daily", card: "dcCard", tip: "Today\u2019s challenge: " + dcClassName(cls) + ". Everyone\u2019s Challenges tab is open so they can finish it and open their prize." }); }
     if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") { const i = Math.max(out.findIndex(x => x.k === "dchal"), out.findIndex(x => x.k === "news")), W = { k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The updated Winter Class Cup on the big screen: how today's match is going and the standings." };
       out.splice(i >= 0 ? i + 1 : out.length, 0, W); }
     return out; }
   const out = [{ k: "music", ic: "\u{1F3B5}", t: "Music", tab: "daily", card: "mxMusicCard", tip: "Tap \u25B6 Play the song. Students rate it out of 5 stars on their screens." },
     { k: "warm", ic: "\u{1F64B}", t: "Warm-up", tab: "daily", card: "mxWarmCard", tip: "Students answer on their screens. Answers pop onto the student screen as they come in." }];
-  if (dcToday(cls)) out.push({ k: "dchal", ic: "\u{1F3C1}", t: "Daily Challenge", tab: "daily", card: "dcCard", tip: "Announce today\u2019s challenge: " + CHALLENGES[dcToday(cls)].name + ". Students see their progress on the left side of their page all day." });   // 🏁 Dec 2
+  if (dcClassOn(cls)) out.push({ k: "dchal", ic: "\u{1F3C1}", t: "Daily Challenge", tab: "daily", card: "dcCard", tip: "Announce today\u2019s challenge: " + dcClassName(cls) + ". Students see their progress on the left side of their page all day." });   // 🏁 Dec 2
   // 🏆 Dec 2: the Winter Cup comes right after the videos (after the Announcements when there are no videos)
   let WC = null;
   { const d = azToday(); if (wcOn(d) && d >= "2026-12-01" && d <= "2026-12-17") WC = ({ k: "wcup", ic: "\u{1F3C6}", t: "Winter Cup", tab: "daily", card: "wcCard", tip: "The Winter Class Cup on the big screen: our last match, today's match and the standings or bracket." }); }   // 🏆 Nov 30
