@@ -8,11 +8,11 @@
    🧊 Streak Freeze (her rule): earned for every 600 XP week AND every 5 days in a row at 120. Hold up to 2. A freeze is used by
    itself on a missed school day, so the daily streak keeps going. Worked out from xpHist (nothing saved), from FREEZE_FROM on.
    Saved on the student: spass = { d: { s: run start, got: [milestones] }, w: { s, got }, dEver: [], wEver: [], rd: record day paid, rw }. */
-import { esc, goalXP, weekKey } from "./game.js?v=20261218d";
-import { azToday } from "./collect.js?v=20261218d";
-import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218d";
+import { esc, goalXP, weekKey } from "./game.js?v=20261218a";
+import { azToday } from "./collect.js?v=20261218a";
+import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218a";
 import { weekRun, WEEK_XP } from "./ultra.js?v=20261218d";
-import { kdOf } from "./kingdom.js?v=20261218d";
+import { kdOf } from "./kingdom.js?v=20261218a";
 
 export const FREEZE_FROM = "2026-12-19", FREEZE_MAX = 2, FREEZE_EVERY = 5;
 export const D_MS = [1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 100];
@@ -35,23 +35,35 @@ const rewardPic = r => { const k = ["leg", "rare", "egg", "pearl", "dust", "s"].
 
 const wd = iso => { const [y, m, d] = String(iso).split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
 const weekGoalOn = (st, cls, mon) => { const off = (cls && cls.offDays) || {}; let days = 0; for (let i = 0; i < 5; i++) if (!off[addDays(mon, i)]) days++; return Math.round(WEEK_XP * days / 5 * wkShare(st, cls)); };
-/* The daily streak with freezes: { cur, start, best (best-ever, this run included), prevBest (best before this run), freezes, used: [dates], today: done? } */
+/* The daily streak with catch-up and freezes:
+   { cur, start, best, prevBest, freezes, used: [frozen dates], repaired: [caught-up dates], pending: { date, short, need, have } | null, doneToday, byDay }
+   🩹 Dec 18 (Ms. Ariana): Catch-up. A missed school day is saved if the NEXT school day earns 120 + what they were short
+   (80 yesterday = 40 short → 160 today). The saved day counts toward the streak. Catch-up comes first: a freeze is only used
+   if they don't make it. While that next day is still today, the streak waits (pending). */
+const isSchool = (iso, off) => { const w = wd(iso); return w > 0 && w < 6 && !off[iso]; };
+const nextSchool = (iso, off) => { let d = iso; for (let k = 0; k < 30; k++) { d = addDays(d, 1); if (isSchool(d, off)) return d; } return d; };
 export function dailyRun(st, cls) {
   const goal = goalXP(cls), h = (st && st.xpHist) || {}, off = (cls && cls.offDays) || {}, today = azToday();
-  let run = 0, start = null, best = 0, prevBest = 0, fz = 0, used = [], doneToday = false, lastMon = null; const byDay = {};
+  const val = x => Math.max(Number(x && x.d) || 0, Number(x && x.l) || 0, Number(x && x.mo) || 0, x && (x.h || x.lh) ? goal : 0);
+  let run = 0, start = null, best = 0, prevBest = 0, fz = 0, used = [], repaired = [], pending = null, doneToday = false, lastMon = null; const byDay = {};
   const earnWeek = mon => { if (mon >= mondayOf(FREEZE_FROM) && histWeekTotal(st, mon) >= weekGoalOn(st, cls, mon) && weekGoalOn(st, cls, mon) > 0) fz = Math.min(FREEZE_MAX, fz + 1); };
-  Object.keys(h).sort().forEach(date => {
-    const w = wd(date); if (w === 0 || w === 6 || off[date] || date > today) return;
+  const keep = date => { if (!run) start = date; run++; byDay[date] = run; best = Math.max(best, run); if (date >= FREEZE_FROM && run % FREEZE_EVERY === 0) fz = Math.min(FREEZE_MAX, fz + 1); };
+  const days = Object.keys(h).sort().filter(d => isSchool(d, off) && d <= today);
+  days.forEach((date, i) => {
     const mon = mondayOf(date); if (lastMon && mon !== lastMon) earnWeek(lastMon); lastMon = mon;
-    const x = h[date] || {}, v = Math.max(Number(x.d) || 0, Number(x.l) || 0, Number(x.mo) || 0, x.h || x.lh ? goal : 0);
-    if (v >= goal) { if (!run) start = date; run++; byDay[date] = run; best = Math.max(best, run); if (date === today) doneToday = true;
-      if (date >= FREEZE_FROM && run % FREEZE_EVERY === 0) fz = Math.min(FREEZE_MAX, fz + 1); return; }
+    const x = h[date] || {}, v = val(x);
+    if (v >= goal) { keep(date); if (date === today) doneToday = true; return; }
     if (x.e || date === today) return;   // excused days don't break it; today isn't over yet
-    if (run && date >= FREEZE_FROM && fz > 0) { fz--; used.push(date); return; }   // 🧊 a freeze saves it
+    if (!run) { prevBest = Math.max(prevBest, run); return; }   // nothing to save
+    const short = goal - v, nd = days[i + 1], ns = nextSchool(date, off);
+    const v2 = nd ? val(h[nd] || {}) : 0;
+    if (nd && v2 >= goal + short) { keep(date); repaired.push(date); return; }   // 🩹 caught up the next school day
+    if ((nd === today || (!nd && ns >= today))) { pending = { date, short, need: goal + short, have: nd === today ? v2 : 0 }; return; }   // still time today
+    if (date >= FREEZE_FROM && fz > 0) { fz--; used.push(date); return; }   // 🧊 a freeze saves it
     prevBest = Math.max(prevBest, run); run = 0; start = null;
   });
   if (lastMon && lastMon === weekKey(cls)) earnWeek(lastMon);   // this week's 600 counts as soon as it's reached
-  return { cur: run, start, best: Math.max(best, run), prevBest, freezes: fz, used, doneToday, byDay };
+  return { cur: run, start, best: Math.max(best, run), prevBest, freezes: fz, used, repaired, pending, doneToday, byDay };
 }
 const spOf = st => (st && st.spass) || {};
 // milestones ready to claim on each track (this run), plus a new record
@@ -77,8 +89,11 @@ export function spassCard(st, cls) {
     return '<div class="sptrack">' + show.map(n => node(k, n, got.includes(n) || (n <= cur && !readyL.includes(n)), readyL.includes(n), ever)).join("") + "</div>"; };
   let h = '<div class="card spass"><div class="card-head"><h2>\u{1F525} Streak Pass</h2><span class="fact">\u{1F9CA} ' + D.freezes + " / " + FREEZE_MAX + " Streak Freeze" + (D.freezes === 1 ? "" : "s") + "</span></div>";
   if (pop) h += '<div class="sppop"><b>' + pop.title + "</b><small>" + esc(pop.sub) + '</small><button class="btn small" data-sp="ok">Yay!</button></div>';
+  // 🩹 catch-up: yesterday was missed, today can save it
+  if (D.pending) h += '<div class="spline save">\u{1FA79} <b>Save your ' + D.cur + "-day streak!</b> You were " + D.pending.short + " XP short on " + esc(new Date(D.pending.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })) +
+    ". Earn <b>" + D.pending.need + " XP today</b> (" + Math.max(0, D.pending.need - D.pending.have) + " to go) to catch up and keep it" + (D.freezes ? ". If you don't make it, a \u{1F9CA} freeze will save it." : ".") + "</div>";
   // streak on the line
-  if (school && D.cur > 0 && !D.doneToday) h += '<div class="spline">\u26A0\uFE0F <b>Your ' + D.cur + "-day streak is on the line!</b> " + Math.max(0, goal - xpNow) + " more XP today to keep it" + (D.freezes ? " (a \u{1F9CA} freeze will save it if you miss)." : ".") + "</div>";
+  else if (school && D.cur > 0 && !D.doneToday) h += '<div class="spline">\u26A0\uFE0F <b>Your ' + D.cur + "-day streak is on the line!</b> " + Math.max(0, goal - xpNow) + " more XP today to keep it" + (D.freezes ? " (a \u{1F9CA} freeze will save it if you miss)." : ".") + "</div>";
   else if (school && D.doneToday) h += '<div class="spline ok">\u2705 Streak kept today! Day <b>' + D.cur + "</b>.</div>";
   // daily
   h += '<div class="sprow"><div class="spflame"><span class="spbig">\u{1F525} ' + D.cur + "</span><small>day" + (D.cur === 1 ? "" : "s") + " in a row</small><em>\u{1F3C6} Best: " + D.best + "</em></div>" +
@@ -95,7 +110,7 @@ export function spassCard(st, cls) {
     claims.slice(0, 4).map(([k, n]) => { const first = !(k === "d" ? S.dEver : S.wEver).includes(n);
       return '<button class="btn gold" data-sp="claim" data-k="' + k + '" data-n="' + n + '">' + (k === "d" ? "\u{1F525} Day " : "\u{1F4C5} Week ") + n + ": " + esc(rewardText(rewardOf(k, n, first))) + "</button>"; }).join("") +
     (claims.length > 4 ? "<small>+" + (claims.length - 4) + " more</small>" : "") + "</div>";
-  h += '<p class="muted small spfoot">\u{1F9CA} Earn a Streak Freeze for every ' + W.goal + " XP week and every " + FREEZE_EVERY + " days in a row (hold up to " + FREEZE_MAX + "). It saves your daily streak if you miss a school day. " +
+  h += '<p class="muted small spfoot">\u{1F9CA} Earn a Streak Freeze for every ' + W.goal + " XP week and every " + FREEZE_EVERY + " days in a row (hold up to " + FREEZE_MAX + "). It saves your daily streak if you miss a school day. \u{1FA79} Missed a day? Earn 120 + the XP you were short on the next school day to catch up and keep your streak (that comes first, so you keep your freeze). " +
     "First time at a milestone = the big reward; reaching it again in a new streak = Sparks.</p>";
   return h + "</div>";
 }

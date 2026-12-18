@@ -8,12 +8,12 @@
      lgNo    = { m, name, reason, at }  her "this prize won't work" note   (teacher-only)
      lgReq   = { m, name, link, at }    the student's own pick             (the student writes it, one save)
    Prize picture: classes/<id>/rewards/<sid> as lg = { "YYYY-MM": { img, at } } (only that student + Ms. Ariana read it). */
-import { esc, goalXP } from "./game.js?v=20261218d";
-import { azToday } from "./collect.js?v=20261218d";
-import { dailyRun } from "./streakpass.js?v=20261218d";
+import { esc, goalXP } from "./game.js?v=20261218a";
+import { azToday } from "./collect.js?v=20261218a";
+import { dailyRun } from "./streakpass.js?v=20261218e";
 import { weekRun } from "./ultra.js?v=20261218d";
 import { passOf } from "./quest.js?v=20261214x";
-import { SUB_NAMES } from "./teams.js?v=20261218d";
+import { SUB_NAMES } from "./teams.js?v=20261218a";
 
 /* 🎯 Dec 18 (Ms. Ariana): goals the site already tracks, with a live progress bar.
    lgoal[m] = { t: type, n: target, sub (subject key, for "subxp"), text (her own words, optional), done } */

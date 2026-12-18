@@ -10920,3 +10920,4 @@ body.ck .lgcard .lglab{ color:#7A4A12; }
 .lgset{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px; }
 .lgset .lgn{ width:80px; }
 .lgprog .lgbar{ min-width:160px; height:22px; } .lgprog .lgbarlab{ line-height:22px; font-size:12px; }
+.spline.save{ background:#FFF1C9; color:#7A4A00; border-color:#F2B84C; }
