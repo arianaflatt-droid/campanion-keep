@@ -10871,3 +10871,52 @@ body.mini-sfest .hero{ box-shadow:inset 0 0 0 3px #F7A8C8; }
 .pudpop img{ max-height:90px; }
 .pudlog{ margin:6px 0 0; padding-left:18px; font-size:13px; }
 @media (max-width:640px){ .pudmark{ font-size:9px; padding:2px 5px; } }
+/* ♾️ Limitless Goals (Dec 18) */
+.lgcard .lggoal{ display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:14px 12px; margin:6px 0 12px; border-radius:16px; background:linear-gradient(135deg,#F3ECFF,#E6F7FF); border:2px solid #C9B6F2; }
+.lgcard.done .lggoal{ background:linear-gradient(135deg,#FFF6D6,#E9FBEF); border-color:#F2C94C; }
+.lglab{ font:700 12px/1 var(--mono,monospace); letter-spacing:.08em; text-transform:uppercase; color:#6B4FA8; }
+.lgtext{ font-size:clamp(18px,2.6vw,24px); line-height:1.25; color:#2A1A4A; }
+.lgtext.muted{ font-size:16px; color:#7A6A90; }
+.lgdone{ font-weight:800; color:#2F9E6E; }
+.lgwork{ color:#5A4A78; font-size:14px; }
+.lgprize h3{ margin:4px 0 8px; text-align:center; }
+.lgprize input{ display:block; width:100%; margin:6px 0; }
+.lgno{ margin:8px 0; }
+.lgpast{ margin-top:12px; font-size:14px; }
+.lgpast ul{ margin:6px 0 0; padding-left:18px; }
+.lgtbl .lgin{ width:100%; min-width:220px; }
+.lgtbl tr.done td:first-child b::after{ content:" \2705"; }
+body.ck .lgcard .lglab{ color:#7A4A12; }
+/* 🔥 Streak Pass (Dec 18): top of the Checklist */
+.spass{ background:linear-gradient(160deg,#FFF4E0,#FFE9F0); border:2px solid #F5A65B; }
+.spass .card-head h2{ color:#B4471B; }
+.spline{ margin:4px 0 10px; padding:8px 12px; border-radius:12px; background:#FFE1D6; color:#8A2A0E; font-size:14px; border:2px solid #F28B67; animation:spwarn 1.6s ease-in-out infinite; }
+.spline.ok{ background:#E3F7EA; color:#1E6B42; border-color:#7DD3A0; animation:none; }
+@keyframes spwarn{ 0%,100%{ box-shadow:0 0 0 0 rgba(242,139,103,.0); } 50%{ box-shadow:0 0 0 5px rgba(242,139,103,.25); } }
+.sprow{ display:flex; gap:12px; align-items:center; margin:8px 0; }
+.spflame{ flex:none; width:118px; display:flex; flex-direction:column; align-items:center; padding:8px 6px; border-radius:16px; background:linear-gradient(180deg,#FF9A3C,#E8452C); color:#fff; text-align:center; box-shadow:0 4px 10px rgba(232,69,44,.3); }
+.spflame.wk{ background:linear-gradient(180deg,#5AA9F0,#3B5FD9); box-shadow:0 4px 10px rgba(59,95,217,.3); }
+.spbig{ font:900 30px/1 var(--display,system-ui); }
+.spflame small{ font-size:11px; font-weight:700; opacity:.95; }
+.spflame em{ font-style:normal; font-size:11px; margin-top:4px; background:rgba(0,0,0,.18); padding:2px 7px; border-radius:99px; }
+.spmain{ flex:1; min-width:0; }
+.spmain > b{ display:block; font-size:14px; margin-bottom:4px; }
+.sptrack{ display:flex; gap:6px; overflow-x:auto; padding:4px 2px 6px; }
+.spnode{ flex:none; width:54px; height:62px; border-radius:12px; background:#fff; border:2px solid #F0D2B4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:18px; }
+.spnode img{ width:28px; height:28px; object-fit:contain; }
+.spnn{ font:800 12px/1 var(--mono,monospace); color:#8A5A2A; }
+.spnode.got{ background:#E3F7EA; border-color:#7DD3A0; opacity:.8; }
+.spnode.ready{ background:#FFF3C4; border-color:#F2C94C; box-shadow:0 0 0 3px rgba(242,201,76,.35); animation:spready 1.2s ease-in-out infinite; }
+@keyframes spready{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
+.spnext{ display:block; color:#7A4A22; font-size:12.5px; }
+.spclaims{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0 4px; }
+.sppop{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px; margin:6px 0 10px; border-radius:14px; background:#FFF8D9; border:2px solid #F2C94C; text-align:center; }
+.sppop b{ font-size:18px; }
+.spfoot{ margin-top:8px; }
+@media (max-width:640px){ .spflame{ width:92px; } .spbig{ font-size:24px; } }
+.lgbar{ position:relative; width:100%; max-width:420px; height:26px; border-radius:99px; background:#E9E2F7; overflow:hidden; box-shadow:inset 0 2px 4px rgba(0,0,0,.12); margin:6px auto 2px; }
+.lgbarfill{ position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:linear-gradient(90deg,#8C6BF0,#4FC3F7); }
+.lgbarlab{ position:relative; display:block; text-align:center; font:700 13px/26px var(--mono,monospace); color:#1E1440; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+.lgset{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px; }
+.lgset .lgn{ width:80px; }
+.lgprog .lgbar{ min-width:160px; height:22px; } .lgprog .lgbarlab{ line-height:22px; font-size:12px; }
