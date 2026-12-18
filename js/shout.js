@@ -14,7 +14,7 @@ import { dailyPool } from "./wheel.js?v=20261218k";
 import { phase } from "./planet.js?v=20261218k";
 import { kdOn, kdUnlocked } from "./kingdom.js?v=20261218k";
 import { artConfetti } from "./confetti.js?v=20261214x";
-import { dcShoutGroups } from "./dchal.js?v=20261218k";
+import { dcShoutGroups } from "./dchal.js?v=20261218l";
 
 const DUCK = "assets/planet/cafe/chef-duck-cheer.webp", DUCK2 = "assets/planet/moon/mb-duck-cheer.webp", K = "assets/keep/";
 // Nov 29b: each group's picture (the payload only carries the emoji, so map it)

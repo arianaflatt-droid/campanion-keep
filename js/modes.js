@@ -13,7 +13,7 @@ import { azToday } from "./collect.js?v=20261218a";
 import { newsPage, shownNews } from "./news.js?v=20261218k";
 import { secretBanner } from "./secret.js?v=20261218k";
 import { p120On, p60On } from "./party.js?v=20261218k";
-import { extraSteps } from "./mmextra.js?v=20261218k";
+import { extraSteps } from "./mmextra.js?v=20261218l";
 import { domeNews } from "./dome.js?v=20261218k";
 import { fsNews, fsRevealed, fsRevealInfo } from "./fashion.js?v=20261218k";
 

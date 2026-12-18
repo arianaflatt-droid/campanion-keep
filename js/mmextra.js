@@ -15,7 +15,7 @@ import { fsVoteDay, fsVoteScreen, fsVoteSync } from "./fashion.js?v=20261218k";
 import { wcOn, wcPage } from "./wcup.js?v=20261218k";
 import { esc } from "./game.js?v=20261218k";
 import { brOn, brScreen, brCard, brStudentSync } from "./bracket.js?v=20261218k";
-import { dcToday, dcScreen, dcCard, CHALLENGES, dcClassOn, dcClassName } from "./dchal.js?v=20261218k";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
+import { dcToday, dcScreen, dcCard, CHALLENGES, dcClassOn, dcClassName } from "./dchal.js?v=20261218l";   // 🏁 Dec 2: Daily Challenge   // 🏆 Dec 2: Bracket Battle
 import { azToday } from "./collect.js?v=20261218a";
 import { incOn, incScreen, INC, incKey, incRulesShown, incWinStepOn, incWinScreen, incLastWk, aucLiveOn, aucLiveScreen } from "./incentive.js?v=20261218k";   // 🏆 Dec 7: Weekly Incentive check-in
 
