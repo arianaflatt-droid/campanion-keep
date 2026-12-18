@@ -12,7 +12,7 @@ import {
 } from "./collect.js?v=20261217e";
 const eggWhy = (s, cls) => { const D = dayXPs(s, cls), x = D.reduce((n, d) => n + eggsFromXP(d.xp), 0), mg = Object.values((cls && cls.mgWins) || {}).reduce((n, w) => n + (w && Array.isArray(w.ok) && w.ok.includes(s.id) ? (Number(w.eggs) || 2) + (Array.isArray(w.top) && w.top.includes(s.id) ? 1 : 0) : 0), 0);
   return "xp " + x + " (" + D.length + " days, last " + ((D[D.length - 1] || {}).date || "-") + " " + ((D[D.length - 1] || {}).xp || 0) + ") · lunch " + lunchBonusDays(s, cls) * LUNCH_BONUS_EGGS + " · bonus " + (Number(s.bonusPulls) || 0) + " · door " + (Number(s.doorEggs) || 0) + " · monday " + mg + " · used " + (Number(s.pullsUsed) || 0) + " · start " + ((cls && cls.collectorStart) || "-"); };   // 🔎 Dec 16: why the server says no
-import { creditCompanion, simulate, setSeason } from "./game.js?v=20261217i";
+import { creditCompanion, simulate, setSeason } from "./game.js?v=20261217j";
 
 export class CkError extends Error {}
 const no = msg => { throw new CkError(msg); };

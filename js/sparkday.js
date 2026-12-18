@@ -4,9 +4,9 @@
      · 1 charm for reaching 120 XP
    Each charm gives one future egg a 20% Sparkle chance (eggBoost.sc, used up one per egg by the server hatch, before the 5% charms).
    The student's page adds the new charms by itself, one save each time the number goes up: scd = { d, n } (what it already gave). */
-import { esc } from "./game.js?v=20261217i";
+import { esc } from "./game.js?v=20261217j";
 import { azToday } from "./collect.js?v=20261217e";
-import { subReq, ringDay, mondayOf, addDays } from "./doors.js?v=20261217i";
+import { subReq, ringDay, mondayOf, addDays } from "./doors.js?v=20261217j";
 
 const dayTot = (st, d) => { const h = (((st && st.xpHist) || {})[d]) || {}; return Math.round(Math.max(Number(h.d) || 0, Number(h.l) || 0)); };
 export const scOn = (cls, d) => !!(((cls && cls.scDays) || {})[d || azToday()]);

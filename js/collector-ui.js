@@ -10,10 +10,10 @@ import { newBattleRef, battleRef, updateDoc, changeBattle as changeBattleRaw, se
 let locking = null, leaving = null;   // battle id while "Lock in team" is saving
 const changeBattle = (id, fn) => changeBattleRaw(id, bt => { const n = fn(bt); if (n) n.upd = new Date().toISOString(); return n; });
 
-import { tradeCard } from "./trade-ui.js?v=20261217i";
+import { tradeCard } from "./trade-ui.js?v=20261217j";
 import { ultraLeft, isUltra, trapLegLeft, PRISM_FAM, teacherLegFam } from "./collect.js?v=20261217e";
-import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261217i";
-import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261217i";
+import { ultraSection, ultraInfoHTML } from "./ultra.js?v=20261217j";
+import { BG as BBG, hitInfo, hitFx, cutinFx, faintFx, statusFx, statusOf, vsFx, crest, hpFrame } from "./bfx.js?v=20261217j";
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const PER_PAGE = 20;

@@ -6,7 +6,7 @@
    Saved on the class (p = the event's prefix, e.g. "potion" or "feast"):
      <p>On, <p>Teams [{ id, name, members }], <p>Recipe { date: { teamId: { e, b, s } } }, <p>Brews { date: [teamId] }, <p>Top { at, teams }
    Saved on the student: <p>Days { date: { team, fx? } } (days done + rewards given), <p>LegEggs (special Legendary eggs from the top team) */
-import { isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, esc, boostMult } from "./game.js?v=20261217i";
+import { isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, esc, boostMult } from "./game.js?v=20261217j";
 import { azToday } from "./collect.js?v=20261217e";
 
 export const PER_XP = 25;

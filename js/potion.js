@@ -12,7 +12,7 @@
    Saved on the student:
      potionDays:   { "2026-10-07": { fx, team } }                potions brewed (rewards given) + that day's effect
      potionLegEggs: special Legendary eggs from being on the top team */
-import { isHaunt, esc } from "./game.js?v=20261217i";
+import { isHaunt, esc } from "./game.js?v=20261217j";
 import { azToday } from "./collect.js?v=20261217e";
 
 export const INGREDIENTS = [

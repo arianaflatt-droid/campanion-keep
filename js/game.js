@@ -1106,72 +1106,72 @@ export const RAINBOW_WHEEL = [
 // The Prize Wheel opens when a student lands on "Prize!". 8 slices. A prize marked rare: true lands 5% of the time
 // (or its own `chance`, e.g. 0.02 = 2%); the others share the rest equally. empty: true = open slot, never won.
 // Replace each placeholder with the real prize: name, img ("assets/prizes/<file>.png") and link (where to order it).
-// Gobble-Palooza Prize Wheel (used once Gobble-Palooza is built). Chances: 4 prizes at 9.5%, 2 rares at 1%, two 100 XP slices at 30%.
+// Gobble-Palooza Prize Wheel (used once Gobble-Palooza is built). Chances (Dec 17, Ms. Ariana): 2 prizes at 5% (stickers / straw toppers), 2 at 3%, 2 rares at 1%, two 100 Sparks slices at 41%.
 // Nov 5: the gp-*.png prize pictures were never uploaded, so the wheel showed broken pictures. Until they're in
 // assets/prizes/, these slices use their emoji (put the file names back in GP_ART when the pictures arrive).
 const GP_ART = true;   // pictures added Nov 5
 export const GOBBLE_PRIZES = [
-  { name: "Turkey Stickers", icon: "\u{1F983}", img: GP_ART && "assets/prizes/gp-stickers.png", link: "https://www.amazon.com/dp/B0C941SMGB", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Thanksgiving Pens", icon: "\u{1F58A}\uFE0F", img: GP_ART && "assets/prizes/gp-pens.png", link: "https://www.amazon.com/dp/B0F1N177CX", kind: "treat" },
+  { name: "Turkey Stickers", icon: "\u{1F983}", img: GP_ART && "assets/prizes/gp-stickers.png", link: "https://www.amazon.com/dp/B0C941SMGB", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Thanksgiving Pens", icon: "\u{1F58A}\uFE0F", img: GP_ART && "assets/prizes/gp-pens.png", link: "https://www.amazon.com/dp/B0F1N177CX", kind: "treat", chance: 0.03 },
   { name: "Fall Cup", icon: "\u{1F964}", img: GP_ART && "assets/prizes/gp-cup.png", link: "https://www.amazon.com/dp/B0H53XGJVJ", kind: "trick", rare: true, chance: 0.01 },
-  { name: "Fall Keychain", icon: "\u{1F341}", img: GP_ART && "assets/prizes/gp-keychain.png", link: "https://www.amazon.com/dp/B0FJ7KPDH5", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Turkey Straw Toppers", icon: "\u{1F983}", img: GP_ART && "assets/prizes/gp-straw.png", link: "https://www.amazon.com/dp/B0DH1YQL58", kind: "treat" },
+  { name: "Fall Keychain", icon: "\u{1F341}", img: GP_ART && "assets/prizes/gp-keychain.png", link: "https://www.amazon.com/dp/B0FJ7KPDH5", kind: "treat", chance: 0.03 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Turkey Straw Toppers", icon: "\u{1F983}", img: GP_ART && "assets/prizes/gp-straw.png", link: "https://www.amazon.com/dp/B0DH1YQL58", kind: "treat", chance: 0.05 },
   { name: "Turkey Duck", icon: "\u{1F986}", img: GP_ART && "assets/prizes/gp-duck.png", link: "https://www.amazon.com/dp/B07LC7R5GW", kind: "trick", rare: true, chance: 0.01 }
 ];
-// Jingle Jam Prize Wheel. Chances: 4 prizes at 9.5%, 2 rares at 1%, two 100 XP slices at 30%.
+// Jingle Jam Prize Wheel. Chances (Dec 17, Ms. Ariana): 2 prizes at 5% (stickers / straw toppers), 2 at 3%, 2 rares at 1%, two 100 Sparks slices at 41%.
 export const JINGLE_PRIZES = [
-  { name: "Candy Cane Straw Topper", short: "Straw Topper", icon: "\u{1F36C}", img: "assets/prizes/jj-straw.png", link: "https://a.co/d/06f2hiiR", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Winter Stickers", short: "Stickers", icon: "\u2744\uFE0F", img: "assets/prizes/jj-stickers.png", link: "https://a.co/d/0ixeNB5h", kind: "treat" },
+  { name: "Candy Cane Straw Topper", short: "Straw Topper", icon: "\u{1F36C}", img: "assets/prizes/jj-straw.png", link: "https://a.co/d/06f2hiiR", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Winter Stickers", short: "Stickers", icon: "\u2744\uFE0F", img: "assets/prizes/jj-stickers.png", link: "https://a.co/d/0ixeNB5h", kind: "treat", chance: 0.05 },
   { name: "Grinch Duck", icon: "\u{1F986}", img: "assets/prizes/jj-duck.png", link: "https://a.co/d/0j44SZTs", kind: "trick", rare: true, chance: 0.01 },
-  { name: "Snowflake Stress Cube", short: "Stress Cube", icon: "\u{1F9CA}", img: "assets/prizes/jj-cube.png", link: "https://a.co/d/0cHjOtHu", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Holiday Cat Pins", short: "Cat Pins", icon: "\u{1F408}\u200D\u2B1B", img: "assets/prizes/jj-catpins.png", link: "https://a.co/d/0bPDTc4T", kind: "treat" },
+  { name: "Snowflake Stress Cube", short: "Stress Cube", icon: "\u{1F9CA}", img: "assets/prizes/jj-cube.png", link: "https://a.co/d/0cHjOtHu", kind: "treat", chance: 0.03 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Holiday Cat Pins", short: "Cat Pins", icon: "\u{1F408}\u200D\u2B1B", img: "assets/prizes/jj-catpins.png", link: "https://a.co/d/0bPDTc4T", kind: "treat", chance: 0.03 },
   { name: "Holiday Mug", icon: "\u2615", img: "assets/prizes/jj-mug.png", link: "https://a.co/d/0dpP4y1t", kind: "trick", rare: true, chance: 0.01 }
 ];
-// Frostbite Festival Prize Wheel. Chances: 4 prizes at 9.5%, 2 rares at 1%, two 100 XP slices at 30%.
+// Frostbite Festival Prize Wheel. Chances (Dec 17, Ms. Ariana): 2 prizes at 5% (stickers / straw toppers), 2 at 3%, 2 rares at 1%, two 100 Sparks slices at 41%.
 export const FROST_PRIZES = [
-  { name: "Snowflake Straw Toppers", short: "Straw Toppers", icon: "\u2744\uFE0F", img: "assets/prizes/ff-straw.png", link: "https://a.co/d/09H1ndrI", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Snowman Squishies", short: "Squishies", icon: "\u26C4", img: "assets/prizes/ff-squishy.png", link: "https://a.co/d/087yuQNo", kind: "treat" },
+  { name: "Snowflake Straw Toppers", short: "Straw Toppers", icon: "\u2744\uFE0F", img: "assets/prizes/ff-straw.png", link: "https://a.co/d/09H1ndrI", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Snowman Squishies", short: "Squishies", icon: "\u26C4", img: "assets/prizes/ff-squishy.png", link: "https://a.co/d/087yuQNo", kind: "treat", chance: 0.03 },
   { name: "Gingerbread Duck", short: "Ginger Duck", icon: "\u{1F986}", img: "assets/prizes/ff-duck.png", link: "https://a.co/d/06R1AcEf", kind: "trick", rare: true, chance: 0.01 },
-  { name: "Snowman Face Stickers", short: "Stickers", icon: "\u26C4", img: "assets/prizes/ff-stickers.png", link: "https://a.co/d/0eU4hx0s", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Silly Fuzzy Socks", short: "Fuzzy Socks", icon: "\u{1F9E6}", img: "assets/prizes/ff-socks.png", link: "https://a.co/d/01KhCCBe", kind: "treat" },
+  { name: "Snowman Face Stickers", short: "Stickers", icon: "\u26C4", img: "assets/prizes/ff-stickers.png", link: "https://a.co/d/0eU4hx0s", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Silly Fuzzy Socks", short: "Fuzzy Socks", icon: "\u{1F9E6}", img: "assets/prizes/ff-socks.png", link: "https://a.co/d/01KhCCBe", kind: "treat", chance: 0.03 },
   { name: "Aurora Lamp", icon: "\u{1F4A1}", img: "assets/prizes/ff-lamp.png", link: "https://a.co/d/00xiGeeE", kind: "trick", rare: true, chance: 0.01 }
 ];
-// Sweetheart Showdown Prize Wheel. Chances: 4 prizes at 9.5%, 2 rares at 1%, two 100 XP slices at 30%.
+// Sweetheart Showdown Prize Wheel. Chances (Dec 17, Ms. Ariana): 2 prizes at 5% (stickers / straw toppers), 2 at 3%, 2 rares at 1%, two 100 Sparks slices at 41%.
 export const HEART_PRIZES = [
-  { name: "Avocado Sticker", short: "Avocado", icon: "\u{1F951}", img: "assets/prizes/ss-stickers.png", link: "https://a.co/d/01CtVuP0", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Chocolate Squishy", short: "Squishy", icon: "\u{1F36B}", img: "assets/prizes/ss-squishy.png", link: "https://a.co/d/03aV1XvY", kind: "treat" },
+  { name: "Avocado Sticker", short: "Avocado", icon: "\u{1F951}", img: "assets/prizes/ss-stickers.png", link: "https://a.co/d/01CtVuP0", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Chocolate Squishy", short: "Squishy", icon: "\u{1F36B}", img: "assets/prizes/ss-squishy.png", link: "https://a.co/d/03aV1XvY", kind: "treat", chance: 0.03 },
   { name: "Valentine Duck", short: "Heart Duck", icon: "\u{1F986}", img: "assets/prizes/ss-duck.png", link: "https://a.co/d/0goRp4kD", kind: "trick", rare: true, chance: 0.01 },
-  { name: "Valentine Straw Toppers", short: "Straw Toppers", icon: "\u{1F498}", img: "assets/prizes/ss-straw.png", link: "https://a.co/d/0gFYcTir", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Rainbow Heart Glasses", short: "Heart Glasses", icon: "\u{1F576}\uFE0F", img: "assets/prizes/ss-glasses.png", link: "https://a.co/d/07OuLYJK", kind: "treat" },
+  { name: "Valentine Straw Toppers", short: "Straw Toppers", icon: "\u{1F498}", img: "assets/prizes/ss-straw.png", link: "https://a.co/d/0gFYcTir", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Rainbow Heart Glasses", short: "Heart Glasses", icon: "\u{1F576}\uFE0F", img: "assets/prizes/ss-glasses.png", link: "https://a.co/d/07OuLYJK", kind: "treat", chance: 0.03 },
   { name: "Light-Up Heart Cup", short: "Heart Cup", icon: "\u{1F964}", img: "assets/prizes/ss-cup.png", link: "https://a.co/d/09PUeJjI", kind: "trick", rare: true, chance: 0.01 }
 ];
-// Lucky Leprechaun Hunt Rainbow Wheel (March). Chances: 4 prizes at 9.5%, 2 rares at 1%, two 100 XP slices at 30%.
+// Lucky Leprechaun Hunt Rainbow Wheel (March). Chances (Dec 17, Ms. Ariana): 2 prizes at 5% (stickers / straw toppers), 2 at 3%, 2 rares at 1%, two 100 Sparks slices at 41%.
 export const LUCKY_PRIZES = [
-  { name: "Lucky Charms Stickers", short: "Stickers", icon: "\u2728", img: "assets/prizes/lh-stickers.png", link: "https://a.co/d/0a5FVTBR", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Shamrock Fidget Spinner", short: "Fidget Spinner", icon: "\u{1F340}", img: "assets/prizes/lh-spinner.png", link: "https://a.co/d/07SkMJpY", kind: "treat" },
+  { name: "Lucky Charms Stickers", short: "Stickers", icon: "\u2728", img: "assets/prizes/lh-stickers.png", link: "https://a.co/d/0a5FVTBR", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Shamrock Fidget Spinner", short: "Fidget Spinner", icon: "\u{1F340}", img: "assets/prizes/lh-spinner.png", link: "https://a.co/d/07SkMJpY", kind: "treat", chance: 0.03 },
   { name: "Leprechaun Duck", short: "Lucky Duck", icon: "\u{1F986}", img: "assets/prizes/lh-duck.png", link: "https://a.co/d/0cMF7EM7", kind: "trick", rare: true, chance: 0.01 },
-  { name: "Mushroom Straw Toppers", short: "Straw Toppers", icon: "\u{1F344}", img: "assets/prizes/lh-straw.png", link: "https://a.co/d/00IulxA2", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Shamrock Glasses", short: "Shamrock Glasses", icon: "\u{1F576}\uFE0F", img: "assets/prizes/lh-glasses.png", link: "https://a.co/d/0fskExmK", kind: "treat" },
+  { name: "Mushroom Straw Toppers", short: "Straw Toppers", icon: "\u{1F344}", img: "assets/prizes/lh-straw.png", link: "https://a.co/d/00IulxA2", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Shamrock Glasses", short: "Shamrock Glasses", icon: "\u{1F576}\uFE0F", img: "assets/prizes/lh-glasses.png", link: "https://a.co/d/0fskExmK", kind: "treat", chance: 0.03 },
   { name: "Shamrock Cup", short: "Shamrock Cup", icon: "\u{1F964}", img: "assets/prizes/lh-cup.png", link: "https://a.co/d/02wZ4yE4", kind: "trick", rare: true, chance: 0.01 }
 ];
 export const PRIZES = [
-  { name: "Ghost Sticker", short: "Ghost Sticker", icon: "\u{1F47B}", img: "assets/prizes/prize-1.png", link: "https://a.co/d/0bfdSD1g", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Ghost Straw Toppers", short: "Straw Ghosts", icon: "\u{1F47B}", img: "assets/prizes/prize-2.png", link: "https://a.co/d/01HySKGX", kind: "treat" },
+  { name: "Ghost Sticker", short: "Ghost Sticker", icon: "\u{1F47B}", img: "assets/prizes/prize-1.png", link: "https://a.co/d/0bfdSD1g", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Ghost Straw Toppers", short: "Straw Ghosts", icon: "\u{1F47B}", img: "assets/prizes/prize-2.png", link: "https://a.co/d/01HySKGX", kind: "treat", chance: 0.05 },
   { name: "Ghost Glass Cup", short: "Ghost Cup", icon: "\u{1F964}", img: "assets/prizes/prize-ghostcup.png", link: "https://a.co/d/08GLsFV6", kind: "trick", rare: true, chance: 0.01 },
-  { name: "Holographic Halloween Sticker Pack", short: "Stickers", icon: "\u2728", img: "assets/prizes/prize-3.png", link: "https://a.co/d/08s3F0Kq", kind: "treat" },
-  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.30 },
-  { name: "Ghost Pins", icon: "\u{1F47B}", img: "assets/prizes/prize-4.png", link: "https://a.co/d/015lDXCy", kind: "treat" },
+  { name: "Holographic Halloween Sticker Pack", short: "Stickers", icon: "\u2728", img: "assets/prizes/prize-3.png", link: "https://a.co/d/08s3F0Kq", kind: "treat", chance: 0.03 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Ghost Pins", icon: "\u{1F47B}", img: "assets/prizes/prize-4.png", link: "https://a.co/d/015lDXCy", kind: "treat", chance: 0.03 },
   { name: "Pumpkin Duck", icon: "\u{1F986}", img: "assets/prizes/prize-duck.png", link: "https://a.co/d/08xZHuni", kind: "trick", rare: true, chance: 0.01 }
 ];
 /* ---------- Seasons ----------

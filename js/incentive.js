@@ -12,10 +12,10 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261217i";
+import { esc, weekKey } from "./game.js?v=20261217j";
 import { azToday, azNow, family, sparkleImg } from "./collect.js?v=20261217e";
-import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261217i";
-import { dailyPool } from "./wheel.js?v=20261217i";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261217j";
+import { dailyPool } from "./wheel.js?v=20261217j";
 import { CREATURES, FAMILIES } from "./creatures.js?v=20261214x";
 import { duckImgOf } from "./shop-data.js?v=20261214x";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
 import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261214x";   // 🌍 Dec 10

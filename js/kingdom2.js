@@ -14,8 +14,8 @@
      sub { own:{key:1}, use, trail, trails:{key:1} }, seen { area: 1 }.
    Weekly parts (a new week starts fresh): qd { quest: 1 } claimed quests, qx chest pearls, wb best dive this week,
      wn new creatures this week, vq { place: 1 } places visited this week, ws pearls spent this week. */
-import { esc, companionOf, petWithHead, petHTML } from "./game.js?v=20261217i";
-import { startPaint } from "./hangar.js?v=20261217i";
+import { esc, companionOf, petWithHead, petHTML } from "./game.js?v=20261217j";
+import { startPaint } from "./hangar.js?v=20261217j";
 import { KD_ULTRA_FAM } from "./kd-ultra.js?v=20261214x";
 import { owned as crOwned, ownedFams, formOf, fighterFrom, resolveRound, hitDamage, MOVES, moveOk, sparkleImg } from "./collect.js?v=20261217e";
 

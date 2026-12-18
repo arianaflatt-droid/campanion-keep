@@ -7,7 +7,7 @@
    The room picture is 1536x1024; everything below is placed in % of that. */
 import { azToday } from "./collect.js?v=20261217e";
 import { questCP } from "./quest.js?v=20261214x";
-import { esc } from "./game.js?v=20261217i";
+import { esc } from "./game.js?v=20261217j";
 
 // Themes that have art so far. Add a theme name here once its 9 pieces are in assets/room/.
 export const TYPE_THEMES = ["fire", "water", "nature", "rock", "sky", "electric", "ice", "light", "dark", "ghost", "poison", "steel", "arcane", "crystal", "dragon"];
