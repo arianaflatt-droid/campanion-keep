@@ -1,7 +1,7 @@
 // Grade Level Quest screens: the student's road + guardian battles, and the teacher's tracker.
-import { esc } from "./game.js?v=20261218a";
-import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261218a";
-import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261218a";
+import { esc } from "./game.js?v=20261218d";
+import { BG as BBG, roundFx, vsFx, crest, hpFrame, placeFx } from "./bfx.js?v=20261218d";
+import { owned, ownedFams, fighterFrom, formOf, resolveRound, hitDamage, alive, MOVES, RARITY_COLOR } from "./collect.js?v=20261218d";
 import { SUBJECTS, GRADES, ROAD_SPOTS, roadArt, battleArt, QUEST_XP, QUEST_CP, WEAPON_KINDS, weapon, weaponId, qKey, startOf, passOf, doneOf,
   testState, currentGrade, doneCount, readyTests, weaponsOwned, heldWeapon } from "./quest.js?v=20261214x";
 
@@ -33,12 +33,14 @@ let myQPics = {};
 export const setMyQuestPics = q => { myQPics = q || {}; };
 /* 🎁 Dec 8 (Ms. Ariana): unlocked Grade Level Quest prizes show on her Prize winners list too (until "Ordered ✔") */
 export function questPrizeRows(students) {
+  return [];   // ♾️ Dec 18 (Ms. Ariana): grade prizes are gone (Limitless Goals have the prizes now)
   const out = []; (students || []).filter(s => s && s.companionId && !s.isTeacher).forEach(s => {
     for (let g = startOf(s); g < 9; g++) { if (!prizeUnlocked(s, g)) continue; const P = prizeOf(s, g) || {}; if (P.given) continue;
       out.push({ s, g, name: GRADES[g].name, P }); } });
   return out;
 }
 export function questNeedPics(students, pics) {
+  return [];   // ♾️ Dec 18: grade prizes are gone
   const out = [];
   (students || []).filter(s => s.companionId && !s.isTeacher).forEach(s => { const g = currentPrizeGrade(s); if (g == null) return; const P = prizeOf(s, g); if (!P || !(P.name || P.link) || P.given) return;
     const pic = qPicOf(pics, s.id, g), r = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
@@ -57,7 +59,7 @@ export function currentPrizeGrade(s) {
 // 🎁 Dec 3 (Ms. Ariana): what the Checklist's Grade Level Quest bar needs: the grade prize showing now, its picture and the 3 tests
 export function questBarInfo(s) {
   if (!s) return null;   // 🩹 Dec 9: students whose start grade was never set (they start at K) get the bar too
-  const g = currentPrizeGrade(s); if (g == null || !GRADES[g]) return null;
+  const g = currentGrade(s); if (g == null || !GRADES[g]) return null;   // ♾️ Dec 18: the grade they're on (no prizes to wait for any more)
   const P = prizeOf(s, g), un = prizeUnlocked(s, g), pic = myQPics[g], rq = s.qPrizeReq && Number(s.qPrizeReq.g) === g ? s.qPrizeReq : null;
   const stale = pic && P && P.by === "student" && rq && String(rq.at || "") > String(pic.at || "");
   const tests = SUBJECTS.map(([k, name, ic]) => ({ k, name, ic, st: testState(s, g, k) }));
@@ -111,7 +113,7 @@ export function questTab(s, petMarkup) {
     return '<button class="qbattle" data-qfight="' + r.g + ":" + r.s + '"><img src="' + esc(gc.img) + '" alt=""><span><b>⚔️ Battle ' + esc(gc.name) + "!</b><small>" +
       esc(GRADES[r.g].short + " grade " + SUBJ[r.s].n) + " test passed</small></span></button>"; }).join("") + "</div>";
   else h += '<p class="muted small" style="margin-top:6px;">No battles waiting right now. Pass your next test to unlock one!</p>';
-  h += "</div>" + prizeCard(s);
+  h += "</div>";   // ♾️ Dec 18: no grade prize card any more
   // weapons
   const ws = weaponsOwned(s);
   h += '<div class="card qwcard"><div class="card-head"><h2><img class="kdi" src="assets/quest/gear/2-sword.webp" alt=""> My weapons</h2><span class="fact">' + ws.length + " / 27</span></div>";
@@ -327,7 +329,7 @@ export function questTracker(students, pics) {
     "Then click <b>M</b>, <b>R</b> or <b>L</b> when a student passes a test: they get a guardian battle on their page. " +
     "⚔️ = passed, waiting for them to battle · ✅ = won · ⏳ = passed early, saved until the grades below are finished.</p>" +
     '<p class="lede" style="font-size:13px;">\u{1F308} <b>Grade</b> = the student\u2019s own grade (4th or 5th). Finishing all 3 tests at that grade gives them an <b>Ultra Legendary egg</b> (once). The \u{1F308} column shows the Ultras they have.</p>' +
-    '<div class="scroll-x"><table class="tbl qtrack"><thead><tr><th>Student</th><th>\u{1F308} Grade</th><th>\u{1F3AF} At grade level</th><th>\u{1F308}</th><th>Starts at</th><th>\u{1F381} Grade prize</th>' + GRADES.map(G => "<th>" + esc(G.short) + "</th>").join("") + "</tr></thead><tbody>";
+    '<div class="scroll-x"><table class="tbl qtrack"><thead><tr><th>Student</th><th>\u{1F308} Grade</th><th>\u{1F3AF} At grade level</th><th>\u{1F308}</th><th>Starts at</th>' + GRADES.map(G => "<th>" + esc(G.short) + "</th>").join("") + "</tr></thead><tbody>";
   team.forEach(s => {
     const start = startOf(s), cur = currentGrade(s);
     const ug = Number(s.grade) || 0, nU = Object.keys(s.coll || {}).filter(f => /^L-(4[6-9]|5\d|6[0-2])$/.test(f)).length, uEgg = Math.max(0, (Number(s.ultraEggs) || 0) - (Number(s.ultraUsed) || 0));
@@ -336,7 +338,7 @@ export function questTracker(students, pics) {
         ((((s.planet || {}).pets || {}).o || {}).tinsel ? ' <small title="Tinsel the reindeer Nebble is unlocked">\u{1F98C} Tinsel</small>' : "") + "</td>")(atGradeLevel(s)) +   // 🦌 Dec 15
       '<td title="Ultras they have' + (uEgg ? " + Ultra eggs to hatch" : "") + '">' + nU + (uEgg ? " <small>(+" + uEgg + " \u{1F95A})</small>" : "") + (s.ultraGoals && s.ultraGoals.q ? " \u2705" : "") + "</td>" +
       "<td><select data-qstart=\"" + s.id + '">' + GRADES.map((G, i) => '<option value="' + i + '"' + (i === start ? " selected" : "") + ">" + esc(G.short) + "</option>").join("") +
-      '<option value="9"' + (start === 9 ? " selected" : "") + ">done</option></select></td>" + prizeCell(s, pics);
+      '<option value="9"' + (start === 9 ? " selected" : "") + ">done</option></select></td>";
     GRADES.forEach((G, g) => {
       h += '<td class="' + (g === cur ? "qcur" : "") + (g === ug ? " qown" : "") + '">' + (g < start ? '<span class="qall">✅</span>' : SUBJECTS.map(([k, n]) => {
         const st = testState(s, g, k), mark = st === "done" ? "✅" : st === "battle" ? "⚔️" : st === "wait" ? "⏳" : n[0];

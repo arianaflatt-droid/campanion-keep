@@ -1,6 +1,6 @@
 // Creature Collector: pulls, XP bank, levels, evolutions, lorebook and arena battles.
-import { CREATURES, FAMILIES, TYPE_WEAK } from "./creatures.js?v=20261218a";
-import * as J from "./jmech.js?v=20261218a";   // 🌳 Dec 8: January club Ultra mechanics
+import { CREATURES, FAMILIES, TYPE_WEAK } from "./creatures.js?v=20261218d";
+import * as J from "./jmech.js?v=20261218d";   // 🌳 Dec 8: January club Ultra mechanics
 
 export const PULL_XP = 120;          // every 120 XP (all-time since the collector started) = 1 pull
 export const LEVEL_XP = 120;         // 120 banked XP = 1 level

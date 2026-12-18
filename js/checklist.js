@@ -3,28 +3,28 @@
    Each step checks itself off from the student's save; tapping a step opens the tab where it's done.
    The Treasure Vault step is "check your progress", so it counts as done once the student opens it today
    (remembered on this computer only). */
-import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261218a";
-import { heistTodo } from "./heist.js?v=20261218a";
-import { gshowTodo } from "./gshow.js?v=20261218a";
-import { axoOn } from "./axolotl.js?v=20261218a";
-import { newsKeyOf, shownNews } from "./news.js?v=20261218a";
-import { freeReady } from "./pets.js?v=20261218a";
-import { tbLeft, tbLive } from "./teachbattle.js?v=20261218a";
-import { arFree } from "./dome.js?v=20261218a";
-import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261218a";
+import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261218d";
+import { heistTodo } from "./heist.js?v=20261218d";
+import { gshowTodo } from "./gshow.js?v=20261218d";
+import { axoOn } from "./axolotl.js?v=20261218d";
+import { newsKeyOf, shownNews } from "./news.js?v=20261218d";
+import { freeReady } from "./pets.js?v=20261218d";
+import { tbLeft, tbLive } from "./teachbattle.js?v=20261218d";
+import { arFree } from "./dome.js?v=20261218d";
+import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261218d";
 import { azToday, azNow, todayXP, pullsLeft, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft, BOSS2_LIST, boss2EggLeft, candyLegLeft, snowLegLeft,
-  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261218a";
-import { mqReady } from "./morning.js?v=20261218a";
-import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261218a";
-import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261218a";
-import { passReady } from "./pass.js?v=20261218a";
-import { pettedToday } from "./bond.js?v=20261218a";
-import { mealsReady } from "./meals.js?v=20261218a";
+  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261218d";
+import { mqReady } from "./morning.js?v=20261218d";
+import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261218d";
+import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261218d";
+import { passReady } from "./pass.js?v=20261218d";
+import { pettedToday } from "./bond.js?v=20261218d";
+import { mealsReady } from "./meals.js?v=20261218d";
 import { readyTests } from "./quest.js?v=20261214x";
-import { questBarInfo } from "./quest-ui.js?v=20261218a";
-import { unthanked } from "./kindness.js?v=20261218a";
-import { kdTodo } from "./kingdom.js?v=20261218a";
-import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261218a";
+import { questBarInfo } from "./quest-ui.js?v=20261218d";
+import { unthanked } from "./kindness.js?v=20261218d";
+import { kdTodo } from "./kingdom.js?v=20261218d";
+import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261218d";
 
 const seenKey = (id, what) => "ck-seen-" + azToday() + "-" + id + "-" + what;
 // 📣 the class announcement (Nov 9): a new one gets a new key, so it shows up on the list again
@@ -102,7 +102,7 @@ export function steps(s, cls, students, battles) {
   { const t = gshowTodo(s, cls); if (t) add("gshow", "haunt", PIC("assets/heist/gd-angry.webp"), "Battle the Grinch-a-Duck", t.text, t.done); }
   { const t = heistTodo(s, cls); if (t) add("heist", "pet", PIC("assets/heist/gd-base.webp"), "Chase the Grinch-a-Duck", t.text, t.done); }
   // 9. Season Pass
-  if (!(cls && cls.passOff)) { const n = passReady(s, cls); add("pass", "pass", PICOR("pass", "\u{1F39F}️"), "Claim Season Pass rewards", n ? plural(n, "reward") + " ready!" : "No rewards waiting.", !n); }
+  // 🔥 Dec 18: the Season Pass step is gone (the Streak Pass card sits at the top of the Checklist)
   // extras (only when there's something to do)
   if (kdTodo(s, cls)) add("kd", "kd", PIC("assets/kingdom/queen-wave.webp"), "Visit the Axolotl Kingdom", "You made it in this week! Open your Royal Clam and go Pearl Diving.", false);   // Nov 10
   { const n = readyTests(s).length; if (n) add("tests", "quest", PICOR("quest", "\u{1F5FA}️"), "Grade Level Quest: battle a guardian", "You passed " + plural(n, "test") + "! A guardian battle is waiting. Win it for a Legendary egg!", false); }
@@ -164,15 +164,15 @@ function testCard(s) {
 function questBar(s) {
   let q = null; try { q = questBarInfo(s); } catch (e) {} if (!q) return "";
   const nPass = q.tests.filter(t => t.st === "done" || t.st === "battle").length, nDone = q.tests.filter(t => t.st === "done").length;
-  const name = q.P && (q.P.name || q.P.link) ? esc(q.P.name || "your prize") : "";
-  const msg = q.given ? "✅ Ms. Ariana ordered your prize!" : q.un ? "\u{1F389} Unlocked! Ms. Ariana will order your prize." :
-    nPass === 3 ? "⚔️ Win your last guardian battle to open the chest!" : (3 - nPass) + " more test" + (3 - nPass === 1 ? "" : "s") + " to pass" + (name ? " for your <b>" + name + "</b>" : "") + "!";
+  const name = "";   // ♾️ Dec 18: no grade prizes any more (Limitless Goals have them)
+  const msg = nDone === 3 ? "\u{1F389} Grade done! Head through the portal to the next area." :
+    nPass === 3 ? "⚔️ Win your last guardian battle to finish the grade!" : (3 - nPass) + " more test" + (3 - nPass === 1 ? "" : "s") + " to pass" + (name ? " for your <b>" + name + "</b>" : "") + "!";
   const seg = t => '<div class="cqseg st-' + (t.st || "todo") + '"><span class="cqfill"></span><span class="cqlab">' + SUBIC(t.k) + "<b>" + esc(t.name) + "</b></span><small>" +
     (t.st === "done" ? "✅ Won!" : t.st === "battle" ? "⚔️ Battle ready!" : t.st === "wait" ? "⏳ Passed early" : "Test to pass") + "</small></div>";
-  const open = q.un || q.given;
-  return '<button class="ckgoal ckquest' + (open ? " open" : "") + '" data-tab="quest"><div class="ckgrow"><span class="ckwic big"><img class="subic" src="assets/kingdom/quest-chest-closed.webp" alt=""></span><span class="ckgtxt"><b>' + esc(q.grade) + " Quest prize</b><small>" + msg + "</small></span>" +
+  const open = nDone === 3;
+  return '<button class="ckgoal ckquest' + (open ? " open" : "") + '" data-tab="quest"><div class="ckgrow"><span class="ckwic big"><img class="subic" src="assets/kingdom/quest-chest-closed.webp" alt=""></span><span class="ckgtxt"><b>' + esc(q.grade) + " Quest</b><small>" + msg + "</small></span>" +
     '<span class="ckgpct">' + nDone + "/3</span></div>" +
-    '<div class="cqbar">' + q.tests.map(seg).join("") + '<div class="cqprize"><i class="cqglow"></i>' + (q.img ? '<img class="cqpic" src="' + esc(q.img) + '" alt="">' : "") +
+    '<div class="cqbar">' + q.tests.map(seg).join("") + '<div class="cqprize"><i class="cqglow"></i>' +
       '<img class="cqchest" src="assets/kingdom/quest-chest-' + (open ? "open" : "closed") + '.webp" alt=""></div></div>' + (name ? '<small class="ckgnote">\u{1F381} ' + name + "</small>" : "") + "</button>";
 }
 export function checklistTab(s, cls, students, battles) {

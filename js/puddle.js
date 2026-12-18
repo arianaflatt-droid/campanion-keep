@@ -5,11 +5,11 @@
    the lost duckling on its lily pad: a Rare-or-better egg + 50 Sparks + the Yellow Rain Hat outfit (once).
    Same pattern as the old Reading Treasure Map (readmap.js). Ms. Ariana turns it on/off in the console (cls.puddleOn).
    Saved on the student: pud = { wk, got: [puddle indexes], log: { i: text } }, pudTotal, outfits["pud-rainhat"]. */
-import { esc, SEASON } from "./game.js?v=20261218a";
-import { doPull, formOf } from "./collect.js?v=20261218a";
-import { weekKey } from "./doors.js?v=20261218a";
-import { SUB_NAMES, subFor } from "./teams.js?v=20261218a";
-import { weekReading } from "./readmap.js?v=20261218a";
+import { esc, SEASON } from "./game.js?v=20261218d";
+import { doPull, formOf } from "./collect.js?v=20261218d";
+import { weekKey } from "./doors.js?v=20261218d";
+import { SUB_NAMES, subFor } from "./teams.js?v=20261218d";
+import { weekReading } from "./readmap.js?v=20261218d";
 
 export const PER_PUDDLE = 25;
 const A = "assets/puddle/";

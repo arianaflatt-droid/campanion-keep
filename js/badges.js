@@ -1,16 +1,16 @@
-import { owned as roomOwned, fitOf as roomFit, FIT_SLOTS, setItems as roomSet } from "./room.js?v=20261218a";
-import { presentsOpened } from "./doors.js?v=20261218a";
-import { PASS_THEMES, passDone } from "./pass.js?v=20261218a";
+import { owned as roomOwned, fitOf as roomFit, FIT_SLOTS, setItems as roomSet } from "./room.js?v=20261218d";
+import { presentsOpened } from "./doors.js?v=20261218d";
+import { PASS_THEMES, passDone } from "./pass.js?v=20261218d";
 import { shopBuys, swapBuys, outfitsOwned, cabinOwned, paintsOwned } from "./shop-data.js?v=20261214x";
 import { REGULARS as CF_REG, SPECIALS as CF_SP, keptCount as cfKept, perfectTotal as cfPerfect, monthPairs as cfPairs } from "./cafe-data.js?v=20261214x";
-import { ZONES as PJ_ZONES, pageCount as pjPage, pageSize as pjSize, aliensFound as pjAl, allAliensFound as pjAllAl, ALIEN_LIST as PJ_ALIENS } from "./safari.js?v=20261218a";
+import { ZONES as PJ_ZONES, pageCount as pjPage, pageSize as pjSize, aliensFound as pjAl, allAliensFound as pjAllAl, ALIEN_LIST as PJ_ALIENS } from "./safari.js?v=20261218d";
 // Badges: worked out from each student's saved data, so nothing extra is stored and no rules change.
 // To add a badge: add an entry with a check(st) that returns how far along the student is,
 // and a goal. Put its picture in assets/badges/ (a transparent WEBP or PNG). Without a picture, the emoji shows.
 const nebOf = st => ((st && st.planet) || {}).pets || {}, nebN = st => Object.keys(nebOf(st).o || {}).length;
 const NEB_SEASON = ["pumpkin", "pie", "candycane", "snowball", "sweetheart", "clover", "egg", "springflower", "sunbeam", "pencil"];
-import { esc, goalXP, candyOf, ghostUnlocked } from "./game.js?v=20261218a";
-import { seenSet, ownedFams, owned, family, formIndex, formOf, STARTERS, CREATURES } from "./collect.js?v=20261218a";
+import { esc, goalXP, candyOf, ghostUnlocked } from "./game.js?v=20261218d";
+import { seenSet, ownedFams, owned, family, formIndex, formOf, STARTERS, CREATURES } from "./collect.js?v=20261218d";
 
 export const hatches = st => (Number(st.pullsUsed) || 0) + (Number(st.legendaryUsed) || 0);
 
@@ -381,10 +381,10 @@ export function badgeArt(b, cls) { return b.img ? '<img class="' + (cls || "") +
 export function badgesTab(st, battles, cls) {
   const list = badgeState(st, battles, cls), got = list.filter(b => b.have).length, pin = st.pinnedBadge, soon = Date.now() - 3 * 864e5;
   const fresh = new Set(Object.keys(locked(st)).filter(id => Date.parse(locked(st)[id]) > soon));   // NEW ribbon for 3 days
-  let h = '<div class="card"><div class="bdg-head"><h2>\u{1F3C5} My Badges</h2><div class="bdg-count"><b>' + got + "</b> of " + list.length + " earned</div></div>" +
+  let h = '<div class="card"><div class="bdg-head"><h2>\u{1F3C5} My Badges</h2><div class="bdg-count"><b>' + got + "</b> of " + list.filter(b => b.group !== "pass" || b.have).length + " earned</div></div>" +
     '<p class="lede small">\u{1F4CC} Pin one earned badge and it shows in the corner of your companion on The Keep.</p>';
   BADGE_GROUPS.forEach(g => {
-    const items = list.filter(b => b.group === g.key); if (!items.length) return;
+    const items = list.filter(b => b.group === g.key && (g.key !== "pass" || b.have)); if (!items.length) return;   // 🔥 Dec 18: no more Season Passes, so only earned pass badges show
     h += '<h3 class="bdg-group">' + g.title + '</h3><div class="bdg-grid">';
     items.forEach(b => {
       if (b.have) {

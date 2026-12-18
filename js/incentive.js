@@ -12,11 +12,11 @@
    goes on her Prize winners list (spinLog, like a vault prize).
    Saved on the class: inc = { k, sitout, plan: { week: k } }, incBm = { date: [mission keys] }, incWin = { id, wk, k, sid, name,
    pool: [names], at, open }, incHist = { week: { k, sid, name } }. Student: incPick = { id, kind, name, link, at }. No new reads. */
-import { esc, weekKey } from "./game.js?v=20261218a";
-import { azToday, azNow, family, sparkleImg } from "./collect.js?v=20261218a";
-import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261218a";
-import { dailyPool } from "./wheel.js?v=20261218a";
-import { CREATURES, FAMILIES } from "./creatures.js?v=20261218a";
+import { esc, weekKey } from "./game.js?v=20261218d";
+import { azToday, azNow, family, sparkleImg } from "./collect.js?v=20261218d";
+import { addDays, vaultGift, wkGoalOf, weekGoalAt, ringDay, vaultMet } from "./doors.js?v=20261218d";
+import { dailyPool } from "./wheel.js?v=20261218d";
+import { CREATURES, FAMILIES } from "./creatures.js?v=20261218d";
 import { duckImgOf } from "./shop-data.js?v=20261214x";   // 🪐 Dec 11: Planet Hopping uses each student's own S.S. Duck
 import { RACE_CT, RACE_MAP, RB_AT, DT_AT, raceCountry, rimg, raceOf, raceDay, racePoints, raceSum, routeCards, raceGame } from "./race.js?v=20261214x";   // 🌍 Dec 10
 
@@ -282,6 +282,7 @@ export function aucCoins(s, cls, students, onlyWk) {
   const today = azToday(); let earned = 0, wkE = 0;
   aucWeeks(cls).forEach(w => { let e = 0; incDays(cls, w).filter(d => d <= today).forEach(d => { if (fullOn(students, cls, d).has(s.id)) e += 10 + (dayTot(s, d) >= 150 ? 5 : 0); });
     if (vaultOpen(s, cls, w)) e += 10; earned += e; if (w === onlyWk) wkE = e; });
+  earned += Number(s && s.aucBonus) || 0;   // 🔥 Dec 18: Auction coins from the Streak Pass
   let spent = 0; Object.values((cls && cls.incHist) || {}).forEach(h => { if (h && h.k === "auction") (h.lots || []).forEach(l => { if (l.sid === s.id) spent += Number(l.paid) || 0; }); });
   return { bank: Math.max(0, earned - spent), week: wkE, spent };
 }

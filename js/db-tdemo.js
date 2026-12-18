@@ -3,8 +3,8 @@
    it saves lives only in this browser (localStorage "ck-demo-db"). Nothing touches Firebase or the class.
    The console's 🎮 Student demo button saves a copy of the class settings ("ck-demo-class") and opens demo.html;
    this file then makes a demo student who has hit every goal, plus a few pretend classmates. */
-import { BADGES } from "./badges.js?v=20261218a";
-import { ROSTER } from "./game.js?v=20261218a";
+import { BADGES } from "./badges.js?v=20261218d";
+import { ROSTER } from "./game.js?v=20261218d";
 const K = "ck-demo-db";
 let MEM = null;   // works even if the browser blocks storage
 const read = () => { if (!MEM) { try { MEM = JSON.parse(localStorage.getItem(K)) || null; } catch (e) {} if (!MEM) MEM = seed(); } return JSON.parse(JSON.stringify(MEM)); };
@@ -60,7 +60,7 @@ export function watchTrades(cb) { return watch(() => list("trades"), cb); }
 export async function changeTrade(id, fn) { const s = read(), t = s["trades/" + id]; if (!t) return null; const r = fn(Object.assign({ id }, JSON.parse(JSON.stringify(t)))); if (!r) return null; delete r.id; s["trades/" + id] = r; write(s); return r; }
 export async function changeBattle(id, fn) { const s = read(), t = s["battles/" + id]; if (!t) return null; const r = fn(Object.assign({ id }, JSON.parse(JSON.stringify(t)))); if (!r) return null; delete r.id; s["battles/" + id] = r; write(s); return r; }
 export function watchRewardPic(id, cb) { return watch(() => read()["rewards/" + id] || null, cb); }
-export function watchRewardPics(cb) { return watch(() => { const m = {}; Object.entries(read()).forEach(([k, v]) => { if (k.startsWith("rewards/") && v && v.img) m[k.slice(8)] = v.img; if (k.startsWith("rewards/") && v && v.q) m["q:" + k.slice(8)] = v.q; if (k.startsWith("rewards/") && v && v.w) m["w:" + k.slice(8)] = v.w; }); return m; }, cb); }
+export function watchRewardPics(cb) { return watch(() => { const m = {}; Object.entries(read()).forEach(([k, v]) => { if (k.startsWith("rewards/") && v && v.img) m[k.slice(8)] = v.img; if (k.startsWith("rewards/") && v && v.q) m["q:" + k.slice(8)] = v.q; if (k.startsWith("rewards/") && v && v.w) m["w:" + k.slice(8)] = v.w; if (k.startsWith("rewards/") && v && v.lg) m["lg:" + k.slice(8)] = v.lg; }); return m; }, cb); }
 export function watchNewsPic(cb) { return watch(() => read()["news/pic"] || null, cb); }
 export const newsPicFor = id => ({ path: "news/" + id });
 export function watchNewsPics(cb) { return watch(() => { const m = {}; Object.entries(read()).forEach(([k, v]) => { if (k.startsWith("news/") && v && v.img) m[k.slice(5)] = v.img; }); return m; }, cb); }
@@ -79,7 +79,7 @@ export const teacherSignIn = async () => {}, anonSignIn = async () => {};
 // the server (Cloud Function) runs the real functions/actions.js against the mock data
 export async function ck(op, input) {
   if (PREVIEW) throw new Error("This is a teacher preview — nothing is saved.");
-  const A = await import("./server-actions.js?v=20261218a");   // the real server code, run here in the browser
+  const A = await import("./server-actions.js?v=20261218d");   // the real server code, run here in the browser
   const s = read(), sid = "demo";
   if (!sid || !s["students/" + sid]) throw new Error("Open Companion Keep from your personal link first.");
   const cls = s["class"] || {}, st = Object.assign({ id: sid }, JSON.parse(JSON.stringify(s["students/" + sid])));

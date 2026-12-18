@@ -8,11 +8,11 @@
      🗺️ finishing all 3 Grade Level Quest tests at their own grade (st.grade = 4 or 5, set by Ms. Ariana; once)
    Saved on the student: ultraEggs, ultraUsed (server), ultraGoals = { st: { s: run start, n: given }, wk: { s, n }, vault: vaults rolled,
      q: true }, ultraLog = [{ why, at }] (newest last). */
-import { esc, weekKey, weekGoal } from "./game.js?v=20261218a";
-import { CLUB_ULTRA_FAMS, PJ_ULTRA_FAMS, KD_ULTRA_FAMS } from "./collect.js?v=20261218a";
-import { ULTRA_FAMS, ULTRA_DUPE, ultraLeft, owned, formOf, family, creature, statsOf, bankXP, LEVEL_XP, MAX_LEVEL } from "./collect.js?v=20261218a";
+import { esc, weekKey, weekGoal } from "./game.js?v=20261218d";
+import { CLUB_ULTRA_FAMS, PJ_ULTRA_FAMS, KD_ULTRA_FAMS } from "./collect.js?v=20261218d";
+import { ULTRA_FAMS, ULTRA_DUPE, ultraLeft, owned, formOf, family, creature, statsOf, bankXP, LEVEL_XP, MAX_LEVEL } from "./collect.js?v=20261218d";
 import { doneCount, GRADES } from "./quest.js?v=20261214x";
-import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218a";
+import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218d";
 
 export const STREAK_DAYS = 30, WEEKS_IN_ROW = 4, WEEK_XP = 600, VAULT_ULTRA = 0.25;
 export const ULTRA_GRADES = [4, 5];
@@ -48,7 +48,7 @@ function weekGoalFor(cls, mon) {
 }
 export function weekRun(st, cls) {
   const h = (st && st.xpHist) || {}, dates = Object.keys(h).sort(), now = weekKey(cls);
-  let run = 0, start = null, thisWeek = 0;
+  let run = 0, start = null, thisWeek = 0; const byWeek = {};   // ♾️ Dec 18: the run after each week (Limitless Goals)
   if (dates.length) {
     for (let mon = mondayOf(dates[0]); mon <= now; mon = addDays(mon, 7)) {
       const goal = Math.round(weekGoalFor(cls, mon) * wkShare(st, cls)), tot = histWeekTotal(st, mon);
@@ -58,9 +58,10 @@ export function weekRun(st, cls) {
       if (!any && mon !== now) continue;   // no numbers that week at all
       if (tot >= goal) { if (!run) start = mon; run++; }
       else if (mon !== now) { run = 0; start = null; }
+      byWeek[mon] = run;
     }
   }
-  return { cur: run, start, thisWeek, goal: Math.round(weekGoalFor(cls, now) * wkShare(st, cls)) };
+  return { cur: run, start, thisWeek, goal: Math.round(weekGoalFor(cls, now) * wkShare(st, cls)), byWeek };
 }
 /* 🗺️ The student's own grade (Ms. Ariana sets 4 or 5) → its Grade Level Quest tests */
 export const gradeOf = st => (ULTRA_GRADES.includes(Number(st && st.grade)) ? Number(st.grade) : null);
