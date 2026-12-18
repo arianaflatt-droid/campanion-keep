@@ -7,9 +7,9 @@
    (gems: tap each glowing spot to stick a gem on). Finish / mascara color / gem shape + color swap right away once a piece is on.
    A whole look costs 15 Stardust, however many pieces. "Wash off" is free.
    Saved as planet.pets.o[key].m (nebmakeup.js), one write when they buy. Trying on is page-only (no saves). */
-import { esc } from "./game.js?v=20261218d";
-import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261218d";
-import { ownedOf, nebHTML, NEB, petsOf } from "./pets.js?v=20261218d";
+import { esc } from "./game.js?v=20261218i";
+import { freshSt, planetSave, planetNow, planetCtx } from "./safari.js?v=20261218i";
+import { ownedOf, nebHTML, NEB, petsOf } from "./pets.js?v=20261218i";
 import { MK, MK_COLORS, MKC, FINISHES, LASHES, LASH_COLORS, GEM_SHAPES, GEM_COLORS, GEM_DESIGNS, PART_KEYS, cheekOK, cleanLook, sameLook, lookHTML, paintZones } from "./nebmakeup.js?v=20261214x";
 
 export const LOOK_COST = 15;

@@ -8,11 +8,11 @@
    🧊 Streak Freeze (her rule): earned for every 600 XP week AND every 5 days in a row at 120. Hold up to 2. A freeze is used by
    itself on a missed school day, so the daily streak keeps going. Worked out from xpHist (nothing saved), from FREEZE_FROM on.
    Saved on the student: spass = { d: { s: run start, got: [milestones] }, w: { s, got }, dEver: [], wEver: [], rd: record day paid, rw }. */
-import { esc, goalXP, weekKey } from "./game.js?v=20261218a";
-import { azToday } from "./collect.js?v=20261218a";
-import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218a";
-import { weekRun, WEEK_XP } from "./ultra.js?v=20261218d";
-import { kdOf } from "./kingdom.js?v=20261218a";
+import { esc, goalXP, weekKey } from "./game.js?v=20261218i";
+import { azToday } from "./collect.js?v=20261218i";
+import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218i";
+import { weekRun, WEEK_XP } from "./ultra.js?v=20261218i";
+import { kdOf } from "./kingdom.js?v=20261218i";
 
 /* 🗓️ Dec 18 (Ms. Ariana): streaks start FRESH on Monday, January 4. Before then students don't see the Streak Pass (or the
    Limitless tab), and nothing before Jan 4 counts toward a streak, a freeze, a best or a flame color.

@@ -8,14 +8,14 @@
      lgNo    = { m, name, reason, at }  her "this prize won't work" note   (teacher-only)
      lgReq   = { m, name, link, at }    the student's own pick             (the student writes it, one save)
    Prize picture: classes/<id>/rewards/<sid> as lg = { "YYYY-MM": { img, at } } (only that student + Ms. Ariana read it). */
-import { esc, goalXP } from "./game.js?v=20261218a";
-import { azToday } from "./collect.js?v=20261218a";
+import { esc, goalXP } from "./game.js?v=20261218i";
+import { azToday } from "./collect.js?v=20261218i";
 import { dailyRun, SP_START, spEarly } from "./streakpass.js?v=20261218i";
 /* 🗓️ Dec 18: the tab turns on by itself Monday, January 4 (or earlier if she ticks the box). */
 export const lgLive = cls => !!(cls && cls.lgOn) || azToday() >= SP_START || spEarly();
-import { weekRun } from "./ultra.js?v=20261218d";
+import { weekRun } from "./ultra.js?v=20261218i";
 import { passOf } from "./quest.js?v=20261214x";
-import { SUB_NAMES } from "./teams.js?v=20261218a";
+import { SUB_NAMES } from "./teams.js?v=20261218i";
 
 /* 🎯 Dec 18 (Ms. Ariana): goals the site already tracks, with a live progress bar.
    lgoal[m] = { t: type, n: target, sub (subject key, for "subxp"), text (her own words, optional), done } */
