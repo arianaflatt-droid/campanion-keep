@@ -17,11 +17,11 @@
       pty60 / pty120 = { id, in, hat, mv, mn, pops, drop, solo, ch: { k, n }, hits }   (live party state; others read it)
       partyGot = { partyId: true, partyId + "-p": true }   partyAlbum = [ { id, d, who: [{ id, n, p }] } ]   vipDay
    Party music is made in the browser (no sound files); it only starts when someone taps 🎵. */
-import { esc, goalXP, companionOf, petHTML, wornItem, simulate, eventMode, seasonOf, hatHTML, randomHat, onPet, vipToday, partyHat, partyCrown, headFree } from "./game.js?v=20261217j";
-import { azToday } from "./collect.js?v=20261217e";
+import { esc, goalXP, companionOf, petHTML, wornItem, simulate, eventMode, seasonOf, hatHTML, randomHat, onPet, vipToday, partyHat, partyCrown, headFree } from "./game.js?v=20261218a";
+import { azToday } from "./collect.js?v=20261218a";
 import { heldWeapon } from "./quest.js?v=20261214x";
-import { tricksFor } from "./bond.js?v=20261217j";
-import { CREATURES } from "./creatures.js?v=20261214x";
+import { tricksFor } from "./bond.js?v=20261218a";
+import { CREATURES } from "./creatures.js?v=20261218a";
 import { SPECIALS } from "./cafe-data.js?v=20261214x";
 
 export const PARTY_MIN = 10, PARTY_XP = 60;
@@ -651,7 +651,7 @@ const MM = () => String(MON()).padStart(2, "0");
 const roomBg = () => A + (MON() === 8 ? "party-vip.webp" : "party-m" + MM() + "-bg.webp");
 const pinImg = () => A + "party-m" + MM() + "-pinata.webp";
 const BOSS_M = { 10: ["Ghost-olotl", "assets/ghostolotl.png"], 11: ["Turducken", "assets/gobble/turducken.webp"], 12: ["Grinch-a-Duck", "assets/jingle/grinchaduck.webp"],
-  1: ["Abominable Snowlotl", "assets/frost/snowlotl.webp"], 2: ["Heartbreaker-otl", "assets/heart/heartbreaker.webp"], 3: ["Lepre-quack", "assets/lucky/leprequack.webp", "assets/lucky/leprequack-happy.webp"] };
+  1: ["Abominable Snowlotl", "assets/frost/snowlotl.webp"], 2: ["Heartbreaker-otl", "assets/heart/heartbreaker.webp"], 3: ["Lepre-quack", "assets/lucky/leprequack.webp", "assets/lucky/leprequack-happy.webp"], 4: ["Hoppalotl", "assets/spring/hoppalotl.webp", "assets/spring/hoppalotl-happy.webp"] };
 export function partyBoss(cls) { const b = BOSS_M[MON()]; if (b) return { n: b[0], img: b[1], happy: b[2] || "" }; const S = seasonOf(cls); return { n: S.boss, img: S.bossImg, happy: "" }; }
 const snacksNow = () => SPECIALS.filter(s => s.month === MON());
 const DMOVES = [["spin", "Spin"], ["clap", "Clap"], ["waddle", "Waddle"], ["jump", "Jump"], ["wave", "Wave"], ["wiggle", "Wiggle"]];

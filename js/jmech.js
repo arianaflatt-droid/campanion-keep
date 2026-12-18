@@ -59,6 +59,11 @@ const TRADES = ["\u{1F527} Engineer: Defense +25% for 2 turns", "\u{1FA7A} Medic
 const LETTERS = ["\u{1F48C} Letter of Encouragement (gold): Damage +25% for 2 turns", "\u{1F497} Letter of Comfort (pink): heals 20% HP", "\u{1F499} Letter of Courage (blue): Defense +30% for 2 turns", "\u{1F49C} Letter of Hope (lavender): bad effects cleared and blocked for 2 turns"];
 const COLORS = ["\u{1F534} Red (Courage): Damage +25% for 2 turns", "\u{1F7E0} Orange (Enthusiasm): +30% damage", "\u{1F7E1} Yellow (Happiness): heals 15% HP", "\u{1F7E2} Green (Understanding): Defense +25% for 2 turns", "\u{1F535} Blue (Harmony): the opponent's Damage -20% for 2 turns", "\u{1F7E3} Purple (Imagination): bad effects blocked for 2 turns"];
 
+/* 🎨 Apr: Doodleduck's Magical Palette (jP = colors collected, "PMYS") and 💎 Faberwing's gemstones (jG 0–3) */
+const PAINT = { P: "\u{1FA77} Strawberry Pink", M: "\u{1F49A} Mint Green", Y: "\u{1F49B} Sunshine Yellow", S: "\u{1FA75} Sky Blue" };
+const PASTEL = ["\u{1FA77} Pink paint: heals 15% HP", "\u{1F49A} Mint paint: Defense +20% for 2 turns", "\u{1F49B} Yellow paint: Damage +20% for 2 turns", "\u{1FA75} Sky paint: the next hit on it does 25% less"];
+function addPaint(f) { const have = f.jP || "", left = Object.keys(PAINT).filter(k => !have.includes(k)); if (!left.length) return null; const k = left[Math.floor(R() * left.length)]; f.jP = have + k; return k; }
+function addGem(f, n) { const was = f.jG || 0; f.jG = Math.min(3, was + (n || 1)); return f.jG - was; }
 /* Before the hit: { mult, crit } for this attack (slot 0–3 = attack, alt, 3rd, 4th) */
 export function pre(bt, s, att, def, slot, mv) {
   const out = { mult: 1, crit: false }, j = (att.jm || [])[slot] || {};
@@ -72,6 +77,8 @@ export function pre(bt, s, att, def, slot, mv) {
   if (j.symph) { const n = att.jN || ""; out.notes = n; if (n.includes("F")) out.mult *= 1.25; if (n.length >= 3) out.mult *= 1.15; }
   if (j.combo) { const st = att.jS || []; out.stars = st; if (st.includes("R")) out.mult *= 1.3; if (st.includes("O")) out.mult *= 1.5; if (st.includes("P")) out.crit = true; }
   if (j.chapter) { const c = att.jCh || 1; out.ch = c; if (c >= 2) out.mult *= 1.15; if (c >= 5) { out.mult *= 1.25; out.crit = true; } }
+  if (j.pastel) out.roll = Math.floor(R() * 4);
+  if (j.master) { out.n = (att.jP || "").length; if (out.n >= 4) out.mult *= 1 + j.master; }
   if (j.word) { const can = spellable(att), w = mv && mv.w && can.includes(mv.w) ? mv.w : can[0] || null; out.word = w;
     if (w === "SEA") out.mult *= 1.25; if (w === "MAGIC") out.mult *= 1.5; if (w === "STAR") out.crit = true; }
   return out;
@@ -80,6 +87,7 @@ export function pre(bt, s, att, def, slot, mv) {
 export function defHit(bt, s, o, att, def, type, weak, dmg) {
   if (dmg <= 0) return dmg;
   if (def.mech === "aurumane" && def.jC > 0) { const df = def.df, up = df * (1 + 0.05 * Math.min(5, def.jC)); dmg = Math.max(1, Math.round(dmg * (50 + df) / (50 + up))); }
+  if (def.mech === "faber" && def.jG > 0) { const df = def.df, up = df * (1 + 0.05 * Math.min(3, def.jG)); dmg = Math.max(1, Math.round(dmg * (50 + df) / (50 + up))); }   // Precious Plumage: +5% Defense per gem
   if (def.mech === "linguara") {
     if (weak && !def.jUU) { def.jUU = type; dmg = Math.max(1, Math.round(dmg * 0.65)); log(bt, o, "\u{1F30D} Universal Understanding! " + def.name + " understands the " + type + " attack and takes 35% less damage.", { sp: true, i: bt.active[o], left: Math.max(0, def.cur - dmg), max: def.hp }); }
     else if (def.jRes && def.jRes === type) dmg = Math.max(1, Math.round(dmg * 0.75));
@@ -114,6 +122,20 @@ export function post(bt, s, o, att, def, slot, p, miss, dmg, first) {
   if (j.chapter) { const c = p.ch || 1; if (c >= 3) heal(att, 0.15); if (c >= 4) { att.shielded = 0.3; att.shN = 1; }
     log(bt, s, "\u{1F4D6} The Final Chapter: " + CHAPTERS[c] + "!", c >= 3 ? hpx(bt, s, att) : null); att.jCh = 1; }
   if (j.letter) { const got = []; for (let i = 0; i < j.letter; i++) { const ch = addLetter(att); if (ch) got.push(ch); } if (got.length) log(bt, s, "\u{1F524} " + att.name + " makes Letter Bubbles: " + got.join(" ") + "  (" + (att.jL || []).join(" ") + ")"); }
+  // 🎨 Doodleduck
+  if (j.paint && hit) { const k = addPaint(att); if (k) log(bt, s, "\u{1F3A8} " + att.name + " adds " + PAINT[k] + " to its palette (" + (att.jP || "").length + "/4)."); }
+  if (j.pastel) { const r = p.roll || 0; if (r === 0) heal(att, 0.15); if (r === 1) defUp(att, 0.2, 2); if (r === 2) dmgUp(att, 0.2, 2); if (r === 3) { att.shielded = 0.25; att.shN = 1; }
+    log(bt, s, "\u{1F58C}\uFE0F Pastel Splash: " + PASTEL[r] + "!", r === 0 ? hpx(bt, s, att) : null); }
+  if (j.master) { if ((p.n || 0) >= 4) { log(bt, s, "\u{1F5BC}\uFE0F MASTERPIECE! All 4 paint colors: +" + P(j.master) + " damage!"); att.jP = ""; } else log(bt, s, "\u{1F5BC}\uFE0F Masterpiece needs all 4 colors (" + (att.jP || "").length + "/4). Keep painting!"); }
+  if (att.mech === "doodle" && miss && !att.jAcc && att.cur > 0) { att.jAcc = true; heal(att, 0.15); addPaint(att); att.uxB = { p: 0.25 };
+    log(bt, s, "\u{1F308} LEGENDARY: Happy Little Accidents! The splat missed, so " + att.name + " turns it into art: heals 15%, gets a new paint color and its next hit does +25%!", Object.assign({ sp: true }, hpx(bt, s, att))); }
+  // 💎 Faberwing
+  if (j.gem && hit) { if (addGem(att, 1)) log(bt, s, "\u{1F48E} " + att.name + " stores a gemstone (" + att.jG + "/3): +" + att.jG * 5 + "% Defense."); }
+  if (j.enamel) { defUp(att, j.enamel, 2); log(bt, s, "\u{1F6E1}\uFE0F Enamel Shield: " + att.name + "'s Defense goes up " + P(j.enamel) + " for 2 turns."); }
+  // Dec 18 balance: Gilded Rebirth heals 10% + 5% per gemstone (25% with 3), twice per battle (it beat almost every Ultra before)
+  if (j.rebirth && (att.jRb || 0) >= 2) { log(bt, s, "\u{1F525} Gilded Rebirth: " + att.name + "'s golden fire is used up for this battle (2 heals)."); }
+  else if (j.rebirth) { const g = att.jG || 0, pc = 0.1 + 0.05 * g; heal(att, pc); att.jG = 0; att.jRb = (att.jRb || 0) + 1;
+    log(bt, s, "\u{1F525} Gilded Rebirth" + (g ? " uses " + g + " gemstone" + (g === 1 ? "" : "s") : "") + ": " + att.name + " heals " + P(pc) + "!", hpx(bt, s, att)); }
   if (j.word) { const w = p.word;
     if (w) { useWord(att, w); if (w === "GEM") defUp(att, 0.3, 2); if (w === "SUN") heal(att, 0.2); if (w === "WAVE") { att.shielded = 0.3; att.shN = 2; } if (w === "MAGIC") heal(att, 0.15);
       log(bt, s, "\u{1F30A} Wordsea Wonder spells " + w + "! " + WORDS[w] + ".", w === "SUN" || w === "MAGIC" ? hpx(bt, s, att) : null); }
@@ -121,10 +143,11 @@ export function post(bt, s, o, att, def, slot, p, miss, dmg, first) {
 }
 /* A hit that would knock it out (once per battle) */
 export function ko(bt, s, i, f) {
-  if (f.jRev || !["cinemara", "symphoria", "pixelion"].includes(f.mech)) return;
+  if (f.jRev || !["cinemara", "symphoria", "pixelion", "faber"].includes(f.mech)) return;
   f.jRev = true;
   if (f.mech === "cinemara") { f.cur = Math.max(1, Math.round(f.hp * 0.2)); f.uxB = { p: 0.25 }; log(bt, s, "\u{1F308} ULTRA SPECIAL: Director's Cut! The battle rewinds and " + f.name + " is back with " + f.cur + " HP. Its next attack does +25%!", { sp: true, i, left: f.cur, max: f.hp }); }
   if (f.mech === "symphoria") { f.cur = Math.max(1, Math.round(f.hp * 0.3)); cleanse(f); f.jN = "FMR"; defUp(f, 0.2, 2); log(bt, s, "\u{1F308} ULTRA SPECIAL: Eternal Encore! " + f.name + " rises again with " + f.cur + " HP, all 3 Harmony Notes and +20% Defense!", { sp: true, i, left: f.cur, max: f.hp }); }
+  if (f.mech === "faber") { f.cur = Math.max(1, Math.round(f.hp * 0.2)); cleanse(f); addGem(f, 2); log(bt, s, "\u{1F95A} LEGENDARY: Golden Rebirth! " + f.name + " curls into a jeweled golden egg… it shakes… CRACK! It bursts out in pastel gems and golden flames with " + f.cur + " HP and 2 gemstones!", { sp: true, rebirth: true, i, left: f.cur, max: f.hp }); }
   if (f.mech === "pixelion") { f.cur = Math.max(1, Math.round(f.hp * 0.3)); cleanse(f); while ((f.jS || []).length < 3) addStar(f); dmgUp(f, 0.2, 2); log(bt, s, "\u{1F308} ULTRA SPECIAL: Extra Life! " + f.name + " respawns with " + f.cur + " HP, a full set of Power-Up Stars and +20% Damage!", { sp: true, i, left: f.cur, max: f.hp }); }
 }
 /* After it takes damage: its low-HP ability (once per battle) */
@@ -161,6 +184,8 @@ export function meter(f) {
     symphoria: () => "\u{1F3B5} Harmony Notes: " + ["F", "M", "R"].map(k => (f.jN || "").includes(k) ? NOTE[k] : "○").join("  "),
     pixelion: () => "⭐ Power-Ups (" + (f.jS || []).length + "/3): " + ((f.jS || []).map(k => STARS[k]).join(", ") || "none yet"),
     libralion: () => "\u{1F4D6} Chapter " + CHAPTERS[f.jCh || 1],
+    doodle: () => "\u{1F3A8} Palette: " + Object.keys(PAINT).map(k => (f.jP || "").includes(k) ? PAINT[k] : "○").join("  ") + ((f.jP || "").length >= 4 ? " · Masterpiece ready!" : ""),
+    faber: () => "\u{1F48E} Gemstones " + dots(f.jG || 0, 3) + (f.jG ? " (+" + f.jG * 5 + "% Defense)" : "") + (f.jRev ? "" : " · \u{1F95A} Golden Rebirth ready"),
     lexicorn: () => "\u{1F524} Letter Bubbles (" + (f.jL || []).length + "/6): " + ((f.jL || []).join(" ") || "none yet")
   }[f.mech];
   const extra = (f.jDm ? " · \u{1F4AA} +" + P(f.jDm.p) + " Damage" : "") + (f.jStun ? " · \u{1F4AB} stunned" : "");
@@ -189,6 +214,12 @@ export function moveNote(f, slot) {
   if (j.star) bits.push((f.jS || []).length >= 3 ? "inventory full" : "gets a Power-Up Star");
   if (j.combo) bits.push((f.jS || []).length ? "uses " + (f.jS || []).length + " Power-Up" + ((f.jS || []).length === 1 ? "" : "s") : "no Power-Ups yet");
   if (j.chapter) bits.push("Chapter " + (f.jCh || 1) + " powers");
+  if (j.paint) bits.push((f.jP || "").length >= 4 ? "palette full" : "adds a paint color");
+  if (j.pastel) bits.push("a random paint power");
+  if (j.master) bits.push((f.jP || "").length >= 4 ? "+30% NOW (all 4 colors)!" : "+30% with all 4 colors (" + (f.jP || "").length + "/4)");
+  if (j.gem) bits.push((f.jG || 0) >= 3 ? "gems full" : "stores a gemstone");
+  if (j.enamel) bits.push("Defense +" + P(j.enamel) + " for 2 turns");
+  if (j.rebirth) bits.push((f.jRb || 0) >= 2 ? "no heals left" : "heals " + P(0.1 + 0.05 * (f.jG || 0)) + ((f.jG || 0) ? " (uses " + f.jG + " gems)" : "") + " · " + (2 - (f.jRb || 0)) + " left");
   if (j.letter) bits.push("+" + j.letter + " letter" + (j.letter === 1 ? "" : "s"));
   return bits.join(" · ");
 }

@@ -6,8 +6,8 @@
    Saved on the class (p = the event's prefix, e.g. "potion" or "feast"):
      <p>On, <p>Teams [{ id, name, members }], <p>Recipe { date: { teamId: { e, b, s } } }, <p>Brews { date: [teamId] }, <p>Top { at, teams }
    Saved on the student: <p>Days { date: { team, fx? } } (days done + rewards given), <p>LegEggs (special Legendary eggs from the top team) */
-import { isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, esc, boostMult } from "./game.js?v=20261217j";
-import { azToday } from "./collect.js?v=20261217e";
+import { isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, isSpring, esc, boostMult } from "./game.js?v=20261218a";
+import { azToday } from "./collect.js?v=20261218a";
 
 export const PER_XP = 25;
 // The Feast Table: one dish shows up on a team's table for every menu it finishes (the 10th finishes the feast).
@@ -78,6 +78,20 @@ export const TRAP_STEPS = [
   { k: "cereal", name: "Lucky Charms Snack", ing: [["Cereal", "\u{1F963}"], ["Marshmallows", "\u2601\uFE0F"], ["Milk", "\u{1F95B}"]] },
   { k: "hat", name: "Mini Top Hat Decoy", ing: [["Felt", "\u{1F3A9}"], ["Green Ribbon", "\u{1F380}"], ["Buckles", "\u{1F7E8}"]] },
   { k: "bell", name: "Golden Bell Alarm", ing: [["Bells", "\u{1F514}"], ["Gold", "\u{1F7E1}"], ["Bows", "\u{1F380}"]] }
+];
+// 🥚 Decorate a Giant Egg (Hoppalotl's Egg Hunt, Ms. Ariana's layer list): one layer a day on the big white egg.
+// Pictures: assets/spring/gegg-base.webp (the egg on its stand) and gegg-l1.webp ... gegg-l10.webp (each layer, same size, stacked).
+export const EGG_LAYERS = [
+  { k: "base", name: "Pastel Base Coat", ing: [["Paint", "\u{1F3A8}"], ["Brush", "\u{1F58C}\uFE0F"], ["Water", "\u{1F4A7}"]] },
+  { k: "wavy", name: "Wavy Stripes", ing: [["Ribbon Tape", "\u{1F397}\uFE0F"], ["Ruler", "\u{1F4CF}"], ["Mint Paint", "\u{1F49A}"]] },
+  { k: "dots", name: "Polka Dots", ing: [["Dot Stamps", "\u{1F7E1}"], ["Yellow Ink", "\u{1F58B}\uFE0F"], ["Sponge", "\u{1F9FD}"]] },
+  { k: "zigzag", name: "Zigzag Band", ing: [["Stencil", "\u3030\uFE0F"], ["Blue Paint", "\u{1F499}"], ["Tape", "\u{1F9FB}"]] },
+  { k: "flowers", name: "Flower Petals", ing: [["Petals", "\u{1F338}"], ["Glue", "\u{1F9F4}"], ["Stems", "\u{1F33F}"]] },
+  { k: "glitter", name: "Glitter Swirl", ing: [["Glitter", "\u2728"], ["Glue", "\u{1F9F4}"], ["Swirl Stencil", "\u{1F300}"]] },
+  { k: "gems", name: "Sparkly Gems", ing: [["Gems", "\u{1F48E}"], ["Gold Wire", "\u{1FA99}"], ["Glue", "\u{1F9F4}"]] },
+  { k: "trim", name: "Gold Trim", ing: [["Gold Paint", "\u{1F7E8}"], ["Fine Brush", "\u{1F58C}\uFE0F"], ["Lace", "\u{1F9F5}"]] },
+  { k: "bow", name: "Silk Bow", ing: [["Ribbon", "\u{1F380}"], ["Scissors", "\u2702\uFE0F"], ["Pins", "\u{1F4CC}"]] },
+  { k: "crown", name: "Golden Crown Topper", ing: [["Crown", "\u{1F451}"], ["Pearls", "\u{1F90D}"], ["Star", "\u2B50"]] }
 ];
 // Where each piece sits on the trap base: centre x, centre y and width, as fractions of the base picture (drawn in this order).
 const TRAP_SPOTS = [[.5, .38, .34], [.68, .3, .11], [.27, .45, .3], [.5, .6, .3], [.82, .42, .12], [.5, .74, .3], [.52, .42, .16], [.36, .62, .13], [.66, .62, .13], [.69, .12, .12]];
@@ -169,6 +183,17 @@ export const TEAM_EVENTS = {
     steps: TRAP_STEPS, stepWord: "piece", today: "Today\u2019s trap piece", doneLine: "is on your trap!", againWord: "extra traps", countWord: " built",
     build: true, box: true, thing: "leprechaun trap", extra: "Extra Trap Fun", makeLine: "build it with your team to add it to your leprechaun trap!",
     boxImg: "assets/lucky/trap-base.webp", pieceImg: i => "assets/lucky/trap-" + (i + 1) + ".webp", spots: TRAP_SPOTS, fullLine: "\u{1F340} Trap set! Lepre-quack is caught!", unit: "pieces"
+  },
+  giantegg: {
+    key: "giantegg", p: "egg", title: "Decorate a Giant Egg", icon: "\u{1F95A}", tab: "\u{1F95A} Giant Egg", season: isSpring, seasonName: "Hoppalotl\u2019s Egg Hunt",
+    ing: [
+      { k: "e", sub: "m", name: "Paint", icon: "\u{1F3A8}", subject: "Math" },
+      { k: "b", sub: "r", name: "Brushes", icon: "\u{1F58C}\uFE0F", subject: "Reading" },
+      { k: "s", sub: "l", name: "Ribbons", icon: "\u{1F380}", subject: "Language" }],
+    cur: 30, curName: "painted eggs", xp: 50, eggs: 1, badge: "Master Egg Artist", badgeN: 10, one: "layer", many: "layers", done: "Layer painted!",
+    recipe: "layer", fill: "paint it with your team!", leg: "L-86", legName: "Faberwing", fx: false,
+    steps: EGG_LAYERS, stepWord: "layer", today: "Today\u2019s layer", doneLine: "is on your Giant Egg!", againWord: "extra sparkle", countWord: " painted",
+    build: true, egg: true, thing: "Giant Egg", extra: "Extra Sparkle", makeLine: "paint it with your team to add it to your Giant Egg!", fullLine: "\u{1F95A} The Giant Egg is finished!", unit: "layers"
   }
 };
 export const EVENT_LIST = Object.values(TEAM_EVENTS);
@@ -330,7 +355,7 @@ export function teamCard(E, st, cls, students) {
   if (!t) return '<div class="card potion"><h2>' + E.icon + " " + E.title + '</h2><p class="lede">You’re not on a team yet — your teacher will put you on one!</p></div>';
   const c = teamDay(E, cls, t, students, date), mine = daysOf(E, st)[date], fx = E.fx && mine ? effect(mine.fx) : null, n = doneCount(E, st), bc = brewCount(E, cls, t.id);
   let h = '<div class="card potion tev-' + E.key + '"><div class="card-head"><h2>' + E.icon + " " + esc(t.name) + '</h2><span class="fact">' + bc + " " + (bc === 1 ? E.one : E.many) + (E.key === "potion" ? " brewed" : E.countWord) + "</span></div>" +
-    (E.key === "feast" ? tableHTML(c, cls) : E.box ? boxHTML(c, cls) : E.build ? houseHTML(c, cls) : cauldronHTML(c));
+    (E.key === "feast" ? tableHTML(c, cls) : E.egg ? giantEggHTML(c.team.id, brewCount(E, cls, c.team.id), c.brewed) : E.box ? boxHTML(c, cls) : E.build ? houseHTML(c, cls) : cauldronHTML(c));
   const got = "You got +" + E.cur + " " + E.curName + ", +" + E.xp + " Sparks" + (E.eggs ? " and an egg" : "");
   if (c.brewed) h += '<div class="banner info" style="margin:10px 0;">✨ <b>' + E.done + "</b> " + (mine ? got + (fx ? " — plus a <b>" + fx.icon + " " + esc(fx.name) + "</b>: your companion is glowing today!" : "!") : "") +
     (c.dish ? " <b>" + esc(c.dish.name) + "</b> " + (c.second && !E.build ? "(" + E.againWord + "!) " : "") + E.doneLine : "") + "</div>";
@@ -367,6 +392,18 @@ export function soloHouseHTML(key, count, ek) {
 export function soloTrapHTML(key, count, brewed) {
   const E = TEAM_EVENTS.trap, L = E.steps.length, n = Math.min(L, count);
   return boxHTML({ E, team: { id: key }, brewed }, null, n);
+}
+// 🥚 The Giant Egg: the egg on its stand with one picture per painted layer. A new layer pops in; today's layer shows faintly.
+const seenEgg = {};
+export function giantEggHTML(key, count, brewed) {
+  const L = EGG_LAYERS.length, n = Math.min(L, count), was = seenEgg[key] == null ? n : seenEgg[key];
+  seenEgg[key] = n;
+  const lay = (i, extra) => '<img class="ge-l' + extra + '" src="assets/spring/gegg-l' + (i + 1) + '.webp" alt="" title="' + esc(EGG_LAYERS[i].name) + '">';
+  let h = '<div class="giantegg' + (n >= L ? " done" : "") + '" aria-hidden="true"><img class="ge-base" src="assets/spring/gegg-base.webp" alt="">';
+  for (let i = 0; i < n; i++) h += lay(i, i >= was ? " new" : "");
+  if (!brewed && n < L) h += lay(n, " ghost");
+  if (n > was) h += '<span class="gh-spark s1">\u2728</span><span class="gh-spark s2">\u2728</span><span class="gh-spark s3">\u2728</span>';
+  return h + '<span class="cb-step">' + (n >= L ? "\u{1F95A} Finished! A Faberwing masterpiece" : n + " / " + L + " layers" + (n < L ? " \u00b7 next: " + esc(EGG_LAYERS[n].name) : "")) + "</span></div>";
 }
 // Solo Chocolate Making: one student's own candy box (count = chocolates made so far).
 export function soloBoxHTML(key, count, brewed) {

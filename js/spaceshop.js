@@ -6,10 +6,10 @@
      About 1 day in 10 it's a ✨ Lucky Find: a holiday or event set piece.
    Every buy is one write (planet + the thing bought: outfits / roomOwned / coll), through safari.js planetSave so the safari, the café
    and the shop never overwrite each other. Teacher preview and the student demo save nothing to the class. Catalog: shop-data.js. */
-import { esc } from "./game.js?v=20261217j";
-import { azToday, formOf } from "./collect.js?v=20261217e";
-import { planetNow, planetSave, planetCtx, freshSt } from "./safari.js?v=20261217j";
-import { TYPE_THEMES, SEASON_THEMES, KINDS, itemName, itemArt, owned as roomOwnedList } from "./room.js?v=20261217j";
+import { esc } from "./game.js?v=20261218a";
+import { azToday, formOf } from "./collect.js?v=20261218a";
+import { planetNow, planetSave, planetCtx, freshSt } from "./safari.js?v=20261218a";
+import { TYPE_THEMES, SEASON_THEMES, KINDS, itemName, itemArt, owned as roomOwnedList } from "./room.js?v=20261218a";
 import { ALIEN_CREATURES, ALIEN_FAMILIES, PJ_ULTRA_FAM } from "./aliens.js?v=20261214x";
 import { HANGAR_CATS, HANGAR_OPEN, SHOP_ITEMS, SHOP_BY, CATS, CRATE_COST, SHOP_ART, COLLECTIONS, shopOf, hasItem, wearing } from "./shop-data.js?v=20261214x";
 

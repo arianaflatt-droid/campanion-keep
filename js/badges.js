@@ -1,16 +1,16 @@
-import { owned as roomOwned, fitOf as roomFit, FIT_SLOTS, setItems as roomSet } from "./room.js?v=20261217j";
-import { presentsOpened } from "./doors.js?v=20261217j";
-import { PASS_THEMES, passDone } from "./pass.js?v=20261217j";
+import { owned as roomOwned, fitOf as roomFit, FIT_SLOTS, setItems as roomSet } from "./room.js?v=20261218a";
+import { presentsOpened } from "./doors.js?v=20261218a";
+import { PASS_THEMES, passDone } from "./pass.js?v=20261218a";
 import { shopBuys, swapBuys, outfitsOwned, cabinOwned, paintsOwned } from "./shop-data.js?v=20261214x";
 import { REGULARS as CF_REG, SPECIALS as CF_SP, keptCount as cfKept, perfectTotal as cfPerfect, monthPairs as cfPairs } from "./cafe-data.js?v=20261214x";
-import { ZONES as PJ_ZONES, pageCount as pjPage, pageSize as pjSize, aliensFound as pjAl, allAliensFound as pjAllAl, ALIEN_LIST as PJ_ALIENS } from "./safari.js?v=20261217j";
+import { ZONES as PJ_ZONES, pageCount as pjPage, pageSize as pjSize, aliensFound as pjAl, allAliensFound as pjAllAl, ALIEN_LIST as PJ_ALIENS } from "./safari.js?v=20261218a";
 // Badges: worked out from each student's saved data, so nothing extra is stored and no rules change.
 // To add a badge: add an entry with a check(st) that returns how far along the student is,
 // and a goal. Put its picture in assets/badges/ (a transparent WEBP or PNG). Without a picture, the emoji shows.
 const nebOf = st => ((st && st.planet) || {}).pets || {}, nebN = st => Object.keys(nebOf(st).o || {}).length;
 const NEB_SEASON = ["pumpkin", "pie", "candycane", "snowball", "sweetheart", "clover", "egg", "springflower", "sunbeam", "pencil"];
-import { esc, goalXP, candyOf, ghostUnlocked } from "./game.js?v=20261217j";
-import { seenSet, ownedFams, owned, family, formIndex, formOf, STARTERS, CREATURES } from "./collect.js?v=20261217e";
+import { esc, goalXP, candyOf, ghostUnlocked } from "./game.js?v=20261218a";
+import { seenSet, ownedFams, owned, family, formIndex, formOf, STARTERS, CREATURES } from "./collect.js?v=20261218a";
 
 export const hatches = st => (Number(st.pullsUsed) || 0) + (Number(st.legendaryUsed) || 0);
 
@@ -86,9 +86,9 @@ export const capes = st => Math.max(Number(st.capesTotal) || 0, (st.items || [])
 /* Haunt-O-Ween */
 // Gobble-Palooza uses the same save fields, so Haunt-O-Ween badges only count live candy while Haunt-O-Ween is on
 // (or before Gobble-Palooza has ever run). Turning Gobble-Palooza on saves the candy totals as candyBest etc. first.
-const hauntLive = cls => !!(cls && cls.haunt && !cls.gobble && !cls.jingle && !cls.frost && !cls.heart && !cls.lucky) || !(cls && (cls.gobbleSince || cls.jingleSince || cls.frostSince || cls.heartSince || cls.luckySince));
+const hauntLive = cls => !!(cls && cls.haunt && !cls.gobble && !cls.jingle && !cls.frost && !cls.heart && !cls.lucky && !cls.spring) || !(cls && (cls.gobbleSince || cls.jingleSince || cls.frostSince || cls.heartSince || cls.luckySince || cls.springSince));
 const hauntSpin = e => !e.s || e.s === "haunt";
-export const attacks = st => Math.max(0, (Number(st.attackTotal) || 0) - (Number(st.turkeyAtk) || 0) - (Number(st.grinchAtk) || 0) - (Number(st.yetiAtk) || 0) - (Number(st.heartAtk) || 0) - (Number(st.luckyAtk) || 0));   // Ghost-olotl attacks
+export const attacks = st => Math.max(0, (Number(st.attackTotal) || 0) - (Number(st.turkeyAtk) || 0) - (Number(st.grinchAtk) || 0) - (Number(st.yetiAtk) || 0) - (Number(st.heartAtk) || 0) - (Number(st.luckyAtk) || 0) - (Number(st.springAtk) || 0));   // Ghost-olotl attacks
 export const helpedDefeat = (st, bt, cls) => (ghostUnlocked(cls) && attacks(st) > 0 ? 1 : 0);
 export const candyEarned = (st, bt, cls) => Math.max(Number(st.candyBest) || 0, hauntLive(cls) ? candyOf(st) : 0);
 export const candySpentBest = (st, bt, cls) => Math.max(Number(st.spentBest) || 0, hauntLive(cls) ? Number(st.candySpent) || 0 : 0);
@@ -114,6 +114,7 @@ export const turkeyHelped = (st, bt, cls) => (cls && cls.turkeyDefeated && (Numb
 export const yetiHelped = (st, bt, cls) => (cls && cls.yetiDefeated && (Number(st.yetiAtk) || 0) > 0 ? 1 : 0);
 /* Sweetheart Showdown */
 export const heartHelped = (st, bt, cls) => (cls && cls.heartDefeated && (Number(st.heartAtk) || 0) > 0 ? 1 : 0);
+export const springHelped = (st, bt, cls) => (cls && cls.springDefeated && (Number(st.springAtk) || 0) > 0 ? 1 : 0);
 export const luckyHelped = (st, bt, cls) => (cls && cls.luckyDefeated && (Number(st.luckyAtk) || 0) > 0 ? 1 : 0);
 export const grinchHelped = (st, bt, cls) => (cls && cls.grinchDefeated && (Number(st.grinchAtk) || 0) > 0 ? 1 : 0);
 export const eventsCaught = st => EVENT_FAMS.filter(f => owned(st)[f]).length;
@@ -141,6 +142,7 @@ export const BADGE_GROUPS = [
   { key: "frost", title: "\u2744\uFE0F Frostbite Festival" },
   { key: "heart", title: "\u{1F498} Sweetheart Showdown" },
   { key: "lucky", title: "\u{1F340} Lucky Leprechaun Hunt" },
+  { key: "spring", title: "\u{1F95A} Hoppalotl\u2019s Egg Hunt" },
   { key: "doors", title: "\u{1F6AA} Daily Doors" },
   { key: "room", title: "\u{1F3E0} Home Sweet Keep" },
   { key: "pass", title: "\u{1F39F}\uFE0F Season Pass" },
@@ -267,6 +269,11 @@ export const BADGES = [
   { id: "lucky-2", group: "lucky", name: "Leprechaun Catcher II", desc: "Help defeat Lepre-quack a 2nd time", goal: 1, img: "assets/badges/lucky-2.webp", emoji: "\u{1FA99}", check: st => (st.lucky2 ? 1 : 0) },
   { id: "ev-lucky", group: "lucky", name: "Cloverduck", desc: "Catch the limited Cloverduck during the Lucky Leprechaun Hunt", goal: 1, img: "assets/badges/ev-lucky.webp", emoji: "\u{1F986}", check: st => (owned(st)["L-64"] ? 1 : 0) },
   { id: "master-trapper", group: "lucky", name: "Master Trapper", desc: "Build all 10 pieces of your leprechaun trap", goal: 10, img: "assets/badges/master-trapper.webp", emoji: "\u{1FAA4}", check: st => Math.max(Object.keys(st.trapDays || {}).length, Math.min(10, Object.values((st.soloTrap || {}).days || {}).reduce((a, b) => a + (Number(b) || 0), 0))) },
+  { id: "egg-rescuer", group: "spring", name: "Egg Rescuer", desc: "Help defeat Hoppalotl", goal: 1, img: "assets/badges/egg-rescuer.webp", emoji: "\u{1F95A}", check: springHelped },
+  { id: "egg-rescuer-2", group: "spring", name: "Egg Rescuer II", desc: "Help defeat Hoppalotl a 2nd time", goal: 1, img: "assets/badges/egg-rescuer-2.webp", emoji: "\u{1F430}", check: st => (st.spring2 ? 1 : 0) },
+  { id: "shell-cracker", group: "spring", name: "Shell Cracker", desc: "Crack one of Hoppalotl\u2019s Egg Shields", goal: 1, img: "assets/badges/shell-cracker.webp", emoji: "\u{1F4A5}", check: st => (Number(st.eggCracks) > 0 ? 1 : 0) },
+  { id: "ev-spring", group: "spring", name: "Doodleduck", desc: "Catch the limited Doodleduck during Hoppalotl\u2019s Egg Hunt", goal: 1, img: "assets/badges/ev-spring.webp", emoji: "\u{1F3A8}", check: st => (owned(st)["L-85"] ? 1 : 0) },
+  { id: "master-egg-artist", group: "spring", name: "Master Egg Artist", desc: "Paint all 10 layers of your Giant Egg", goal: 10, img: "assets/badges/master-egg-artist.webp", emoji: "\u{1F58C}\uFE0F", check: st => Math.max(Object.keys(st.eggDays || {}).length, Math.min(10, Object.values((st.soloEgg || {}).days || {}).reduce((a, b) => a + (Number(b) || 0), 0))) },
   // Daily Doors (Haunted Doors / Harvest Doors / Advent Calendar).
   { id: "door-1",    group: "doors", name: "Knock Knock",    desc: "Open your first Daily Doors present", goal: 1,   img: "assets/badges/door-1.webp", emoji: "\u{1F6AA}", check: st => presentsOpened(st).doors },
   { id: "door-25",   group: "doors", name: "Door Dasher",    desc: "Open 25 Daily Doors presents",        goal: 25,  img: "assets/badges/door-25.webp", emoji: "\u{1F381}", check: st => presentsOpened(st).doors },

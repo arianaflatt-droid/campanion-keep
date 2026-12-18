@@ -8,11 +8,11 @@ import {
   doPull, owned, spares, spareId, formOf, formIndex, family, FAMILIES, MAX_LEVEL, LEVEL_XP, bankXP, releaseXP, releaseProblem,
   isStarterFam, hasStarter, STARTERS, rollRarity, rollRareUp, pullsLeft, dayXPs, eggsFromXP, lunchBonusDays, LUNCH_BONUS_EGGS, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft,
   boss2EggLeft, BOSS2_LIST, revengeLegLeft, REVENGE_FAM, heistLegLeft, HEIST_FAM, candyLegLeft, snowLegLeft, gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, nextGoal, goalPull, themeLeft, nextTheme,
-  ultraLeft, ultraPull, trapLegLeft, PRISM_FAM, THEME_TYPES, WISH_FAM, PICKLE_FAM, CANDY_FAM, SNOW_FAM, GINGER_FAM, HARVEST_FAM, BREW_FAM, LIVE, staleBattle, ownedFams, teacherPlayer, TEACHER_ID, tradeOpenFor
-} from "./collect.js?v=20261217e";
+  ultraLeft, ultraPull, trapLegLeft, PRISM_FAM, faberLegLeft, FABER_FAM, THEME_TYPES, WISH_FAM, PICKLE_FAM, CANDY_FAM, SNOW_FAM, GINGER_FAM, HARVEST_FAM, BREW_FAM, LIVE, staleBattle, ownedFams, teacherPlayer, TEACHER_ID, tradeOpenFor
+} from "./collect.js?v=20261218a";
 const eggWhy = (s, cls) => { const D = dayXPs(s, cls), x = D.reduce((n, d) => n + eggsFromXP(d.xp), 0), mg = Object.values((cls && cls.mgWins) || {}).reduce((n, w) => n + (w && Array.isArray(w.ok) && w.ok.includes(s.id) ? (Number(w.eggs) || 2) + (Array.isArray(w.top) && w.top.includes(s.id) ? 1 : 0) : 0), 0);
   return "xp " + x + " (" + D.length + " days, last " + ((D[D.length - 1] || {}).date || "-") + " " + ((D[D.length - 1] || {}).xp || 0) + ") · lunch " + lunchBonusDays(s, cls) * LUNCH_BONUS_EGGS + " · bonus " + (Number(s.bonusPulls) || 0) + " · door " + (Number(s.doorEggs) || 0) + " · monday " + mg + " · used " + (Number(s.pullsUsed) || 0) + " · start " + ((cls && cls.collectorStart) || "-"); };   // 🔎 Dec 16: why the server says no
-import { creditCompanion, simulate, setSeason } from "./game.js?v=20261217j";
+import { creditCompanion, simulate, setSeason } from "./game.js?v=20261218a";
 
 export class CkError extends Error {}
 const no = msg => { throw new CkError(msg); };
@@ -28,6 +28,7 @@ const EGGS = {
   pickle: LEG(pickleLeft, PICKLE_FAM, "pickleUsed"),
   candy: LEG(candyLegLeft, CANDY_FAM, "candyboxLegUsed"),
   trap: LEG(trapLegLeft, PRISM_FAM, "trapLegUsed"),   // 🌈 Prismalotl (top Leprechaun Trap team)
+  faber: LEG(faberLegLeft, FABER_FAM, "eggLegUsed"),   // 🥚 Faberwing (the finished Giant Egg)
   snow: LEG(snowLegLeft, SNOW_FAM, "snowmanLegUsed"),
   ginger: LEG(gingerLegLeft, GINGER_FAM, "gingerLegUsed"),
   harvest: LEG(feastLegLeft, HARVEST_FAM, "feastLegUsed"),

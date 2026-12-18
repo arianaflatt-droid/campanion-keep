@@ -1,7 +1,7 @@
 import { PARTY_SPOT } from "./party-spot.js?v=20261214x";
 import { CREATURE_EYES, CREATURE_SPOTS } from "./salon-fit.js?v=20261214x";
 import { CREATURE_LAYOUT, CREATURE_FIT_ID, CREATURE_NECK_ID } from "./creature-fit.js?v=20261214x";
-import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261217e";
+import { formOf, sparkleImg, azNow, azToday, dayXPs, MAX_LEVEL, BOSS2, BOSS2_LIST } from "./collect.js?v=20261218a";
 import { heldWeapon } from "./quest.js?v=20261214x";
 import { SNACKS as CAFE_SNACKS, snackKept } from "./cafe-data.js?v=20261214x";
 import { orbitImgOf } from "./shop-data.js?v=20261214x";
@@ -45,6 +45,8 @@ export const FROST_BANNER = '<div class="hero haunt frost"><p class="haunt-tag">
   '</h2><p class="haunt-sub">Every 120 XP day packs a snowball for the Snowlotl \u2014 every XP over 120 is a snowflake for your snow globe!</p></div>';
 export const HEART_BANNER = '<div class="hero haunt heart"><p class="haunt-tag">\u{1F498} Sweetheart Showdown \u{1F36C}</p><h2>' + BANNER_TEXT +
   '</h2><p class="haunt-sub">Every XP is a candy heart! Your companion eats the first 120 each day to power its attack \u2014 the rest fills your candy jar.</p></div>';
+export const SPRING_BANNER = '<div class="hero haunt spring"><p class="haunt-tag">\u{1F95A} Hoppalotl\u2019s Egg Hunt \u{1F430}</p><h2>' + BANNER_TEXT +
+  '</h2><p class="haunt-sub">Hoppalotl hid the class\u2019s eggs! Every 120 XP day earns an attack \u2014 every XP over 120 is a painted egg for your Easter basket.</p></div>';
 export const LUCKY_BANNER = '<div class="hero haunt lucky"><p class="haunt-tag">\u{1F340} Lucky Leprechaun Hunt \u{1F308}</p><h2>' + BANNER_TEXT +
   '</h2><p class="haunt-sub">Lepre-quack stole the class gold! Every 120 XP day earns an attack \u2014 every XP over 120 is a gold coin for your pot of gold.</p></div>';
 // Ms. Ariana's announcement (cls.news = { on, title, text, pic }), shown under the top banner on every student's page.
@@ -55,7 +57,7 @@ export function newsHTML(cls, pic) {
     (n.title ? "<h2>" + esc(n.title) + "</h2>" : "") + (n.text ? "<p>" + esc(n.text).replace(/\n/g, "<br>") + "</p>" : "") + "</div></div>";
 }
 export function bannerFor(cls, goal) {   // goal: a student's own weekly goal (Nov 7), shown on their own page
-  const b = isLucky(cls) ? LUCKY_BANNER : isHeart(cls) ? HEART_BANNER : isFrost(cls) ? FROST_BANNER : isJingle(cls) ? JINGLE_BANNER : isGobble(cls) ? GOBBLE_BANNER : isHaunt(cls) ? HAUNT_BANNER : BANNER;
+  const b = isSpring(cls) ? SPRING_BANNER : isLucky(cls) ? LUCKY_BANNER : isHeart(cls) ? HEART_BANNER : isFrost(cls) ? FROST_BANNER : isJingle(cls) ? JINGLE_BANNER : isGobble(cls) ? GOBBLE_BANNER : isHaunt(cls) ? HAUNT_BANNER : BANNER;
   // (The "defeat the boss again" prize line was taken off the banner on Oct 25, at Ms. Ariana's request.)
   return b.replace("<b>600 XP</b> This Week", "<b>" + (goal || weekGoal(cls)).toLocaleString() + " XP</b> This Week");
 }
@@ -64,37 +66,43 @@ export function bannerFor(cls, goal) {   // goal: a student's own weekly goal (N
    All normal rules still apply. On top of that, every XP a student earns this week is one piece of candy.
    The basket looks full at CANDY_FULL candy. */
 export const CANDY_FULL = 120;
-export function isHaunt(cls) { return !!(cls && cls.haunt) && !(cls && cls.gobble) && !(cls && cls.jingle) && !(cls && cls.frost) && !(cls && cls.heart) && !(cls && cls.lucky); }
+export function isHaunt(cls) { return !!(cls && cls.haunt) && !(cls && cls.gobble) && !(cls && cls.jingle) && !(cls && cls.frost) && !(cls && cls.heart) && !(cls && cls.lucky) && !(cls && cls.spring); }
 /* ---------- Gobble-Palooza ----------
    Works exactly like Haunt-O-Ween, with corn instead of candy, the Turducken instead of the Ghost-olotl,
    the Pie Wheel and the Gobble-Palooza shop. It uses the same save fields (candyBank, candySpent, spins, ...),
    so only one of the two modes is ever on. Turning it on starts everyone's corn at 0.
    It turns itself on Nov 1 and off after Nov 30 (when the teacher console is opened). */
 export const GOBBLE_FROM = "2026-11-01", GOBBLE_TO = "2026-11-30";
-export function isGobble(cls) { return !!(cls && cls.gobble) && !(cls && cls.jingle) && !(cls && cls.frost) && !(cls && cls.heart) && !(cls && cls.lucky); }
+export function isGobble(cls) { return !!(cls && cls.gobble) && !(cls && cls.jingle) && !(cls && cls.frost) && !(cls && cls.heart) && !(cls && cls.lucky) && !(cls && cls.spring); }
 /* ---------- Jingle Jam ----------
    The same again for December: presents under a mini tree, the Grinch-a-Duck, the Present Wheel and the Jingle Shop.
    It turns itself on Dec 1 and off after Dec 31 (when the teacher console is opened). */
 export const JINGLE_FROM = "2026-12-01", JINGLE_TO = "2026-12-31";
-export function isJingle(cls) { return !!(cls && cls.jingle) && !(cls && cls.frost) && !(cls && cls.heart) && !(cls && cls.lucky); }
+export function isJingle(cls) { return !!(cls && cls.jingle) && !(cls && cls.frost) && !(cls && cls.heart) && !(cls && cls.lucky) && !(cls && cls.spring); }
 /* ---------- Frostbite Festival ----------
    January, switched on by hand. The same engine again: snowflakes in a snow globe, the Abominable Snowlotl, the Blizzard
    Wheel and the Snow Shop. Each 120 XP day packs a snowball (an attack); 120 snowflakes pack an extra one. Instead of
    Ms. Ariana's bucket, every student who misses 120 adds a 50 HP snow block to the Snowlotl's wall, and the class has
    to break the wall before it can hurt the Snowlotl again. */
-export function isFrost(cls) { return !!(cls && cls.frost) && !(cls && cls.heart) && !(cls && cls.lucky); }
+export function isFrost(cls) { return !!(cls && cls.frost) && !(cls && cls.heart) && !(cls && cls.lucky) && !(cls && cls.spring); }
 /* ---------- Sweetheart Showdown ----------
    February, switched on by hand. Works like Haunt-O-Ween: candy hearts in a candy jar, the Heartbreaker-otl, the Sweetheart
    Spinner and the Sweet Shop. Every student who misses 120 adds 50 hearts to Ms. Ariana's candy jar, and she spends them to
    heal the Heartbreaker-otl. A Chocolate Strawberry doubles the next attack. */
-export function isHeart(cls) { return !!(cls && cls.heart) && !(cls && cls.lucky); }
+export function isHeart(cls) { return !!(cls && cls.heart) && !(cls && cls.lucky) && !(cls && cls.spring); }
 /* ---------- 🍀 Lucky Leprechaun Hunt (Nov 4 build) ----------
    March, switched on by hand. The same engine again: gold coins in a pot of gold, Lepre-quack (a leprechaun duck who
    stole the class gold), the Rainbow Wheel and the Lucky Shop. Every student who misses 120 adds 50 coins to Ms. Ariana's
    Pot of Gold, and she spends them to heal Lepre-quack. A bowl of Lucky Charms doubles the next attack. */
-export function isLucky(cls) { return !!(cls && cls.lucky); }
+export function isLucky(cls) { return !!(cls && cls.lucky) && !(cls && cls.spring); }
+/* ---------- 🥚 Hoppalotl's Egg Hunt (April, Dec 18 build) ----------
+   April, switched on by hand. The same engine again: painted eggs in an Easter basket, Hoppalotl (a sneaky axolotl bunny who
+   hid the class's eggs), the Egg Hunt Wheel and the Bunny Shop. Every student who misses 120 adds 50 painted eggs to
+   Ms. Ariana's Egg Basket, and she spends them EITHER to heal Hoppalotl OR to build an 🥚 Egg Shield (1 egg = 1 shield point,
+   max 1,500, one shield at a time). Attacks crack the shield first. A Chocolate Bunny doubles the next attack. */
+export function isSpring(cls) { return !!(cls && cls.spring); }
 // A candy-style event (Haunt-O-Ween, Gobble-Palooza or Jingle Jam) is on: baskets, shop, wheel, bucket and the Battle Area.
-export function eventMode(cls) { return isHaunt(cls) || isGobble(cls) || isJingle(cls) || isFrost(cls) || isHeart(cls) || isLucky(cls); }
+export function eventMode(cls) { return isHaunt(cls) || isGobble(cls) || isJingle(cls) || isFrost(cls) || isHeart(cls) || isLucky(cls) || isSpring(cls); }
 export function battleOn(cls) { return eventMode(cls); }
 // Candy keeps stacking week after week (candyBank) until the teacher turns Haunt-O-Ween Mode off.
 export function candyOf(st) {
@@ -140,6 +148,7 @@ export function basketHTML(candy, cls) {
   if (SEASON.key === "frost") return globeHTML(candy, cls);
   if (SEASON.key === "heart") return jarHTML(candy, cls);
   if (SEASON.key === "lucky") return potHTML(candy, cls);
+  if (SEASON.key === "spring") return eggBasketHTML(candy, cls);
   const f = Math.min(1, candy / CANDY_FULL);
   const shown = candy > 0 ? Math.max(1, Math.round(f * CANDY_SLOTS.length)) : 0;
   let c = "";
@@ -225,6 +234,24 @@ export function potHTML(n, cls) {
     '<span class="candycount">\u{1FA99} ' + n.toLocaleString() + "</span>" +
     '<span class="bk"><img src="' + POT_IMG + '" alt="">' + c + "</span></div>";
 }
+// 🥚 Painted eggs piled in the Easter basket (% of the basket picture), filled from the bottom of the basket upward.
+const PEGG_SLOTS = [
+  [36, 56], [50, 57], [64, 56], [30, 50], [43, 50], [57, 50], [70, 50], [37, 44],
+  [50, 44], [63, 44], [44, 38], [56, 38], [28, 58], [72, 58], [50, 32], [40, 33]
+];
+export const EGG_BASKET_IMG = "assets/spring/basket-spring.webp", PEGG_IMG = "assets/spring/paintedegg.webp";
+export function eggBasketHTML(n, cls) {
+  const f = Math.min(1, n / CANDY_FULL);
+  const shown = n > 0 ? Math.max(1, Math.round(f * PEGG_SLOTS.length)) : 0;
+  let c = "";
+  for (let i = 0; i < shown; i++) {
+    const [x, y] = PEGG_SLOTS[i];
+    c += '<img class="pegg" src="' + PEGG_IMG + '" alt="" style="left:' + x + "%;top:" + y + "%;transform:translate(-50%,-50%) rotate(" + ((i * 41) % 50 - 25) + 'deg);filter:hue-rotate(' + ((i * 67) % 360) + 'deg);">';
+  }
+  return '<div class="basket eggbasket' + (cls ? " " + cls : "") + (f >= 1 ? " full" : "") + '" title="' + n.toLocaleString() + ' painted eggs">' +
+    '<span class="candycount">\u{1F95A} ' + n.toLocaleString() + "</span>" +
+    '<span class="bk"><img src="' + EGG_BASKET_IMG + '" alt="">' + c + "</span></div>";
+}
 export function cornucopiaHTML(corn, cls) {
   const f = Math.min(1, corn / CANDY_FULL);
   const shown = corn > 0 ? Math.max(1, Math.round(f * CORN_SLOTS.length)) : 0;
@@ -293,6 +320,10 @@ export const ITEMS = [
   { id: "luckyhat", name: "Leprechaun Hat", glyph: "\u{1F3A9}", streak: 5, lucky: true, img: "assets/lucky/lucky-hat.webp" },
   // A snack-pack choice unlocked by defeating Lepre-quack.
   { id: "charmsnack", name: "Lucky Charms", glyph: "\u{1F963}", streak: 3, lucky: true, slot: "snack", img: "assets/lucky/lucky-charms.webp" },
+  // 🥚 Unlocked for good once the class defeats Hoppalotl for the first time (or bought in the Bunny Shop).
+  { id: "bunnyears", name: "Bunny Ears", glyph: "\u{1F430}", streak: 5, spring: true, img: "assets/spring/bunny-ears.webp" },
+  // A snack-pack choice unlocked by defeating Hoppalotl.
+  { id: "chocsnack", name: "Chocolate Bunny", glyph: "\u{1F36B}", streak: 3, spring: true, slot: "snack", img: "assets/spring/choc-bunny.webp" },
   { id: "cape",   name: "Phoenix Feather",   glyph: "\u{1F525}", img: "assets/ui/phoenix-feather.webp", revive: true }
 ];
 // ☕ Space Café snacks (Nov 7): a snack a student has KEPT (cooked at 3 stars 3 times) is a 3-day streak snack-spot choice
@@ -311,12 +342,12 @@ export function itemArt(it, cls) {
   return it.img ? '<img class="' + (cls || "") + '" src="' + it.img + '" alt="">' : emojiImg("gear-" + it.id);
 }
 export const SIDEKICKS = { axolotl: "Axolotl", duck: "Duck", ghost: "Ghost-olotl", turkey: "Turducken", grinch: "Grinch-a-Duck", yeti: "Snowlotl", heartotl: "Heartbreaker-otl", ghostsp: "Sparkle Ghost-olotl",
-  turkeysp: "Sparkle Turducken", grinchsp: "Sparkle Grinch-a-Duck", yetisp: "Sparkle Snowlotl", heartsp: "Sparkle Heartbreaker-otl", lepre: "Lepre-quack", leprsp: "Sparkle Lepre-quack" };
+  turkeysp: "Sparkle Turducken", grinchsp: "Sparkle Grinch-a-Duck", yetisp: "Sparkle Snowlotl", heartsp: "Sparkle Heartbreaker-otl", lepre: "Lepre-quack", leprsp: "Sparkle Lepre-quack", hopp: "Hoppalotl", hoppsp: "Sparkle Hoppalotl" };
 // The Ghost-olotl reward: set once the class defeats the first Ghost-olotl. Stays after Haunt-O-Ween ends.
 export function ghostUnlocked(cls) { return !!(cls && cls.ghostDefeated); }
 export function ghost2Unlocked(cls) { return !!(cls && cls.ghost2Done); }   // the 2nd Ghost-olotl was beaten and its rewards given
 // 2nd boss wins (collect.js BOSS2): the entry for the event that's on now, and the prize on its banner
-export function boss2Of(cls) { const k = isLucky(cls) ? "lucky" : isHeart(cls) ? "heart" : isFrost(cls) ? "frost" : isJingle(cls) ? "jingle" : isGobble(cls) ? "gobble" : isHaunt(cls) ? "haunt" : null; return k ? Object.assign({ key: k }, BOSS2[k]) : null; }
+export function boss2Of(cls) { const k = isSpring(cls) ? "spring" : isLucky(cls) ? "lucky" : isHeart(cls) ? "heart" : isFrost(cls) ? "frost" : isJingle(cls) ? "jingle" : isGobble(cls) ? "gobble" : isHaunt(cls) ? "haunt" : null; return k ? Object.assign({ key: k }, BOSS2[k]) : null; }
 export function boss2Prize(cls, B) { const t = ((cls && cls.prize2) || {})[B.key]; return t && String(t).trim() ? String(t).trim() : B.prize; }
 export { BOSS2, BOSS2_LIST };
 // The Turducken reward: set once the class defeats the first Turducken. Stays after Gobble-Palooza ends.
@@ -340,12 +371,14 @@ export function yetiUnlocked(cls) { return !!(cls && cls.yetiDefeated); }
 export function heartUnlocked(cls) { return !!(cls && cls.heartDefeated); }
 // The Lepre-quack reward: set once the class defeats the first Lepre-quack. Stays after the Lucky Leprechaun Hunt ends.
 export function luckyUnlocked(cls) { return !!(cls && cls.luckyDefeated); }
+// The Hoppalotl reward: set once the class defeats the first Hoppalotl. Stays after Hoppalotl's Egg Hunt ends.
+export function springUnlocked(cls) { return !!(cls && cls.springDefeated); }
 // Is this gear's boss unlock done (true for normal gear)?
 // Gear with months (Aurora's Christmas Hat) only shows up and unlocks in those months (Arizona time).
 const AZ_MONTH = new Intl.DateTimeFormat("en-US", { timeZone: "America/Phoenix", month: "numeric" });
 export function azMonth(date) { return Number(AZ_MONTH.format(date || new Date())); }
 export function gearInSeason(g, date) { return !g.months || g.months.includes(azMonth(date)); }
-export function bossGearOk(g, cls) { return gearInSeason(g) && (!g.ghost || ghostUnlocked(cls)) && (!g.turkey || turkeyUnlocked(cls)) && (!g.jingle || grinchUnlocked(cls, g.id)) && (!g.frost || yetiUnlocked(cls)) && (!g.heart || heartUnlocked(cls)) && (!g.lucky || luckyUnlocked(cls)); }
+export function bossGearOk(g, cls) { return gearInSeason(g) && (!g.ghost || ghostUnlocked(cls)) && (!g.turkey || turkeyUnlocked(cls)) && (!g.jingle || grinchUnlocked(cls, g.id)) && (!g.frost || yetiUnlocked(cls)) && (!g.heart || heartUnlocked(cls)) && (!g.lucky || luckyUnlocked(cls)) && (!g.spring || springUnlocked(cls)); }
 
 export function byId(list, id) { return list.find(x => x.id === id) || null; }
 export function esc(s) {
@@ -429,7 +462,7 @@ export function simulate(st, cls) {
       else health = HALF_HP;
     }
   }
-  const unlocked = GEAR.filter(g => g.cafe ? bestRun >= g.streak && snackKept(st, g.cafe) : (bestRun >= g.streak && bossGearOk(g, cls)) || (g.id === "witch" && st.witchHat) || (g.id === "pilgrim" && st.pilgrimHat) || (g.id === "antlers" && st.antlersHat) || (g.id === "earmuffs" && st.earmuffsHat) || (g.id === "cupidcrown" && st.crownHat) || (g.id === "luckyhat" && st.luckyHat)).map(g => g.id);
+  const unlocked = GEAR.filter(g => g.cafe ? bestRun >= g.streak && snackKept(st, g.cafe) : (bestRun >= g.streak && bossGearOk(g, cls)) || (g.id === "witch" && st.witchHat) || (g.id === "pilgrim" && st.pilgrimHat) || (g.id === "antlers" && st.antlersHat) || (g.id === "earmuffs" && st.earmuffsHat) || (g.id === "cupidcrown" && st.crownHat) || (g.id === "luckyhat" && st.luckyHat) || (g.id === "bunnyears" && st.bunnyHat)).map(g => g.id);
   return {
     health, max: MAX_HP, alive, capeReady, capeSaved, hitRun, bestRun, carry, unlocked,
     atRisk: alive && daysCounted > 0 && missRun === 1,
@@ -477,7 +510,8 @@ export function sidekickToday(st, day) {
    Sidekick pictures live in assets/. Swap the PNGs to change the art (keep the file names). */
 export const SIDEKICK_ART = { axolotl: "assets/axolotl.png", duck: "assets/duck.png", ghost: "assets/ghost-pet.png", turkey: "assets/gobble/turducken-sidekick.webp", grinch: "assets/jingle/grinchaduck-sidekick.webp", yeti: "assets/frost/snowlotl-sidekick.webp", heartotl: "assets/heart/heartbreaker-sidekick.webp", ghostsp: "assets/ghost-pet-sparkle.png",
   turkeysp: "assets/gobble/turkeysp.webp", grinchsp: "assets/jingle/grinchsp.webp", yetisp: "assets/frost/yetisp.webp", heartsp: "assets/heart/heartsp.webp",
-  lepre: "assets/lucky/leprequack-happy.webp", leprsp: "assets/lucky/leprequack-sparkle.webp" };
+  lepre: "assets/lucky/leprequack-happy.webp", leprsp: "assets/lucky/leprequack-sparkle.webp",
+  hopp: "assets/spring/hoppalotl-sidekick.webp", hoppsp: "assets/spring/hoppalotl-sparkle.webp" };
 export function sidekickSVG(kind, big) {
   const k = SIDEKICK_ART[kind] ? kind : "axolotl";
   return '<img class="side ' + k + (big ? " big" : "") + '" src="' + SIDEKICK_ART[k] + '" alt="' + SIDEKICKS[k] + ' sidekick">';
@@ -762,6 +796,8 @@ export const OUTFITS = [].concat(
   OF("sea", "kingdom", [["crown", "Coral Pearl Crown"], ["necklace", "Shell Pearl Necklace"], ["cape", "Sea-Blue Fin Cape"], ["goggles", "Diving Goggles"], ["knight-helmet", "Knight Shell Helmet"],
     ["shell-tiara", "Shell Tiara"], ["starfish-clip", "Starfish Hair Clip"], ["pearl-necklace", "Big Pink Pearl Necklace"], ["seaweed-scarf", "Seaweed Scarf"], ["bubble-wand", "Bubble Wand"], ["jelly-hat", "Jellyfish Hat"], ["pearl-sunhat", "Pearl Sun Hat"], ["lost-crown", "The Lost Crown"]]),   // + Mermaid Salon + Baron prize (Nov 16)   // + the Knight rank prize (Nov 16)   // 🌊 Axolotl Kingdom Pearl Shop (Nov 11)
   OF("dome", "planet/dome", [["antennae", "Alien Antennae"], ["chefhat", "Chef Hat"], ["safari", "Safari Hat"], ["goggles", "Mechanic Goggles"], ["hardhat", "Engineer Hard Hat"], ["bow", "Sparkle Bow"], ["helmet", "Astronaut Star Headband"], ["headset", "Commander Headset"]]),   // ⚔️ Planet JP Battle Dome trainer rewards (Nov 29)
+  OF("sfest", "fest", [["bunnyears", "Bunny Ears Headband"], ["flowercrown", "Spring Flower Crown"], ["chickhat", "Baby Chick Hat"], ["carrot", "Carrot Hat"], ["lambhat", "Fluffy Lamb Hat"], ["bonnet", "Easter Bonnet"], ["eggshell", "Eggshell Hat"], ["daisyshades", "Daisy Sunglasses"]]),   // 🐣 Spring Festival (April)
+  OF("pud", "puddle", [["rainhat", "Yellow Rain Hat"]]),   // ☔ Puddle Jump: finding the lost duckling
   OF("lib", "lib", [["candles", "Candle Crown"], ["nightcap", "Starry Nightcap"], ["wizard", "Wizard Reading Cap"], ["bookhat", "Book Hat"], ["bun", "Ghost Librarian Bun"], ["scholar", "Moonlight Scholar Cap"], ["owl", "Owl Ear Headband"], ["bookworm", "Bookworm Antennae"]]));
 export const outfitOf = id => OUTFITS.find(o => o.id === id) || null;
 export const headImg = (c, img) => { const o = outfitByImg(img);
@@ -889,9 +925,10 @@ export function bossState(cls, students) {
   const hits = Math.max(0, totalHits - (Number(cls && cls.bossBaseHits) || 0));
   const healed = Math.max(0, Number(cls && cls.bossHealed) || 0);
   // Frostbite Festival: the snow wall soaks up damage first (see wallState).
-  const w = isFrost(cls) ? wallState(cls, dealt) : null, hurt = w ? Math.max(0, dealt - w.absorbed) : dealt;
+  const w = isFrost(cls) ? wallState(cls, dealt) : null, sh = isSpring(cls) ? shieldState(cls, dealt) : null;
+  const hurt = w ? Math.max(0, dealt - w.absorbed) : sh ? Math.max(0, dealt - sh.absorbed) : dealt;
   const left = Math.max(0, Math.min(max, max - hurt + healed));
-  return { max, dmg, hits, dealt, healed, left, pct: left / max * 100, defeated: left <= 0, total, totalHits, wall: w };
+  return { max, dmg, hits, dealt, healed, left, pct: left / max * 100, defeated: left <= 0, total, totalHits, wall: w, shield: sh };
 }
 /* The Snowlotl's snow wall. bucketEarned = all the wall ever built (50 per miss). Whenever the wall grows or shrinks the
    console saves a mark: wallMark = damage dealt at that moment, wallAt = wall built at that moment, wallAbs = wall already
@@ -911,6 +948,35 @@ export function wallMarks(cls, students, newBuilt) {
   const b = bossState(cls, students), w = b.wall || wallState(cls, b.dealt);
   return { wallMark: b.dealt, wallAt: Math.max(0, newBuilt), wallAbs: Math.min(w.absorbed, Math.max(0, newBuilt)) };
 }
+/* 🥚 Hoppalotl's Egg Shield (Ms. Ariana's idea). She spends painted eggs from her basket to build it (shieldBuilt = all shield ever
+   built). Like the snow wall, the console saves a mark whenever a shield goes up: shieldMark = damage dealt at that moment,
+   shieldAt = shield built at that moment, shieldAbs = shield already cracked before. One shield at a time, max SHIELD_MAX. */
+export const SHIELD_MAX = 1500, SHIELD_CRACK_EGGS = 25;
+export function shieldState(cls, dealt) {
+  const built = Math.max(0, Number(cls && cls.shieldBuilt) || 0);
+  const at = cls && cls.shieldAt != null ? Math.max(0, Number(cls.shieldAt) || 0) : built, abs0 = Math.max(0, Number(cls && cls.shieldAbs) || 0);
+  const mark = cls && cls.shieldMark != null ? Number(cls.shieldMark) || 0 : dealt;
+  const since = Math.max(0, dealt - mark), standing = Math.max(0, at - abs0), hit = Math.min(standing, since);
+  const left = standing - hit, size = Math.max(0, at - abs0);
+  return { built, left, absorbed: abs0 + hit, size, id: at, cracked: size > 0 && left <= 0 };
+}
+// The marks to save when Ms. Ariana builds a new shield of `amount` points (only when no shield is standing).
+export function shieldMarks(cls, students, amount) {
+  const b = bossState(cls, students), sh = b.shield || shieldState(cls, b.dealt), built = sh.built + amount;
+  return { shieldBuilt: built, shieldMark: b.dealt, shieldAt: built, shieldAbs: sh.absorbed };
+}
+export function shieldHTML(sh, big) {
+  if (!sh || sh.left <= 0) return "";
+  const pct = Math.max(0, Math.min(100, sh.left / Math.max(1, sh.size) * 100));
+  return '<div class="eggshield' + (big ? " big" : "") + '" title="Egg Shield: ' + sh.left + ' points"><img class="esimg" src="assets/spring/shield-egg.webp" alt="">' +
+    '<span class="eslabel">\u{1F95A} Egg Shield: <b>' + sh.left.toLocaleString() + '</b><i class="esbar"><i style="width:' + pct.toFixed(1) + '%"></i></i></span></div>';
+}
+// 🥚 On the projector: once the class cracks a shield, a CRACK! banner names who did it (until Ms. Ariana builds the next one)
+export function crackBanner(b, students) {
+  const sh = b && b.shield; if (!sh || !sh.cracked) return "";
+  const who = (students || []).find(s => (s.eggCrackIds || []).includes(sh.id));
+  return '<div class="crackfx big"><img src="assets/spring/shield-crack.webp" alt=""><b>CRACK!</b><small>' + (who ? esc(who.name || "") + " cracked the Egg Shield!" : "The Egg Shield is cracked!") + "</small></div>";
+}
 export function wallHTML(w, big) {
   if (!w || w.left <= 0) return "";
   const n = Math.min(big ? 24 : 12, w.blocks), per = big ? 8 : 6;
@@ -926,7 +992,7 @@ export function nextAttack(st, cls) {
   const days = attacksReady(st, cls), extra = Math.max(0, Number(st.extraAttacks) || 0), brews = Math.max(0, Number(st.brews) || 0);
   const hat = !!st[seasonOf(cls).hatFlag], brew = brews > 0;
   return { count: days.length + extra, day: days.length ? days[0] : null, useExtra: !days.length && extra > 0,
-    hat, brew, damage: baseDamage(cls) + (hat ? HAT_BONUS : 0) + (brew ? (isFrost(cls) || isHeart(cls) || isLucky(cls) ? baseDamage(cls) : BREW_BONUS) : 0) };
+    hat, brew, damage: baseDamage(cls) + (hat ? HAT_BONUS : 0) + (brew ? (isFrost(cls) || isHeart(cls) || isLucky(cls) || isSpring(cls) ? baseDamage(cls) : BREW_BONUS) : 0) };
 }
 export function attacksReady(st, cls) {
   const used = arr5(st.attacks, false);
@@ -961,7 +1027,7 @@ export function battleHTML(cls, students, fx) {
     '<p class="arena-title">\u2694\uFE0F Battle Area</p>' + bossBarHTML(b) +
     '<div class="ghostwrap' + (fx && fx.hit ? " hit" : "") + '"><img class="ghostimg" src="' + S.bossImg + '" alt="The ' + S.boss + '">' +
     (fx && fx.hit ? '<span class="dmg">-' + (fx.amount || b.dmg) + "</span>" : "") +
-    (fx && fx.heal ? '<span class="dmg heal">+' + fx.heal + "</span>" : "") + (b.wall ? wallHTML(b.wall, true) : "") + "</div>" +
+    (fx && fx.heal ? '<span class="dmg heal">+' + fx.heal + "</span>" : "") + (b.wall ? wallHTML(b.wall, true) : "") + (b.shield ? shieldHTML(b.shield, true) : "") + crackBanner(b, students) + "</div>" +
     teamHTML(cls, students, fx && fx.hit) + (b.wall ? "" : bucketHTML(cls, students)) +
     (b.defeated ? '<p class="arena-win">\u{1F389} The ' + S.boss + ' has been defeated! \u{1F389}</p>' : "") + win1HTML(S, b.defeated) +
     '<div class="arena-row"><span class="arena-k">Attacked this week</span><div class="arena-pets">' +
@@ -970,7 +1036,7 @@ export function battleHTML(cls, students, fx) {
     '<div class="arena-row"><span class="arena-k">Ready to attack</span><div class="arena-pets">' +
     (ready.length ? ready.map(s => { const c = companionOf(s); return '<span class="ap ready" title="' + esc(s.name) + "\u2019s " + esc(s.petName || c.name) + '">' + c.glyph + "<small>" + esc(s.name) + "</small></span>"; }).join("") : '<span class="arena-none">Hit 120 XP to earn an attack</span>') +
     "</div></div>" +
-    '<p class="arena-foot">' + b.hits.toLocaleString() + " attack" + (b.hits === 1 ? "" : "s") + " landed \u00b7 " + b.dealt.toLocaleString() + " damage dealt" + (b.wall && b.wall.absorbed ? " \u00b7 " + b.wall.absorbed.toLocaleString() + " soaked up by the snow wall" : "") + (b.healed ? " \u00b7 " + b.healed.toLocaleString() + " healed by Ms. Ariana" : "") + "</p></div>";
+    '<p class="arena-foot">' + b.hits.toLocaleString() + " attack" + (b.hits === 1 ? "" : "s") + " landed \u00b7 " + b.dealt.toLocaleString() + " damage dealt" + (b.wall && b.wall.absorbed ? " \u00b7 " + b.wall.absorbed.toLocaleString() + " soaked up by the snow wall" : "") + (b.shield && b.shield.absorbed ? " \u00b7 " + b.shield.absorbed.toLocaleString() + " cracked off Egg Shields" : "") + (b.healed ? " \u00b7 " + b.healed.toLocaleString() + " healed by Ms. Ariana" : "") + "</p></div>";
   return h;
 }
 
@@ -1020,9 +1086,16 @@ export const LUCKY_STORE = [
   { id: "charms",   name: "Lucky Charms",    img: "assets/lucky/lucky-charms.webp", cost: 60,  desc: "Your next attack does DOUBLE damage. Used up after one attack." },
   { id: "attack",   name: "Attack Lepre-quack", glyph: "\u2694\uFE0F", cost: 120, desc: "One extra attack on Lepre-quack, any day." }
 ];
+// 🥚 Hoppalotl's Egg Hunt Bunny Shop.
+export const SPRING_STORE = [
+  { id: "spin",      name: "Egg Hunt Wheel",   glyph: "\u{1F95A}", cost: 60,  desc: "One spin on the Egg Hunt Wheel. Spins are saved until you use them!" },
+  { id: "bunnyears", name: "Bunny Ears",       img: "assets/spring/bunny-ears.webp", cost: 600, once: true, desc: "Your companion wears them and every attack does +5 damage." },
+  { id: "chocbunny", name: "Chocolate Bunny",  img: "assets/spring/choc-bunny.webp", cost: 60,  desc: "Your next attack does DOUBLE damage. Used up after one attack." },
+  { id: "attack",    name: "Attack Hoppalotl", glyph: "\u2694\uFE0F", cost: 120, desc: "One extra attack on Hoppalotl, any day." }
+];
 export function candySpent(st) { return Math.max(0, Number(st.candySpent) || 0); }
 export function candyLeft(st) { return Math.max(0, candyOf(st) - candySpent(st)); }
-export function ownsItem(st, id) { return id === "witchhat" ? !!st.witchHat : id === "pilgrimhat" ? !!st.pilgrimHat : id === "antlers" ? !!st.antlersHat : id === "earmuffs" ? !!st.earmuffsHat : id === "cupidcrown" ? !!st.crownHat : id === "luckyhat" ? !!st.luckyHat : ownedCount(st, id) > 0; }
+export function ownsItem(st, id) { return id === "witchhat" ? !!st.witchHat : id === "pilgrimhat" ? !!st.pilgrimHat : id === "antlers" ? !!st.antlersHat : id === "earmuffs" ? !!st.earmuffsHat : id === "cupidcrown" ? !!st.crownHat : id === "luckyhat" ? !!st.luckyHat : id === "bunnyears" ? !!st.bunnyHat : ownedCount(st, id) > 0; }
 export function ownedCount(st, id) { return (st.purchases || []).filter(p => p.id === id).length; }
 export function storeArt(it, cls) { return it.img ? '<img class="' + (cls || "") + '" src="' + it.img + '" alt="">' : it.glyph; }
 
@@ -1103,6 +1176,18 @@ export const RAINBOW_WHEEL = [
   { id: "attack",  label: "Free Attack",  icon: "\u2694\uFE0F", kind: "trick", rare: true, note: "A free attack on Lepre-quack!" }
 ];
 
+// 🥚 Egg Hunt Wheel (Hoppalotl's Egg Hunt): pink slices are treats, mint slices are tricks. Same slice ids as the other wheels.
+export const EGG_WHEEL = [
+  { id: "candy75", label: "75 Eggs",      icon: "\u{1F95A}", kind: "treat" },
+  { id: "steal",   label: "Sneak Eggs",   icon: "\u{1F407}", kind: "trick", note: "Sneak 25\u201350 painted eggs out of Ms. Ariana\u2019s Egg Basket!" },
+  { id: "reroll",  label: "Reroll",       icon: "\u{1F504}", kind: "treat", note: "Spin again for free!" },
+  { id: "nothing", label: "Empty Egg",    icon: "\u{1FAB9}", kind: "trick", note: "You cracked it open\u2026 it\u2019s empty!" },
+  { id: "candy75", label: "75 Eggs",      icon: "\u{1F337}", kind: "treat" },
+  { id: "nothing", label: "Bunny Trick",  icon: "\u{1F430}", kind: "trick", note: "Hoppalotl tricked you\u2026 nothing happens!" },
+  { id: "prize",   label: "Prize!",       icon: "\u{1F31F}", kind: "treat", rare: true, chance: PRIZE_SLICE_CHANCE, note: "You won a prize! Ms. Ariana has been told." },
+  { id: "attack",  label: "Free Attack",  icon: "\u2694\uFE0F", kind: "trick", rare: true, note: "A free attack on Hoppalotl!" }
+];
+
 // The Prize Wheel opens when a student lands on "Prize!". 8 slices. A prize marked rare: true lands 5% of the time
 // (or its own `chance`, e.g. 0.02 = 2%); the others share the rest equally. empty: true = open slot, never won.
 // Replace each placeholder with the real prize: name, img ("assets/prizes/<file>.png") and link (where to order it).
@@ -1164,6 +1249,17 @@ export const LUCKY_PRIZES = [
   { name: "Shamrock Glasses", short: "Shamrock Glasses", icon: "\u{1F576}\uFE0F", img: "assets/prizes/lh-glasses.png", link: "https://a.co/d/0fskExmK", kind: "treat", chance: 0.03 },
   { name: "Shamrock Cup", short: "Shamrock Cup", icon: "\u{1F964}", img: "assets/prizes/lh-cup.png", link: "https://a.co/d/02wZ4yE4", kind: "trick", rare: true, chance: 0.01 }
 ];
+// 🥚 Hoppalotl's Egg Hunt Prize Wheel (April, Ms. Ariana's picks Dec 17): 2 prizes at 5%, 2 at 3%, 2 rares at 1%, two 100 Sparks slices at 41%.
+export const SPRING_PRIZES = [
+  { name: "Bunny Stickers", short: "Stickers", icon: "\u2728", img: "assets/prizes/sp-stickers.png", link: "https://www.amazon.com/dp/B0GDQVKZGV", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Bunny Squishy", short: "Squishy", icon: "\u{1F430}", img: "assets/prizes/sp-squishy.png", link: "https://www.amazon.com/dp/B0GX19TGK7", kind: "treat", chance: 0.03 },
+  { name: "Egg Duck", short: "Egg Duck", icon: "\u{1F986}", img: "assets/prizes/sp-duck.png", link: "https://www.amazon.com/dp/B09VQ1BWF3", kind: "trick", rare: true, chance: 0.01 },
+  { name: "Egg Straw Topper", short: "Straw Topper", icon: "\u{1F95A}", img: "assets/prizes/sp-straw.png", link: "https://www.amazon.com/dp/B0HJQND5F2", kind: "treat", chance: 0.05 },
+  { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
+  { name: "Easter Popits", short: "Popits", icon: "\u{1F430}", img: "assets/prizes/sp-popit.png", link: "https://www.amazon.com/dp/B0CRPZFCZF", kind: "treat", chance: 0.03 },
+  { name: "Peeps Cup", short: "Peeps Cup", icon: "\u{1F964}", img: "assets/prizes/sp-cup.png", link: "https://www.amazon.com/dp/B0GF8HTWRZ", kind: "trick", rare: true, chance: 0.01 }
+];
 export const PRIZES = [
   { name: "Ghost Sticker", short: "Ghost Sticker", icon: "\u{1F47B}", img: "assets/prizes/prize-1.png", link: "https://a.co/d/0bfdSD1g", kind: "treat", chance: 0.05 },
   { name: "100 Sparks", icon: "\u2728", img: "", link: "", kind: "trick", xp: 100, chance: 0.41 },
@@ -1221,14 +1317,22 @@ export const SEASONS = {
     colors: { treat: ["#4FC36B", "#1F8A3C"], trick: ["#F5C842", "#C9901A"] },
     shop: "Lucky Shop", bucket: "Ms. Ariana\u2019s Pot of Gold", hatItem: "luckyhat", hatFlag: "luckyHat", hatGear: "luckyhat", hatName: "Leprechaun Hat", hatIcon: "\u{1F3A9}",
     brewItem: "charms", brewName: "Lucky Charms", brewNames: "bowls of Lucky Charms", brewIcon: "\u{1F963}", store: LUCKY_STORE, slices: RAINBOW_WHEEL, prizes: LUCKY_PRIZES,
-    arena: "assets/lucky/arena-lucky.webp", doubleBrew: true }
+    arena: "assets/lucky/arena-lucky.webp", doubleBrew: true },
+  spring: { key: "spring", name: "Hoppalotl\u2019s Egg Hunt", icon: "\u{1F95A}", cur: "painted eggs", Cur: "Painted eggs", coin: "\u{1F95A}", basket: "Easter basket",
+    boss: "Hoppalotl", bossImg: "assets/spring/hoppalotl.webp", bossIcon: "\u{1F430}", defeatFlag: "springDefeated",
+    wheel: "Egg Hunt Wheel", wheelIcon: "\u{1F95A}", frame: "assets/spring/wheel-spring.webp", face: { cx: 0.503, cy: 0.489, r: 0.356 },
+    treat: "\u{1FA77} Pink = treats", trick: "\u{1F7E2} mint = tricks",
+    colors: { treat: ["#FFB3D1", "#F06AA0"], trick: ["#A8EBD2", "#3FB38A"] },
+    shop: "Bunny Shop", bucket: "Ms. Ariana\u2019s Egg Basket", hatItem: "bunnyears", hatFlag: "bunnyHat", hatGear: "bunnyears", hatName: "Bunny Ears", hatIcon: "\u{1F430}",
+    brewItem: "chocbunny", brewName: "Chocolate Bunny", brewNames: "Chocolate Bunnies", brewIcon: "\u{1F36B}", store: SPRING_STORE, slices: EGG_WHEEL, prizes: SPRING_PRIZES,
+    arena: "assets/spring/arena-spring.webp", doubleBrew: true, shield: true }
 };
 // Real-life prizes for beating the season's boss the first time (Oct 29: the Turducken). Shown on the student battle card, the Battle Area and the console.
 export function win1HTML(S, done) {
   if (!S || !S.win1 || !S.win1.length) return "";
   return '<p class="arena-foot" style="margin-top:6px;">' + (done ? "\u{1F381} <b>Real prizes coming:</b> " : "\u{1F381} <b>Beat the " + S.boss + " the first time for real prizes:</b> ") + S.win1.join(" and ") + "!</p>";
 }
-export function seasonOf(cls) { return isLucky(cls) ? SEASONS.lucky : isHeart(cls) ? SEASONS.heart : isFrost(cls) ? SEASONS.frost : isJingle(cls) ? SEASONS.jingle : isGobble(cls) ? SEASONS.gobble : SEASONS.haunt; }
+export function seasonOf(cls) { return isSpring(cls) ? SEASONS.spring : isLucky(cls) ? SEASONS.lucky : isHeart(cls) ? SEASONS.heart : isFrost(cls) ? SEASONS.frost : isJingle(cls) ? SEASONS.jingle : isGobble(cls) ? SEASONS.gobble : SEASONS.haunt; }
 export let SEASON = SEASONS.haunt;
 export function setSeason(cls) { SEASON = seasonOf(cls); BOOST_CLS = cls; return SEASON; }
 /* ---------- ⚡ Subject Boost (Oct 25) ----------
@@ -1360,7 +1464,7 @@ export function bucketHTML(cls, students) {
       '<p class="bb-sub">+' + WALL_BLOCK + " HP of wall for every student who misses " + goalXP(cls) + " XP \u00b7 break it to hurt the Snowlotl</p></div>";
   }
   const b = bucketState(cls, students);
-  return '<div class="bigbucket"><p class="bb-title">' + SEASON.bucket + "</p>" + (SEASON.key === "jingle" ? sackHTML(b.left) : SEASON.key === "heart" ? jarHTML(b.left, "giant") : SEASON.key === "lucky" ? potHTML(b.left, "giant") : basketHTML(b.left, "giant")) +
+  return '<div class="bigbucket"><p class="bb-title">' + SEASON.bucket + "</p>" + (SEASON.key === "jingle" ? sackHTML(b.left) : SEASON.key === "heart" ? jarHTML(b.left, "giant") : SEASON.key === "lucky" ? potHTML(b.left, "giant") : SEASON.key === "spring" ? eggBasketHTML(b.left, "giant") : basketHTML(b.left, "giant")) +
     '<p class="bb-sub">+' + BUCKET_PER_MISS + " for every student who misses " + goalXP(cls) + " XP</p></div>";
 }
 
@@ -1388,7 +1492,7 @@ export function dateOfDay(d) {
    Firebase's save rules (firestore.rules) are strict about what a student's save looks like. These copy the
    rules' checks so we can say WHY a save was refused, and find (and repair) student data the rules can't read. */
 const NUM_FIELDS = ["attackTotal", "dmgTotal", "extraAttacks", "brews", "spins", "candySpent", "candyBank", "candyBonus", "stolen", "doorXP", "doorEggs",
-  "pullsUsed", "legendaryUsed", "legendaryPulls", "xpSpent", "xpReleased", "turkeyAtk", "grinchAtk", "yetiAtk", "heartAtk", "luckyAtk", "xpPrize", "cpSpent", "cpEarned"];
+  "pullsUsed", "legendaryUsed", "legendaryPulls", "xpSpent", "xpReleased", "turkeyAtk", "grinchAtk", "yetiAtk", "heartAtk", "luckyAtk", "springAtk", "xpPrize", "cpSpent", "cpEarned"];
 const LIST5 = { attacks: v => v === true || v === false, status: v => typeof v === "string", xp: v => v === null || typeof v === "number",
   lunchXp: v => v === null || typeof v === "number", early: v => v === true || v === false };
 // Problems in one student's saved data, and the fixed values (only what needs changing).
@@ -1412,9 +1516,9 @@ export function attackRefusal(s, data, cls) {
   const was = (k, d) => (k in s ? s[k] : d), now = (k, d) => (k in data ? data[k] : was(k, d)), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const why = [], sn = seasonOf(cls).key, F5 = [false, false, false, false, false], dmg = Number(cls && cls.bossDmg) || 50;
   if (!eventMode(cls)) why.push("no event mode is on");
-  const allowed = ["attacks", "attackTotal", "dmgTotal", "extraAttacks", "brews", "turkeyAtk", "grinchAtk", "yetiAtk", "heartAtk", "luckyAtk"];
+  const allowed = ["attacks", "attackTotal", "dmgTotal", "extraAttacks", "brews", "turkeyAtk", "grinchAtk", "yetiAtk", "heartAtk", "luckyAtk", "springAtk"];
   Object.keys(data).forEach(k => { if (!allowed.includes(k) && !eq(data[k], s[k])) why.push("the save changes " + k); });
-  [["gobble", "turkeyAtk"], ["jingle", "grinchAtk"], ["frost", "yetiAtk"], ["heart", "heartAtk"], ["lucky", "luckyAtk"]].forEach(([k, f]) => {
+  [["gobble", "turkeyAtk"], ["jingle", "grinchAtk"], ["frost", "yetiAtk"], ["heart", "heartAtk"], ["lucky", "luckyAtk"], ["spring", "springAtk"]].forEach(([k, f]) => {
     if (sn === k ? now(f, 0) !== was(f, 0) + 1 : !eq(now(f, 0), was(f, 0))) why.push(f + " count is off"); });
   const usedBrew = now("brews", 0) === was("brews", 0) - 1 && was("brews", 0) > 0;
   if (!usedBrew && !eq(now("brews", 0), was("brews", 0))) why.push("brews don't match");
@@ -1425,8 +1529,8 @@ export function attackRefusal(s, data, cls) {
   const dayOk = eq(now("extraAttacks", 0), was("extraAttacks", 0)) && Array.isArray(now("attacks", [])) && now("attacks", []).length === 5 && slots && flips === 1;
   if (!extraOk && !dayOk) why.push("no unused 120 day or extra attack matches (attacks " + JSON.stringify(s.attacks) + ", status " + JSON.stringify(s.status) + ", extra " + JSON.stringify(s.extraAttacks) + ")");
   if (now("attackTotal", 0) !== was("attackTotal", 0) + 1) why.push("attackTotal is off");
-  const hatK = { lucky: "luckyHat", heart: "crownHat", frost: "earmuffsHat", jingle: "antlersHat", gobble: "pilgrimHat" }[sn] || "witchHat";
-  const want = was("dmgTotal", was("attackTotal", 0) * dmg) + dmg + (was(hatK, false) === true ? 5 : 0) + (usedBrew ? (sn === "frost" || sn === "heart" || sn === "lucky" ? dmg : 10) : 0);
+  const hatK = { spring: "bunnyHat", lucky: "luckyHat", heart: "crownHat", frost: "earmuffsHat", jingle: "antlersHat", gobble: "pilgrimHat" }[sn] || "witchHat";
+  const want = was("dmgTotal", was("attackTotal", 0) * dmg) + dmg + (was(hatK, false) === true ? 5 : 0) + (usedBrew ? (sn === "frost" || sn === "heart" || sn === "lucky" || sn === "spring" ? dmg : 10) : 0);
   if (now("dmgTotal", 0) !== want) why.push("damage " + now("dmgTotal", 0) + " should be " + want);
   return why;
 }

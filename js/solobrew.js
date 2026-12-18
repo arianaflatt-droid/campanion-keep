@@ -8,10 +8,10 @@
    Each potion: +20 candy and a potion glow for the day. Shelf rewards at 3 / 6 / 10 / 15 potions.
    Saved on the student (student-writable): soloBrew = { days: { date: potions }, fx: { date: effect }, extra: { date: { e|b|s: n } }, got: { "3": true, ... } }
    Shelf rewards use fields the student page may write: doorEggs, candyBonus, doorXP, legendaryPulls, soloBrewLeg (counted by brewLegLeft). */
-import { esc, isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, boostMult } from "./game.js?v=20261217j";
-import { azToday } from "./collect.js?v=20261217e";
-import { TEAM_EVENTS, ingOf, subFor, SUB_NAMES, PER_XP, EFFECTS, effect, cauldronHTML, soloTableHTML, soloHouseHTML, soloBoxHTML, soloTrapHTML, DISHES } from "./teams.js?v=20261217j";
-import { SUBJECT_KEYS, addDays } from "./doors.js?v=20261217j";
+import { esc, isHaunt, isGobble, isJingle, isFrost, isHeart, isLucky, isSpring, boostMult } from "./game.js?v=20261218a";
+import { azToday } from "./collect.js?v=20261218a";
+import { TEAM_EVENTS, ingOf, subFor, SUB_NAMES, PER_XP, EFFECTS, effect, cauldronHTML, soloTableHTML, soloHouseHTML, soloBoxHTML, soloTrapHTML, giantEggHTML, DISHES } from "./teams.js?v=20261218a";
+import { SUBJECT_KEYS, addDays } from "./doors.js?v=20261218a";
 
 export const BREW = TEAM_EVENTS.potion;
 const FEAST_ING = { key: "solofeast", ing: [
@@ -40,7 +40,7 @@ const GOBBLE = { key: "gobble", E: FEAST_ING, goal: { k: "g", name: "Pie Spice",
     { n: 6, icon: "\u{1F33D}", label: "100 corn + 50 Sparks" },
     { n: 10, icon: "\u{1F3C5}", label: "Feast Master badge + a Legendary egg" },
     { n: 15, icon: "\u{1F983}", label: "a Cornucopia egg" }] };
-export const soloCfg = cls => isLucky(cls) ? LUCKY : isGobble(cls) ? GOBBLE : isJingle(cls) ? JINGLE : isFrost(cls) ? FROST : isHeart(cls) ? HEART : HAUNT;
+export const soloCfg = cls => isSpring(cls) ? SPRING : isLucky(cls) ? LUCKY : isGobble(cls) ? GOBBLE : isJingle(cls) ? JINGLE : isFrost(cls) ? FROST : isHeart(cls) ? HEART : HAUNT;
 const JINGLE_ING = { key: "sologinger", ing: [
   { k: "e", sub: "m", name: "Gingerbread", icon: "\u{1F36A}", subject: "Math" },
   { k: "b", sub: "r", name: "Icing", icon: "\u{1F366}", subject: "Reading" },
@@ -90,6 +90,21 @@ const LUCKY = { key: "lucky", E: LUCKY_ING, goal: { k: "g", name: "Shamrocks", i
     { n: 6, icon: "\u{1FA99}", label: "100 coins + 50 Sparks" },
     { n: 10, icon: "\u{1F3C5}", label: "Master Trapper badge + a Legendary egg" },
     { n: 15, icon: "\u{1F308}", label: "a Prismalotl egg" }] };
+// 🥚 Solo Giant Egg (Hoppalotl's Egg Hunt): each 120 XP paints the next layer of the student's own Giant Egg.
+// Each of the 10 layers: +30 painted eggs, +50 Sparks and an egg (per). The 10th finishes it: Master Egg Artist badge + a Faberwing egg (legAt).
+const SPRING_ING = { key: "soloegg", ing: [
+  { k: "e", sub: "m", name: "Paint", icon: "\u{1F3A8}", subject: "Math" },
+  { k: "b", sub: "r", name: "Brushes", icon: "\u{1F58C}\uFE0F", subject: "Reading" },
+  { k: "s", sub: "l", name: "Ribbons", icon: "\u{1F380}", subject: "Language" }] };
+const SPRING = { key: "spring", E: SPRING_ING, goal: { k: "g", name: "Glitter", icon: "\u2728", goal: true }, field: "soloEgg", legField: "soloEggLeg", sw: "eggSolo", fx: false,
+  icon: "\u{1F95A}", title: "Your Giant Egg", one: "layer", many: "layers", One: "Layer", verb: "Paint", done: "painted", cur: "painted eggs", where: "Giant Egg", bossName: "Hoppalotl",
+  hide: ["attack", "chocbunny", "bunnyears"], badge: "Master Egg Artist", legLabel: "a Faberwing egg", shelfTitle: "Your egg layers", shelfIcon: "\u{1F95A}", name: "Giant Egg Painting", tabName: "Hoppalotl\u2019s Egg Hunt", cls: "giantegg", ingFor: "layer", art: "egg",
+  per: { n: 10, cur: 30, xp: 50, egg: 1 }, legAt: 10,
+  shelf: [
+    { n: 3, icon: "\u{1F95A}", label: "a bonus egg" },
+    { n: 6, icon: "\u{1F3A8}", label: "100 painted eggs + 50 Sparks" },
+    { n: 10, icon: "\u{1F3C5}", label: "Master Egg Artist badge + a Faberwing egg" },
+    { n: 15, icon: "\u{1F31F}", label: "a Legendary egg" }] };
 JINGLE.ingFor = "gingerbread"; JINGLE.art = "ginger"; HAUNT.ingFor = "potion"; GOBBLE.ingFor = "dish";
 HAUNT.name = "Potion Brewing"; HAUNT.tabName = "Haunt-O-Ween"; HAUNT.cls = "potion"; GOBBLE.name = "Feast Cooking"; GOBBLE.tabName = "Gobble-Palooza"; GOBBLE.cls = "feast";
 const ALL_ING = k => k.E.ing.concat([k.goal]);
@@ -102,7 +117,7 @@ const goalOf = () => "any";
 const ingsFor = (st, k) => goalOf(st) ? ALL_ING(k) : k.E.ing;
 const srcName = (st, cls, g) => g.goal ? "any subject" : SUB_NAMES[subFor(cls, st, g.sub)];
 export const SHELF = HAUNT.shelf;
-export const soloOn = cls => !!(cls && ((cls.brewSolo && isHaunt(cls)) || (cls.feastSolo && isGobble(cls)) || (cls.gingerSolo && isJingle(cls)) || (cls.snowSolo && isFrost(cls)) || (cls.boxSolo && isHeart(cls)) || (cls.trapSolo && isLucky(cls))));
+export const soloOn = cls => !!(cls && ((cls.brewSolo && isHaunt(cls)) || (cls.feastSolo && isGobble(cls)) || (cls.gingerSolo && isJingle(cls)) || (cls.snowSolo && isFrost(cls)) || (cls.boxSolo && isHeart(cls)) || (cls.trapSolo && isLucky(cls)) || (cls.eggSolo && isSpring(cls))));
 const seed = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return ((h >>> 0) % 10007) / 10007; };
 // Today's recipe: 1 of each potion ingredient (25 XP each) + 2 Pumpkin Seeds (45 leftover XP from any subject). Ms. Ariana can change it (cls.soloRecipe[date]).
 export function soloRecipe(cls, date) {
@@ -166,13 +181,15 @@ export function brewOne(st, cls) {
   const nb = Object.assign({}, sb, { days: Object.assign({}, sb.days || {}, { [date]: d.made + 1 }), got });
   if (fx) nb.fx = Object.assign({}, sb.fx || {}, { [today]: fx });   // the glow is for today
   const data = { [k.field]: nb, candyBonus: (Number(st.candyBonus) || 0) + POTION_CANDY };
+  if (k.per && n <= k.per.n) { data.candyBonus += k.per.cur - POTION_CANDY; data.doorXP = (Number(st.doorXP) || 0) + k.per.xp; data.doorEggs = (Number(st.doorEggs) || 0) + k.per.egg; }   // 🥚 each Giant Egg layer
   k.shelf.forEach(m => {
     if (n < m.n || got[m.n]) return;
     got[m.n] = true; won.push(m);
-    if (m.n === 3) data.doorEggs = (Number(st.doorEggs) || 0) + 1;
-    if (m.n === 6) { data.candyBonus += 100; data.doorXP = (Number(st.doorXP) || 0) + 50; }
-    if (m.n === 10) data.legendaryPulls = (Number(st.legendaryPulls) || 0) + 1;
-    if (m.n === 15) data[k.legField] = (Number(st[k.legField]) || 0) + 1;
+    if (m.n === 3) data.doorEggs = (data.doorEggs != null ? data.doorEggs : Number(st.doorEggs) || 0) + 1;
+    if (m.n === 6) { data.candyBonus += 100; data.doorXP = (data.doorXP != null ? data.doorXP : Number(st.doorXP) || 0) + 50; }
+    const legN = k.legAt || 15;
+    if (m.n === legN) data[k.legField] = (Number(st[k.legField]) || 0) + 1;
+    else if (m.n === 10 || m.n === 15) data.legendaryPulls = (Number(st.legendaryPulls) || 0) + 1;
   });
   return { data, n, fx: fx ? effect(fx) : null, won, cfg: k };
 }
@@ -222,7 +239,7 @@ const roundTable = html => html.replace('class="feasttable"', 'class="feasttable
 export function soloCard(st, cls, flash) {
   const k = soloCfg(cls), d = soloDay(st, cls), wait = soloWaiting(st, cls), nWait = wait.reduce((a, x) => a + x.n, 0), all = d.ready + nWait, fxk = (soloOf(st, k).fx || {})[d.date], fx = fxk ? effect(fxk) : null, ings = ingsFor(st, k);
   const c = { E: k.E, team: { id: "solo-" + st.id }, have: d.left, brewed: d.made > 0 && !d.ready };
-  const pic = k.key === "gobble" ? roundTable(soloTableHTML("solo-" + st.id, d.total, c.brewed)) : k.art === "box" ? soloBoxHTML("solo-" + st.id, d.total, c.brewed) : k.art === "trap" ? soloTrapHTML("solo-" + st.id, d.total, c.brewed) : k.art ? soloHouseHTML("solo-" + st.id, d.total, k.art === "snowman" ? "snowman" : "ginger") : cauldronHTML(c);
+  const pic = k.key === "gobble" ? roundTable(soloTableHTML("solo-" + st.id, d.total, c.brewed)) : k.art === "box" ? soloBoxHTML("solo-" + st.id, d.total, c.brewed) : k.art === "trap" ? soloTrapHTML("solo-" + st.id, d.total, c.brewed) : k.art === "egg" ? giantEggHTML("solo-" + st.id, d.total, c.brewed) : k.art ? soloHouseHTML("solo-" + st.id, d.total, k.art === "snowman" ? "snowman" : "ginger") : cauldronHTML(c);
   const nm = soloOf(st, k).name;
   let h = '<div class="card potion tev-' + k.cls + ' solobrew"><div class="card-head"><h2>' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.key === "jingle" ? jingBatch() : k.icon) + " " + (nm ? esc(nm) : k.title) + '</h2><span class="fact">' + d.total + " " + (d.total === 1 ? k.one : k.many) + " " + k.done + "</span></div>" +
     (naming === k.field
@@ -242,14 +259,14 @@ export function soloCard(st, cls, flash) {
   }
   if (fx) h += '<div class="banner info" style="margin:8px 0;">✨ Your companion is glowing with a <b>' + fx.icon + " " + esc(fx.name) + "</b> today!</div>";
   // shelf
-  const shown = Math.min(d.total, 15), dish = i => k.key === "gobble" ? '<img src="assets/feast/' + DISHES[i % DISHES.length].k + '.webp" alt="" style="width:100%;height:100%;object-fit:contain" onerror="this.replaceWith(document.createTextNode(\'\\u{1F37D}\\uFE0F\'))">' : k.key === "jingle" ? jingBatch("sdish") : k.key === "frost" ? "\u26C4" : k.key === "heart" ? "\u{1F36B}" : k.key === "lucky" ? "\u{1FA99}" : "\u{1F9EA}";
-  h += '<h3 class="pshelfh" style="margin-top:14px;">' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.key === "jingle" ? jingBatch() : k.key === "frost" ? "\u2744\uFE0F" : k.key === "heart" ? "\u{1F36C}" : k.key === "lucky" ? "\u{1F340}" : "\u{1F9F4}") + " " + k.shelfTitle + '</h3><div class="pshelf">' + Array.from({ length: 15 }, (_, i) => '<span class="' + (i < shown ? "on" : "") + (k.shelf.some(m => m.n === i + 1) ? " goal" : "") + '">' + (i < shown ? dish(i) : k.shelf.some(m => m.n === i + 1) ? mi(k, k.shelf.find(m => m.n === i + 1)) : "") + "</span>").join("") +
+  const shown = Math.min(d.total, 15), dish = i => k.key === "gobble" ? '<img src="assets/feast/' + DISHES[i % DISHES.length].k + '.webp" alt="" style="width:100%;height:100%;object-fit:contain" onerror="this.replaceWith(document.createTextNode(\'\\u{1F37D}\\uFE0F\'))">' : k.key === "jingle" ? jingBatch("sdish") : k.key === "frost" ? "\u26C4" : k.key === "heart" ? "\u{1F36B}" : k.key === "lucky" ? "\u{1FA99}" : k.key === "spring" ? "\u{1F95A}" : "\u{1F9EA}";
+  h += '<h3 class="pshelfh" style="margin-top:14px;">' + (k.key === "gobble" ? '<img class="fpic" src="assets/feast/ic-dish.webp" alt="">' : k.key === "jingle" ? jingBatch() : k.key === "frost" ? "\u2744\uFE0F" : k.key === "heart" ? "\u{1F36C}" : k.key === "lucky" ? "\u{1F340}" : k.key === "spring" ? "\u{1F3A8}" : "\u{1F9F4}") + " " + k.shelfTitle + '</h3><div class="pshelf">' + Array.from({ length: 15 }, (_, i) => '<span class="' + (i < shown ? "on" : "") + (k.shelf.some(m => m.n === i + 1) ? " goal" : "") + '">' + (i < shown ? dish(i) : k.shelf.some(m => m.n === i + 1) ? mi(k, k.shelf.find(m => m.n === i + 1)) : "") + "</span>").join("") +
     (d.total > 15 ? '<span class="more">+' + (d.total - 15) + "</span>" : "") + "</div>";
   h += '<ul class="pmiles">' + k.shelf.map(m => '<li class="' + (d.total >= m.n ? "done" : "") + '"><b>' + m.n + " " + k.many + "</b>: " + mi(k, m) + " " + m.label + (d.total >= m.n ? " ✅" : " (" + (m.n - d.total) + " to go)") + "</li>").join("") + "</ul>";
   const mySw = k.E.ing.filter(g => subFor(cls, st, g.sub) !== g.sub);
   if (mySw.length) h += '<p class="small" style="margin-top:8px;">\u{1F501} <b>Just for you:</b> ' + mySw.map(g => gi(k, g) + " " + g.name + " come from <b>" + SUB_NAMES[subFor(cls, st, g.sub)] + "</b>").join(" · ") + ".</p>";
   h += '<p class="muted small" style="margin-top:8px;">Every ' + PER_XP + " XP = 1 ingredient: " + ings.filter(g => !g.goal).map(g => esc(srcName(st, cls, g)) + " = " + gi(k, g) + " " + g.name).join(", ") + ". Every " + (2 * SEED_XP) + " more XP from ANY subject (after those) = 2 " + gi(k, k.goal) + " " + k.goal.name + ", so each " + k.one + " is 120 XP in all" +
-    ". Each " + k.one + " gives +" + POTION_CANDY + " " + k.cur + ". " + k.verb + " as many as you can! A new recipe comes every day, and leftover ingredients don’t carry over.</p>";
+    ". Each " + k.one + " gives +" + (k.per ? k.per.cur + " " + k.cur + ", +" + k.per.xp + " Sparks and an egg (for the first " + k.per.n + ")" : POTION_CANDY + " " + k.cur) + ". " + k.verb + " as many as you can! A new recipe comes every day, and leftover ingredients don’t carry over.</p>";
   return h + "</div>";
 }
 
@@ -257,7 +274,7 @@ export function soloCard(st, cls, flash) {
 export function soloAdmin(students, cls, today) {
   const k = soloCfg(cls), on = !!cls[k.sw], r = soloRecipe(cls, today), sw = cls.subSwap || {}, kids = students.filter(x => x.companionId).slice().sort((a, b) => String(a.fullName || a.name).localeCompare(String(b.fullName || b.name)));
   let h = '<div class="card"><div class="card-head"><h2>' + k.icon + " Solo " + k.name + '</h2><span class="fact">' + (on ? "ON · " + k.bossName + " hidden" : "off") + "</span></div>" +
-    '<p class="lede" style="margin-bottom:10px;">Turn this on to swap the ' + k.bossName + ' battle for solo ' + k.name.toLowerCase() + ' on the ' + k.tabName + ' tab. ' + (k.key === "gobble" ? "Corn, the Gobble Shop and the Pie Wheel" : k.key === "frost" ? "Snowflakes, the Snow Shop and the Blizzard Wheel" : k.key === "heart" ? "Hearts, the Sweet Shop and the Sweetheart Spinner" : k.key === "lucky" ? "Coins, the Lucky Shop and the Rainbow Wheel" : k.key === "jingle" ? "Presents, the Jingle shop and the Present Wheel" : "Candy, the Candy Shop and the wheel") + ' stay. The ' + k.bossName + ' keeps its HP for later.</p>' +
+    '<p class="lede" style="margin-bottom:10px;">Turn this on to swap the ' + k.bossName + ' battle for solo ' + k.name.toLowerCase() + ' on the ' + k.tabName + ' tab. ' + (k.key === "gobble" ? "Corn, the Gobble Shop and the Pie Wheel" : k.key === "frost" ? "Snowflakes, the Snow Shop and the Blizzard Wheel" : k.key === "heart" ? "Hearts, the Sweet Shop and the Sweetheart Spinner" : k.key === "lucky" ? "Coins, the Lucky Shop and the Rainbow Wheel" : k.key === "spring" ? "Painted eggs, the Bunny Shop and the Egg Hunt Wheel" : k.key === "jingle" ? "Presents, the Jingle shop and the Present Wheel" : "Candy, the Candy Shop and the wheel") + ' stay. The ' + k.bossName + ' keeps its HP for later.</p>' +
     '<button class="btn' + (on ? " ghost" : "") + '" data-act="soloToggle">' + (on ? "\u{1F47B} Switch back to the " + k.bossName + " battle" : k.icon + " Turn on Solo " + k.name) + "</button>";
   if (!on) return h + "</div>";
   h += '<h3 style="margin-top:14px;">Today’s recipe</h3><div class="row" style="gap:10px;align-items:center;">' +

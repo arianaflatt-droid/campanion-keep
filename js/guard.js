@@ -4,19 +4,19 @@
    Rollback: once a day the console saves a snapshot of every student (snaps/{stamp}__{id}, teacher only).
    You can put back a student's creatures, or their whole game save, from any snapshot. Your own records
    (XP, attendance, names, the eggs and bonuses you give) are never rolled back. */
-import { esc } from "./game.js?v=20261217j";
-import { azToday } from "./collect.js?v=20261217e";
+import { esc } from "./game.js?v=20261218a";
+import { azToday } from "./collect.js?v=20261218a";
 import { cardOf, sameData } from "./card.js?v=20261214x";
-import { BADGES } from "./badges.js?v=20261217j";
+import { BADGES } from "./badges.js?v=20261218a";
 import { cardRef } from "./db.js?v=20261214x";
 import { setDoc, updateDoc, deleteDoc, writeBatch, db, classRef, studentRef, keysRef, getKeys, seatRef, snapRef, snapsFor, snapsAt, snapsBefore, deleteField } from "./db.js?v=20261214x";
 
 // Fields only the teacher writes (same list as the rules). A rollback never touches these.
 export const TEACHER_FIELDS = ["testXp", "name", "order", "goalSubject", "xp", "lunchXp", "status", "early", "xpHist", "deaths", "items",
   "streakCarry", "streakWeek", "candyBank", "bonusXP", "bonusPulls", "cpEarned", "questPass",
-  "birthdayEggs", "pickleEggs", "ghostEggs", "ghost2", "turkeyEggs", "turkey2", "grinchEggs", "grinch2", "yetiEggs", "yeti2", "heartEggs", "heart2", "luckyEggs", "lucky2",
-  "potionLegEggs", "feastLegEggs", "gingerLegEggs", "snowmanLegEggs", "candyboxLegEggs", "trapLegEggs",
-  "potionDays", "feastDays", "gingerDays", "snowmanDays", "candyboxDays", "trapDays", "isTeacher", "reward", "fullName", "pubName", "secretWin", "secretWins", "axoReset", "clubs", "clubUltra"];
+  "birthdayEggs", "pickleEggs", "ghostEggs", "ghost2", "turkeyEggs", "turkey2", "grinchEggs", "grinch2", "yetiEggs", "yeti2", "heartEggs", "heart2", "luckyEggs", "lucky2", "springEggs", "spring2",
+  "potionLegEggs", "feastLegEggs", "gingerLegEggs", "snowmanLegEggs", "candyboxLegEggs", "trapLegEggs", "eggLegEggs",
+  "potionDays", "feastDays", "gingerDays", "snowmanDays", "candyboxDays", "trapDays", "eggDays", "isTeacher", "reward", "fullName", "pubName", "secretWin", "secretWins", "axoReset", "clubs", "clubUltra"];
 export const CREATURE_FIELDS = ["coll", "starter", "petCreature", "spares", "dex"];
 
 export const G = { cards: null, keys: null, seats: [], snaps: {}, pick: "", confirm: "", stamp: "", classSnaps: null, msg: "" };

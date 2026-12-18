@@ -3,28 +3,28 @@
    Each step checks itself off from the student's save; tapping a step opens the tab where it's done.
    The Treasure Vault step is "check your progress", so it counts as done once the student opens it today
    (remembered on this computer only). */
-import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261217j";
-import { heistTodo } from "./heist.js?v=20261217j";
-import { gshowTodo } from "./gshow.js?v=20261217j";
-import { axoOn } from "./axolotl.js?v=20261217j";
-import { newsKeyOf, shownNews } from "./news.js?v=20261217j";
-import { freeReady } from "./pets.js?v=20261217j";
-import { tbLeft, tbLive } from "./teachbattle.js?v=20261217j";
-import { arFree } from "./dome.js?v=20261217j";
-import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261217j";
+import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261218a";
+import { heistTodo } from "./heist.js?v=20261218a";
+import { gshowTodo } from "./gshow.js?v=20261218a";
+import { axoOn } from "./axolotl.js?v=20261218a";
+import { newsKeyOf, shownNews } from "./news.js?v=20261218a";
+import { freeReady } from "./pets.js?v=20261218a";
+import { tbLeft, tbLive } from "./teachbattle.js?v=20261218a";
+import { arFree } from "./dome.js?v=20261218a";
+import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261218a";
 import { azToday, azNow, todayXP, pullsLeft, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft, BOSS2_LIST, boss2EggLeft, candyLegLeft, snowLegLeft,
-  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261217e";
-import { mqReady } from "./morning.js?v=20261217j";
-import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261217j";
-import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261217j";
-import { passReady } from "./pass.js?v=20261217j";
-import { pettedToday } from "./bond.js?v=20261217j";
-import { mealsReady } from "./meals.js?v=20261217j";
+  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261218a";
+import { mqReady } from "./morning.js?v=20261218a";
+import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261218a";
+import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261218a";
+import { passReady } from "./pass.js?v=20261218a";
+import { pettedToday } from "./bond.js?v=20261218a";
+import { mealsReady } from "./meals.js?v=20261218a";
 import { readyTests } from "./quest.js?v=20261214x";
-import { questBarInfo } from "./quest-ui.js?v=20261217j";
-import { unthanked } from "./kindness.js?v=20261217j";
-import { kdTodo } from "./kingdom.js?v=20261217j";
-import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261217j";
+import { questBarInfo } from "./quest-ui.js?v=20261218a";
+import { unthanked } from "./kindness.js?v=20261218a";
+import { kdTodo } from "./kingdom.js?v=20261218a";
+import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261218a";
 
 const seenKey = (id, what) => "ck-seen-" + azToday() + "-" + id + "-" + what;
 // 📣 the class announcement (Nov 9): a new one gets a new key, so it shows up on the list again
@@ -37,7 +37,7 @@ const PIC = src => '<img class="ckimg" src="' + src + '" alt="">';
 const ART = "assets/ui/ck/";   // new step pictures from Ms. Ariana (until a picture is uploaded the emoji shows instead)
 const PICOR = (file, emo) => '<img class="ckimg" src="' + ART + file + '.webp" alt="" onerror="this.replaceWith(document.createTextNode(\'' + emo + '\'))">';
 const petPic = c => !c ? "\u{1F43E}" : c.creature ? String(c.glyph || "\u{1F43E}") : PIC("assets/emoji/pet-" + c.id + ".webp");   // their own companion
-const BREW_PIC = { haunt: "assets/potion/cauldron.webp", gobble: "assets/feast/turkey.webp", jingle: "assets/ginger/house-10.webp", frost: "assets/snowman/snowman-10.webp", lucky: "assets/lucky/trap-10.webp" };
+const BREW_PIC = { haunt: "assets/potion/cauldron.webp", gobble: "assets/feast/turkey.webp", jingle: "assets/ginger/house-10.webp", frost: "assets/snowman/snowman-10.webp", lucky: "assets/lucky/trap-10.webp", spring: "assets/spring/gegg-l10.webp" };
 // 🎊 Nov 18: falling confetti made of Ms. Ariana's pieces (coin, gems, ribbons, star), each with its own spot, speed, size and spin
 const CONF = [[4,0,3.1,26,1],[13,1.4,4.2,20,4],[22,.6,3.6,22,2],[31,2.2,4.8,18,5],[40,.2,3.3,24,6],[49,1.8,4.4,20,3],[58,.9,3.8,26,1],[67,2.6,4.1,18,4],[76,.4,3.4,22,5],[85,1.6,4.6,20,2],[94,1.1,3.9,24,6],[18,3,4.3,16,3],[63,3.4,3.7,18,6],[88,2.9,4.9,16,1]];
 const confHTML = () => '<span class="ckconf" aria-hidden="true">' + CONF.map(([x, d, t, w, k], i) => '<img src="assets/ui/ck/conf-' + k + '.webp" alt="" style="left:' + x + "%;width:" + w + "px;animation-delay:-" + d + "s;animation-duration:" + t + "s;--sp:" + (i % 2 ? -1 : 1) * (200 + i * 23) + 'deg">').join("") + "</span>";
@@ -45,7 +45,7 @@ const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
 export function eggsLeft(s, cls) {
   if (!hasStarter(s)) return 0;
-  return pullsLeft(s, cls) + legendaryLeft(s) + birthdayLeft(s) + pickleLeft(s) + vaultLegLeft(s) + Math.max(0, (Number(s.trapLegEggs) || 0) + (Number(s.soloTrapLeg) || 0) - (Number(s.trapLegUsed) || 0)) + Math.max(0, (Number(s.ultraEggs) || 0) - (Number(s.ultraUsed) || 0)) + candyLegLeft(s) + snowLegLeft(s) + gingerLegLeft(s)
+  return pullsLeft(s, cls) + legendaryLeft(s) + birthdayLeft(s) + pickleLeft(s) + vaultLegLeft(s) + Math.max(0, (Number(s.trapLegEggs) || 0) + (Number(s.soloTrapLeg) || 0) - (Number(s.trapLegUsed) || 0)) + Math.max(0, (Number(s.eggLegEggs) || 0) + (Number(s.soloEggLeg) || 0) - (Number(s.eggLegUsed) || 0)) + Math.max(0, (Number(s.ultraEggs) || 0) - (Number(s.ultraUsed) || 0)) + candyLegLeft(s) + snowLegLeft(s) + gingerLegLeft(s)
     + feastLegLeft(s) + brewLegLeft(s) + goalLeft(s) + themeLeft(s) + BOSS2_LIST.reduce((n, B) => n + boss2EggLeft(s, B), 0);
 }
 function presentsReady(s, cls) {

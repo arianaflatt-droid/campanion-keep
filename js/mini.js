@@ -21,17 +21,21 @@
    🪁 kite = Kite Festival (March, Nov 4): pulls come from READING XP only (1 per 10 Reading XP). 9 kites fly over a spring hill
              (KITE_SPOTS); pull one down and an Air / Electric / Normal creature with a riddle, coins, a silly find or the golden
              kite (egg). Every pull ties a bow on the Kite Tail; 10 bows = an egg. Art: assets/kite/.
+   🐣 sfest = Spring Festival + Egg Hunt (April, Dec 18): every 10 XP hides a painted egg. Find them on your own pages (one hides
+             somewhere on whatever tab you open) or at the festival: the Egg Hunt garden, the Chick Hatchery and the Bunny Carousel.
+             Each egg: 3–6 painted eggs, a Nature/Air creature, or a silly find; the rare gold egg = an egg + 15. Every 10 eggs in the
+             basket = a bonus egg. Art: assets/fest/ (fest-spring-bg, fest-hunt, hunt-egg-*, hunt-basket). 8 outfits (60 each).
    Tickets: 1 for every 10 XP today (best of morning / lunch / end-of-day numbers). Rewards are the season currency
    (candyBonus) and sometimes an egg (doorEggs). Each event has a "this time only" outfit shop (60 each, kept forever).
    While an event is on, every companion wears a random costume from it, and The Keep gets the event's colors.
    Saved on the student: mini = { id, used: { date: n }, cos, maze, stop, stamps, elf: { d, found, peek: [] }, got }
    plus outfits / outfitOn (game.js). */
-import { esc, HEAD_FNS, OUTFITS, candyLeft, companionOf } from "./game.js?v=20261217j";
-import { azToday, creature, FAMILIES } from "./collect.js?v=20261217e";
-import { CREATURES } from "./creatures.js?v=20261214x";
-import { xpOn } from "./surprise.js?v=20261217j";
-import { SEASON, boostExtra } from "./game.js?v=20261217j";
-import { readingOn, readingOnBoosted } from "./readmap.js?v=20261217j";
+import { esc, HEAD_FNS, OUTFITS, candyLeft, companionOf } from "./game.js?v=20261218a";
+import { azToday, creature, FAMILIES } from "./collect.js?v=20261218a";
+import { CREATURES } from "./creatures.js?v=20261218a";
+import { xpOn } from "./surprise.js?v=20261218a";
+import { SEASON, boostExtra } from "./game.js?v=20261218a";
+import { readingOn, readingOnBoosted } from "./readmap.js?v=20261218a";
 
 export const PER_TICKET = 10, OUTFIT_COST = 60;
 const typesOf = fam => { const f = FAMILIES.find(x => x.id === fam); const c = f && CREATURES.find(x => x.id === f.forms[0]); return (c && c.types) || []; };
@@ -61,7 +65,10 @@ export const MINI = {
     fams: () => pool(["Light", "Nature", "Fire"], [], []).filter(f => !f.startsWith("L-")) },
   kite: { key: "kite", name: "Kite Festival", icon: "\u{1FA81}", bg: "assets/kite/kite-hill.webp", theme: "March · Reading XP", reading: true, tix: "kite pull", tixs: "kite pulls", tixImg: "assets/kite/kite-icon.webp",
     get cur() { return SEASON.cur || "candy"; }, get coin() { return SEASON.coin || "\u{1F36C}"; },
-    fams: () => pool(["Air", "Electric", "Normal"], [], []).filter(f => !f.startsWith("L-")) }
+    fams: () => pool(["Air", "Electric", "Normal"], [], []).filter(f => !f.startsWith("L-")) },
+  sfest: { key: "sfest", name: "Spring Festival", icon: "\u{1F423}", bg: "assets/fest/fest-spring-bg.webp", theme: "Hoppalotl\u2019s Egg Hunt", tix: "hidden egg", tixs: "hidden eggs", tixImg: "assets/fest/hunt-egg-pink.webp",
+    get cur() { return SEASON.key === "spring" ? "painted eggs" : SEASON.cur || "candy"; }, get coin() { return SEASON.key === "spring" ? "\u{1F95A}" : SEASON.coin || "\u{1F36C}"; },
+    fams: () => pool(["Nature", "Air"], ["L-85", "L-87"], []).filter(f => !f.startsWith("L-") || ["L-85", "L-87"].includes(f)) }
 };
 let FAMS = {};
 const famsOf = k => (FAMS[k] = FAMS[k] || MINI[k].fams());
@@ -116,7 +123,7 @@ HEAD_FNS.push(st => {
 // Call on every render (both pages): remembers the class for the costume and sets The Keep's event colors.
 export function miniSync(cls) {
   CLS = cls; const E = miniOn(cls);
-  ["tot", "fest", "xmas", "lib", "leaf", "orn", "aur", "val", "kite"].forEach(k => document.body.classList.toggle("mini-" + k, !!E && E.key === k));
+  ["tot", "fest", "xmas", "lib", "leaf", "orn", "aur", "val", "kite", "sfest"].forEach(k => document.body.classList.toggle("mini-" + k, !!E && E.key === k));
 }
 
 /* ---------- lines ---------- */
@@ -185,8 +192,8 @@ export function miniCard(st, cls) {
   return '<div class="card minicard mc-' + E.key + '">' + (E.bg ? '<img class="mcpic" src="' + E.bg + '" alt="">' : "") + '<div class="mctxt"><h3><span>' + icImg(E.icon, E) + " " + E.name + '!</span></h3><p><b>' + t + "</b> " + tixWord(E, t) +
     " · 1 " + tixWord(E, 1) + " for every " + PER_TICKET + (E.reading ? " <b>Reading</b>" : "") + " XP" + (ticketDays(st, cls).some(x => x.date !== azToday()) ? " (some are from earlier days)." : " today.") + (readX2(cls) ? " \u{1F4DA} <b>Reading XP counts double!</b>" : "") + " You have <b>" + candyLeft(st).toLocaleString() + " " + E.coin + "</b>.</p>" +
     // 🏰 Nov 19: a royal gold button with the event's picture instead of an emoji
-    '<button class="btn gold mcgo" data-mini="open"><img class="mcgoic" src="' + (E.key === "orn" ? "assets/orn/orn-icon.webp" : "assets/mini/found-" + E.key + ".webp") + '" alt="" onerror="this.remove()"><span>' +
-      (E.key === "tot" ? "Go trick-or-treating!" : E.key === "fest" ? "Go to the festival!" : E.key === "lib" ? "Sneak into the library!" : E.key === "leaf" ? "Jump in the leaves!" : E.key === "orn" ? "Hunt for ornaments!" : E.key === "aur" ? "Visit the camp!" : E.key === "val" ? "Open your mail!" : E.key === "kite" ? "Fly some kites!" : "Go to the station!") +
+    '<button class="btn gold mcgo" data-mini="open"><img class="mcgoic" src="' + (E.key === "orn" ? "assets/orn/orn-icon.webp" : E.key === "sfest" ? "assets/fest/hunt-basket.webp" : "assets/mini/found-" + E.key + ".webp") + '" alt="" onerror="this.remove()"><span>' +
+      (E.key === "tot" ? "Go trick-or-treating!" : E.key === "fest" ? "Go to the festival!" : E.key === "lib" ? "Sneak into the library!" : E.key === "leaf" ? "Jump in the leaves!" : E.key === "orn" ? "Hunt for ornaments!" : E.key === "aur" ? "Visit the camp!" : E.key === "val" ? "Open your mail!" : E.key === "kite" ? "Fly some kites!" : E.key === "sfest" ? "Go to the Spring Festival!" : "Go to the station!") +
       '</span><b class="mcgoarr">\u27A4</b></button> ' +
     (hasShop(E) ? '<button class="btn ghost" data-mini="shop">\u{1F6CD}️ ' + (FURN[E.key] ? "Outfit & room shop" : "Outfit shop") + "</button>" : "") + "</div></div>";
 }
@@ -198,7 +205,7 @@ export const miniBusy = () => !!G;
 const EV_PIC = { xmas: { tix: "assets/xmas/ic-ticket.webp" } };
 const picOr = (src, emo, cls) => src ? '<img class="' + (cls || "mpic") + '" src="' + src + '" alt="" onerror="this.replaceWith(document.createTextNode(\'' + emo + '\'))">' : emo;
 const icImg = (emo, E) => emo;
-const COIN_PIC = { presents: "assets/xmas/ic-present.webp", corn: "assets/feast/ing-corn.webp" };   // Jingle Jam's presents (other seasons keep their emoji for now)
+const COIN_PIC = { presents: "assets/xmas/ic-present.webp", corn: "assets/feast/ing-corn.webp", "painted eggs": "assets/spring/paintedegg.webp" };   // Jingle Jam's presents (other seasons keep their emoji for now)
 const coinOf = E => picOr(COIN_PIC[E.cur], E.coin, "mcoin");
 const top = (E, st, cls, back) => '<div class="qbtop"><b><span class="mqname">' + E.icon + " " + E.name + '</span><span class="mqchip">' + (E.tixImg ? '<img class="lantic" src="' + E.tixImg + '" alt="' + E.tixs + '"> ' : E.reading ? '<img class="lantic" src="assets/lib/lib-lantern.webp" alt="lanterns"> ' : picOr((EV_PIC[E.key] || {}).tix, "\u{1F39F}️", "lantic") + " ") + ticketsLeft(st, cls) + '</span><span class="mqchip">' + candyLeft(st).toLocaleString() + " " + coinOf(E) + "</span></b><span>" +
   (back ? '<button class="btn ghost small" data-mini="' + back + '">⬅️ Back</button> ' : "") + (hasShop(E) ? '<button class="btn ghost small" data-mini="shop">\u{1F6CD}️ Shop</button> ' : "") + '<button class="btn ghost small" data-mini="close">✕</button></span></div>';
@@ -249,6 +256,41 @@ export function miniOverlay(st, cls) {
       h += top(E, st, cls, "hub") + '<div class="mstage" ' + bgs + '>' + (G.res ? '<div class="mpop sky">' + (G.res.kind === "balloon" ? '<img class="mbigimg float" src="assets/fest/fest-balloon.webp" alt="">' : G.res.kind === "leaves" ? '<div class="mleaves">\u{1F341}\u{1F342}\u{1F343}\u{1F341}\u{1F342}</div>' : "") +
           (G.res.v ? visHTML(G.res.v, G.res.line) : foundPic(E) + '<p class="mfound">' + esc(G.res.line) + "</p>") + gotHTML(E, G.res.n) + '<button class="btn big" data-mini="ok">Ride again!</button></div>'
         : '<div class="mhint">' + (t ? '<button class="btn big gold" data-mini="ride">\u{1F3A1} Ride to the top!</button>' : noTix) + "</div>") + "</div>";
+    }
+    return h + "</div>";
+  }
+  if (E.key === "sfest") {
+    const bk = Number(m.basket) || 0, basket = '<div class="libcard sfbasket"><img src="assets/fest/hunt-basket.webp" alt=""> <b>' + (bk % 10) + " / 10</b> eggs in your basket</div>";
+    const resHTML = (r, again) => '<div class="mpop sfpop">' + (r.gold ? '<img class="mbigimg pop" src="assets/fest/hunt-egg-gold.webp" alt=""><h2>The golden egg!</h2>' : r.egg0 ? '<img class="mbigimg pop sfegg" src="' + r.egg0 + '" alt="">' : "") +
+      (r.v ? visHTML(r.v, r.line) : !r.gold ? '<p class="mfound">' + esc(r.line) + "</p>" : '<p class="mfound">' + esc(r.line) + "</p>") + gotHTML(E, r.n, r.egg) +
+      (r.basketEgg ? "<p>\u{1F9FA} Your basket has 10 eggs: a bonus egg! A new basket starts.</p>" : "") + '<button class="btn big" data-mini="' + again[0] + '">' + again[1] + "</button></div>";
+    if (G.view === "found") {   // an egg found somewhere in the Keep
+      h += top(E, st, cls) + '<div class="mstage" style="background-image:url(assets/fest/fest-hunt.webp)">' + (G.res ? resHTML(G.res, ["close", t ? "\u{1F50E} Keep hunting!" : "Done"]) : "") + basket + "</div>";
+      return h + "</div>";
+    }
+    if (G.view === "hub") {
+      h += top(E, st, cls) + '<div class="mstage sfhub" ' + bgs + '><span class="sftitle"><img src="assets/fest/fest-spring-title.webp" alt=""><b>Spring Festival</b></span>' +
+        [["hatch", "assets/fest/fest-hatchery.webp", "\u{1F423} Chick Hatchery", 14, 62, 24], ["hunt", "assets/fest/fest-hunt-gate.webp", "\u{1F95A} Egg Hunt", 50, 70, 27], ["carousel", "assets/fest/fest-carousel.webp", "\u{1F3A0} Bunny Carousel", 85, 61, 23]]
+          .map(([k, img, l, x, y, w]) => '<button class="sfstation" style="left:' + x + "%;top:" + y + "%;width:" + w + '%" data-mini="go" data-v="' + k + '"><img src="' + img + '" alt=""><span>' + l + "</span></button>").join("") +
+        basket + '<div class="mhint">' + (t ? "You have " + t + " hidden " + (t === 1 ? "egg" : "eggs") + " to find! Pick a station, or look around your Keep for eggs." : noTix) + "</div></div>";
+    } else if (G.view === "hunt") {
+      h += top(E, st, cls, "hub") + '<div class="mstage sfgarden" style="background-image:url(assets/fest/fest-hunt.webp)">';
+      if (G.res) h += resHTML(G.res, ["ok", "Find another egg!"]);
+      else { const spots = G.spots || (G.spots = huntSpots());
+        h += spots.map(([x, y, c, r], i) => '<button class="sfhide' + (G.jump === i ? " found" : "") + '" data-mini="hunt" data-i="' + i + '"' + (t && G.jump == null ? "" : " disabled") + ' aria-label="A hidden egg" style="left:' + x + "%;top:" + y + "%;--r:" + r + 'deg"><img src="assets/fest/hunt-egg-' + c + '.webp" alt=""></button>').join("") +
+          '<div class="mhint">' + (G.jump != null ? "You found one\u2026 \u2728" : t ? "Eggs are hiding in the garden! Tap one." : noTix) + "</div>"; }
+      h += basket + "</div>";
+    } else if (G.view === "hatch") {
+      h += top(E, st, cls, "hub") + '<div class="mstage" style="background-image:url(assets/fest/fest-spring-bg.webp)">';
+      if (G.res) h += resHTML(G.res, ["ok", "Hatch another!"]);
+      else h += '<div class="sfnest"><img class="sfhatchery" src="assets/fest/fest-hatchery.webp" alt="">' + ["pink", "mint", "yellow", "purple", "blue"].map((c, i) => '<button class="sfnestegg' + (G.jump === i ? " wobble" : "") + '" data-mini="hatchegg" data-i="' + i + '"' + (t && G.jump == null ? "" : " disabled") + ' style="--i:' + i + '"><img src="assets/fest/hunt-egg-' + c + '.webp" alt="Egg"></button>').join("") + "</div>" +
+        '<div class="mhint">' + (G.jump != null ? "Crack\u2026 crack\u2026 \u{1F423}" : t ? "Tap an egg in the incubator to hatch it! (1 hidden egg each)" : noTix) + "</div>";
+      h += basket + "</div>";
+    } else {
+      h += top(E, st, cls, "hub") + '<div class="mstage" style="background-image:url(assets/fest/fest-spring-bg.webp)">';
+      if (G.res) h += resHTML(G.res, ["ok", "Ride again!"]);
+      else h += '<img class="sfcarousel' + (G.jump != null ? " spin" : "") + '" src="assets/fest/fest-carousel.webp" alt=""><div class="mhint">' + (G.jump != null ? "Round and round\u2026 \u{1F3B6}" : t ? '<button class="btn big gold" data-mini="carousel">\u{1F3A0} Ride the Bunny Carousel!</button>' : noTix) + "</div>";
+      h += basket + "</div>";
     }
     return h + "</div>";
   }
@@ -413,7 +455,9 @@ export async function miniClick(el, c) {
     await c.patch({ outfits: Object.assign({}, s.outfits || {}, { [o.id]: true }), candySpent: (Number(s.candySpent) || 0) + OUTFIT_COST }, true);
     c.flash("\u{1F3AD} " + o.name + " is yours! Wear it from the Gear card.", true); return c.render(true);
   }
+  if (a === "go" && E.key === "sfest") { G = { view: el.dataset.v, bg: E.bg }; return c.render(true); }
   if (a === "go") { const v = el.dataset.v; G = { view: v, bg: { maze: "assets/fest/fest-maze.webp", patch: "assets/fest/fest-patch.webp", ferris: "assets/fest/fest-ferris-top.webp", train: "assets/xmas/xmas-station.webp", elf: "assets/xmas/xmas-livingroom.webp" }[v] }; return c.render(true); }
+  if ((a === "ok" || a === "next") && E.key === "sfest") { G.res = null; G.spots = null; return c.render(true); }
   if (a === "ok" || a === "next") { G.res = null; if (E.key === "fest" && G.view === "maze") G.bg = "assets/fest/fest-maze.webp"; return c.render(true); }
   if (a === "answer" && (E.key === "lib" || E.key === "leaf" || E.key === "orn" || E.key === "aur" || E.key === "val" || E.key === "kite") && G && G.res && G.res.q && G.res.ans == null) {
     const r = G.res, i = Number(el.dataset.i); r.ans = i; r.right = i === r.q.a;
@@ -506,6 +550,18 @@ export async function miniClick(el, c) {
     G.jump = i; G.busy = true; auroraSound(); c.render(true);
     try { if (!res.q) await c.patch(pay(res.n, res.egg), true); else await c.patch({ mini: m }, true); } finally { G.busy = false; }
     await new Promise(ok => setTimeout(ok, 900));
+    if (!G) return; G.jump = null; G.res = res; chime(res.gold ? 3 : 1); return c.render(true);
+  }
+  // 🐣 Spring Festival: every way of finding an egg (the Keep, the garden, the hatchery, the carousel) uses one hidden egg
+  if (E.key === "sfest" && ["keepegg", "hunt", "hatchegg", "carousel"].includes(a)) {
+    if (G && G.jump != null) return;
+    const i = Number(el.dataset.i) || 0, where = a;
+    use(); m.basket = (Number(m.basket) || 0) + 1; const basketEgg = m.basket % 10 === 0, res = sfRoll(E, where);
+    res.basketEgg = basketEgg; if (basketEgg) res.egg = true;
+    if (a === "keepegg") { G = { view: "found", bg: E.bg }; m.keep = (Number(m.keep) || 0) + 1; }
+    G.jump = i; G.busy = true; chime(1); c.render(true);
+    try { await c.patch(pay(res.n, res.egg), true); } finally { G.busy = false; }
+    await new Promise(ok => setTimeout(ok, a === "keepegg" ? 200 : 900));
     if (!G) return; G.jump = null; G.res = res; chime(res.gold ? 3 : 1); return c.render(true);
   }
   if (a === "pull" && E.key === "kite") {
@@ -788,6 +844,31 @@ const VAL_RIDDLES = [
   { q: "Why do skunks love Valentine's Day?", opts: ["They're very scent-imental", "They like roses", "They eat candy"], a: 0 },
   { q: "What did the frog say to his valentine?", opts: ["You're toad-ally awesome!", "Ribbit", "Jump!"], a: 0 }
 ];
+
+/* ---------- 🐣 Spring Festival ---------- */
+const SF_COLORS = ["pink", "mint", "yellow", "purple", "blue", "orange"];
+// hiding places in the garden picture [left %, top %]
+const SF_SPOTS = [[7, 16], [24, 54], [9, 41], [13, 77], [48, 24], [61, 43], [79, 82], [93, 70], [90, 30], [36, 37], [55, 90], [30, 70], [72, 60], [18, 90]];
+function huntSpots() { return SF_SPOTS.slice().sort(() => Math.random() - 0.5).slice(0, 8).map(([x, y]) => [x, y, SF_COLORS[rnd(0, 5)], rnd(-25, 25)]); }
+const SF_LINES = ["Hop hop! You found my hiding spot! Here are some painted eggs!", "Peekaboo! I was guarding this egg for you!", "Spring is here! Have some eggs!",
+  "I painted this one myself. Do you like the dots?", "Shh, don't tell Hoppalotl I gave you these!", "The flowers told me you were coming!", "Happy Egg Hunt!", "I was napping in the tulips. Oh! Eggs for you!"];
+const SF_FINDS = ["A jellybean was stuck to the egg… and some painted eggs!", "A very surprised ladybug crawled out. It left you a few painted eggs.", "The egg was full of confetti! And a few painted eggs.",
+  "A tiny bunny footprint was painted on it. Hoppalotl was here!", "A chocolate egg! You ate it. Yum! (Here are some painted eggs too.)", "A rubber duck in a bonnet! It quacked and left you some eggs."];
+const SF_CHICK = ["Cheep cheep! A fluffy chick hatched and gave you painted eggs!", "A chick hatched wearing half its shell like a hat!", "Two chicks! They're twins! They share some eggs with you."];
+function sfRoll(E, where) {
+  const r = Math.random(), egg0 = "assets/fest/hunt-egg-" + SF_COLORS[rnd(0, 5)] + ".webp";
+  if (r < 0.05) return { gold: true, n: 15, egg: true, line: "It sparkles all over… a hatchable egg is inside, plus 15 painted eggs!" };
+  if (r < 0.45) { const v = visitor("sfest"); return { v, n: v.n, line: where === "carousel" ? "Wheee! I rode the carousel with you! " + SF_LINES[rnd(0, SF_LINES.length - 1)] : SF_LINES[rnd(0, SF_LINES.length - 1)] }; }
+  if (r < 0.8) return { egg0, n: rnd(3, 6), line: where === "hatchegg" ? SF_CHICK[rnd(0, SF_CHICK.length - 1)] : ["The egg was full of painted eggs!", "A whole nest of painted eggs!", "You found a little pile of painted eggs!"][rnd(0, 2)] };
+  return { egg0, n: rnd(3, 6), line: SF_FINDS[rnd(0, SF_FINDS.length - 1)] };
+}
+// One egg hides somewhere on the student's page (whatever tab is open). Same spot until they find it.
+export function keepEggHTML(st, cls, tab) {
+  const E = miniOn(cls); if (!E || E.key !== "sfest" || !st || st.isTeacher || (G && G.view)) return "";
+  const t = ticketsLeft(st, cls); if (!t) return "";
+  const k = hash(st.id + ":" + tab + ":" + usedAll(st, cls)), x = 6 + (k % 86), y = 14 + ((k >> 7) % 70), c = SF_COLORS[(k >> 3) % 6];
+  return '<button class="keepegg" data-mini="keepegg" style="left:' + x + "%;top:" + y + "%;--r:" + ((k % 40) - 20) + 'deg" title="A painted egg is hiding here! (' + t + ' to find)" aria-label="A hidden painted egg"><img src="assets/fest/hunt-egg-' + c + '.webp" alt=""></button>';
+}
 
 /* ---------- The Keep banner + teacher controls ---------- */
 export function miniBanner(students, cls) {
