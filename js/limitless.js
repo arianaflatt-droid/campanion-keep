@@ -10,7 +10,9 @@
    Prize picture: classes/<id>/rewards/<sid> as lg = { "YYYY-MM": { img, at } } (only that student + Ms. Ariana read it). */
 import { esc, goalXP } from "./game.js?v=20261218a";
 import { azToday } from "./collect.js?v=20261218a";
-import { dailyRun } from "./streakpass.js?v=20261218g";
+import { dailyRun, SP_START, spEarly } from "./streakpass.js?v=20261218h";
+/* 🗓️ Dec 18: the tab turns on by itself Monday, January 4 (or earlier if she ticks the box). */
+export const lgLive = cls => !!(cls && cls.lgOn) || azToday() >= SP_START || spEarly();
 import { weekRun } from "./ultra.js?v=20261218d";
 import { passOf } from "./quest.js?v=20261214x";
 import { SUB_NAMES } from "./teams.js?v=20261218a";
@@ -150,7 +152,7 @@ export function limitlessAdmin(students, cls, pics, busy) {
     '<p class="lede" style="font-size:13.5px;">Each student\u2019s own goal for the month. Reaching it earns <b>one prize they pick</b> (it shows on Prize winners, like the old grade prizes). Pick what the goal counts and the number: the site tracks it and marks it <b>Reached</b> by itself (you can still press it). \u270F\uFE0F \u201CMy own goal\u201D is one you type and mark yourself. The words box is optional: leave it empty and the goal reads itself.</p>' +
     '<div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap;"><button class="btn small' + (busy && busy.lgNext ? " ghost" : "") + '" data-lgt="month:now">' + esc(monthName(lgMonth())) + "</button>" +
       '<button class="btn small' + (busy && busy.lgNext ? "" : " ghost") + '" data-lgt="month:next">' + esc(monthName(nextMonth(lgMonth()))) + " (set ahead)</button>" +
-      '<label class="small"><input type="checkbox" id="lgOn"' + (cls && cls.lgOn ? " checked" : "") + '> Show the tab to students</label>' +
+      '<label class="small"><input type="checkbox" id="lgOn"' + (cls && cls.lgOn ? " checked" : "") + '> Show the tab to students now</label> <small class="muted">(it turns on by itself Monday, January 4)</small>' +
       '<label class="small" style="margin-left:auto;">Prize limit $ <input id="lgCap" type="number" min="0" step="1" value="' + esc(cls && cls.lgCap || "") + '" style="width:70px;" placeholder="none"></label></div>' +
     '<div class="scroll-x"><table class="tbl lgtbl"><thead><tr><th>Student</th><th>\u267E\uFE0F Goal for ' + esc(monthName(m)) + "</th><th>Progress</th><th>Reached</th><th>\u{1F381} Prize</th></tr></thead><tbody>";
   team.forEach(s => {
@@ -194,7 +196,7 @@ export async function limitlessTeacherClick(el, ctx) {
 }
 // typing a goal (saved when the box loses focus / Enter) and the prize limit
 export async function limitlessTeacherChange(el, ctx) {
-  if (el.id === "lgOn") { await ctx.saveClass({ lgOn: !!el.checked }); ctx.flash("Saved \u2014 the Limitless Goal tab is " + (el.checked ? "showing to students." : "hidden from students."), true); return true; }
+  if (el.id === "lgOn") { await ctx.saveClass({ lgOn: !!el.checked }); ctx.flash("Saved \u2014 the Limitless Goal tab is " + (el.checked ? "showing to students." : "hidden until Monday, January 4."), true); return true; }
   if (el.id === "lgCap") { await ctx.saveClass({ lgCap: Math.max(0, Math.floor(Number(el.value) || 0)) || null }); return true; }
   const tv = el.dataset && (el.dataset.lgtype || el.dataset.lgn || el.dataset.lgsub);
   if (tv) { const [sid, m] = tv.split(":"), s = ctx.students.find(x => x.id === sid); if (!s) return true;

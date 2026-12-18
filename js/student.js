@@ -28,8 +28,8 @@ import { readyTests, heldWeapon, weaponsOwned, weapon } from "./quest.js?v=20261
 import { cardOf, sameData } from "./card.js?v=20261214x";
 import { mapOn, mapTab, mapClick, mapReady } from "./readmap.js?v=20261218a";
 import { puddleOn, puddleTab, puddleClick, puddleReady, puddleCard } from "./puddle.js?v=20261218a";   // ☔ April: Puddle Jump
-import { limitlessTab, limitlessClick, setMyLgPics, lgTodo } from "./limitless.js?v=20261218g";
-import { spassCard, spassClick, spassReady } from "./streakpass.js?v=20261218g";   // 🔥 Dec 18: Streak Pass (replaces the Season Pass)   // ♾️ Dec 18: monthly Limitless Goals
+import { limitlessTab, limitlessClick, setMyLgPics, lgTodo, lgLive } from "./limitless.js?v=20261218h";
+import { spassCard, spassClick, spassReady } from "./streakpass.js?v=20261218h";   // 🔥 Dec 18: Streak Pass (replaces the Season Pass)   // ♾️ Dec 18: monthly Limitless Goals
 import { tbCard, tbLeft, tbSetTrades } from "./teachbattle.js?v=20261218a";
 import { wheelBanner, wheelWinOverlay, wheelSeen } from "./subwheel.js?v=20261218b";
 import { axoOn, axoSync } from "./axolotl.js?v=20261218a";
@@ -591,7 +591,7 @@ function viewMine(s) {
   if (tab === "rmap") tab = "morning";   // the Reading Map is off the Keep
   if (tab === "puddle" && !puddleOn(cls)) tab = "morning";
   if (tab === "pass") tab = "check";
-  if (tab === "limitless" && !(cls && cls.lgOn)) tab = "check";   // ♾️ paused until it looks good (Ms. Ariana turns it on in the console)   // 🔥 Dec 18: the Season Pass is gone (the Streak Pass is on the Checklist)
+  if (tab === "limitless" && !lgLive(cls)) tab = "check";   // ♾️ paused until it looks good (Ms. Ariana turns it on in the console)   // 🔥 Dec 18: the Season Pass is gone (the Streak Pass is on the Checklist)
   if (tab === "news" && newsKey(cls)) markSeen(s.id, newsKey(cls));
   if (tab === "axo") markSeen(s.id, "axo");
   const B = n => n ? ' <span class="tbadge">' + n + "</span>" : "";
@@ -600,7 +600,7 @@ function viewMine(s) {
   const nebCard = nebbleCard(s, cls, nebbleOut(s, cls)) || "", hasNeb = !!(nebCard || freeDoneCard(s)), hasAlb = albumCount(s) > 0;
   if (tab === "album" && !hasAlb) tab = "pet";
   if (tab === "nebble" && !hasNeb) tab = "pet";
-  const lgOn = !!(cls && cls.lgOn);   // ♾️ Dec 18 (Ms. Ariana): Limitless takes the Trophies spot; Badges + Hall of Fame move under My Companion
+  const lgOn = lgLive(cls);   // ♾️ Dec 18 (Ms. Ariana): Limitless takes the Trophies spot; Badges + Hall of Fame move under My Companion
   const GROUPS = { check: "check", news: "check", morning: "adv", quest: "adv", puddle: "adv", pass: lgOn ? "pet" : "tro", badges: lgOn ? "pet" : "tro", hof: lgOn ? "pet" : "tro", room: "room", axo: "room", nebble: "pet", album: "pet" };
   if (lgOn && tab === "tro") tab = "badges";
   const grp = GROUPS[tab] || tab; if (GROUPS[tab] && tab !== "axo") lastSub[grp] = tab;

@@ -40,8 +40,8 @@ import { watchLive, feederKeyRef, watchRewardPics, watchRewardPic, rewardPicRef,
 import { allNews, newsAdminHTML } from "./news.js?v=20261218a";
 import { nebbleAdmin } from "./pets.js?v=20261218a";
 import { mapAdmin } from "./readmap.js?v=20261218a";
-import { flameAdmin } from "./streakpass.js?v=20261218g";   // 🔥 Dec 18: flame names
-import { limitlessAdmin, limitlessTeacherClick, limitlessTeacherChange, lgPrizeRows, lgPicOf, lgAutoMark, monthName as lgMonthName } from "./limitless.js?v=20261218g";   // ♾️ Dec 18: monthly Limitless Goals
+import { flameAdmin } from "./streakpass.js?v=20261218h";   // 🔥 Dec 18: flame names
+import { limitlessAdmin, limitlessTeacherClick, limitlessTeacherChange, lgPrizeRows, lgPicOf, lgAutoMark, monthName as lgMonthName } from "./limitless.js?v=20261218h";   // ♾️ Dec 18: monthly Limitless Goals
 import { puddleAdmin } from "./puddle.js?v=20261218a";   // ☔ April: Puddle Jump
 import { wheelTab, wheelClick } from "./subwheel.js?v=20261218b";
 import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261218a";
@@ -77,7 +77,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261218b";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261218b";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec18g";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec18h";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch

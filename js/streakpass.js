@@ -14,7 +14,16 @@ import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218
 import { weekRun, WEEK_XP } from "./ultra.js?v=20261218d";
 import { kdOf } from "./kingdom.js?v=20261218a";
 
-export const FREEZE_FROM = "2026-12-19", FREEZE_MAX = 2, FREEZE_EVERY = 5;
+/* 🗓️ Dec 18 (Ms. Ariana): streaks start FRESH on Monday, January 4. Before then students don't see the Streak Pass (or the
+   Limitless tab), and nothing before Jan 4 counts toward a streak, a freeze, a best or a flame color.
+   The demo pages and her ?preview=1 view show it early (counting from Dec 1) so she can look. */
+export const SP_START = "2027-01-04";
+export const spEarly = () => { try { return /demo\.html$/.test(location.pathname) || new URLSearchParams(location.search).get("preview") === "1"; } catch (e) { return false; } };
+export const spLive = () => spEarly() || azToday() >= SP_START;
+const spFrom = () => spEarly() && azToday() < SP_START ? "2026-12-01" : SP_START;
+const fromStart = st => { const h = (st && st.xpHist) || {}, f = spFrom(), out = {}; Object.keys(h).forEach(d => { if (d >= f) out[d] = h[d]; }); return Object.assign({}, st, { xpHist: out }); };
+export const FREEZE_MAX = 2, FREEZE_EVERY = 5;
+const FREEZE_FROM_FN = () => spFrom();
 export const D_MS = [1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 100];
 export const W_MS = [1, 2, 3, 4, 6, 8, 10, 12, 15, 20];
 const dNext = n => n < 100 ? D_MS.find(x => x > n) : (Math.floor(n / 25) + 1) * 25;
@@ -43,6 +52,7 @@ const weekGoalOn = (st, cls, mon) => { const off = (cls && cls.offDays) || {}; l
 const isSchool = (iso, off) => { const w = wd(iso); return w > 0 && w < 6 && !off[iso]; };
 const nextSchool = (iso, off) => { let d = iso; for (let k = 0; k < 30; k++) { d = addDays(d, 1); if (isSchool(d, off)) return d; } return d; };
 export function dailyRun(st, cls) {
+  const FREEZE_FROM = FREEZE_FROM_FN(); st = fromStart(st);
   const goal = goalXP(cls), h = (st && st.xpHist) || {}, off = (cls && cls.offDays) || {}, today = azToday();
   const val = x => Math.max(Number(x && x.d) || 0, Number(x && x.l) || 0, Number(x && x.mo) || 0, x && (x.h || x.lh) ? goal : 0);
   let run = 0, start = null, best = 0, prevBest = 0, fz = 0, used = [], repaired = [], pending = null, doneToday = false, lastMon = null; const byDay = {};
@@ -68,13 +78,13 @@ export function dailyRun(st, cls) {
 const spOf = st => (st && st.spass) || {};
 // milestones ready to claim on each track (this run), plus a new record
 export function spassState(st, cls) {
-  const D = dailyRun(st, cls), W = weekRun(st, cls), sp = spOf(st);
+  const D = dailyRun(st, cls), W = weekRun(fromStart(st), cls), sp = spOf(st);
   const dGot = sp.d && sp.d.s === D.start ? sp.d.got || [] : [], wGot = sp.w && sp.w.s === W.start ? sp.w.got || [] : [];
   const dReady = D.start ? dList(D.cur).filter(n => !dGot.includes(n)) : [], wReady = W.start ? wList(W.cur).filter(n => !wGot.includes(n)) : [];
   const recFrom = Math.max(D.prevBest, Number(sp.rd) || 0), rec = D.cur > recFrom && D.prevBest > 0 ? Math.min(20, D.cur - recFrom) : 0;   // at most 20 record days per claim
   return { D, W, dGot, wGot, dReady, wReady, rec, recFrom, dEver: sp.dEver || [], wEver: sp.wEver || [] };
 }
-export const spassReady = (st, cls) => { try { const S = spassState(st, cls); return S.dReady.length + S.wReady.length + (S.rec ? 1 : 0); } catch (e) { return 0; } };
+export const spassReady = (st, cls) => { if (!spLive()) return 0; try { const S = spassState(st, cls); return S.dReady.length + S.wReady.length + (S.rec ? 1 : 0); } catch (e) { return 0; } };
 
 /* ---------- 🔥 My flame (Dec 18, Ms. Ariana): students name their flame and pick its color ----------
    Colors unlock with their BEST daily streak ever (so a broken streak never takes a color away).
@@ -109,6 +119,7 @@ const flameEditor = (st, best) => { const F = flameOf(st), cur = flPick || F.c[0
 /* ---------- the card at the top of the Checklist ---------- */
 let pop = null;
 export function spassCard(st, cls) {
+  if (!spLive()) return "";
   const S = spassState(st, cls), goal = goalXP(cls), D = S.D, W = S.W;
   const xpNow = (() => { const x = ((st && st.xpHist) || {})[azToday()] || {}; return Math.max(Number(x.d) || 0, Number(x.l) || 0, Number(x.mo) || 0); })();
   const w0 = wd(azToday()), school = w0 > 0 && w0 < 6 && !((cls && cls.offDays) || {})[azToday()];
@@ -158,6 +169,7 @@ export function spassCard(st, cls) {
 }
 /* ctx = { me, cls, patch(data, quiet), render(force), flash, plusDust(st, n, data) } */
 export async function spassClick(el, ctx) {
+  if (!spLive()) return;
   const a = el.dataset.sp, st = ctx.me, cls = ctx.cls; if (!st) return;
   if (a === "ok") { pop = null; return ctx.render(true); }
   if (a === "fled") { flEdit = true; flPick = null; return ctx.render(true); }
