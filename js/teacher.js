@@ -40,7 +40,8 @@ import { watchLive, feederKeyRef, watchRewardPics, watchRewardPic, rewardPicRef,
 import { allNews, newsAdminHTML } from "./news.js?v=20261218a";
 import { nebbleAdmin } from "./pets.js?v=20261218a";
 import { mapAdmin } from "./readmap.js?v=20261218a";
-import { limitlessAdmin, limitlessTeacherClick, limitlessTeacherChange, lgPrizeRows, lgPicOf, lgAutoMark, monthName as lgMonthName } from "./limitless.js?v=20261218e";   // ♾️ Dec 18: monthly Limitless Goals
+import { flameAdmin } from "./streakpass.js?v=20261218g";   // 🔥 Dec 18: flame names
+import { limitlessAdmin, limitlessTeacherClick, limitlessTeacherChange, lgPrizeRows, lgPicOf, lgAutoMark, monthName as lgMonthName } from "./limitless.js?v=20261218g";   // ♾️ Dec 18: monthly Limitless Goals
 import { puddleAdmin } from "./puddle.js?v=20261218a";   // ☔ April: Puddle Jump
 import { wheelTab, wheelClick } from "./subwheel.js?v=20261218b";
 import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261218a";
@@ -76,7 +77,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261218b";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261218b";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec18e";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec18g";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -849,7 +850,7 @@ function render(force) {
     if (np && np > prizeHidden) h += '<div class="banner prizealert"><span>\u{1F381} <b>' + np + " prize" + (np === 1 ? "" : "s") + "</b> to order or give" + prizeNames() + '</span><span class="row" style="gap:8px;"><button class="btn small" data-goto="events:#prizeCard">View prizes</button><button class="btn ghost small" data-act="hidePrizes">Hide</button></span></div>';
     h += '<div class="tabs ctabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" class="tab' + (ctab === k ? " on" : "") + '" data-ctab="' + k + '" aria-selected="' + (ctab === k) + '">' + l + "</button>").join("") + "</div>";
     if (ctab === "daily") h += pjCard(cls, pjEvs()) + wcCard(cls) + domeTeamReminder(cls) + domeTeamCard(cls, students) + dropCard(students, cls) + talkHTML() + viewDaily() + secretAdmin(students, cls, secretDoc) + lvlCard(cls, students, busy) + vaultWeekCard() + portalCard() + spinCard() + showdownCard() + planetAdmin(students, cls) + galTeacherCard(students) + countdownAdmin() + scAdmin(cls, students) + boostAdmin() + miniAdmin(students, cls) + puddleAdmin(students, cls) + partyAdmin(students, cls) + recessAdmin(students, cls) + surpriseAdmin(students, cls) + viewWeekDoor() + viewRewards() + nebbleAdmin(students, cls);   // Nov 13: Nebbles at the bottom, Secret Students under the students
-    else if (ctab === "students") h += viewAssign() + minCard("viewas", viewAsCard(), true) + minCard("standings", viewStandings(), true) + minCard("roster", rosterAdmin(students, busy)) + minCard("lock", lockCard(students, cls)) + minCard("pass", passAdmin(students, cls)) +
+    else if (ctab === "students") h += viewAssign() + minCard("viewas", viewAsCard(), true) + minCard("standings", viewStandings(), true) + minCard("roster", rosterAdmin(students, busy)) + minCard("lock", lockCard(students, cls)) + minCard("pass", passAdmin(students, cls)) + minCard("flames", '<div class="card"><div class="card-head"><h2>\u{1F525} Flame names</h2></div>' + flameAdmin(students) + "</div>") +
       minCard("losses", viewLosses()) + minCard("subswap", subSwapCard()) + minCard("wkgoal", wkGoalCard()) + minCard("axo", axoAdmin(students, cls, busy, esc)) + minCard("kd", kdAdmin(students, cls));   // Nov 6: personal-link cards removed (Google sign-in), clubs got their own tab
     else if (ctab === "clubs") h += clubsAdmin(students, cls, busy);
     else if (ctab === "modes") h += mxReminder(cls) + mmStartCard(cls) + mxSetup(cls, students, Object.assign({}, npics, wpics), mmState(cls)).replace(/<\/details>$/, fsSetupHTML(cls, students) + "</details>") + mgSetupCard(cls) +
@@ -3151,6 +3152,7 @@ document.addEventListener("click", async ev => {
   if ((el = ev.target.closest("[data-qpass]"))) { await questTeacherClick(el, { students, patch, flash }); return; }
   if ((el = ev.target.closest("[data-aucdone]"))) { const k = el.dataset.aucdone; try { await updateDoc(classRef, { ["aucDone." + k]: !!el.checked }); } catch (e) { flash("Couldn\u2019t save \u2014 " + (e.code || e.message)); } return; }
   if ((el = ev.target.closest("[data-qprize]"))) { await questPrizeClick(el, { students, patch, flash }); return; }
+  if ((el = ev.target.closest("[data-flclear]"))) { const st = students.find(x => x.id === el.dataset.flclear); if (st) { await patch(st.id, { flame: Object.assign({}, st.flame || {}, { n: "", clearedAt: new Date().toISOString() }) }); flash("Flame name cleared.", true); } return; }
   if ((el = ev.target.closest("[data-lgt]"))) { await limitlessTeacherClick(el, { students, patch, flash, busy, render }); return; }
   if ((el = ev.target.closest("[data-doordone]"))) {
     const [sid, path] = el.dataset.doordone.split(":"); const [d, k] = path.split("/"); const s = sOf(sid);

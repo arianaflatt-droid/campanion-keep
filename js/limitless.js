@@ -10,7 +10,7 @@
    Prize picture: classes/<id>/rewards/<sid> as lg = { "YYYY-MM": { img, at } } (only that student + Ms. Ariana read it). */
 import { esc, goalXP } from "./game.js?v=20261218a";
 import { azToday } from "./collect.js?v=20261218a";
-import { dailyRun } from "./streakpass.js?v=20261218e";
+import { dailyRun } from "./streakpass.js?v=20261218g";
 import { weekRun } from "./ultra.js?v=20261218d";
 import { passOf } from "./quest.js?v=20261214x";
 import { SUB_NAMES } from "./teams.js?v=20261218a";
@@ -56,7 +56,7 @@ const fixLink = u => { u = String(u || "").trim(); return safeLink(u) || (u ? "h
 export const goalOf = (st, m) => (((st && st.lgoal) || {})[m || lgMonth()]) || null;
 export const reached = (st, m) => { const g = goalOf(st, m); return !!(g && g.done); };
 const barHTML = (P, t) => { const T = GOAL_TYPES[t] || GOAL_TYPES.custom;
-  return '<div class="lgbar"><span class="lgbarfill" style="width:' + Math.max(2, P.pct).toFixed(1) + '%"></span><span class="lgbarlab">' + T.icon + " " + P.have.toLocaleString() + " / " + P.need.toLocaleString() + " " + esc(T.unit) + "</span></div>"; };
+  return '<div class="lgbar"><span class="lgbarfill" style="width:' + Math.max(2, P.pct).toFixed(1) + '%"></span><span class="lgbarlab">' + goalIcon(t, "lgic xs") + " " + P.have.toLocaleString() + " / " + P.need.toLocaleString() + " " + esc(T.unit) + "</span></div>"; };
 /* The console marks an automatic goal reached the first time it sees it (one save per student per month). */
 const autoSeen = new Set();
 export function lgAutoMark(students, cls, patch) {
@@ -88,27 +88,37 @@ export function lgPrizeRows(students) {
 export const prevMonth = m => { const [y, mo] = m.split("-").map(Number); return mo === 1 ? (y - 1) + "-12" : y + "-" + String(mo - 1).padStart(2, "0"); };
 
 /* ---------- student: the ♾️ Limitless tab ---------- */
+/* 🎨 Dec 18 (Ms. Ariana's art): banner, goal icons, a gold progress bar with the prize chest at the end, the medal when reached */
+const A = "assets/limitless/";
+export const LG_PIC = { xp: "ic-xp", extra: "ic-extra", subxp: "ic-subject", dstreak: "ic-dstreak", wstreak: "ic-wstreak", vault: "ic-vault", test: "ic-test", custom: "ic-custom" };
+export const goalIcon = (t, cl) => LG_PIC[t] ? '<img class="' + (cl || "lgic") + '" src="' + A + LG_PIC[t] + '.webp" alt="">' : '<span class="' + (cl || "lgic") + ' lgemo">' + (GOAL_TYPES[t] || GOAL_TYPES.custom).icon + "</span>";
+const bigBar = (P, t, done) => { const T = GOAL_TYPES[t] || GOAL_TYPES.custom;
+  return '<div class="lgroad"><div class="lgbig"><span class="lgbigfill" style="width:' + Math.max(3, done ? 100 : P.pct).toFixed(1) + '%"></span><span class="lgbiglab">' + P.have.toLocaleString() + " / " + P.need.toLocaleString() + " " + esc(T.unit) + "</span></div>" +
+    '<img class="lgchest' + (done ? " open" : "") + '" src="' + A + (done ? "lg-chest-open" : "lg-chest") + '.webp" alt=""></div>'; };
 let editing = false;
 export function limitlessTab(s, cls) {
   const m = lgMonth(), g = goalOf(s, m), done = !!(g && g.done), P = lgPrizeOf(s, m), has = P && (P.name || P.link), pic = myPics[m];
   const rq = s.lgReq && s.lgReq.m === m ? s.lgReq : null, stale = pic && P && P.by === "student" && rq && String(rq.at || "") > String(pic.at || "");
   const no = s.lgNo && s.lgNo.m === m && !(rq && String(rq.at || "") > String(s.lgNo.at || "")) && !(P && P.given) ? s.lgNo : null;
-  let h = '<div class="card lgcard' + (done ? " done" : "") + '"><div class="card-head"><h2>\u267E\uFE0F My Limitless Goal</h2><span class="fact">' + esc(monthName(m)) + "</span></div>";
-  const PR = g ? lgProgress(s, cls, m, g) : null;
+  const t = g ? (GOAL_TYPES[g.t] ? g.t : "custom") : "custom", PR = g ? lgProgress(s, cls, m, g) : null;
+  let h = '<div class="card lgcard lgart' + (done ? " done" : "") + '">' +
+    '<div class="lghero" style="background-image:url(' + A + 'lg-banner.webp)"><img class="lglogo" src="' + A + 'lg-tab.webp" alt=""><div class="lghtxt"><b>My Limitless Goal</b><span>No limits! \u00b7 ' + esc(monthName(m)) + "</span></div></div>";
   h += '<div class="lggoal">' + (g && goalText(g)
-    ? '<span class="lglab">This month\u2019s goal</span><b class="lgtext">' + esc(goalText(g)) + "</b>" + (PR && PR.auto ? barHTML(PR, g.t) : "") +
-      (done ? '<span class="lgdone">\u{1F389} You reached it! Amazing work.</span>' : PR && PR.auto ? '<span class="lgwork">' + (PR.need - PR.have).toLocaleString() + " " + esc((GOAL_TYPES[g.t] || {}).unit || "") + " to go. You\u2019ve got this!</span>" : '<span class="lgwork">You\u2019ve got this! Ms. Ariana will mark it when you reach it.</span>')
-    : '<span class="lglab">This month\u2019s goal</span><b class="lgtext muted">Ms. Ariana is setting your goal for ' + esc(monthName(m)) + ".</b>") + "</div>";
+    ? (done ? '<img class="lgmedal" src="' + A + 'lg-reached.webp" alt="">' : goalIcon(t, "lgic big")) +
+      '<span class="lglab">' + (done ? "Goal reached!" : "This month\u2019s goal") + '</span><b class="lgtext">' + esc(goalText(g)) + "</b>" +
+      (PR && PR.auto ? bigBar(PR, t, done) : done ? "" : '<div class="lgroad">' + '<img class="lgchest solo" src="' + A + 'lg-chest.webp" alt=""></div>') +
+      (done ? '<span class="lgdone">\u{1F389} You reached it! Amazing work.</span>' : PR && PR.auto ? '<span class="lgwork"><b>' + Math.max(0, PR.need - PR.have).toLocaleString() + " " + esc((GOAL_TYPES[t] || {}).unit || "") + "</b> to go to open your prize chest. You\u2019ve got this!</span>" : '<span class="lgwork">You\u2019ve got this! Ms. Ariana will mark it when you reach it.</span>')
+    : '<img class="lgic big" src="' + A + 'lg-chest.webp" alt=""><span class="lglab">This month\u2019s goal</span><b class="lgtext muted">Ms. Ariana is setting your goal for ' + esc(monthName(m)) + ".</b>") + "</div>";
   // the prize
-  h += '<div class="lgprize"><h3>\u{1F381} Your prize for reaching it</h3>';
+  h += '<div class="lgprize"><h3><img class="lgh3ic" src="' + A + (done ? "lg-chest-open" : "lg-chest") + '.webp" alt="">Your prize for reaching it</h3>';
   if (has && pic && pic.img && !stale) h += '<div class="qppic"><img src="' + esc(pic.img) + '" alt=""></div>';
   h += '<div class="qpnow">' + (has ? "<b>" + esc(P.name || "your prize") + "</b>" + (safeLink(P.link) ? ' <a href="' + esc(P.link) + '" target="_blank" rel="noopener">see it</a>' : "") +
       " <small>(" + (P.by === "student" ? "your pick" : "picked by Ms. Ariana") + ")</small>" + (P.given ? " \u2705 Ms. Ariana ordered it!" : done ? ' <b class="qpyay">Ms. Ariana will order it for you!</b>' : "")
     : "No prize picked yet." + (done ? ' <b class="qpyay">You reached your goal, so pick one!</b>' : "")) + "</div>";
   if (no) h += '<div class="nxpsame lgno">\u270B Ms. Ariana looked at <b>' + esc(no.name || "your prize") + "</b> and it won\u2019t work: " + esc(no.reason || "Please pick a different prize.") + "</div>";
   if (!(P && P.given) && !(done && has && !no)) {
-    if (has && !editing && !no) h += '<p class="small" style="text-align:center;"><button class="btn ghost small" data-lg="edit">\u270F\uFE0F Pick a different prize</button></p>';
-    else h += '<p class="small qp50">Pick <b>one prize</b> for this month. Paste its link (Amazon, Target\u2026).' + (cls && cls.lgCap ? " Up to <b>$" + esc(cls.lgCap) + "</b>." : "") + "</p>" +
+    if (has && !editing && !no) h += '<p class="small" style="text-align:center;"><button class="btn ghost small" data-lg="edit"><img class="lgbtnic" src="' + A + 'ic-custom.webp" alt="">Pick a different prize</button></p>';
+    else h += '<div class="lgpick"><img class="lgquill" src="' + A + 'ic-custom.webp" alt=""><p class="small qp50">Pick <b>one prize</b> for this month. Paste its link (Amazon, Target\u2026).' + (cls && cls.lgCap ? " Up to <b>$" + esc(cls.lgCap) + "</b>." : "") + "</p></div>" +
       '<input id="lgLink" type="url" maxlength="500" placeholder="\u{1F517} Paste the link to your prize" value=""><input id="lgName" type="text" maxlength="40" placeholder="What is it? (a few words)" value="">' +
       '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-lg="save">\u{1F4E8} ' + (has ? "Send my new pick" : "Send to Ms. Ariana") + "</button>" + (editing ? '<button class="btn ghost small" data-lg="cancel">Cancel</button>' : "") + "</div>";
   }
@@ -116,7 +126,7 @@ export function limitlessTab(s, cls) {
   // past months
   const past = Object.keys(s.lgoal || {}).filter(k => k < m).sort().reverse().slice(0, 6);
   if (past.length) h += '<details class="lgpast"><summary>Past goals (' + past.length + ")</summary><ul>" + past.map(k => { const G = s.lgoal[k] || {}, PP = lgPrizeOf(s, k);
-    return "<li><b>" + esc(monthName(k)) + ":</b> " + esc(goalText(G)) + (G.done ? " \u2705" + (PP && PP.name ? " \u00b7 \u{1F381} " + esc(PP.name) : "") : " \u2014 not reached") + "</li>"; }).join("") + "</ul></details>";
+    return "<li>" + goalIcon(GOAL_TYPES[G.t] ? G.t : "custom", "lgic sm") + "<b>" + esc(monthName(k)) + ":</b> " + esc(goalText(G)) + (G.done ? " \u2705" + (PP && PP.name ? " \u00b7 \u{1F381} " + esc(PP.name) : "") : " \u2014 not reached") + "</li>"; }).join("") + "</ul></details>";
   return h + "</div>";
 }
 // a line for the Checklist / badge count: 1 when they reached the goal but haven't picked a prize

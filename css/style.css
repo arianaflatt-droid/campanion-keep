@@ -10921,3 +10921,133 @@ body.ck .lgcard .lglab{ color:#7A4A12; }
 .lgset .lgn{ width:80px; }
 .lgprog .lgbar{ min-width:160px; height:22px; } .lgprog .lgbarlab{ line-height:22px; font-size:12px; }
 .spline.save{ background:#FFF1C9; color:#7A4A00; border-color:#F2B84C; }
+
+/* ♾️ Dec 18: Limitless Goal tab with Ms. Ariana's art */
+.lgart{ padding-top:0; overflow:hidden; }
+.lghero{ position:relative; margin:-17px -17px 14px; min-height:150px; background-size:cover; background-position:center 40%; display:flex; align-items:flex-end; gap:12px; padding:14px 18px; border-radius:16px 16px 0 0; }
+.lglogo{ width:clamp(70px,12vw,110px); height:auto; filter:drop-shadow(0 4px 8px rgba(80,30,120,.45)); animation:lgfloat 3.4s ease-in-out infinite; }
+.lghtxt{ display:flex; flex-direction:column; gap:2px; color:#fff; text-shadow:0 2px 0 #5A2A9A,0 3px 10px rgba(60,20,110,.7); }
+.lghtxt b{ font-size:clamp(24px,4vw,36px); line-height:1.05; letter-spacing:.01em; }
+.lghtxt span{ font-weight:800; font-size:15px; }
+@keyframes lgfloat{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-6px) } }
+.lgart .lggoal{ background:linear-gradient(160deg,#FBF7FF,#F1E8FF 60%,#FFF3DA); border:3px solid #E2B84A; box-shadow:0 0 0 3px #fff inset,0 6px 18px rgba(120,70,200,.15); }
+.lgart.done .lggoal{ background:linear-gradient(160deg,#FFFBEA,#FFF0C2 60%,#F4E9FF); }
+.lgic{ width:30px; height:30px; object-fit:contain; vertical-align:middle; }
+.lgic.big{ width:96px; height:96px; filter:drop-shadow(0 4px 6px rgba(80,40,140,.25)); }
+.lgic.sm{ width:22px; height:22px; margin-right:4px; } .lgic.xs{ width:16px; height:16px; }
+.lgemo{ display:inline-flex; align-items:center; justify-content:center; font-size:22px; } .lgemo.big{ font-size:70px; } .lgemo.sm,.lgemo.xs{ font-size:14px; }
+.lgmedal{ width:150px; height:auto; animation:lgpop .7s cubic-bezier(.2,1.6,.4,1) both, lgfloat 3.4s 0.7s ease-in-out infinite; }
+@keyframes lgpop{ from{ transform:scale(.3) rotate(-12deg); opacity:0 } to{ transform:none; opacity:1 } }
+.lgroad{ display:flex; align-items:center; gap:4px; width:100%; max-width:560px; margin:6px auto 2px; }
+.lgbig{ position:relative; flex:1 1 0; min-width:0; aspect-ratio:900/84; background:url(../assets/limitless/lg-bar.webp) center/100% 100% no-repeat; }
+.lgbigfill{ position:absolute; left:4.7%; top:20%; bottom:23%; max-width:87.7%; border-radius:99px; background:linear-gradient(180deg,#C79BFF,#8A4FE0 55%,#6B35C8); box-shadow:inset 0 2px 0 rgba(255,255,255,.55); transition:width .8s ease; }
+.lgbig .lgbigfill{ width:auto; }
+.lgbiglab{ position:absolute; inset:0 8% 0 5%; display:flex; align-items:center; justify-content:center; font:800 clamp(12px,1.8vw,15px)/1 var(--mono,monospace); color:#2A1450; text-shadow:0 1px 0 #fff,0 0 6px rgba(255,255,255,.9); }
+.lgchest{ width:clamp(58px,10vw,84px); height:auto; flex:none; filter:drop-shadow(0 3px 5px rgba(80,40,140,.3)); }
+.lgchest:not(.open){ animation:lgwiggle 2.8s ease-in-out infinite; }
+.lgchest.open{ animation:lgpop .7s cubic-bezier(.2,1.6,.4,1) both; }
+.lgchest.solo{ margin:0 auto; width:80px; }
+@keyframes lgwiggle{ 0%,80%,100%{ transform:rotate(0) } 85%{ transform:rotate(-6deg) } 90%{ transform:rotate(6deg) } 95%{ transform:rotate(-3deg) } }
+.lgart .lgprize{ border-radius:16px; padding:10px 12px; background:#FBF8FF; border:2px dashed #C9B0F0; }
+.lgh3ic{ width:34px; height:auto; vertical-align:middle; margin-right:6px; }
+.lgpick{ display:flex; align-items:center; gap:10px; justify-content:center; } .lgquill{ width:46px; height:auto; flex:none; }
+.lgbtnic{ width:18px; height:18px; vertical-align:middle; margin-right:4px; }
+.lgpast li{ list-style:none; margin:4px 0; } .lgpast ul{ padding-left:0; }
+@media (max-width:520px){ .lghero{ min-height:118px; } .lgic.big{ width:76px; height:76px; } .lgmedal{ width:120px; } }
+@media (prefers-reduced-motion:reduce){ .lglogo,.lgchest,.lgmedal{ animation:none !important; } }
+body.ck .lgart .lghero{ margin:-22px -22px 14px; border-radius:12px 12px 0 0; }
+
+/* 🔥 Dec 18: name your flame + pick its color */
+.spflame{ background:linear-gradient(180deg,var(--f1,#FF9A3C),var(--f2,#E8452C)); }
+.spfl{ display:inline-block; }
+.spfl.rainbow,.spswf.rainbow{ animation:sprain 3s linear infinite; }
+@keyframes sprain{ from{ filter:hue-rotate(0deg) saturate(1.5) } to{ filter:hue-rotate(360deg) saturate(1.5) } }
+.spflname{ font-size:13px; line-height:1.1; margin-top:3px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.spflbtn{ margin-top:4px; border:0; border-radius:99px; padding:2px 8px; font:700 11px/1.4 inherit; background:rgba(255,255,255,.9); color:#5A2A10; cursor:pointer; }
+.spflbtn:hover{ background:#fff; }
+.spfled{ display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; padding:12px; margin:8px 0; border-radius:14px; background:#FFF6EC; border:2px solid #F2B067; }
+.spfled input{ max-width:260px; text-align:center; font-weight:700; }
+.spswatches{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; width:100%; max-width:520px; }
+.spsw{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:12px; border:2px solid transparent; background:linear-gradient(180deg,var(--f1),var(--f2)); color:#fff; cursor:pointer; text-shadow:0 1px 2px rgba(0,0,0,.4); }
+.spsw small{ font-size:10px; font-weight:800; line-height:1.15; }
+.spswf{ font-size:24px; line-height:1; display:inline-block; }
+.spsw.on{ border-color:#2A1A10; box-shadow:0 0 0 3px #FFD23C; transform:translateY(-2px); }
+.spsw.locked{ filter:grayscale(.85); opacity:.55; cursor:not-allowed; }
+@media (max-width:520px){ .spswatches{ grid-template-columns:repeat(3,1fr); } }
+
+/* 🔥 Dec 18: Streak Pass art */
+.spart{ overflow:hidden; }
+.sphero{ position:relative; margin:-17px -17px 12px; min-height:120px; background-size:cover; background-position:center 60%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; flex-wrap:wrap; }
+body.ck .spart .sphero{ margin:-22px -22px 12px; border-radius:12px 12px 0 0; }
+.sptitle{ flex:0 1 380px; aspect-ratio:900/198; background:center/100% 100% no-repeat; display:flex; align-items:center; justify-content:center; padding:0 18%; }
+.sptitle b{ font-size:clamp(20px,3.4vw,32px); color:#fff; text-shadow:0 2px 0 #8A3A10,0 3px 8px rgba(90,30,0,.6); white-space:nowrap; }
+.spfz{ display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.75); border-radius:99px; padding:4px 12px 4px 6px; box-shadow:0 2px 8px rgba(120,40,0,.2); }
+.spfz img{ width:40px; height:40px; object-fit:contain; } .spfz small{ font-weight:800; color:#2A5A8A; font-size:12px; }
+.spflimg{ width:64px; height:64px; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(0,0,0,.25)); animation:spbob 2.4s ease-in-out infinite; }
+.spflimg.big{ width:76px; height:76px; }
+.spflimg.rainbow{ animation:spbob 2.4s ease-in-out infinite, sprain 3s linear infinite; }
+.spflame.wk .spflimg{ animation:none; }
+@keyframes spbob{ 0%,100%{ transform:translateY(0) scale(1) } 50%{ transform:translateY(-3px) scale(1.04) } }
+.spswf img{ width:34px; height:34px; object-fit:contain; display:block; }
+.sprecbtn img{ width:26px; height:26px; object-fit:contain; vertical-align:middle; margin-right:6px; }
+@media (max-width:640px){ .spflimg{ width:50px; height:50px; } .spflimg.big{ width:58px; height:58px; } .sphero{ justify-content:center; } }
+@media (prefers-reduced-motion:reduce){ .spflimg{ animation:none !important; } }
+.lgprize input[type=url]{ padding:10px 12px; border:2px solid #D9C08A; border-radius:10px; background:#F7F3E6; font:inherit; box-sizing:border-box; }
+@media (max-width:520px){ .lgbig{ aspect-ratio:auto; height:34px; } .lgchest{ width:52px; } }
+.spart .spnode{ width:60px; height:60px; border:0; border-radius:0; background:url(../assets/streak/sp-node.webp) center/100% 100% no-repeat; padding:6px; box-sizing:border-box; }
+.spart .spnode.ready{ background-image:url(../assets/streak/sp-node-ready.webp); box-shadow:none; filter:drop-shadow(0 0 6px rgba(255,200,40,.8)); }
+.spart .spnode.got{ background-color:transparent; opacity:.75; filter:saturate(.7); }
+.spart .spnode .spnn{ font-size:10px; } .spart .spnode img{ width:24px; height:24px; }
+.spclaims .btn img.spchic{ width:24px; height:24px; object-fit:contain; vertical-align:middle; margin-right:5px; }
+.spline:has(.spwarn){ display:flex; align-items:center; gap:10px; } .spwarn{ width:46px; height:46px; flex:none; animation:spshake 2.5s ease-in-out infinite; } @keyframes spshake{ 0%,85%,100%{ transform:rotate(0) } 90%{ transform:rotate(-8deg) } 95%{ transform:rotate(8deg) } }
+/* 💜 Dec 18 (Ms. Ariana): the Limitless bar fills with the Checklist's purple sparkle tube (Language) */
+.lgbigfill{ overflow:hidden; background:url(../assets/ui/ck/fill-purple.webp) 0 50% / 66px 44px repeat-x, #9B4BE8; animation:tflow 4s linear infinite;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.35), 0 0 10px #9B4BE8; }
+.lgbigfill::before{ content:""; position:absolute; left:6px; right:6px; top:2px; height:35%; border-radius:99px; background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0)); }
+@media (prefers-reduced-motion:reduce){ .lgbigfill{ animation:none; } }
+/* 🔥 Dec 18: the flaming bar (today's XP) with the student's flame riding it */
+.spfire{ margin:10px 0 14px; padding:22px 30px 6px 10px; }
+.spftrack{ position:relative; height:26px; border-radius:99px; background:linear-gradient(180deg,#5A2A18,#7A3A20); box-shadow:inset 0 3px 6px rgba(0,0,0,.45), 0 0 0 3px #E8A33C, 0 0 0 5px #8A4A10; }
+.spffill{ position:absolute; left:3px; top:3px; bottom:3px; max-width:calc(100% - 6px); border-radius:99px; overflow:visible;
+  background:url(../assets/ui/ck/fill-orange.webp) 0 50% / 66px 44px repeat-x, #FF7A1A; animation:tflow 2.6s linear infinite;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.2), inset 0 2px 0 rgba(255,255,255,.4), 0 0 12px #FF7A1A; transition:width .9s cubic-bezier(.3,1.3,.5,1); }
+.spffill::after{ content:""; position:absolute; left:2%; right:2%; bottom:70%; height:16px; pointer-events:none;
+  background:radial-gradient(ellipse 7px 12px at 10px 100%,#FFD23C 40%,#FF7A1A 70%,transparent 72%) 0 100%/22px 16px repeat-x; filter:blur(.4px); opacity:.9; animation:spflick .45s steps(2) infinite alternate; }
+@keyframes spflick{ from{ transform:scaleY(.75); background-position:0 100% } to{ transform:scaleY(1.1); background-position:11px 100% } }
+.spfrider{ position:absolute; top:50%; width:52px; height:52px; object-fit:contain; transform:translate(-50%,-62%); transition:left .9s cubic-bezier(.3,1.3,.5,1); filter:drop-shadow(0 2px 3px rgba(0,0,0,.35)); animation:spride 1.2s ease-in-out infinite; }
+.spfrider.rainbow{ animation:spride 1.2s ease-in-out infinite, sprain 3s linear infinite; }
+@keyframes spride{ 0%,100%{ margin-top:0 } 50%{ margin-top:-3px } }
+.spflab{ display:block; text-align:center; margin-top:8px; font:800 14px/1.2 var(--mono,monospace); color:#8A3A10; }
+.spfire.hot1 .spffill{ box-shadow:inset 0 -2px 0 rgba(0,0,0,.2), inset 0 2px 0 rgba(255,255,255,.4), 0 0 18px 3px #FF6A00; }
+.spfire.hot2 .spffill{ background:linear-gradient(180deg,transparent 30%,rgba(190,240,255,.85) 50%,transparent 70%), url(../assets/ui/ck/fill-orange.webp) 0 50% / 66px 44px repeat-x, #FF7A1A; box-shadow:inset 0 -2px 0 rgba(0,0,0,.2), 0 0 22px 5px #FF5A00, 0 0 8px 2px #8FDCFF; }
+.spfire.hot2 .spffill::after{ height:22px; background:radial-gradient(ellipse 8px 16px at 11px 100%,#E8FBFF 25%,#6FCBFF 45%,#FF8A1A 68%,transparent 70%) 0 100%/24px 22px repeat-x; }
+.spfire.lit .spftrack{ animation:split 1.6s ease-in-out infinite; } .spfire.lit .spflab{ color:#C2410C; font-size:15px; }
+@keyframes split{ 0%,100%{ box-shadow:inset 0 3px 6px rgba(0,0,0,.45), 0 0 0 3px #E8A33C, 0 0 0 5px #8A4A10, 0 0 10px #FF8A1A } 50%{ box-shadow:inset 0 3px 6px rgba(0,0,0,.45), 0 0 0 3px #FFD23C, 0 0 0 5px #8A4A10, 0 0 26px 6px #FF8A1A } }
+@media (prefers-reduced-motion:reduce){ .spffill,.spffill::after,.spfrider,.spfire.lit .spftrack{ animation:none !important; } }
+.spffill::after{ bottom:55%; height:24px; background:
+  radial-gradient(ellipse 6px 18px at 9px 100%,#FFE36A 30%,#FF8A1A 62%,transparent 66%) 0 100%/19px 24px repeat-x,
+  radial-gradient(ellipse 8px 13px at 15px 100%,#FFB23C 40%,#FF5A1A 66%,transparent 70%) 0 100%/29px 18px repeat-x; }
+.spfire.hot1 .spffill::after{ height:28px; }
+.spfire.hot2 .spffill::after{ height:32px; background:
+  radial-gradient(ellipse 7px 22px at 10px 100%,#F0FCFF 22%,#7FD4FF 42%,#FF8A1A 64%,transparent 67%) 0 100%/21px 32px repeat-x,
+  radial-gradient(ellipse 9px 15px at 16px 100%,#FFD23C 35%,#FF5A1A 64%,transparent 68%) 0 100%/31px 22px repeat-x; }
+.spfire{ padding-top:30px; }
+.spffill::after{ bottom:35%; height:30px; transform-origin:50% 100%; background:
+  radial-gradient(ellipse 7px 30px at 9px 100%,#FFF0A0 0,#FFD23C 35%,#FF7A1A 70%,transparent 74%) 0 100%/19px 30px repeat-x,
+  radial-gradient(ellipse 9px 20px at 15px 100%,#FFB23C 30%,#FF4A1A 70%,transparent 74%) 0 100%/29px 22px repeat-x; }
+.spfire.hot1 .spffill::after{ height:34px; background-size:19px 34px, 29px 26px; }
+.spfire.hot2 .spffill::after{ height:38px; background:
+  radial-gradient(ellipse 8px 38px at 10px 100%,#FFFFFF 0,#BDF0FF 25%,#5FC0FF 45%,#FF8A1A 72%,transparent 76%) 0 100%/21px 38px repeat-x,
+  radial-gradient(ellipse 10px 24px at 16px 100%,#FFD23C 30%,#FF4A1A 70%,transparent 74%) 0 100%/31px 26px repeat-x; }
+.spfire{ padding-top:36px; }
+/* embers instead of picket flames: little sparks drifting up off the fire */
+.spffill::after,.spfire.hot1 .spffill::after,.spfire.hot2 .spffill::after{ left:0; right:0; bottom:40%; height:34px; transform:none; filter:none; opacity:1;
+  background:radial-gradient(circle 2px at 6px 30px,#FFE36A 60%,transparent 100%) 0 0/23px 34px repeat,
+             radial-gradient(circle 1.5px at 16px 18px,#FF9A3C 60%,transparent 100%) 0 0/31px 34px repeat;
+  -webkit-mask:linear-gradient(0deg,#000 20%,transparent); mask:linear-gradient(0deg,#000 20%,transparent); animation:spember 1.8s linear infinite; }
+.spfire.hot2 .spffill::after{ background:radial-gradient(circle 2px at 6px 30px,#D8F6FF 60%,transparent 100%) 0 0/19px 34px repeat,
+             radial-gradient(circle 2px at 16px 18px,#FFC23C 60%,transparent 100%) 0 0/27px 34px repeat; animation-duration:1.2s; }
+@keyframes spember{ from{ background-position:0 0, 0 0 } to{ background-position:4px -34px, -6px -34px } }
+.spffill{ animation:tflow 2.6s linear infinite, spglow 1.1s ease-in-out infinite alternate; }
+@keyframes spglow{ from{ filter:brightness(1) saturate(1) } to{ filter:brightness(1.15) saturate(1.25) } }
+.spfire{ padding-top:30px; }

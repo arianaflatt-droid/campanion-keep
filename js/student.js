@@ -28,8 +28,8 @@ import { readyTests, heldWeapon, weaponsOwned, weapon } from "./quest.js?v=20261
 import { cardOf, sameData } from "./card.js?v=20261214x";
 import { mapOn, mapTab, mapClick, mapReady } from "./readmap.js?v=20261218a";
 import { puddleOn, puddleTab, puddleClick, puddleReady, puddleCard } from "./puddle.js?v=20261218a";   // ☔ April: Puddle Jump
-import { limitlessTab, limitlessClick, setMyLgPics, lgTodo } from "./limitless.js?v=20261218e";
-import { spassCard, spassClick, spassReady } from "./streakpass.js?v=20261218e";   // 🔥 Dec 18: Streak Pass (replaces the Season Pass)   // ♾️ Dec 18: monthly Limitless Goals
+import { limitlessTab, limitlessClick, setMyLgPics, lgTodo } from "./limitless.js?v=20261218g";
+import { spassCard, spassClick, spassReady } from "./streakpass.js?v=20261218g";   // 🔥 Dec 18: Streak Pass (replaces the Season Pass)   // ♾️ Dec 18: monthly Limitless Goals
 import { tbCard, tbLeft, tbSetTrades } from "./teachbattle.js?v=20261218a";
 import { wheelBanner, wheelWinOverlay, wheelSeen } from "./subwheel.js?v=20261218b";
 import { axoOn, axoSync } from "./axolotl.js?v=20261218a";
@@ -600,22 +600,24 @@ function viewMine(s) {
   const nebCard = nebbleCard(s, cls, nebbleOut(s, cls)) || "", hasNeb = !!(nebCard || freeDoneCard(s)), hasAlb = albumCount(s) > 0;
   if (tab === "album" && !hasAlb) tab = "pet";
   if (tab === "nebble" && !hasNeb) tab = "pet";
-  const GROUPS = { check: "check", news: "check", morning: "adv", quest: "adv", puddle: "adv", pass: "tro", badges: "tro", hof: "tro", room: "room", axo: "room", nebble: "pet", album: "pet" };
+  const lgOn = !!(cls && cls.lgOn);   // ♾️ Dec 18 (Ms. Ariana): Limitless takes the Trophies spot; Badges + Hall of Fame move under My Companion
+  const GROUPS = { check: "check", news: "check", morning: "adv", quest: "adv", puddle: "adv", pass: lgOn ? "pet" : "tro", badges: lgOn ? "pet" : "tro", hof: lgOn ? "pet" : "tro", room: "room", axo: "room", nebble: "pet", album: "pet" };
+  if (lgOn && tab === "tro") tab = "badges";
   const grp = GROUPS[tab] || tab; if (GROUPS[tab] && tab !== "axo") lastSub[grp] = tab;
   const firstOf = g => lastSub[g] || ({ check: "check", adv: "morning", tro: "badges", room: "room" })[g] || g;
   const mgHtml = cls ? mgStudent(s, cls, students) : "", chalOn = !!(cls && (dcBigOn(cls) || incOn(cls) || mgHtml));   // 🏆 Dec 7: the Challenges tab (right after the Checklist) when there's a challenge or an incentive
   if (tab === "chal" && !chalOn) tab = "check";
-  const TABS = [["check", "\u2705 Checklist" + B(nChk)]].concat(chalOn ? [["chal", "\u{1F3C6} Challenges"]] : []).concat(cls && cls.lgOn ? [["limitless", "\u267E\uFE0F Limitless Goal" + B(lgTodo(s))]] : []).concat([["pet", "\u{1F43E} My Companion"]])
+  const TABS = [["check", "\u2705 Checklist" + B(nChk)]].concat(chalOn ? [["chal", "\u{1F3C6} Challenges"]] : []).concat([["pet", "\u{1F43E} My Companion" + (lgOn ? B(nPass) : "")]])
     .concat(pjOpen(s, cls) || (PREVIEW && planetOn(cls)) ? [["planet", "\u{1FA90} Planet JP"]] : [])
     .concat(kdOn(cls) ? [["kd", "\u{1F30A} Kingdom" + B(kdTodo(s, cls) ? 1 : 0)]] : []).concat(haunt ? [["haunt", eventMode(cls) ? S.icon + " " + S.name : "\u{1F384} Grinch-a-Duck"]] : []).concat(doorsOn ? [["doors", "\u{1F6AA} " + doorName() + doorBadge(s)]] : [])
     .concat((s.clubs && Object.keys(s.clubs).length) || (s.clubPick && s.clubPick.length) ? [["clubs", "\u{1F3A8} Clubs" + B(clubsNew(s, cls))]] : [])
     .concat(tevs.map(E => [E.key, E.tab]))
-    .concat([["adv", "\u{1F392} Adventures" + B(nMq + nQ + puddleReady(s, cls))], ["collect", "\u{1F95A} Creature Collector"], ["room", "\u{1F6CF}\uFE0F My Room" + B(axoOn(cls) && !seenAxo(s) ? 1 : 0)], ["tro", "\u{1F3C6} Trophies" + B(nPass)]]);
+    .concat([["adv", "\u{1F392} Adventures" + B(nMq + nQ + puddleReady(s, cls))], ["collect", "\u{1F95A} Creature Collector"], ["room", "\u{1F6CF}\uFE0F My Room" + B(axoOn(cls) && !seenAxo(s) ? 1 : 0)], ].concat(lgOn ? [["limitless", "\u267E\uFE0F Limitless Goal" + B(lgTodo(s))]] : [["tro", "\u{1F3C6} Trophies" + B(nPass)]]));
   kdPopHtml = kdPop(s, cls); let h = notYou(s) + planetBar(s, cls, PREVIEW) + kdReturnBar(s, cls) + '<div class="tabs maintabs" role="tablist" style="--cols:' + Math.ceil(TABS.length / 2) + '">' +
     TABS.map(([k, t]) => { const on = grp === k; return '<button role="tab" class="tab' + (on ? " on" : "") + '" data-tab="' + (on && tab === "axo" ? "room" : firstOf(k)) + '" aria-selected="' + on + '">' + tabPic(k, t) + "</button>"; }).join("") + "</div>";
   const SUBS = { check: [["check", "\u2705 Checklist" + B(nChk)], ["news", "\u{1F4E3} Announcements" + (newsRead(s, cls) ? "" : B(1))]],
     adv: [["morning", "\u{1F305} Morning Quests" + B(nMq)], ["quest", "\u{1F5FA}\uFE0F Quest" + B(nQ)]].concat(puddleOn(cls) ? [["puddle", "\u2614 Puddle Jump" + B(puddleReady(s, cls))]] : []),
-    pet: hasNeb || hasAlb ? [["pet", "\u{1F43E} My Companion"]].concat(hasNeb ? [["nebble", "\u{1F47E} Nebbles"]] : []).concat(hasAlb ? [["album", "\u{1F4D6} Party Album"]] : []) : null,
+    pet: hasNeb || hasAlb || lgOn ? [["pet", "\u{1F43E} My Companion"]].concat(hasNeb ? [["nebble", "\u{1F47E} Nebbles"]] : []).concat(hasAlb ? [["album", "\u{1F4D6} Party Album"]] : []).concat(lgOn ? [["badges", "\u{1F3C5} Badges"], ["hof", "\u{1F3DB}\uFE0F Hall of Fame"]] : []) : null,
     room: axoOn(cls) ? [["room", "\u{1F6CF}\uFE0F My Room"], ["axo", "\u{1FAE7} Bubble\u2019s Baby" + (seenAxo(s) ? "" : B(1))]] : null,
     tro: [].concat([["badges", "\u{1F3C5} Badges"], ["hof", "\u{1F3DB}\uFE0F Hall of Fame"]]) };
   if (SUBS[grp]) h += '<div class="subtabs">' + SUBS[grp].map(([k, t]) => '<button class="subtab' + (tab === k ? " on" : "") + '" data-tab="' + k + '">' + subPic(k, t) + "</button>").join("") + "</div>";
@@ -1386,7 +1388,7 @@ function subPic(k, t) {
 }
 function tabPic(k, t) {
   const P = { check: "assets/planet/board/board-icon.webp", pet: "assets/ui/ck/btn-paw.webp", planet: "assets/planet/planet-jp.webp", kd: "assets/kingdom/duck-sub.webp", haunt: gsOn(cls) && !eventMode(cls) ? "assets/heist/gd-angry.webp" : EV_TAB_PIC[SEASON.key],
-    chal: "assets/bracket/trophy.webp", limitless: "assets/kingdom/quest-chest-closed.webp", doors: DOOR_ART[SEASON.key] || DOOR_ART.jingle, clubs: "assets/ui/ck/paint-magic.webp", adv: "assets/ui/ck/quest.webp", collect: "assets/egg-common.webp", room: "assets/room/bed_coral.webp", tro: "assets/revenge/trophy-golden.webp" }[k];
+    chal: "assets/bracket/trophy.webp", limitless: "assets/limitless/lg-tab.webp", doors: DOOR_ART[SEASON.key] || DOOR_ART.jingle, clubs: "assets/ui/ck/paint-magic.webp", adv: "assets/ui/ck/quest.webp", collect: "assets/egg-common.webp", room: "assets/room/bed_coral.webp", tro: "assets/revenge/trophy-golden.webp" }[k];
   if (!P) return t;
   return '<img class="tabpic" src="' + P + '" alt="">' + String(t).replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|[\u{1F3FB}-\u{1F3FF}])+\s*/u, "");
 }

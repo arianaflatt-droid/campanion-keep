@@ -76,6 +76,36 @@ export function spassState(st, cls) {
 }
 export const spassReady = (st, cls) => { try { const S = spassState(st, cls); return S.dReady.length + S.wReady.length + (S.rec ? 1 : 0); } catch (e) { return 0; } };
 
+/* ---------- 🔥 My flame (Dec 18, Ms. Ariana): students name their flame and pick its color ----------
+   Colors unlock with their BEST daily streak ever (so a broken streak never takes a color away).
+   Saved on the student: flame = { n: name (14 letters max), c: color key, at }. Ms. Ariana sees every name on the console
+   (Students tab) and can clear one. Only shows on the student's own Streak Pass card. */
+export const FLAMES = [
+  ["orange", "Classic Orange", 0, "none", "#FF9A3C", "#E8452C"],
+  ["gold", "Sunny Gold", 0, "hue-rotate(18deg) saturate(1.3) brightness(1.12)", "#FFD23C", "#F0A020"],
+  ["red", "Ruby Red", 0, "hue-rotate(-22deg) saturate(1.6)", "#FF5A5A", "#C21B3A"],
+  ["pink", "Bubblegum Pink", 3, "hue-rotate(-55deg) saturate(1.3) brightness(1.1)", "#FF8AC8", "#E0408E"],
+  ["green", "Emerald Green", 5, "hue-rotate(85deg) saturate(1.4)", "#5ED68A", "#1F9E5A"],
+  ["blue", "Ocean Blue", 10, "hue-rotate(185deg) saturate(1.5)", "#5AB8FF", "#2A5FD9"],
+  ["purple", "Royal Purple", 15, "hue-rotate(245deg) saturate(1.4)", "#B98AFF", "#6A35C8"],
+  ["ice", "Icy White", 25, "hue-rotate(180deg) saturate(.35) brightness(1.55)", "#BFEFFF", "#5FA8D8"],
+  ["rainbow", "Rainbow", 40, "rainbow", "#FF6A6A", "#6A8AFF"],
+  ["galaxy", "Galaxy", 60, "hue-rotate(250deg) saturate(1.8) brightness(.95)", "#3A2A7A", "#120A3A"]
+];
+const BAD = /(fuck|shit|bitch|dick|cock|puss|cunt|damn|hell\b|crap|sex|porn|nigg|fag|slut|whore|ass\b|asshole|boob|penis|vagina|kill|die\b|stupid|idiot|dumb|hate|poop|butt)/i;
+export const flameOf = st => { const f = (st && st.flame) || {}; const c = FLAMES.find(x => x[0] === f.c) || FLAMES[0]; return { n: String(f.n || "").slice(0, 14), c }; };
+export const flameOk = (c, best) => best >= c[2];
+const flameStyle = c => (c[3] === "rainbow" ? "" : c[3] === "none" ? "" : "filter:" + c[3] + ";");
+let flEdit = false, flPick = null;
+const flameEditor = (st, best) => { const F = flameOf(st), cur = flPick || F.c[0];
+  return '<div class="spfled"><b>\u{1F525} Name your flame and pick its color</b>' +
+    '<input id="spFlName" type="text" maxlength="14" placeholder="Name your flame (like Sparky)" value="' + esc(F.n) + '">' +
+    '<div class="spswatches">' + FLAMES.map(c => { const ok = flameOk(c, best);
+      return '<button class="spsw' + (c[0] === cur ? " on" : "") + (ok ? "" : " locked") + '" data-sp="flc" data-c="' + c[0] + '"' + (ok ? "" : " disabled") + ' style="--f1:' + c[4] + ";--f2:" + c[5] + '" title="' + esc(c[1]) + (ok ? "" : " (unlocks at a " + c[2] + "-day streak)") + '">' +
+        '<span class="spswf' + (c[3] === "rainbow" ? " rainbow" : "") + '" style="' + flameStyle(c) + '">' + (ok ? '<img src="assets/streak/sp-flame.webp" alt="">' : "\u{1F512}") + "</span><small>" + esc(c[1]) + (ok ? "" : "<br>Day " + c[2]) + "</small></button>"; }).join("") + "</div>" +
+    '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-sp="flsave">Save my flame</button><button class="btn ghost small" data-sp="flcancel">Cancel</button></div>' +
+    '<small class="muted">New colors unlock as your best streak grows. Your best so far: ' + best + " day" + (best === 1 ? "" : "s") + ".</small></div>"; };
+
 /* ---------- the card at the top of the Checklist ---------- */
 let pop = null;
 export function spassCard(st, cls) {
@@ -87,28 +117,40 @@ export function spassCard(st, cls) {
     return '<div class="spnode' + (got ? " got" : ready ? " ready" : "") + '" title="' + esc(rewardText(r)) + '"><span class="spnn">' + n + "</span>" + (got ? "\u2705" : rewardPic(r)) + "</div>"; };
   const track = (k, cur, next, got, readyL, ever, list) => { const show = list(Math.max(next, cur) + (k === "d" ? 30 : 6)).filter(n => n >= Math.max(1, cur - (k === "d" ? 8 : 3))).slice(0, 7);
     return '<div class="sptrack">' + show.map(n => node(k, n, got.includes(n) || (n <= cur && !readyL.includes(n)), readyL.includes(n), ever)).join("") + "</div>"; };
-  let h = '<div class="card spass"><div class="card-head"><h2>\u{1F525} Streak Pass</h2><span class="fact">\u{1F9CA} ' + D.freezes + " / " + FREEZE_MAX + " Streak Freeze" + (D.freezes === 1 ? "" : "s") + "</span></div>";
+  const SA = "assets/streak/";
+  let h = '<div class="card spass spart"><div class="sphero" style="background-image:url(' + SA + 'sp-bg.webp)"><div class="sptitle" style="background-image:url(' + SA + 'sp-title.webp)"><b>Streak Pass</b></div>' +
+    '<div class="spfz" title="Streak Freezes: ' + D.freezes + " / " + FREEZE_MAX + '">' + Array.from({ length: FREEZE_MAX }, (_, i) => '<img src="' + SA + (i < D.freezes ? "sp-freeze" : "sp-freeze-empty") + '.webp" alt="">').join("") +
+    "<small>" + D.freezes + " / " + FREEZE_MAX + " Streak Freeze" + (D.freezes === 1 ? "" : "s") + "</small></div></div>";
   if (pop) h += '<div class="sppop"><b>' + pop.title + "</b><small>" + esc(pop.sub) + '</small><button class="btn small" data-sp="ok">Yay!</button></div>';
   // 🩹 catch-up: yesterday was missed, today can save it
-  if (D.pending) h += '<div class="spline save">\u{1FA79} <b>Save your ' + D.cur + "-day streak!</b> You were " + D.pending.short + " XP short on " + esc(new Date(D.pending.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })) +
-    ". Earn <b>" + D.pending.need + " XP today</b> (" + Math.max(0, D.pending.need - D.pending.have) + " to go) to catch up and keep it" + (D.freezes ? ". If you don't make it, a \u{1F9CA} freeze will save it." : ".") + "</div>";
+  if (D.pending) h += '<div class="spline save"><img class="spwarn" src="' + SA + 'sp-warn.webp" alt=""><span>\u{1FA79} <b>Save your ' + D.cur + "-day streak!</b> You were " + D.pending.short + " XP short on " + esc(new Date(D.pending.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })) +
+    ". Earn <b>" + D.pending.need + " XP today</b> (" + Math.max(0, D.pending.need - D.pending.have) + " to go) to catch up and keep it" + (D.freezes ? ". If you don't make it, a \u{1F9CA} freeze will save it." : ".") + "</span></div>";
   // streak on the line
-  else if (school && D.cur > 0 && !D.doneToday) h += '<div class="spline">\u26A0\uFE0F <b>Your ' + D.cur + "-day streak is on the line!</b> " + Math.max(0, goal - xpNow) + " more XP today to keep it" + (D.freezes ? " (a \u{1F9CA} freeze will save it if you miss)." : ".") + "</div>";
+  else if (school && D.cur > 0 && !D.doneToday) h += '<div class="spline"><img class="spwarn" src="' + SA + 'sp-warn.webp" alt=""><span><b>Your ' + D.cur + "-day streak is on the line!</b> " + Math.max(0, goal - xpNow) + " more XP today to keep it" + (D.freezes ? " (a \u{1F9CA} freeze will save it if you miss)." : ".") + "</span></div>";
   else if (school && D.doneToday) h += '<div class="spline ok">\u2705 Streak kept today! Day <b>' + D.cur + "</b>.</div>";
+  // 🔥 Dec 18 (Ms. Ariana): the flaming bar: today's XP toward 120 (or 120 + what they missed on a catch-up day), with their flame riding it
+  if (school) { const need = D.pending ? D.pending.need : goal, pct = Math.min(100, xpNow / need * 100), lit = xpNow >= need, heat = D.cur >= 10 ? " hot2" : D.cur >= 5 ? " hot1" : "";
+    const F0 = flameOf(st), c0 = flameOk(F0.c, Math.max(D.best || 0, D.cur || 0)) ? F0.c : FLAMES[0];
+    h += '<div class="spfire' + heat + (lit ? " lit" : "") + '"><div class="spftrack"><span class="spffill" style="width:' + Math.max(4, pct).toFixed(1) + '%"></span>' +
+      '<img class="spfrider' + (c0[3] === "rainbow" ? " rainbow" : "") + '" src="' + SA + (D.cur >= 10 ? "sp-flame-big" : "sp-flame") + '.webp" alt="" style="left:' + Math.max(4, pct).toFixed(1) + "%;" + flameStyle(c0) + '"></div>' +
+      '<span class="spflab">' + (lit ? "\u{1F525} " + (D.pending ? "Caught up! Streak saved!" : "Streak kept today!") + " " + xpNow + " XP" : xpNow + " / " + need + " XP today" + (D.pending ? " (catch-up day)" : "") + " \u00b7 " + (need - xpNow) + " to go") + "</span></div>"; }
   // daily
-  h += '<div class="sprow"><div class="spflame"><span class="spbig">\u{1F525} ' + D.cur + "</span><small>day" + (D.cur === 1 ? "" : "s") + " in a row</small><em>\u{1F3C6} Best: " + D.best + "</em></div>" +
+  const best = Math.max(D.best || 0, D.cur || 0), FL = flameOf(st), fc = flameOk(FL.c, best) ? FL.c : FLAMES[0];
+  if (flEdit) h += flameEditor(st, best);
+  h += '<div class="sprow"><div class="spflame" style="--f1:' + fc[4] + ";--f2:" + fc[5] + '"><img class="spflimg' + (D.cur >= 10 ? " big" : "") + (fc[3] === "rainbow" ? " rainbow" : "") + '" src="' + SA + (D.cur >= 10 ? "sp-flame-big" : "sp-flame") + '.webp" alt="" style="' + flameStyle(fc) + '"><span class="spbig">' + D.cur + "</span>" +
+    (FL.n ? '<b class="spflname">' + esc(FL.n) + "</b>" : "") + '<button class="spflbtn" data-sp="fled" title="Name your flame and pick its color">\u270F\uFE0F ' + (FL.n ? "Edit" : "Name me!") + "</button>" + "<small>day" + (D.cur === 1 ? "" : "s") + " in a row</small><em>\u{1F3C6} Best: " + D.best + "</em></div>" +
     '<div class="spmain"><b>Daily: 120 XP every school day</b>' + track("d", D.cur, dN, S.dGot, S.dReady, S.dEver, dList) +
     '<small class="spnext">' + (D.cur < D.prevBest ? "\u{1F3C6} " + (D.prevBest - D.cur + 1) + " more day" + (D.prevBest - D.cur + 1 === 1 ? "" : "s") + " to beat your best (" + D.prevBest + ")! \u00b7 " : D.prevBest && D.cur > D.prevBest ? "\u{1F389} NEW RECORD streak! \u00b7 " : "") +
       "Next: day " + dN + " \u2192 " + esc(rewardText(rewardOf("d", dN, !S.dEver.includes(dN)))) + "</small></div></div>";
   // weekly
-  h += '<div class="sprow"><div class="spflame wk"><span class="spbig">\u{1F4C5} ' + W.cur + "</span><small>week" + (W.cur === 1 ? "" : "s") + " in a row</small><em>" + Math.min(W.thisWeek, W.goal) + " / " + W.goal + " this week</em></div>" +
+  h += '<div class="sprow"><div class="spflame wk"><img class="spflimg" src="' + SA + 'sp-week.webp" alt=""><span class="spbig">' + W.cur + "</span><small>week" + (W.cur === 1 ? "" : "s") + " in a row</small><em>" + Math.min(W.thisWeek, W.goal) + " / " + W.goal + " this week</em></div>" +
     '<div class="spmain"><b>Weekly: ' + W.goal + " XP every week</b>" + track("w", W.cur, wN, S.wGot, S.wReady, S.wEver, wList) +
     '<small class="spnext">Next: week ' + wN + " \u2192 " + esc(rewardText(rewardOf("w", wN, !S.wEver.includes(wN)))) + "</small></div></div>";
   // claims
   const claims = S.dReady.map(n => ["d", n]).concat(S.wReady.map(n => ["w", n]));
-  if (claims.length || S.rec) h += '<div class="spclaims">' + (S.rec ? '<button class="btn gold" data-sp="rec">\u{1F3C6} NEW RECORD! Claim ' + esc(rewardText({ s: REC_D.s * S.rec, cp: REC_D.cp * S.rec })) + "</button>" : "") +
+  if (claims.length || S.rec) h += '<div class="spclaims">' + (S.rec ? '<button class="btn gold sprecbtn" data-sp="rec"><img src="' + SA + 'sp-record.webp" alt="">NEW RECORD! Claim ' + esc(rewardText({ s: REC_D.s * S.rec, cp: REC_D.cp * S.rec })) + "</button>" : "") +
     claims.slice(0, 4).map(([k, n]) => { const first = !(k === "d" ? S.dEver : S.wEver).includes(n);
-      return '<button class="btn gold" data-sp="claim" data-k="' + k + '" data-n="' + n + '">' + (k === "d" ? "\u{1F525} Day " : "\u{1F4C5} Week ") + n + ": " + esc(rewardText(rewardOf(k, n, first))) + "</button>"; }).join("") +
+      return '<button class="btn gold" data-sp="claim" data-k="' + k + '" data-n="' + n + '"><img class="spchic" src="' + SA + 'sp-chest.webp" alt="">' + (k === "d" ? "Day " : "Week ") + n + ": " + esc(rewardText(rewardOf(k, n, first))) + "</button>"; }).join("") +
     (claims.length > 4 ? "<small>+" + (claims.length - 4) + " more</small>" : "") + "</div>";
   h += '<p class="muted small spfoot">\u{1F9CA} Earn a Streak Freeze for every ' + W.goal + " XP week and every " + FREEZE_EVERY + " days in a row (hold up to " + FREEZE_MAX + "). It saves your daily streak if you miss a school day. \u{1FA79} Missed a day? Earn 120 + the XP you were short on the next school day to catch up and keep your streak (that comes first, so you keep your freeze). " +
     "First time at a milestone = the big reward; reaching it again in a new streak = Sparks.</p>";
@@ -118,6 +160,19 @@ export function spassCard(st, cls) {
 export async function spassClick(el, ctx) {
   const a = el.dataset.sp, st = ctx.me, cls = ctx.cls; if (!st) return;
   if (a === "ok") { pop = null; return ctx.render(true); }
+  if (a === "fled") { flEdit = true; flPick = null; return ctx.render(true); }
+  if (a === "flcancel") { flEdit = false; flPick = null; return ctx.render(true); }
+  if (a === "flc") { flPick = el.dataset.c; document.querySelectorAll(".spsw").forEach(b => b.classList.toggle("on", b === el)); return; }
+  if (a === "flsave") {
+    const raw = String((document.getElementById("spFlName") || {}).value || ""), n = raw.replace(/[^A-Za-z0-9 '.\-]/g, "").replace(/\s+/g, " ").trim().slice(0, 14);
+    if (BAD.test(n.replace(/[^a-z]/gi, "")) || BAD.test(n)) { ctx.flash("Please pick a different name for your flame."); return; }
+    const D = dailyRun(st, cls), best = Math.max(D.best || 0, D.cur || 0), F = flameOf(st);
+    const c = FLAMES.find(x => x[0] === (flPick || F.c[0])) || FLAMES[0];
+    if (!flameOk(c, best)) { ctx.flash("That color unlocks at a " + c[2] + "-day streak."); return; }
+    flEdit = false; flPick = null;
+    await ctx.patch({ flame: { n, c: c[0], at: new Date().toISOString() } }, true);
+    ctx.flash("\u{1F525} " + (n ? n + " is" : "Your flame is") + " now " + c[1] + "!", true); return ctx.render(true);
+  }
   const S = spassState(st, cls), sp = JSON.parse(JSON.stringify(spOf(st))), data = {};
   let r, title;
   if (a === "rec") { if (!S.rec) return; r = { s: REC_D.s * S.rec, cp: REC_D.cp * S.rec }; sp.rd = S.recFrom + S.rec; title = "\u{1F3C6} NEW RECORD: " + S.D.cur + " days in a row!"; }
@@ -140,4 +195,13 @@ export async function spassClick(el, ctx) {
   if (r.dust && ctx.plusDust) ctx.plusDust(st, r.dust, data);
   pop = { title, sub: "You got " + rewardText(r) + "!" + (r.egg || r.rare || r.leg ? " Hatch it in the Creature Collector." : "") };
   await ctx.patch(data, true); ctx.render(true);
+}
+
+/* ---------- teacher: every flame name, with a Clear button (Students tab) ---------- */
+export function flameAdmin(students) {
+  const kids = (students || []).filter(s => s && s.companionId && !s.isTeacher && s.flame && s.flame.n).sort((a, b) => String(b.flame.at || "").localeCompare(String(a.flame.at || "")));
+  if (!kids.length) return '<p class="muted small">No flame names yet. Students name their flame on the Streak Pass card (top of the Checklist).</p>';
+  return '<p class="muted small">Names only show on the student\u2019s own Streak Pass card. Clear any name that isn\u2019t okay (the color stays).</p><table class="tbl"><tr><th>Student</th><th>Flame name</th><th>Color</th><th></th></tr>' +
+    kids.map(s => { const F = flameOf(s); return "<tr><td>" + esc(s.name || s.id) + "</td><td><b>" + esc(F.n) + '</b></td><td><span style="' + flameStyle(F.c) + '">\u{1F525}</span> ' + esc(F.c[1]) +
+      '</td><td><button class="btn ghost small" data-flclear="' + esc(s.id) + '">Clear name</button></td></tr>'; }).join("") + "</table>";
 }
