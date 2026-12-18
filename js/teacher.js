@@ -40,8 +40,8 @@ import { watchLive, feederKeyRef, watchRewardPics, watchRewardPic, rewardPicRef,
 import { allNews, newsAdminHTML } from "./news.js?v=20261218a";
 import { nebbleAdmin } from "./pets.js?v=20261218a";
 import { mapAdmin } from "./readmap.js?v=20261218a";
-import { flameAdmin } from "./streakpass.js?v=20261218h";   // 🔥 Dec 18: flame names
-import { limitlessAdmin, limitlessTeacherClick, limitlessTeacherChange, lgPrizeRows, lgPicOf, lgAutoMark, monthName as lgMonthName } from "./limitless.js?v=20261218h";   // ♾️ Dec 18: monthly Limitless Goals
+import { flameAdmin } from "./streakpass.js?v=20261218i";   // 🔥 Dec 18: flame names
+import { limitlessAdmin, limitlessTeacherClick, limitlessTeacherChange, lgPrizeRows, lgPicOf, lgAutoMark, monthName as lgMonthName } from "./limitless.js?v=20261218i";   // ♾️ Dec 18: monthly Limitless Goals
 import { puddleAdmin } from "./puddle.js?v=20261218a";   // ☔ April: Puddle Jump
 import { wheelTab, wheelClick } from "./subwheel.js?v=20261218b";
 import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261218a";
@@ -77,7 +77,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261218b";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261218b";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec18h";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec18i";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch
@@ -2757,7 +2757,7 @@ document.addEventListener("change", async ev => {
   }
   if (ev.target.dataset && ev.target.dataset.g2) { busy.g2pick = busy.g2pick || {}; busy.g2pick[ev.target.dataset.g2] = ev.target.checked; render(); return; }
   if (ev.target.dataset && (ev.target.dataset.qstart || ev.target.dataset.ugrade)) { await questTeacherChange(ev.target, { patch }); return; }
-  if (ev.target.id === "lgCap" || ev.target.id === "lgOn" || (ev.target.dataset && (ev.target.dataset.lggoal || ev.target.dataset.lgtype || ev.target.dataset.lgn || ev.target.dataset.lgsub))) { await limitlessTeacherChange(ev.target, { students, patch, flash, saveClass: d => updateDoc(classRef, d).then(() => Object.assign(cls, d)).catch(e => flash("Couldn\u2019t save \u2014 " + e.code)) }); return; }
+  if (ev.target.id === "lgCap" || ev.target.id === "lgOn" || (ev.target.dataset && (ev.target.dataset.lggoal || ev.target.dataset.lgtype || ev.target.dataset.lgn || ev.target.dataset.lgsub || ev.target.dataset.lgw || ev.target.dataset.lgfrom))) { await limitlessTeacherChange(ev.target, { students, patch, flash, saveClass: d => updateDoc(classRef, d).then(() => Object.assign(cls, d)).catch(e => flash("Couldn\u2019t save \u2014 " + e.code)) }); return; }
   if (ev.target.dataset && ev.target.dataset.lgpic && ev.target.files && ev.target.files[0]) {   // ♾️ a Limitless Goal prize picture
     const [sid, m] = ev.target.dataset.lgpic.split(":"), st = students.find(x => x.id === sid);
     try { const img = await shrinkImage(ev.target.files[0]), at = new Date().toISOString(); await setDoc(rewardPicRef(sid), { lg: { [m]: { img, at } } }, { merge: true });

@@ -3,28 +3,29 @@
    Each step checks itself off from the student's save; tapping a step opens the tab where it's done.
    The Treasure Vault step is "check your progress", so it counts as done once the student opens it today
    (remembered on this computer only). */
-import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261218d";
-import { heistTodo } from "./heist.js?v=20261218d";
-import { gshowTodo } from "./gshow.js?v=20261218d";
-import { axoOn } from "./axolotl.js?v=20261218d";
-import { newsKeyOf, shownNews } from "./news.js?v=20261218d";
-import { freeReady } from "./pets.js?v=20261218d";
-import { tbLeft, tbLive } from "./teachbattle.js?v=20261218d";
-import { arFree } from "./dome.js?v=20261218d";
-import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261218d";
+import { rvStarted, rvStock, rvBeatCount } from "./revenge.js?v=20261218a";
+import { heistTodo } from "./heist.js?v=20261218a";
+import { gshowTodo } from "./gshow.js?v=20261218a";
+import { axoOn } from "./axolotl.js?v=20261218a";
+import { newsKeyOf, shownNews } from "./news.js?v=20261218a";
+import { freeReady } from "./pets.js?v=20261218a";
+import { tbLeft, tbLive } from "./teachbattle.js?v=20261218a";
+import { arFree } from "./dome.js?v=20261218a";
+import { esc, simulate, companionOf, goalXP, SEASON } from "./game.js?v=20261218a";
 import { azToday, azNow, todayXP, pullsLeft, legendaryLeft, birthdayLeft, pickleLeft, vaultLegLeft, BOSS2_LIST, boss2EggLeft, candyLegLeft, snowLegLeft,
-  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261218d";
-import { mqReady } from "./morning.js?v=20261218d";
-import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261218d";
-import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261218d";
-import { passReady } from "./pass.js?v=20261218d";
-import { pettedToday } from "./bond.js?v=20261218d";
-import { mealsReady } from "./meals.js?v=20261218d";
+  gingerLegLeft, feastLegLeft, brewLegLeft, goalLeft, themeLeft, hasStarter, bankXP, LEVEL_XP } from "./collect.js?v=20261218a";
+import { mqReady } from "./morning.js?v=20261218a";
+import { fireBar, streakChip } from "./streakpass.js?v=20261218i";   // 🔥 Dec 18: the 120 XP bar is the flaming streak bar
+import { DOOR_ART, doorsLive, doorName, goldenReady, weekDoorState, vaultState, vaultGoal, subReq, todayPlan, SUBJECT_KEYS } from "./doors.js?v=20261218a";
+import { soloOn, soloReady, soloCfg } from "./solobrew.js?v=20261218a";
+import { passReady } from "./pass.js?v=20261218c";
+import { pettedToday } from "./bond.js?v=20261218a";
+import { mealsReady } from "./meals.js?v=20261218a";
 import { readyTests } from "./quest.js?v=20261214x";
-import { questBarInfo } from "./quest-ui.js?v=20261218d";
-import { unthanked } from "./kindness.js?v=20261218d";
-import { kdTodo } from "./kingdom.js?v=20261218d";
-import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261218d";
+import { questBarInfo } from "./quest-ui.js?v=20261218b";
+import { unthanked } from "./kindness.js?v=20261218a";
+import { kdTodo } from "./kingdom.js?v=20261218a";
+import { adventOn, adventReady, adventState, ADVENT_DAYS } from "./advent.js?v=20261218a";
 
 const seenKey = (id, what) => "ck-seen-" + azToday() + "-" + id + "-" + what;
 // 📣 the class announcement (Nov 9): a new one gets a new key, so it shows up on the list again
@@ -185,9 +186,11 @@ export function checklistTab(s, cls, students, battles) {
       '</span><span class="cktxt"><b>' + esc(x.title) + "</b><small>" + esc(x.text) + '</small></span><span class="ckgo"><span>Go</span></span></button>').join("") + "</div>"
       : '<div class="ckalldone">' + confHTML() + '<img class="ckchest" src="assets/morning/mq-chest-open.webp" alt=""><b>Quest complete!</b><span class="ckad">Your checklist is all done for today</span><small>Now get learning. New steps show up here when there\u2019s something to do.</small>' +
         (((s.planet || {}).ckd === azToday()) ? '<span class="ckgot"><img src="assets/planet/stardust.webp" alt=""> You got your <b>+10 Stardust</b> today!</span>' : '<button class="ckclaim" data-act="ckClaim"><img src="assets/planet/stardust.webp" alt=""> Claim +10 Stardust</button>') + "</div>") +
-    '<div class="ckgoal ckxp"><div class="ckgrow"><span class="ckwic big"><img class="subic" src="assets/ui/subj/xp.webp" alt="" onerror="this.replaceWith(document.createTextNode(\'\u{1F3AF}\'))"></span><span class="ckgtxt"><b>Then: earn ' + goal + " XP today!</b><small>" +
-      (xp >= goal ? "You did it \u2014 every 120 more earns another egg! \u{1F389}" : "Keep going, you\u2019re on your way!") + '</small></span></div>' + tube(xp / goal * 100, "xp", xp.toLocaleString() + " / " + goal + " XP", "xp") + "</div>" +
-    workCard(s, cls) + testCard(s) + questBar(s) +
-    "</div>";
-  return h;
+    "";
+  // 🔥 Dec 18 (Ms. Ariana): today's 120 XP (flaming bar) and today's subject bars go in their own card at the TOP, with the streak
+  const top = '<div class="card checklist cktoday"><div class="card-head"><h2>\u{1F525} Today</h2>' + streakChip(s, cls) + "</div>" +
+    '<div class="ckgoal ckxp"><div class="ckgrow"><span class="ckwic big"><img class="subic" src="assets/ui/subj/xp.webp" alt="" onerror="this.replaceWith(document.createTextNode(\'\u{1F3AF}\'))"></span><span class="ckgtxt"><b>Earn ' + goal + " XP today!</b><small>" +
+      (xp >= goal ? "You did it \u2014 every 120 more earns another egg! \u{1F389}" : "Keep going, you\u2019re on your way!") + '</small></span></div>' + fireBar(s, cls, xp, true) + "</div>" + workCard(s, cls) + "</div>";
+  h += testCard(s) + questBar(s) + "</div>";
+  return top + h;
 }

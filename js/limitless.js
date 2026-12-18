@@ -10,7 +10,7 @@
    Prize picture: classes/<id>/rewards/<sid> as lg = { "YYYY-MM": { img, at } } (only that student + Ms. Ariana read it). */
 import { esc, goalXP } from "./game.js?v=20261218a";
 import { azToday } from "./collect.js?v=20261218a";
-import { dailyRun, SP_START, spEarly } from "./streakpass.js?v=20261218h";
+import { dailyRun, SP_START, spEarly } from "./streakpass.js?v=20261218i";
 /* 🗓️ Dec 18: the tab turns on by itself Monday, January 4 (or earlier if she ticks the box). */
 export const lgLive = cls => !!(cls && cls.lgOn) || azToday() >= SP_START || spEarly();
 import { weekRun } from "./ultra.js?v=20261218d";
@@ -27,6 +27,7 @@ export const GOAL_TYPES = {
   wstreak: { name: "Weekly streak (600 XP weeks)", unit: "weeks", icon: "\u{1F4C5}", def: 4, txt: g => "Hit 600 XP " + g.n + " weeks in a row" },
   vault:   { name: "Open the Treasure Vault", unit: "vaults", icon: "\u{1F48E}", def: 2, txt: g => "Open your Treasure Vault " + (g.n === 1 ? "once" : g.n + " times") + " this month" },
   test:    { name: "Pass Grade Level tests", unit: "tests", icon: "\u{1F5FA}\uFE0F", def: 1, txt: g => "Pass " + (g.n === 1 ? "a Grade Level test" : g.n + " Grade Level tests") + " this month" },
+  subday:  { name: "Subject XP every day for weeks", unit: "days", icon: "\u{1F4C6}", def: 25, txt: g => "Earn " + (g.n || 25) + " " + (SUB_NAMES[g.sub] || "subject") + " XP every school day for " + (g.w || 2) + " week" + ((g.w || 2) === 1 ? "" : "s") + (g.from ? " (from " + new Date(g.from + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ")" : "") },
   custom:  { name: "My own goal (I mark it)", unit: "", icon: "\u270F\uFE0F", def: 1, txt: g => g.text || "My goal" }
 };
 const inM = (d, m) => String(d || "").slice(0, 7) === m;
@@ -45,11 +46,22 @@ export function lgProgress(st, cls, m, g) {
     if (inM(w, m) || inM(end.toISOString().slice(0, 10), m)) have = Math.max(have, W.byWeek[w]); }); }
   else if (t === "vault") Object.keys((st && st.vault) || {}).forEach(w => { if (st.vault[w] === "open" && inM(w, m)) have++; });
   else if (t === "test") Object.values(passOf(st)).forEach(d => { if (inM(d, m)) have++; });
+  else if (t === "subday") { const S = subDays(st, cls, g); have = S.hit; return { have, need: Math.max(1, S.need), auto: true, t, pct: Math.min(100, have / Math.max(1, S.need) * 100), perDay: Number(g.n) || 25 }; }
   else have = g.done ? 1 : 0;
   have = Math.round(have);
   return { have, need, auto: t !== "custom", t, pct: Math.min(100, have / need * 100) };
 }
 
+/* 📆 Dec 18 (Ms. Ariana): "earn N subject XP every school day for W weeks", from a start date she picks.
+   need = school days in the window (no weekends, no days off, no excused days); hit = days with N+ XP in that subject. */
+const addD = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+function subDays(st, cls, g) {
+  const from = g.from || lgMonth() + "-01", w = Math.max(1, Number(g.w) || 2), per = Math.max(1, Number(g.n) || 25), h = (st && st.xpHist) || {}, off = (cls && cls.offDays) || {};
+  let need = 0, hit = 0; const end = addD(from, w * 7 - 1);
+  for (let d = from; d <= end; d = addD(d, 1)) { const wd = new Date(d + "T12:00:00").getDay(); if (wd === 0 || wd === 6 || off[d]) continue;
+    const x = h[d] || {}; if (x.e) continue; need++; if ((Number((x.sub || {})[g.sub]) || 0) >= per) hit++; }
+  return { need, hit, end };
+}
 export const lgMonth = d => String(d || azToday()).slice(0, 7);
 export const nextMonth = m => { const [y, mo] = m.split("-").map(Number); return mo === 12 ? (y + 1) + "-01" : y + "-" + String(mo + 1).padStart(2, "0"); };
 export const monthName = m => new Date(m + "-15T12:00:00").toLocaleDateString("en-US", { month: "long" });
@@ -92,7 +104,7 @@ export const prevMonth = m => { const [y, mo] = m.split("-").map(Number); return
 /* ---------- student: the ♾️ Limitless tab ---------- */
 /* 🎨 Dec 18 (Ms. Ariana's art): banner, goal icons, a gold progress bar with the prize chest at the end, the medal when reached */
 const A = "assets/limitless/";
-export const LG_PIC = { xp: "ic-xp", extra: "ic-extra", subxp: "ic-subject", dstreak: "ic-dstreak", wstreak: "ic-wstreak", vault: "ic-vault", test: "ic-test", custom: "ic-custom" };
+export const LG_PIC = { xp: "ic-xp", extra: "ic-extra", subxp: "ic-subject", subday: "ic-subject", dstreak: "ic-dstreak", wstreak: "ic-wstreak", vault: "ic-vault", test: "ic-test", custom: "ic-custom" };
 export const goalIcon = (t, cl) => LG_PIC[t] ? '<img class="' + (cl || "lgic") + '" src="' + A + LG_PIC[t] + '.webp" alt="">' : '<span class="' + (cl || "lgic") + ' lgemo">' + (GOAL_TYPES[t] || GOAL_TYPES.custom).icon + "</span>";
 const bigBar = (P, t, done) => { const T = GOAL_TYPES[t] || GOAL_TYPES.custom;
   return '<div class="lgroad"><div class="lgbig"><span class="lgbigfill" style="width:' + Math.max(3, done ? 100 : P.pct).toFixed(1) + '%"></span><span class="lgbiglab">' + P.have.toLocaleString() + " / " + P.need.toLocaleString() + " " + esc(T.unit) + "</span></div>" +
@@ -103,13 +115,14 @@ export function limitlessTab(s, cls) {
   const rq = s.lgReq && s.lgReq.m === m ? s.lgReq : null, stale = pic && P && P.by === "student" && rq && String(rq.at || "") > String(pic.at || "");
   const no = s.lgNo && s.lgNo.m === m && !(rq && String(rq.at || "") > String(s.lgNo.at || "")) && !(P && P.given) ? s.lgNo : null;
   const t = g ? (GOAL_TYPES[g.t] ? g.t : "custom") : "custom", PR = g ? lgProgress(s, cls, m, g) : null;
-  let h = '<div class="card lgcard lgart' + (done ? " done" : "") + '">' +
+  let h = '<div class="card lgcard lgart nopaper' + (done ? " done" : "") + '">' +
     '<div class="lghero" style="background-image:url(' + A + 'lg-banner.webp)"><img class="lglogo" src="' + A + 'lg-tab.webp" alt=""><div class="lghtxt"><b>My Limitless Goal</b><span>No limits! \u00b7 ' + esc(monthName(m)) + "</span></div></div>";
   h += '<div class="lggoal">' + (g && goalText(g)
     ? (done ? '<img class="lgmedal" src="' + A + 'lg-reached.webp" alt="">' : goalIcon(t, "lgic big")) +
       '<span class="lglab">' + (done ? "Goal reached!" : "This month\u2019s goal") + '</span><b class="lgtext">' + esc(goalText(g)) + "</b>" +
       (PR && PR.auto ? bigBar(PR, t, done) : done ? "" : '<div class="lgroad">' + '<img class="lgchest solo" src="' + A + 'lg-chest.webp" alt=""></div>') +
-      (done ? '<span class="lgdone">\u{1F389} You reached it! Amazing work.</span>' : PR && PR.auto ? '<span class="lgwork"><b>' + Math.max(0, PR.need - PR.have).toLocaleString() + " " + esc((GOAL_TYPES[t] || {}).unit || "") + "</b> to go to open your prize chest. You\u2019ve got this!</span>" : '<span class="lgwork">You\u2019ve got this! Ms. Ariana will mark it when you reach it.</span>')
+      (done ? '<span class="lgdone">\u{1F389} You reached it! Amazing work.</span>' : PR && PR.auto ? '<span class="lgwork"><b>' + Math.max(0, PR.need - PR.have).toLocaleString() + " " + esc((GOAL_TYPES[t] || {}).unit || "") + "</b> to go to open your prize chest. You\u2019ve got this!" +
+        (t === "subday" ? (x => "<br>Today: <b>" + x + " / " + PR.perDay + " " + esc(SUB_NAMES[g.sub] || "") + " XP</b>" + (x >= PR.perDay ? " \u2705" : ""))(Number((((s.xpHist || {})[azToday()] || {}).sub || {})[g.sub]) || 0) : "") + "</span>" : '<span class="lgwork">You\u2019ve got this! Ms. Ariana will mark it when you reach it.</span>')
     : '<img class="lgic big" src="' + A + 'lg-chest.webp" alt=""><span class="lglab">This month\u2019s goal</span><b class="lgtext muted">Ms. Ariana is setting your goal for ' + esc(monthName(m)) + ".</b>") + "</div>";
   // the prize
   h += '<div class="lgprize"><h3><img class="lgh3ic" src="' + A + (done ? "lg-chest-open" : "lg-chest") + '.webp" alt="">Your prize for reaching it</h3>';
@@ -160,8 +173,9 @@ export function limitlessAdmin(students, cls, pics, busy) {
     const rq = s.lgReq && s.lgReq.m === m ? s.lgReq : null, need = has && (!pic || (P.by === "student" && rq && String(rq.at || "") > String(pic.at || "")));
     h += '<tr class="' + (g.done ? "lgrow done" : "lgrow") + '"><td><b>' + esc(s.name) + "</b></td>" +
       '<td><div class="lgset"><select data-lgtype="' + s.id + ":" + m + '"><option value="">\u2014 pick \u2014</option>' + Object.keys(GOAL_TYPES).map(k => '<option value="' + k + '"' + (g.t === k || (!g.t && g.text && k === "custom") ? " selected" : "") + ">" + GOAL_TYPES[k].icon + " " + esc(GOAL_TYPES[k].name) + "</option>").join("") + "</select>" +
-        (g.t && g.t !== "custom" ? '<input class="lgn" type="number" min="1" step="1" data-lgn="' + s.id + ":" + m + '" value="' + esc(g.n || GOAL_TYPES[g.t].def) + '" title="' + esc(GOAL_TYPES[g.t].unit) + '"><small>' + esc(GOAL_TYPES[g.t].unit) + "</small>" : "") +
-        (g.t === "subxp" ? '<select data-lgsub="' + s.id + ":" + m + '">' + Object.keys(SUB_NAMES).map(k => '<option value="' + k + '"' + (g.sub === k ? " selected" : "") + ">" + esc(SUB_NAMES[k]) + "</option>").join("") + "</select>" : "") + "</div>" +
+        (g.t && g.t !== "custom" ? '<input class="lgn" type="number" min="1" step="1" data-lgn="' + s.id + ":" + m + '" value="' + esc(g.n || GOAL_TYPES[g.t].def) + '" title="' + esc(GOAL_TYPES[g.t].unit) + '">' + (g.t === "subday" ? "" : "<small>" + esc(GOAL_TYPES[g.t].unit) + "</small>") : "") +
+        (g.t === "subday" ? '<small>XP a day for</small><input class="lgn" type="number" min="1" max="12" step="1" data-lgw="' + s.id + ":" + m + '" value="' + esc(g.w || 2) + '"><small>weeks from</small><input type="date" data-lgfrom="' + s.id + ":" + m + '" value="' + esc(g.from || m + "-01") + '">' : "") +
+        (g.t === "subxp" || g.t === "subday" ? '<select data-lgsub="' + s.id + ":" + m + '">' + Object.keys(SUB_NAMES).map(k => '<option value="' + k + '"' + (g.sub === k ? " selected" : "") + ">" + esc(SUB_NAMES[k]) + "</option>").join("") + "</select>" : "") + "</div>" +
         '<input class="lgin" type="text" maxlength="160" data-lggoal="' + s.id + ":" + m + '" value="' + esc(g.text || "") + '" placeholder="' + (g.t && g.t !== "custom" ? esc(goalText(Object.assign({}, g, { text: "" }))) + " (or your own words)" : "Type " + esc(s.name) + "\u2019s goal") + '"></td>' +
       (P0 => '<td class="lgprog">' + (P0 && P0.auto ? barHTML(P0, g.t) : '<small class="muted">' + (g.t === "custom" || g.text ? "you mark it" : "\u2014") + "</small>") + "</td>")(goalText(g) ? lgProgress(s, cls, m, g) : null) +
       '<td><button class="btn small' + (g.done ? "" : " ghost") + '" data-lgt="' + s.id + ":" + m + ':done"' + (goalText(g) ? "" : " disabled") + ">" + (g.done ? "\u2705 Reached" : "Reached?") + "</button></td>" +
@@ -198,12 +212,14 @@ export async function limitlessTeacherClick(el, ctx) {
 export async function limitlessTeacherChange(el, ctx) {
   if (el.id === "lgOn") { await ctx.saveClass({ lgOn: !!el.checked }); ctx.flash("Saved \u2014 the Limitless Goal tab is " + (el.checked ? "showing to students." : "hidden until Monday, January 4."), true); return true; }
   if (el.id === "lgCap") { await ctx.saveClass({ lgCap: Math.max(0, Math.floor(Number(el.value) || 0)) || null }); return true; }
-  const tv = el.dataset && (el.dataset.lgtype || el.dataset.lgn || el.dataset.lgsub);
+  const tv = el.dataset && (el.dataset.lgtype || el.dataset.lgn || el.dataset.lgsub || el.dataset.lgw || el.dataset.lgfrom);
   if (tv) { const [sid, m] = tv.split(":"), s = ctx.students.find(x => x.id === sid); if (!s) return true;
     const all = Object.assign({}, s.lgoal || {}), g = Object.assign({}, all[m] || {});
-    if (el.dataset.lgtype) { g.t = el.value || null; if (!g.t) delete g.t; else { if (g.t !== "custom" && !(Number(g.n) > 0)) g.n = GOAL_TYPES[g.t].def; if (g.t === "subxp" && !g.sub) g.sub = "m"; } delete g.done; }
+    if (el.dataset.lgtype) { g.t = el.value || null; if (!g.t) delete g.t; else { if (g.t !== "custom" && !(Number(g.n) > 0)) g.n = GOAL_TYPES[g.t].def; if ((g.t === "subxp" || g.t === "subday") && !g.sub) g.sub = "m"; if (g.t === "subday") { g.w = g.w || 2; g.from = g.from || (m === lgMonth() ? azToday() : m + "-01"); } } delete g.done; }
     if (el.dataset.lgn) { g.n = Math.max(1, Math.floor(Number(el.value) || 1)); delete g.done; }
     if (el.dataset.lgsub) { g.sub = el.value; delete g.done; }
+    if (el.dataset.lgw) { g.w = Math.min(12, Math.max(1, Math.floor(Number(el.value) || 1))); delete g.done; }
+    if (el.dataset.lgfrom && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) { g.from = el.value; delete g.done; }
     all[m] = g; await ctx.patch(sid, { lgoal: all }); ctx.flash("Saved " + s.name + "\u2019s " + monthName(m) + " goal: " + goalText(g), true); return true; }
   const v = el.dataset && el.dataset.lggoal; if (!v) return false;
   const [sid, m] = v.split(":"), s = ctx.students.find(x => x.id === sid); if (!s) return true;

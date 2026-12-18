@@ -11051,3 +11051,22 @@ body.ck .spart .sphero{ margin:-22px -22px 12px; border-radius:12px 12px 0 0; }
 .spffill{ animation:tflow 2.6s linear infinite, spglow 1.1s ease-in-out infinite alternate; }
 @keyframes spglow{ from{ filter:brightness(1) saturate(1) } to{ filter:brightness(1.15) saturate(1.25) } }
 .spfire{ padding-top:30px; }
+.ckxp .spfire{ margin:4px 0 2px; }
+/* 💜 Dec 18 (Ms. Ariana): Limitless card is royal purple (no beige parchment), bar numbers in white */
+body.ck .card.lgart,.card.lgart{ background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.35) 0 1.5px,transparent 2.5px) 0 0/90px 90px,radial-gradient(circle at 60% 70%,rgba(255,230,150,.45) 0 1.5px,transparent 2.5px) 0 0/130px 130px,linear-gradient(165deg,#5B2FB0,#7A45D6 45%,#3E1F86) !important; box-shadow:inset 0 0 40px rgba(20,0,60,.45), 0 14px 26px rgba(0,0,0,.45); }
+.lgart .lggoal,.lgart .lgprize{ box-shadow:0 6px 18px rgba(20,0,60,.35); }
+.lgart .lgprize{ background:#FBF8FF; border:3px solid #E2B84A; }
+.lgart .lgpast summary,.lgart .lgpast li{ color:#fff; } .lgart .lgpast li b{ color:#FFE08A; }
+.lgbiglab{ color:#fff !important; text-shadow:0 0 3px #2A0A5A,0 1px 0 #2A0A5A,0 -1px 0 #2A0A5A,1px 0 0 #2A0A5A,-1px 0 0 #2A0A5A,0 2px 4px rgba(0,0,0,.5) !important; }
+/* 🔥 Streak Pass banner sits inside the scroll instead of running past its edges */
+body.ck .spart .sphero,.spart .sphero{ margin:0 0 14px; border-radius:14px; box-shadow:0 4px 12px rgba(120,50,0,.3), inset 0 0 0 3px rgba(255,220,150,.6); overflow:hidden; }
+.spart .spfire{ padding-top:30px; margin-top:4px; }
+.spfnote{ display:block; text-align:center; font-size:12px; color:#7A4A20; margin-top:2px; }
+.spfwarn{ width:34px; height:34px; vertical-align:middle; margin:-6px 6px -4px 0; animation:spshake 2.5s ease-in-out infinite; }
+/* 🔥 Dec 18: the "Today" card at the top of the Checklist + the streak chip */
+.cktoday .card-head{ align-items:center; }
+.spchip{ display:inline-flex; align-items:center; gap:6px; border:0; cursor:pointer; padding:4px 12px 4px 4px; border-radius:99px; background:linear-gradient(180deg,#FFB347,#E8552C); color:#fff; font:700 14px/1.2 inherit; box-shadow:0 3px 0 #9A3412, 0 4px 10px rgba(0,0,0,.2); text-shadow:0 1px 1px rgba(0,0,0,.3); }
+.spchip img{ width:34px; height:34px; object-fit:contain; } .spchip img.rainbow{ animation:sprain 3s linear infinite; }
+.spchip b{ font-size:18px; } .spchipgo{ background:rgba(255,255,255,.25); border-radius:99px; padding:1px 8px; font-size:12px; }
+.spchip:hover{ transform:translateY(-1px); } .spchip.soon{ cursor:default; background:linear-gradient(180deg,#FFD9A8,#F2A65A); color:#6A2A08; text-shadow:none; box-shadow:0 2px 0 #B5651D; }
+.cktoday .ckxp{ margin-top:0; }

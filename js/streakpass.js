@@ -116,7 +116,29 @@ const flameEditor = (st, best) => { const F = flameOf(st), cur = flPick || F.c[0
     '<div class="row" style="gap:8px;justify-content:center;"><button class="btn gold small" data-sp="flsave">Save my flame</button><button class="btn ghost small" data-sp="flcancel">Cancel</button></div>' +
     '<small class="muted">New colors unlock as your best streak grows. Your best so far: ' + best + " day" + (best === 1 ? "" : "s") + ".</small></div>"; };
 
-/* ---------- the card at the top of the Checklist ---------- */
+/* 🔥 Dec 18 (Ms. Ariana): the flaming bar IS the Checklist's "earn 120 XP today" bar. Today's XP toward the goal
+   (120 + what they missed on a Streak Pass catch-up day), with their own named, colored flame riding the front.
+   Hotter fire at 5+ days, blue-hot at 10+; it pulses when today's goal is reached. */
+export function fireBar(st, cls, xpNow, card) {
+  const goal = goalXP(cls), live = spLive(), D = live ? dailyRun(st, cls) : { cur: 0, best: 0, pending: null };
+  const need = D.pending ? D.pending.need : goal, pct = Math.min(100, xpNow / need * 100), lit = xpNow >= need, heat = D.cur >= 10 ? " hot2" : D.cur >= 5 ? " hot1" : "";
+  const F0 = flameOf(st), c0 = flameOk(F0.c, Math.max(D.best || 0, D.cur || 0)) ? F0.c : FLAMES[0], SA = "assets/streak/";
+  return '<div class="spfire' + heat + (lit ? " lit" : "") + '"><div class="spftrack"><span class="spffill" style="width:' + Math.max(4, pct).toFixed(1) + '%"></span>' +
+    '<img class="spfrider' + (c0[3] === "rainbow" ? " rainbow" : "") + '" src="' + SA + (D.cur >= 10 ? "sp-flame-big" : "sp-flame") + '.webp" alt="" style="left:' + Math.max(4, pct).toFixed(1) + "%;" + flameStyle(c0) + '"></div>' +
+    '<span class="spflab">' + (card && D.cur > 0 && !lit ? '<img class="spfwarn" src="' + SA + 'sp-warn.webp" alt="">' + (D.pending ? "Save your " + D.cur + "-day streak! " : "Your " + D.cur + "-day streak is on the line! ") : "") + (lit ? "\u{1F525} " + (D.pending ? "Caught up! Streak saved! " : live ? "Streak kept today!" + (card ? " Day " + D.cur + "." : "") + " " : "You did it! ") + xpNow.toLocaleString() + " XP"
+      : xpNow.toLocaleString() + " / " + need + " XP today" + (D.pending ? " (catch-up day)" : "") + " \u00b7 " + (need - xpNow) + " to go") + "</span>" +
+    (card && !lit && D.cur > 0 ? '<small class="spfnote">' + (D.pending ? "You were " + D.pending.short + " XP short on " + new Date(D.pending.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" }) + ", so today's goal is " + need + " XP." : "") + (D.freezes ? " If you miss, a \u{1F9CA} freeze will save it." : "") + "</small>" : "") + "</div>";
+}
+
+/* 🔥 the little streak chip at the top of the Checklist's "Today" card; it opens the Streak Pass tab */
+export function streakChip(st, cls) {
+  if (!spLive()) return '<span class="spchip soon"><img src="assets/streak/sp-flame.webp" alt="">Streak Pass starts Monday, January 4!</span>';
+  const D = dailyRun(st, cls), F = flameOf(st), c = flameOk(F.c, Math.max(D.best || 0, D.cur || 0)) ? F.c : FLAMES[0], n = spassReady(st, cls);
+  return '<button class="spchip" data-tab="spass"><img class="' + (c[3] === "rainbow" ? "rainbow" : "") + '" src="assets/streak/' + (D.cur >= 10 ? "sp-flame-big" : "sp-flame") + '.webp" alt="" style="' + flameStyle(c) + '">' +
+    "<b>" + D.cur + "</b>-day streak" + (F.n ? " \u00b7 " + esc(F.n) : "") + ' <span class="spchipgo">Streak Pass \u203A</span>' + (n ? ' <span class="tbadge">' + n + "</span>" : "") + "</button>";
+}
+
+/* ---------- the Streak Pass tab (Dec 18: its own tab next to the Checklist) ---------- */
 let pop = null;
 export function spassCard(st, cls) {
   if (!spLive()) return "";
@@ -133,18 +155,9 @@ export function spassCard(st, cls) {
     '<div class="spfz" title="Streak Freezes: ' + D.freezes + " / " + FREEZE_MAX + '">' + Array.from({ length: FREEZE_MAX }, (_, i) => '<img src="' + SA + (i < D.freezes ? "sp-freeze" : "sp-freeze-empty") + '.webp" alt="">').join("") +
     "<small>" + D.freezes + " / " + FREEZE_MAX + " Streak Freeze" + (D.freezes === 1 ? "" : "s") + "</small></div></div>";
   if (pop) h += '<div class="sppop"><b>' + pop.title + "</b><small>" + esc(pop.sub) + '</small><button class="btn small" data-sp="ok">Yay!</button></div>';
-  // 🩹 catch-up: yesterday was missed, today can save it
-  if (D.pending) h += '<div class="spline save"><img class="spwarn" src="' + SA + 'sp-warn.webp" alt=""><span>\u{1FA79} <b>Save your ' + D.cur + "-day streak!</b> You were " + D.pending.short + " XP short on " + esc(new Date(D.pending.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" })) +
-    ". Earn <b>" + D.pending.need + " XP today</b> (" + Math.max(0, D.pending.need - D.pending.have) + " to go) to catch up and keep it" + (D.freezes ? ". If you don't make it, a \u{1F9CA} freeze will save it." : ".") + "</span></div>";
-  // streak on the line
-  else if (school && D.cur > 0 && !D.doneToday) h += '<div class="spline"><img class="spwarn" src="' + SA + 'sp-warn.webp" alt=""><span><b>Your ' + D.cur + "-day streak is on the line!</b> " + Math.max(0, goal - xpNow) + " more XP today to keep it" + (D.freezes ? " (a \u{1F9CA} freeze will save it if you miss)." : ".") + "</span></div>";
-  else if (school && D.doneToday) h += '<div class="spline ok">\u2705 Streak kept today! Day <b>' + D.cur + "</b>.</div>";
-  // 🔥 Dec 18 (Ms. Ariana): the flaming bar: today's XP toward 120 (or 120 + what they missed on a catch-up day), with their flame riding it
-  if (school) { const need = D.pending ? D.pending.need : goal, pct = Math.min(100, xpNow / need * 100), lit = xpNow >= need, heat = D.cur >= 10 ? " hot2" : D.cur >= 5 ? " hot1" : "";
-    const F0 = flameOf(st), c0 = flameOk(F0.c, Math.max(D.best || 0, D.cur || 0)) ? F0.c : FLAMES[0];
-    h += '<div class="spfire' + heat + (lit ? " lit" : "") + '"><div class="spftrack"><span class="spffill" style="width:' + Math.max(4, pct).toFixed(1) + '%"></span>' +
-      '<img class="spfrider' + (c0[3] === "rainbow" ? " rainbow" : "") + '" src="' + SA + (D.cur >= 10 ? "sp-flame-big" : "sp-flame") + '.webp" alt="" style="left:' + Math.max(4, pct).toFixed(1) + "%;" + flameStyle(c0) + '"></div>' +
-      '<span class="spflab">' + (lit ? "\u{1F525} " + (D.pending ? "Caught up! Streak saved!" : "Streak kept today!") + " " + xpNow + " XP" : xpNow + " / " + need + " XP today" + (D.pending ? " (catch-up day)" : "") + " \u00b7 " + (need - xpNow) + " to go") + "</span></div>"; }
+  // 🔥 Dec 18 (Ms. Ariana): the flaming bar replaces the "streak on the line" / "save your streak" / "kept" boxes
+  if (school) h += fireBar(st, cls, xpNow, true);
+  // 🔥 the flaming bar moved to the Checklist's 120 XP bar (fireBar below, Ms. Ariana Dec 18)
   // daily
   const best = Math.max(D.best || 0, D.cur || 0), FL = flameOf(st), fc = flameOk(FL.c, best) ? FL.c : FLAMES[0];
   if (flEdit) h += flameEditor(st, best);

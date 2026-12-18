@@ -3,9 +3,9 @@
    Every record has an all-time plaque (changes only when someone beats it) and, where the data has dates, a "this month" plaque.
    XP records never show how much XP (Ms. Ariana's rule); streaks show how many days.
    Saved on the student: hofSeen = [record keys they've already celebrated]. Just for glory: no rewards. */
-import { esc, goalXP } from "./game.js?v=20261218d";
-import { azToday, owned, family, formOf } from "./collect.js?v=20261218d";
-import { mondayOf } from "./doors.js?v=20261218d";
+import { esc, goalXP } from "./game.js?v=20261218a";
+import { azToday, owned, family, formOf } from "./collect.js?v=20261218a";
+import { mondayOf } from "./doors.js?v=20261218a";
 import { artConfetti } from "./confetti.js?v=20261214x";
 
 const inMonth = (date, key) => String(date || "").slice(0, 7) === key;
@@ -107,6 +107,7 @@ export function hofTab(st, students, cls) {
 
 // The "NEW RECORD!" party (shown once per record)
 export function hofParty(st, students, cls) {
+  return "";   // 🚫 Dec 18 (Ms. Ariana): the NEW RECORD pop-up is gone for good (the Hall of Fame page still lists records)
   const ks = newRecords(st, students, cls); if (!ks.length) return "";
   const rs = RECORDS.filter(R => ks.includes(R.key));
   // 🎨 Nov 29 (Ms. Ariana): the Hall of Fame crest on a gold-framed marble card with red curtains, and the Keep's art confetti
