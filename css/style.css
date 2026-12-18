@@ -11070,3 +11070,26 @@ body.ck .spart .sphero,.spart .sphero{ margin:0 0 14px; border-radius:14px; box-
 .spchip b{ font-size:18px; } .spchipgo{ background:rgba(255,255,255,.25); border-radius:99px; padding:1px 8px; font-size:12px; }
 .spchip:hover{ transform:translateY(-1px); } .spchip.soon{ cursor:default; background:linear-gradient(180deg,#FFD9A8,#F2A65A); color:#6A2A08; text-shadow:none; box-shadow:0 2px 0 #B5651D; }
 .cktoday .ckxp{ margin-top:0; }
+/* 🔎 Dec 18: My creatures sort / type / search bar */
+.mctools{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.mctools input{ flex:1 1 220px; min-width:0; padding:9px 12px; border-radius:10px; border:2px solid #D9C08A; background:#FFFBEF; font:inherit; }
+.mctools select{ flex:0 1 190px; padding:9px 10px; border-radius:10px; border:2px solid #D9C08A; background:#FFFBEF; font:inherit; font-weight:700; }
+.mcnone{ text-align:center; margin:8px 0; }
+.mycard[hidden]{ display:none !important; }
+/* 🎯 Dec 18: pick your Daily Challenge (full screen until they pick) */
+body.dcforce.dcpick .chalcols > .chalpanel:first-child .chalph::after{ content:" \2014  Pick one to start your day!"; }
+.dcpick{ text-align:center; }
+.dcpick .dcpsub{ margin:6px auto 12px; max-width:640px; font-weight:600; }
+.dcpgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; text-align:left; }
+.dcpopt{ display:flex; flex-direction:column; gap:4px; padding:12px; border-radius:14px; border:3px solid #E6C27A; background:#FFFBEF; cursor:pointer; font:inherit; color:#3A2410; box-shadow:0 3px 0 #C9A55A; transition:transform .12s; }
+.dcpopt:hover{ transform:translateY(-2px); }
+.dcpopt.on{ border-color:#2E9E5B; background:#E9FBEF; box-shadow:0 0 0 4px rgba(46,158,91,.35), 0 3px 0 #2E9E5B; }
+.dcpopt .dcpic{ font-size:34px; line-height:1; }
+.dcpopt b{ font-size:16px; } .dcpopt small{ font-size:12px; line-height:1.3; color:#5A3D1E; } .dcpopt em{ font-style:normal; font-weight:800; color:#A0640A; font-size:13px; margin-top:auto; }
+.dcpgo{ position:sticky; bottom:0; padding:12px 0 4px; background:linear-gradient(180deg,transparent,rgba(255,248,230,.95) 30%); }
+.dcpicks{ margin:4px 0 8px; padding-left:18px; } .dcpicks li{ margin:3px 0; }
+.dcpscreen .dcpsgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; margin:14px 0; }
+.dcpscard{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px; border-radius:16px; background:rgba(255,255,255,.9); color:#2A1A10; text-align:center; }
+.dcpscard .dcpic{ font-size:44px; } .dcpscard b{ font-size:22px; } .dcpscard small{ font-size:16px; }
+.dcpsnone{ font-size:20px; font-weight:700; }
+.side.nebble,.side.flame{ height:34px; } .side.nebble.big,.side.flame.big{ height:66px; }
