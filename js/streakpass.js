@@ -12,7 +12,7 @@ import { esc, goalXP, weekKey, SIDE_RESOLVE } from "./game.js?v=20261218k";
 import { azToday } from "./collect.js?v=20261218a";
 import { addDays, mondayOf, histWeekTotal, wkShare } from "./doors.js?v=20261218k";
 import { weekRun, WEEK_XP } from "./ultra.js?v=20261218k";
-import { kdOf } from "./kingdom.js?v=20261218k";
+import { kdOf } from "./kingdom.js?v=20261219a";
 
 /* 🗓️ Dec 18 (Ms. Ariana): streaks start FRESH on Monday, January 4. Before then students don't see the Streak Pass (or the
    Limitless tab), and nothing before Jan 4 counts toward a streak, a freeze, a best or a flame color.

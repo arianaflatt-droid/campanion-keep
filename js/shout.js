@@ -12,7 +12,7 @@ import { azToday } from "./collect.js?v=20261218a";
 import { addDays, mondayOf } from "./doors.js?v=20261218k";
 import { dailyPool } from "./wheel.js?v=20261218k";
 import { phase } from "./planet.js?v=20261218k";
-import { kdOn, kdUnlocked } from "./kingdom.js?v=20261218k";
+import { kdOn, kdUnlocked } from "./kingdom.js?v=20261219a";
 import { artConfetti } from "./confetti.js?v=20261214x";
 import { dcShoutGroups } from "./dchal.js?v=20261218l";
 

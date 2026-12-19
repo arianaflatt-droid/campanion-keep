@@ -13,7 +13,7 @@
 import { esc, SEASON, companionOf } from "./game.js?v=20261218k";
 import { azToday } from "./collect.js?v=20261218a";
 import { subFor } from "./teams.js?v=20261218k";
-import { adventEarned } from "./advent.js?v=20261218k";
+import { adventEarned } from "./advent.js?v=20261219a";
 import { portalDay, ringPass, mondayOf, ringDay, SUB_REQ } from "./doors.js?v=20261218k";
 
 export const PER_ENERGY = 30, ROUND_SEC = 20, GS_HP = 75000, PER_PRESENT = 250;   // Dec 1: 75,000 HP so a student with full days (120 XP + 3 rings) beats him by about Dec 8; rounds only come from full days

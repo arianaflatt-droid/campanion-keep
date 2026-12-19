@@ -10,7 +10,7 @@ import { esc, goalXP } from "./game.js?v=20261218k";
 import { azToday } from "./collect.js?v=20261218a";
 import { ringDay, SUB_REQ } from "./doors.js?v=20261218k";
 import { subFor } from "./teams.js?v=20261218k";
-import { kdOf } from "./kingdom.js?v=20261218k";
+import { kdOf } from "./kingdom.js?v=20261219a";
 import { planetNow } from "./safari.js?v=20261218k";
 
 export const ADVENT_DAYS = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",

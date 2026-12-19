@@ -73,7 +73,9 @@ export function kdBreak(st, cls) {
   const rows = [], weekOk = xp >= 600;   // 🦃 Nov 21 (Ms. Ariana): a break week is just 600 XP for the week, no rings
   return { weekOk, ok: weekOk, day: d, xp, rows };
 }
-const kdMet = (st, cls) => { const b = kdBreak(st, cls); return b ? b.ok : vaultMet(st, cls); };   // a break week: 600 XP, no rings
+// 🔓 Dec 19 (Ms. Ariana): a vault already OPENED this week always lets them in. A subject swap changed after they opened it
+// (e.g. swapped back) can make today's ring check fail, and that shouldn't lock them out of the Kingdom.
+const kdMet = (st, cls) => { if (((st && st.vault) || {})[wk(cls)] === "open") return true; const b = kdBreak(st, cls); return b ? b.ok : vaultMet(st, cls); };   // a break week: 600 XP, no rings
 export const kdUnlocked = (st, cls) => kdOn(cls) && !!st && (kdMet(st, cls) || kdPass(st, cls)) && kdTimeOk(cls);
 export const kdTodo = (st, cls) => { if (!kdUnlocked(st, cls)) return false; const k = kdOf(st, cls); return !k.t || !k.c || (Number(k.dv) || 0) < KD_DIVES; };
 // which minigame this week: the 1st–4th Monday of the month (a 5th Monday plays week 1 again)

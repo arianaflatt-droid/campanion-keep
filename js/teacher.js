@@ -22,7 +22,7 @@ import { MOVES, pickleLeft, staleBattle, EVENTS, eventOpen, tradeOpen, birthdayL
 import { watchSecret, secretRef, talkRef, watchTalk, weekPicFor, watchWeekPics } from "./db.js?v=20261218b";
 import { WEEK_PIC_IDS, warmBgNow, nxWatch } from "./mmextra.js?v=20261218l";
 import { talkCard, talkSync } from "./talk.js?v=20261218k";
-import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261218l";
+import { shoutCard, shoutSync, setShoutMode } from "./shout.js?v=20261219a";
 import { mxScreen, mxSetup, mxReminder, mxConsole } from "./mmextra.js?v=20261218l";
 import { hasIntro, playIntro } from "./intro.js?v=20261216h";
 import { catchUpTab, cuConsole } from "./catchup.js?v=20261218k";   // 📝 Dec 14: Catch-Up Notes
@@ -40,8 +40,8 @@ import { watchLive, feederKeyRef, watchRewardPics, watchRewardPic, rewardPicRef,
 import { allNews, newsAdminHTML } from "./news.js?v=20261218k";
 import { nebbleAdmin } from "./pets.js?v=20261218k";
 import { mapAdmin } from "./readmap.js?v=20261218k";
-import { flameAdmin } from "./streakpass.js?v=20261218k";   // 🔥 Dec 18: flame names
-import { limitlessAdmin, limitlessTeacherClick, limitlessTeacherChange, lgPrizeRows, lgPicOf, lgAutoMark, monthName as lgMonthName } from "./limitless.js?v=20261218k";   // ♾️ Dec 18: monthly Limitless Goals
+import { flameAdmin } from "./streakpass.js?v=20261219a";   // 🔥 Dec 18: flame names
+import { limitlessAdmin, limitlessTeacherClick, limitlessTeacherChange, lgPrizeRows, lgPicOf, lgAutoMark, monthName as lgMonthName } from "./limitless.js?v=20261219a";   // ♾️ Dec 18: monthly Limitless Goals
 import { puddleAdmin } from "./puddle.js?v=20261218k";   // ☔ April: Puddle Jump
 import { wheelTab, wheelClick } from "./subwheel.js?v=20261218k";
 import { tbRequestsCard, tbInvite, tbToSettle, tbSetTrades } from "./teachbattle.js?v=20261218k";
@@ -64,10 +64,10 @@ import { G, guardCard, guardClick, guardInput, autoSnap, personalLink, syncCards
 import { lockCard, lockClick } from "./lock.js?v=20261218k";
 import { revengeAdmin, revengeAction } from "./revenge.js?v=20261218k";
 import { heistAdmin, heistAction } from "./heist.js?v=20261218k";
-import { gshowAdmin, gshowAction, gsOn, gsBossState, gsClass, GS_OUTFIT, gsScreen, gsMsMissing, gsMsReached } from "./gshow.js?v=20261218k";
+import { gshowAdmin, gshowAction, gsOn, gsBossState, gsClass, GS_OUTFIT, gsScreen, gsMsMissing, gsMsReached } from "./gshow.js?v=20261219a";
 import { calendarCard, calendarEdit, autoExcuse } from "./calendar.js?v=20261218k";
 import { axoAdmin } from "./axolotl.js?v=20261218k";
-import { kdAdmin } from "./kingdom.js?v=20261218k";
+import { kdAdmin } from "./kingdom.js?v=20261219a";
 import { clubsAdmin, clubUpload, clubPicks, pickChange } from "./clubs.js?v=20261218k";
 import { planetAdmin, keepLaunchWatch, pjMinsNow, rocketSync } from "./planet.js?v=20261218k";
 import { galTeacherCard, galTeacher } from "./gallery.js?v=20261218k";
@@ -77,7 +77,7 @@ import { rosterAdmin, rosterPreview, okEmail } from "./roster.js?v=20261218k";
 import { rosterList, rosterSave, seatsOnce, removeLinkSeats, myAccess, saveClassDir, createClass, adminList, setAdmin, isBuiltInAdmin, switchClass } from "./db.js?v=20261218b";
 
 /* ================= state ================= */
-const CONSOLE_V = "dec18l";   // Nov 19: which console update is loaded (shown under the Guide tab)
+const CONSOLE_V = "dec19a";   // Nov 19: which console update is loaded (shown under the Guide tab)
 let user = null, cls = null, clsLoaded = false, students = [], studentsLoaded = false;
 // 📺 Nov 16: "?screen=1" = the student screen tab (projected). It only watches and shows; the console tab does all the saving.
 let lastScreenHTML = "";   // 📺 Nov 30: see screenPatch

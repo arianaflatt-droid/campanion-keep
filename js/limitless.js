@@ -10,7 +10,7 @@
    Prize picture: classes/<id>/rewards/<sid> as lg = { "YYYY-MM": { img, at } } (only that student + Ms. Ariana read it). */
 import { esc, goalXP } from "./game.js?v=20261218k";
 import { azToday } from "./collect.js?v=20261218a";
-import { dailyRun, SP_START, spEarly } from "./streakpass.js?v=20261218k";
+import { dailyRun, SP_START, spEarly } from "./streakpass.js?v=20261219a";
 /* 🗓️ Dec 18: the tab turns on by itself Monday, January 4 (or earlier if she ticks the box). */
 export const lgLive = cls => !!(cls && cls.lgOn) || azToday() >= SP_START || spEarly();
 import { weekRun } from "./ultra.js?v=20261218k";
